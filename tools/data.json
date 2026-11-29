@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-11-22T12:22:46.872Z",
+ "generatedAt": "2026-11-29T10:23:24.749Z",
  "families": {
   "1": {
    "de": "Wolf",
@@ -8683,6 +8683,27 @@
   },
   {
    "npc": 256518,
+   "karten": [
+    2521
+   ],
+   "stufen": null
+  },
+  {
+   "npc": 267304,
+   "karten": [
+    2521
+   ],
+   "stufen": null
+  },
+  {
+   "npc": 267305,
+   "karten": [
+    2521
+   ],
+   "stufen": null
+  },
+  {
+   "npc": 267306,
    "karten": [
     2521
    ],
