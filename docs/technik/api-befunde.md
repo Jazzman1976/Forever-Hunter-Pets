@@ -102,6 +102,7 @@ Geprüft am Wolf der Grimmhauer (NPC 3939, Begleiter des Jägers der Grimmhauer)
   - Auch „Stufe 6“ kommt als Typ 0, obwohl es `UnitLevel` (47) gibt: Forever belegt die Zeilentypen nicht vollständig.
   - Zähmen scheitert mit `UI_ERROR_MESSAGE` 57 „Ungültiges Ziel“, wie beim Pet eines Spielers.
   - Behoben über die Sperrliste, ohne Codeänderung (Entscheidung des Maintainers). Eine Erkennung am Text der Vorlagen `UNITNAME_SUMMON_TITLE*` ist zurückgestellt, bis sich solche Fälle häufen.
+- **Nicht angreifbare Tiere** (29.11.2026, #229): Reittiere beim Reitlehrer (NPC 267304, 267305, 267306, Karte 2521) haben eine Familie und kamen als wilde Tiere in die Daten; ihre Namen sind grün (freundlich). Ihr Wert von `UnitCanAttack` ist nicht ausgelesen; mit der Prüfung darauf und der Sperrliste bekommen sie im Spiel keine Zeilen mehr. Gemessen ist `UnitCanAttack` = `false` bei Raylann. Der Schattenwindkreischer (NPC 256108, #227) ist feindlich und ließ sich im Spiel ebenfalls nicht angreifen, ein Wert fehlt. Ein freundliches Tier, das sich zähmen lässt, ist nicht bekannt.
 
 ## Addon-Nachrichten (Selbsttest `/fhp teilen test`, 14.10.2026 in der Beta, 10.11.2026 live)
 
