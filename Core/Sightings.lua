@@ -531,8 +531,19 @@ local function byPlayer(unit)
   return false
 end
 
--- Gehört die Einheit nicht in die Daten, weil sie einen Besitzer hat oder gesperrt ist? Für Sichtung und Tooltip.
--- Gemerkt werden nur Begleiter von NPCs, nie Tiere, die ein Spieler steuert (#124).
+-- Kann der Spieler die Einheit nicht angreifen? Dann lässt sie sich auch nicht zähmen: Reittiere beim Reitlehrer,
+-- Raylann, Schattenwindkreischer (#229, #225, #227). Nur ein klares false heißt „nicht angreifbar“; ein geheimer Wert,
+-- ein Fehler oder eine fehlende Funktion schließt nichts aus.
+local function notAttackable(unit)
+  if not UnitCanAttack then return false end
+  local ok, v = pcall(UnitCanAttack, "player", unit)
+  return ok and ns.clean(v) == false
+end
+
+-- Gehört die Einheit nicht in die Daten, weil sie einen Besitzer hat, gesperrt oder nicht angreifbar ist? Für Sichtung
+-- und Tooltip. Gemerkt werden nur Begleiter von NPCs, nie Tiere, die ein Spieler steuert (#124). „Nicht angreifbar“
+-- gilt nur für diesen Blick: Es hängt am Spieler (Fraktion) und kann sich ändern. Was die Stammdaten auf dieser Karte
+-- führen, bleibt davon unberührt (#124).
 function ns.Excluded(unit, npc, guid)
   local map = ns.CellHere and ns.CellHere()
   if ns.HasOwner(unit, guid) then
@@ -540,7 +551,8 @@ function ns.Excluded(unit, npc, guid)
     return true
   end
   local okL, level = pcall(UnitLevel, unit)
-  return ns.Blocked(npc, map, okL and tonumber(ns.clean(level)) or nil)
+  if ns.Blocked(npc, map, okL and tonumber(ns.clean(level)) or nil) then return true end
+  return not inData(npc, map) and notAttackable(unit)
 end
 
 local cleaned = false

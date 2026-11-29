@@ -3,7 +3,7 @@
 -- sie gehören Blizzard Entertainment – siehe NOTICE.md.
 local _, ns = ...
 ns.Data = {
-  generatedAt = "2026-11-22T12:22:46.872Z",
+  generatedAt = "2026-11-29T10:23:24.749Z",
   families = {
     [1] = { de = "Wolf", icon = 132203 },
     [2] = { de = "Katze", icon = 132185 },
@@ -825,6 +825,9 @@ ns.Data = {
     [6250] = { { maps = { [1436] = true } } },
     [256108] = { { maps = { [2521] = true } } },
     [256518] = { { maps = { [2521] = true } } },
+    [267304] = { { maps = { [2521] = true } } },
+    [267305] = { { maps = { [2521] = true } } },
+    [267306] = { { maps = { [2521] = true } } },
     [271867] = { { maps = { [1426] = true } } },
     [272328] = { { maps = { [1426] = true } } },
     [272329] = { { maps = { [1426] = true } } },
