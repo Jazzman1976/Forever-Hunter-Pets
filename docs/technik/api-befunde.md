@@ -127,6 +127,25 @@ Geprüft am Wolf der Grimmhauer (NPC 3939, Begleiter des Jägers der Grimmhauer)
 
 In Kampf und Instanzen liefert die API „secret values“, die schon beim Vergleichen einen Fehler werfen. Nur `issecretvalue()` ist ein sicherer Test. Auslesen also nur außerhalb des Kampfs und durch `ns.clean()`.
 
+## Instanzen (Instanz-Probe, 25. und 30.11.2026, Addon 1.4.0, #223)
+
+Gemessen wurde mit einem Entwicklerbefehl, den es nur im Branch von #223 gab (nicht gemergt): zur Kontrolle in der offenen Welt und vor dem Portal der Höhlen des Wehklagens, dann in den Höhlen selbst (Instanz-ID 43), dort nur in einer Gruppe, mit und ohne Kampf. Die Messung wurde danach abgebrochen: Ein zweiter Dungeon, ein Schlachtzug und eine Instanz ohne Gruppe sind nicht gemessen.
+
+| Wert | offene Welt | in der Instanz, auch ohne Kampf |
+| --- | --- | --- |
+| `UnitGUID` (NPC-ID), `UnitName`, `UnitCreatureFamily`, `UnitCreatureType` (Ziel, Maus, Namensplakette) | lesbar | **geheim** |
+| Tooltip-Zeilen (`C_TooltipInfo.GetUnit`, versteckter Tooltip) | lesbar | **geheim**, alle; lesbar bleibt nur der Zeilentyp |
+| `UnitLevel`, `UnitClassification`, `UnitIsPlayer`, `UnitPlayerControlled`, `UnitIsOtherPlayersPet`, `UnitIsBossMob`, `CheckInteractDistance` | lesbar | lesbar |
+| `IsInInstance`, `GetInstanceInfo` (Name, Typ, Instanz-ID), Zonennamen, `InCombatLockdown` | lesbar | lesbar |
+| `C_Map.GetBestMapForUnit`, Position | lesbar | fehlt (`UnitPosition` nennt nur die Instanz-ID) |
+| Addon-Nachrichten: Flüstern an sich selbst, Gruppe | kommen an | kommen an (Gilde, Flüstern an andere, Schlachtzug nicht gemessen) |
+
+- **Folge:** Ein Tier lässt sich in der Instanz weder an der NPC-ID noch am Namen erkennen. Ein geheimer Wert lässt sich nicht vergleichen und nicht nachschlagen.
+- **Zähmen (aus dem Code, im Spiel nicht versucht):** `Core/Observe.lua` nimmt die NPC-ID beim Zauberbeginn aus der GUID des Ziels. Ist sie geheim, wird die Zähmung nicht aufgezeichnet.
+- **Keine Dungeonkarten:** Unter den Karten-IDs 1–4000 hat keine den `mapType` 4 (30.11.2026).
+- **Eingangsbereich vor dem Portal:** Er gilt als offene Welt auf der Kontinentkarte (1414, Kalimdor), alles ist lesbar.
+- **Bild einer Instanz:** `C_LoadingScreen` und `GetLoadingScreenInfo` gibt es nicht. Ob `C_EncounterJournal.GetInstanceForGameMap` weiterführt, ist nicht gemessen.
+
 ## Pet-Rahmen (Test von #120, 07.11.2026)
 
 - **`GetPetExperience()`** liefert in Forever aktuelle und nötige EP des Pets; `UnitLevel("pet")` die Stufe. Leiste und Stufe folgen im Spiel ohne `/reload` (EP beim Töten, Stufenaufstieg, Pet wegschicken und rufen) über `UNIT_PET_EXPERIENCE`, `UNIT_LEVEL`, `UNIT_PET` und `PET_UI_UPDATE`.
