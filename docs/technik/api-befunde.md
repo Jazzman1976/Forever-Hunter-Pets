@@ -116,6 +116,29 @@ Geprüft am Wolf der Grimmhauer (NPC 3939, Begleiter des Jägers der Grimmhauer)
 - **Flüstern an Fremde:** `SendAddonMessage(…, "WHISPER", fullName)` an einen Jäger aus der Wer-Liste liefert `0`, ohne Systemmeldung – der Name aus der Liste taugt als Ziel. Ob ein Flüstern an die andere Fraktion abgelehnt wird, ist ungeprüft.
 - **Namen in Forever: „Vorname Nachname“.** Als Absender steht `Grimmbart Hesingway`, mit Leerzeichen und ohne Realm. `UnitFullName("player")` liefert die beiden Teile getrennt (`Grimmbart`, `Hesingway`). Ein Vergleich mit „Name-Realm“ schlägt deshalb fehl. Das Addon vergleicht ohne Leerzeichen und Bindestriche, immer den vollen Namen. Geflüstert wird an genau den Namen, den der Client als Absender nennt. An `Grimmbart-Hesingway` kam das Flüstern ebenfalls an.
 
+## Eigener Kanal als Treffpunkt (Kanal-Probe, 01. und 02.12.2026, #238)
+
+Gemessen wurde mit einem Wegwerf-Addon, das nur lokal lag: zu zweit mit den eigenen Charakteren (Darnassus, Sturmwind, Brachland), allein mit zwei neuen Charakteren (Dun Morogh, Eisenschmiede). Beigetreten ist es mit `JoinTemporaryChannel`, wie das Addon es täte; es hat nie in den Kanal gesendet.
+
+| Frage | Befund |
+| --- | --- |
+| Beitritt eines anderen | `CHAT_MSG_CHANNEL_JOIN` mit Name („Vorname Nachname“), GUID und Grundname des Kanals, **auch wenn der Kanal in keinem Chatfenster steht**; nichts geheim. Der eigene Beitritt kommt nicht als `CHANNEL_JOIN`, nur als `CHAT_MSG_CHANNEL_NOTICE` `YOU_CHANGED` (nach rund 0,2 s) |
+| Anwesende | Beim eigenen Beitritt meldet der Client die Anwesenden als `CHANNEL_JOIN`, im selben Augenblick wie `YOU_CHANGED` (dreimal mit einem Anwesenden gemessen) |
+| Austritt, `/reload`, Login | Austritt und Ausloggen kommen als `CHAT_MSG_CHANNEL_LEAVE` mit Name. `/reload` des anderen meldet nichts. Das Einloggen eines mit `/join` beigetretenen Spielers kommt von selbst als Beitritt, auf einer Flugreise erst nach der Landung |
+| Name als Ziel | Flüstern an den gemeldeten Namen liefert `0` ohne „Spieler nicht gefunden“, an einen erfundenen Namen kommt die Meldung. Die Ankunft ist nicht gemessen |
+| Besitzer | Verlässt der Besitzer den Kanal, wird ein Anwesender neuer Besitzer |
+| Mitgliederliste | `ListChannelByName` geht bei Tastendruck und aus einem Timer, ohne Sperre; die Liste erscheint im Chat, auch bei verborgenem Kanal |
+| Chatfenster | Ein Beitritt über `JoinTemporaryChannel` steht in keinem Chatfenster |
+| Standardkanäle erkennen | `C_ChatInfo.GetChannelInfoFromIdentifier`: Standardkanäle haben `zoneChannelID` über 0 (*Allgemein* 1, *Handel* 2, *LokaleVerteidigung* 22, *Handel (lokal)* 46) und `channelType` 1. Ein eigener Kanal hat `zoneChannelID` 0, `channelType` 0 oder 3. `EnumerateServerChannels` nennt nur die Standardkanäle |
+| Plätze außerhalb einer Stadt | *Handel* (2) und *Handel (lokal)* (4) fehlen, ihre Plätze bleiben aber reserviert (`GetChannelList` nennt sie als „aus“), **auch bei einem neuen Charakter, der noch nie in einer Stadt war**. In der Stadt kommen beide nach rund 1 bis 4 s zurück |
+| Platz des eigenen Kanals | immer der erste freie hinter allen belegten und reservierten Plätzen; er hat nie den Platz eines Standardkanals genommen. Ein neuer Charakter hatte bis zum ersten Aus- und Einloggen zusätzlich einen reservierten Platz 5 (kein Kanal des Servers, Name nicht mitgeschrieben); der Kanal kam dann auf 6 |
+| Intro | Während des Intros gibt es keine Plätze. Nach dem Ende (angesehen oder abgebrochen) sind alle in höchstens 1 s da und verschieben sich danach nicht mehr |
+| Verschieben | `C_ChatInfo.SwapChatChannelsByChannelIndex` auf einen leeren Platz: ohne Fehler, ohne Wirkung |
+| Haltbarkeit | Ein mit `JoinTemporaryChannel` betretener Kanal übersteht `/reload`, aber kein Aus- und Einloggen; der Platz kann sich beim neuen Beitritt ändern. Ein mit `/join` betretener Kanal übersteht beides |
+| Passwort | Beitritt zu einem Kanal mit Passwort: `CHANNEL_PASSWORD_REQUEST` und `CHANNEL_NOTICE` `WRONG_PASSWORD`; **das Fenster `CHAT_CHANNEL_PASSWORD` geht immer auf**, auch mit einem mitgegebenen (falschen) Passwort. Der Kanal bekommt keinen Platz |
+
+Nicht gemessen: ob bei vielen Anwesenden alle als Beitritt kommen, die Ankunft des Flüsterns, ein sehr voller Kanal.
+
 ## Karte und Einstellungen
 
 - **Erkundete Gebiete:** `C_MapExplorationInfo.GetExploredMapTextures(uiMapID)` liefert die aufgedeckten Kartenteile – auch für Zonen, in denen der Charakter gerade nicht steht. Das Addon nutzt nur das; eine fremde Overlay-Tabelle, wie Karten-Aufdecker sie mitbringen, kommt aus Lizenzgründen nicht in Frage.
