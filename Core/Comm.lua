@@ -18,8 +18,9 @@
 --   L1;familie;zeilen;zeit;melder              ein Stück einer bestätigten Lesung der Wildtierausbildung, je
 --                                              Fähigkeit (Core/Readings.lua, #111); zeilen = id:s:tp:stufe,…
 --   H1;version;anzahl[;R]                      Gruß nach dem Einloggen und beim Beitritt in eine Gruppe;
---                                              Antwort: einige Beobachtungen per Flüstern an den, der
---                                              gegrüßt hat. R: Rückgruß (#156), der wird nicht erwidert
+--                                              Antwort: ein Gespräch per Flüstern an den, der gegrüßt hat
+--                                              (#233), gemischt ausgewählt (#235), ohne was er schon hat
+--                                              (#236). R: Rückgruß (#156, Gilde seit #234), nicht erwidert
 -- Der Melder ist ein Kürzel aus acht Hexziffern, gerechnet aus dem vollen Namen. Gespeichert werden nie
 -- Namen, nur die Kürzel – sie zählen, wie viele verschiedene Charaktere etwas gesehen haben.
 --
