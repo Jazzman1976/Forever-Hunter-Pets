@@ -182,7 +182,8 @@ function ns.ReadingConfirmed(fam, reading)
   end
 end
 
--- Für die Antwort auf einen Gruß: bis zu n Stücke, eigene zuerst, dann die neuesten fremden; nichts vom Grüßenden
+-- Für die Antwort auf einen Gruß: bis zu n Stücke, eigene zuerst, dann fremde, innerhalb davon zufällig gemischt
+-- (#235); nichts vom Grüßenden
 function ns.ReadingsToShare(n, theirs)
   local own, other = {}, {}
   for _, s in ipairs((ns.db and ns.db.readings) or {}) do
@@ -190,10 +191,10 @@ function ns.ReadingsToShare(n, theirs)
     if o and o.own then own[#own + 1] = s elseif o and o.rep ~= theirs then other[#other + 1] = s end
   end
   local out = {}
-  for _, list in ipairs({ own, other }) do
-    for i = #list, 1, -1 do
+  for _, list in ipairs({ ns.Shuffle(own), ns.Shuffle(other) }) do
+    for _, s in ipairs(list) do
       if #out >= n then return out end
-      out[#out + 1] = list[i]
+      out[#out + 1] = s
     end
   end
   return out

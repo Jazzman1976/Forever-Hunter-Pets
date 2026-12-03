@@ -223,20 +223,21 @@ local function known(o)
   return b.min ~= nil and o.level >= b.min and o.level <= (b.max or b.min)
 end
 
--- Bis zu n eigene Sichtungen (aller eigenen Charaktere) für die Antwort auf einen Gruß (#157), die neuesten zuerst,
--- höchstens eine je Tier, nur was die mitgelieferten Daten nicht kennen – dieselbe Regel wie beim Senden einer
+-- Bis zu n eigene Sichtungen (aller eigenen Charaktere) für die Antwort auf einen Gruß (#157), zufällig gemischt
+-- (#235), höchstens eine je Tier (die neueste), nur was die mitgelieferten Daten nicht kennen – dieselbe Regel wie beim Senden einer
 -- Sichtung. So kommen auch Sichtungen von Twinks auf anderen Realms über die Gilde des Hauptcharakters weiter.
 function ns.OwnSightingsToShare(n)
   local out, seen = {}, {}
   local list = (ns.db and ns.db.sights) or {}
   for i = #list, 1, -1 do
-    if #out >= n then break end
     local o = ns.ParseSighting(list[i])
     if o and o.own and #o.rep == 8 and not seen[o.npc] and not known(o) and not ns.BlockedSighting(o.npc, o.level) then
       seen[o.npc] = true
       out[#out + 1] = list[i]
     end
   end
+  ns.Shuffle(out)
+  for i = #out, n + 1, -1 do out[i] = nil end
   return out
 end
 

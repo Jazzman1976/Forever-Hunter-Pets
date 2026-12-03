@@ -295,7 +295,7 @@ function ns.AddCells(npc, map, cells, foreign)
   return #added / 2
 end
 
--- Bis zu n eigene Bündel { npc, map, cells } für die Antwort auf einen Gruß
+-- Bis zu n eigene Bündel { npc, map, cells } für die Antwort auf einen Gruß, zufällig gemischt (#235)
 function ns.OwnCellBundles(n)
   local out = {}
   for npc, maps in pairs(store(false) or {}) do
@@ -307,11 +307,12 @@ function ns.OwnCellBundles(n)
         if not inData(npc, map, cell) then cells = cells .. cell end
       end
       for i = 1, #cells, ns.CELL_BUNDLE * 2 do
-        if #out >= n then return out end
         out[#out + 1] = { npc = npc, map = map, cells = cells:sub(i, i + ns.CELL_BUNDLE * 2 - 1) }
       end
     end
   end
+  ns.Shuffle(out)
+  for i = #out, n + 1, -1 do out[i] = nil end
   return out
 end
 

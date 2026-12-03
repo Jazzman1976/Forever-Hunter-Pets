@@ -66,6 +66,7 @@ local function newStats()
     knownGreeted = 0,                                                    -- davon Bekannte, ohne Obergrenze (#166)
     versions = {}, senders = {}, errors = {}, queueMax = 0, throttled = 0,
     talks = 0, talksDone = 0, talksAborted = 0, talksMax = 0,         -- Gespräche (#233): begonnen, beendet, abgebrochen
+    picked = {},                                                         -- gesendete Zähmungen je Gruppe (#235): dev, own, foreign, sure
   }
 end
 local stats = newStats()
@@ -490,11 +491,12 @@ local function receiveSighting(body, sender)
   return true, nil, o.rep
 end
 
--- Auf einen Gruß ein paar Beobachtungen zurück: eigene zuerst, dann die neuesten; dazu bis zu
--- CELL_REPLY eigene Fundort-Bündel und bis zu SIGHT_REPLY eigene Sichtungen (#157). Weitergeleitet wird nichts
--- Fremdes außer Beobachtungen, und nichts, was der Grüßende selbst gemeldet hat (#12). Sein Kürzel kommt aus dem
--- Namen wie in me(): „Vorname Nachname“ → „Vorname-Nachname“. Twinks tragen ein anderes Kürzel, deren Zähmungen,
--- Zellen und Sichtungen gehen weiter mit.
+-- Auf einen Gruß eine Antwort per Flüstern, als offenes Gespräch (#233): bis zu REPLY_MAX Zähmungen, gemischt nach
+-- pickTames (#235), dazu bis zu CELL_REPLY eigene Fundort-Bündel, READING_REPLY Stücke von Lesungen und SIGHT_REPLY
+-- eigene Sichtungen (#157), jeweils zufällig gemischt. Weitergeleitet wird nichts Fremdes außer Zähmungen und
+-- Lesungen, und nichts, was der Grüßende selbst gemeldet hat (#12). Sein Kürzel kommt aus dem Namen wie in me():
+-- „Vorname Nachname“ → „Vorname-Nachname“. Twinks tragen ein anderes Kürzel, deren Zähmungen, Zellen und Sichtungen
+-- gehen weiter mit.
 --
 -- Damit die Antworten nicht mit der Zahl der Spieler wachsen (#52), gilt für Grüße aus dem Kanal (Gilde und Gruppe
 -- immer): höchstens eine Antwort je REPLY_EVERY Sekunden, und auch dann nur mit Wahrscheinlichkeit 1/n, n = Zahl
@@ -518,6 +520,35 @@ local function mayReply()
   return true
 end
 
+-- Zähmungen für eine Antwort (#235): REPLY_MAX Plätze, in dieser Reihenfolge und innerhalb jeder Gruppe zufällig
+-- gemischt: Abweichungen von den Stammdaten (eigene wie fremde), eigene noch nicht sicher belegte, fremde noch nicht
+-- sicher belegte. Sicher Belegtes (ns.ShareClasses) bekommt höchstens SURE_REPLY Plätze, die frischesten zuerst;
+-- aufgefüllt wird damit nicht, was so in den Stammdaten steht, hat der Partner schon. Nichts, was der Partner selbst
+-- gemeldet hat (theirs). Weitergereichtes behält das Kürzel des Melders (outgoing). Liefert die fertigen Nachrichten.
+local SURE_REPLY = 2
+local function pickTames(theirs)
+  local groups = { dev = {}, own = {}, foreign = {}, sure = {} }
+  for _, c in ipairs(ns.ShareClasses and ns.ShareClasses() or {}) do
+    if c.o.own or c.o.rep ~= theirs then
+      local g = c.class == "dev" and "dev" or c.class == "sure" and "sure" or c.o.own and "own" or "foreign"
+      groups[g][#groups[g] + 1] = c
+    end
+  end
+  table.sort(groups.sure, function(x, y) return (x.o.time or 0) > (y.o.time or 0) end)
+  local out = {}
+  local function take(list, max, g)
+    for _, c in ipairs(list) do
+      if #out >= max then return end
+      local msg = outgoing(c.s)
+      if msg then out[#out + 1] = msg; count(stats.picked, g) end
+    end
+  end
+  local sure = math.min(SURE_REPLY, #groups.sure)
+  for _, g in ipairs({ "dev", "own", "foreign" }) do take(ns.Shuffle(groups[g]), REPLY_MAX - sure, g) end
+  take(groups.sure, #out + sure, "sure")
+  return out
+end
+
 -- Die Nachrichten eines Gesprächs, erzeugt erst, wenn es an der Reihe ist (#233)
 buildTalk = function(t)
   local out, target, theirs = {}, t.target, t.theirs
@@ -528,21 +559,7 @@ buildTalk = function(t)
       add(("F1;%d;%d;%s;%s"):format(b.npc, b.map, b.cells, rep))
     end
   end
-  local own, other = {}, {}
-  for _, s in ipairs(ns.db.obs or {}) do
-    if type(s) == "string" then
-      local o = ns.ParseObservation(s)
-      if o and o.own then own[#own + 1] = s elseif o and o.rep ~= theirs then other[#other + 1] = s end
-    end
-  end
-  local n = 0
-  for _, list in ipairs({ own, other }) do
-    for i = #list, 1, -1 do
-      if n >= REPLY_MAX then break end
-      local msg = outgoing(list[i])
-      if msg then add(msg); n = n + 1 end
-    end
-  end
+  for _, msg in ipairs(pickTames(theirs)) do add(msg) end
   -- Stücke von Lesungen der Wildtierausbildung (#111): eigene zuerst, dann fremde, nicht die des Grüßenden
   for _, s in ipairs(ns.ReadingsToShare and ns.ReadingsToShare(READING_REPLY, theirs) or {}) do add("L1;" .. s) end
   -- eigene Sichtungen, die die Daten nicht kennen, auch von Twinks (#157)

@@ -77,6 +77,15 @@ function ns.After(delay, fn)
   if C_Timer and C_Timer.After then C_Timer.After(delay, fn) else fn() end
 end
 
+-- Liste an Ort und Stelle zufällig mischen (Fisher-Yates), für die Auswahl beim Teilen (#235); liefert die Liste
+function ns.Shuffle(list)
+  for i = #list, 2, -1 do
+    local k = math.random(i)
+    list[i], list[k] = list[k], list[i]
+  end
+  return list
+end
+
 -- Bei vollem Speicher (#61): die ersten n fremden Einträge einer Liste entfernen, die nach Eingang geordnet ist
 -- (ForeverHunterPetsDB.obs, .sights). Eigene und unlesbare bleiben. Liefert die Zahl der entfernten.
 function ns.DropOldestForeign(list, parse, n)
