@@ -25,9 +25,12 @@ Login(db)
 run()
 local e = db.shareLog[#db.shareLog]
 
+-- Nachrichten eines Gesprächs an diesen Namen (ohne Rückgruß, #234)
 local function whispersTo(name)
   local n = 0
-  for _, s in ipairs(SENT) do if s.kind == "WHISPER" and s.target == name then n = n + 1 end end
+  for _, s in ipairs(SENT) do
+    if s.kind == "WHISPER" and s.target == name and s.msg:sub(1, 3) ~= "H1;" then n = n + 1 end
+  end
   return n
 end
 
@@ -43,10 +46,11 @@ ok(all, "jeder der 30 bekam seine Antwort (mindestens 20 Zähmungen)")
 ok(e.talksDone == 30 and e.talksAborted == 0, "30 beendet, keines abgebrochen")
 ok(not e.dropped["Warteschlange voll"], "nichts wegen voller Warteschlange verworfen")
 
--- nacheinander: Erst sind alle Nachrichten an den ersten raus, dann kommt der zweite
+-- nacheinander: Erst sind alle Nachrichten an den ersten raus, dann kommt der zweite (die Rückgrüße, #234, gehen
+-- als Grüße vorweg und zählen hier nicht)
 local order, last = {}, nil
 for _, s in ipairs(SENT) do
-  if s.kind == "WHISPER" and s.target ~= last then order[#order + 1] = s.target; last = s.target end
+  if s.kind == "WHISPER" and s.msg:sub(1, 3) ~= "H1;" and s.target ~= last then order[#order + 1] = s.target; last = s.target end
 end
 ok(#order == 30 and order[1] == "Jaeger Nr1" and order[30] == "Jaeger Nr30", "Gespräche nacheinander, in der Reihenfolge der Grüße")
 

@@ -1,6 +1,6 @@
 -- #156: Beim Beitritt in eine Gruppe oder einen Schlachtzug grüßt das Addon einmal über PARTY bzw. RAID, nicht in
 -- Kampf und Instanz. Auf einen Gruß über Gruppe, Schlachtzug oder Flüstern flüstert es einmal je Sitzung den
--- eigenen Gruß zurück (Rückgruß, H1;…;R), über die Gilde nicht; auf einen Rückgruß wird nicht zurückgegrüßt.
+-- eigenen Gruß zurück (Rückgruß, H1;…;R), seit #234 auch über die Gilde; auf einen Rückgruß wird nicht zurückgegrüßt.
 
 SENT = {}
 C_ChatInfo.SendAddonMessage = function(_, msg, kind, target)
@@ -87,11 +87,11 @@ FireEvent("CHAT_MSG_ADDON", "FHPets", "H1;1.1.0;3", "PARTY", "Erster Jaeger")
 run()
 ok(stats.replied == replied and greetings("WHISPER", "Erster Jaeger") == 1, "zweiter Gruß von X: weder Antwort noch Rückgruß")
 
--- Gruß über die Gilde: Antwort, kein Rückgruß
+-- Gruß über die Gilde: Antwort und Rückgruß (#234, bis 1.4.0 ohne)
 FireEvent("CHAT_MSG_ADDON", "FHPets", "H1;1.1.0;3", "GUILD", "Gilden Jaeger")
 run()
 ok(stats.replied == replied + 1, "Gruß über die Gilde: Antwort")
-ok(greetings("WHISPER", "Gilden Jaeger") == 0, "Gruß über die Gilde: kein Rückgruß")
+ok(greetings("WHISPER", "Gilden Jaeger") == 1, "Gruß über die Gilde: Rückgruß")
 
 -- Rückgruß von Y (geflüstert, mit R): Antwort, aber kein weiterer Rückgruß – keine Schleife
 FireEvent("CHAT_MSG_ADDON", "FHPets", "H1;1.2.0;5;R", "WHISPER", "Zweiter Jaeger")

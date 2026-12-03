@@ -567,12 +567,12 @@ local function greeting(back)
 end
 
 -- Rückgruß (#156): Ein Gruß holt nur die Daten der anderen zum Grüßenden. Damit auch er seine teilt, flüstert ihm
--- das Addon einmal je Sitzung den eigenen Gruß zurück, und er antwortet darauf wie auf jeden Gruß. Nur auf Grüße
--- über Gruppe, Schlachtzug und Flüstern: Über die Gilde grüßt man beim Einloggen alle auf einmal, und jeder
--- Rückgruß brächte eine ganze Antwort zurück – bei zehn Gildenmitgliedern mit dem Addon 300 Nachrichten, mehr als
--- die Warteschlange fasst. Auf einen Rückgruß (R) und an jemanden, dem schon ein Gruß geflüstert wurde, wird nicht
--- zurückgegrüßt; so endet jeder Austausch nach höchstens zwei Grüßen.
-local GREET_BACK = { PARTY = true, RAID = true, WHISPER = true }
+-- das Addon einmal je Sitzung den eigenen Gruß zurück, und er antwortet darauf wie auf jeden Gruß. Auf Grüße über
+-- Gilde (#234), Gruppe, Schlachtzug und Flüstern, überall gleich. In der Gilde fehlte er bis 1.4.0, weil die Antworten
+-- die Warteschlange gesprengt hätten; seit den offenen Gesprächen (#233) verfällt nichts mehr. Auf einen Rückgruß (R)
+-- und an jemanden, dem schon ein Gruß geflüstert wurde, wird nicht zurückgegrüßt; so endet jeder Austausch nach
+-- höchstens zwei Grüßen. Ältere Versionen antworten, grüßen in der Gilde aber nicht zurück.
+local GREET_BACK = { GUILD = true, PARTY = true, RAID = true, WHISPER = true }
 local function greetBack(key, target, kind, text)
   if not GREET_BACK[kind] or greetedOut[key] or text:find("^H1;[^;]*;[^;]*;R") then return end
   greetedOut[key] = true
