@@ -44,7 +44,10 @@ local MAX_REJECTS = 20        -- verschiedene verworfene Nachrichten, roh in For
 local REPLY_EVERY = 300       -- Sekunden: höchstens eine Antwort auf Grüße aus dem Kanal, und so weit zurück zählen (#52)
 local JOIN_DELAY = 5          -- Sekunden nach dem Beitritt in eine Gruppe bis zum Gruß (#156)
 
-local queue, busy = {}, false
+-- Zwei Stufen (#233): queue hält fertige Nachrichten, die vorgehen (eigene neue Funde, Grüße, Rückgrüße, Selbsttest),
+-- talks die offenen Gespräche, also Antworten auf Grüße. Ein Gespräch merkt sich nur, mit wem; seine Nachrichten
+-- entstehen erst, wenn es an der Reihe ist. Gesprochen wird nacheinander, ohne Grenze, nichts verfällt.
+local queue, talks, busy = {}, {}, false
 -- Zähler dieser Sitzung für /fhp teilen (M4, Plan Veröffentlichung V1): rein lokal, kein zusätzlicher Verkehr.
 -- Je Art (O1 Zähmung, S1 Sichtung, F1 Zellen, H1 Gruß): gesendet, empfangen, davon neu gespeichert, und warum
 -- verworfen. Dazu je Weg (#153): vom Client angenommen und empfangen, ohne Selbsttest-Nachrichten.
@@ -62,6 +65,7 @@ local function newStats()
     searches = 0, whoLists = 0, searchGreeted = 0, hits = 0,           -- Suche (#154) und Treffer
     knownGreeted = 0,                                                    -- davon Bekannte, ohne Obergrenze (#166)
     versions = {}, senders = {}, errors = {}, queueMax = 0, throttled = 0,
+    talks = 0, talksDone = 0, talksAborted = 0, talksMax = 0,         -- Gespräche (#233): begonnen, beendet, abgebrochen
   }
 end
 local stats = newStats()
@@ -274,52 +278,65 @@ local function noteWhisper(target)
   whispered[target] = GetTime()
 end
 
+-- Nachrichten eines Gesprächs { target, key, theirs } erzeugen, wenn es an der Reihe ist: Liste von { msg, kind,
+-- target, onSent }. Gesetzt im Abschnitt Antwort weiter unten.
+local buildTalk
+
+-- Nächste Nachricht aus den offenen Gesprächen (#233): das vorderste, bis es leer ist, dann das nächste
+local function talkItem()
+  while talks[1] do
+    local t = talks[1]
+    if not t.msgs then t.msgs, t.i = buildTalk(t), 1 end
+    local item = t.msgs[t.i]
+    if item then return item, t end
+    table.remove(talks, 1)
+    stats.talksDone = stats.talksDone + 1
+  end
+  return nil
+end
+
 local pump
 pump = function()
-  if #queue == 0 then busy = false; return end
+  if #queue == 0 and #talks == 0 then busy = false; return end
   busy = true
   if enabled() and not ns.Quiet() then
-    local item = queue[1]
-    local done, what, accepted = sendNow(item.msg, item.kind, item.target)
-    if item.kind == "WHISPER" and item.target then pcall(noteWhisper, item.target) end
-    if item.onSent then item.onSent(what, accepted, done) end
-    if done and what:find("^Ergebnis") then count(stats.sent, item.msg:sub(1, 2)); active() end
-    if not done then stats.throttled = stats.throttled + 1 end
-    if item.msg:sub(1, 3) ~= "T1;" then
-      if accepted then count(stats.sentWay, item.kind)
-      elseif done then count(stats.dropped, item.kind .. " vom Client abgelehnt (" .. what .. ")") end
+    -- eigenes zuerst (#52): erst die Warteschlange, dann die Gespräche
+    local item, talk = queue[1], nil
+    if not item then item, talk = talkItem() end
+    if item then
+      local done, what, accepted = sendNow(item.msg, item.kind, item.target)
+      if item.kind == "WHISPER" and item.target then pcall(noteWhisper, item.target) end
+      if item.onSent then item.onSent(what, accepted, done) end
+      if done and what:find("^Ergebnis") then count(stats.sent, item.msg:sub(1, 2)); active() end
+      if not done then stats.throttled = stats.throttled + 1 end
+      if item.msg:sub(1, 3) ~= "T1;" then
+        if accepted then count(stats.sentWay, item.kind)
+        elseif done then count(stats.dropped, item.kind .. " vom Client abgelehnt (" .. what .. ")") end
+      end
+      if done then
+        if talk then talk.i = talk.i + 1 else table.remove(queue, 1) end
+      end
     end
-    if done then table.remove(queue, 1) end
   end
   ns.After(INTERVAL, pump)
 end
 
--- Eigenes zuerst (#52): Antworten auf Grüße (low) stehen hinten, eigene Meldungen kommen vor die erste Antwort.
--- Ist die Schlange voll, verdrängt eine eigene Meldung die letzte Antwort; eine Antwort wird dann gar nicht erst
--- eingereiht. Was so wegfällt, zählt als „Warteschlange voll“ (/fhp teilen).
-local function enqueue(msg, kind, target, onSent, low)
+-- Fertige Nachrichten, die vorgehen. Antworten auf Grüße laufen als Gespräch (startTalk), deshalb wird die Schlange
+-- nur bei sehr vielen eigenen Funden voll; was dann nicht hineinpasst, zählt als „Warteschlange voll“ (/fhp teilen).
+local function enqueue(msg, kind, target, onSent)
   if #msg > 250 then return end
-  local item = { msg = msg, kind = kind, target = target, onSent = onSent, low = low }
-  if low then
-    if #queue >= MAX_QUEUE then count(stats.dropped, "Warteschlange voll"); return end
-    queue[#queue + 1] = item
-  else
-    if #queue >= MAX_QUEUE then
-      local last
-      for i = #queue, 1, -1 do
-        if queue[i].low then last = i; break end
-      end
-      count(stats.dropped, "Warteschlange voll")
-      if not last then return end
-      table.remove(queue, last)
-    end
-    local at = #queue + 1
-    for i, q in ipairs(queue) do
-      if q.low then at = i; break end
-    end
-    table.insert(queue, at, item)
-  end
+  if #queue >= MAX_QUEUE then count(stats.dropped, "Warteschlange voll"); return end
+  queue[#queue + 1] = { msg = msg, kind = kind, target = target, onSent = onSent }
   if #queue > stats.queueMax then stats.queueMax = #queue end
+  if not busy then pump() end
+end
+
+-- Ein Gespräch hinten anhängen (#233): key ist der Name ohne Leerzeichen (plain), target der zum Anflüstern, theirs
+-- das Kürzel des Partners
+local function startTalk(key, target, theirs)
+  talks[#talks + 1] = { key = key, target = target, theirs = theirs }
+  stats.talks = stats.talks + 1
+  if #talks > stats.talksMax then stats.talksMax = #talks end
   if not busy then pump() end
 end
 
@@ -501,18 +518,14 @@ local function mayReply()
   return true
 end
 
-local function reply(sender, target, open)
-  if open then noteGreeting() end
-  if greeted[sender] then return end
-  if open and not mayReply() then stats.skipped = stats.skipped + 1; return end
-  greeted[sender] = true
-  stats.replied = stats.replied + 1
-  target = target or sender
-  local theirs = hash((target:gsub(" ", "-")))
+-- Die Nachrichten eines Gesprächs, erzeugt erst, wenn es an der Reihe ist (#233)
+buildTalk = function(t)
+  local out, target, theirs = {}, t.target, t.theirs
+  local function add(msg) out[#out + 1] = { msg = msg, kind = "WHISPER", target = target } end
   local _, rep = me()
   if rep and ns.OwnCellBundles then
     for _, b in ipairs(ns.OwnCellBundles(CELL_REPLY)) do
-      enqueue(("F1;%d;%d;%s;%s"):format(b.npc, b.map, b.cells, rep), "WHISPER", target, nil, true)
+      add(("F1;%d;%d;%s;%s"):format(b.npc, b.map, b.cells, rep))
     end
   end
   local own, other = {}, {}
@@ -527,17 +540,24 @@ local function reply(sender, target, open)
     for i = #list, 1, -1 do
       if n >= REPLY_MAX then break end
       local msg = outgoing(list[i])
-      if msg then enqueue(msg, "WHISPER", target, nil, true); n = n + 1 end
+      if msg then add(msg); n = n + 1 end
     end
   end
   -- Stücke von Lesungen der Wildtierausbildung (#111): eigene zuerst, dann fremde, nicht die des Grüßenden
-  for _, s in ipairs(ns.ReadingsToShare and ns.ReadingsToShare(READING_REPLY, theirs) or {}) do
-    enqueue("L1;" .. s, "WHISPER", target, nil, true)
-  end
+  for _, s in ipairs(ns.ReadingsToShare and ns.ReadingsToShare(READING_REPLY, theirs) or {}) do add("L1;" .. s) end
   -- eigene Sichtungen, die die Daten nicht kennen, auch von Twinks (#157)
-  for _, s in ipairs(ns.OwnSightingsToShare and ns.OwnSightingsToShare(SIGHT_REPLY) or {}) do
-    enqueue("S1;" .. s, "WHISPER", target, nil, true)
-  end
+  for _, s in ipairs(ns.OwnSightingsToShare and ns.OwnSightingsToShare(SIGHT_REPLY) or {}) do add("S1;" .. s) end
+  return out
+end
+
+local function reply(sender, target, open)
+  if open then noteGreeting() end
+  if greeted[sender] then return end
+  if open and not mayReply() then stats.skipped = stats.skipped + 1; return end
+  greeted[sender] = true
+  stats.replied = stats.replied + 1
+  target = target or sender
+  startTalk(sender, target, hash((target:gsub(" ", "-"))))
 end
 
 -- ---- Gruß ----
@@ -681,9 +701,9 @@ end
 -- ---- Flüstern an Spieler, die offline gegangen sind (#28) ----
 -- Die Antwort auf einen Gruß braucht wegen der Drosselung bis zu einer Minute. Geht der Grüßende vorher offline,
 -- quittiert der Client jede weitere Nachricht mit „Momentan ist kein Spieler mit dem Namen '…' online.“ Deshalb:
--- Meldet der Client das oder „… ist jetzt offline“, fallen die wartenden Flüster-Nachrichten an ihn weg, und die
--- Meldung „kein Spieler …“ wird verschluckt – nur für Namen, an die das Addon in der letzten Minute geflüstert hat
--- oder für die noch etwas wartet. Die Muster kommen aus den Textvorlagen des Clients, damit jede Sprache greift.
+-- Meldet der Client das oder „… ist jetzt offline“, fallen die wartenden Flüster-Nachrichten und die offenen
+-- Gespräche (#233) an ihn weg, und die Meldung „kein Spieler …“ wird verschluckt – nur für Namen, an die das Addon in
+-- der letzten Minute geflüstert hat oder für die noch etwas wartet. Die Muster kommen aus den Textvorlagen des Clients, damit jede Sprache greift.
 -- Alles hier ist Beiwerk: Was beim Laden fehlschlägt (Textvorlage oder Filter-API fehlt oder sieht anders aus),
 -- schaltet nur diesen Schutz ab, nie das Teilen. Deshalb läuft jeder Schritt beim Laden in pcall.
 local WHISPER_MEMORY = 60   -- Sekunden
@@ -718,6 +738,9 @@ local function addonWhispers(name)
   for _, item in ipairs(queue) do
     if item.kind == "WHISPER" and item.target and plain(item.target) == key then return true end
   end
+  for _, t in ipairs(talks) do
+    if plain(t.target) == key then return true end
+  end
   return false
 end
 
@@ -731,6 +754,13 @@ local function dropWhispers(name)
     end
   end
   if n > 0 then count(stats.dropped, "Flüstern an Offline-Spieler", n) end
+  -- offene Gespräche mit ihm fallen weg, auch das laufende (#233)
+  for i = #talks, 1, -1 do
+    if plain(talks[i].target) == key then
+      table.remove(talks, i)
+      stats.talksAborted = stats.talksAborted + 1
+    end
+  end
 end
 
 ns.On("CHAT_MSG_SYSTEM", function(raw)
@@ -1181,6 +1211,8 @@ function ns.ShareChanged()
     start()
   else
     queue = {}
+    stats.talksAborted = stats.talksAborted + #talks
+    talks = {}
     if yell == "probe" then yell = nil end   -- die Probe lag noch in der Warteschlange
   end
 end
