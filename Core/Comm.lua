@@ -67,6 +67,7 @@ local function newStats()
     versions = {}, senders = {}, errors = {}, queueMax = 0, throttled = 0,
     talks = 0, talksDone = 0, talksAborted = 0, talksMax = 0,         -- Gespräche (#233): begonnen, beendet, abgebrochen
     picked = {},                                                         -- gesendete Zähmungen je Gruppe (#235): dev, own, foreign, sure
+    memSkipped = 0,                                                      -- übersprungen, weil der Partner es schon hat (#236)
   }
 end
 local stats = newStats()
@@ -520,13 +521,78 @@ local function mayReply()
   return true
 end
 
+-- ---- Gedächtnis je Partner (#236) ----
+-- Was ein Partner schon bekommen hat, kommt nicht noch einmal. ForeverHunterPetsDB.partners[Kürzel] = { s = erster
+-- Kontakt, t = letzter Kontakt, h = Prüfsummen } (Zeit in Sekunden seit 1970). Schlüssel ist das Kürzel des Partners
+-- wie bei den Meldern, h die Prüfsummen der Nachrichten, die der Client angenommen hat, je 8 Hexziffern aneinander
+-- (dieselbe Rechnung wie die Kürzel). Keine Namen, keine Inhalte. Grenzen: PARTNER_MAX Partner (fällt der mit dem
+-- ältesten letzten Kontakt heraus), PARTNER_SUMS Prüfsummen je Partner (die ältesten zuerst), zusammen unter rund
+-- 2 MB. Nach PARTNER_DAYS Tagen ab dem ersten Kontakt wird ein Partner vergessen und bekommt alles noch einmal; das
+-- gleicht Verlorenes und Neuinstallationen aus. Ab dem ersten, nicht dem letzten Kontakt, sonst würde ein Partner,
+-- mit dem man oft spielt, nie zurückgesetzt.
+local PARTNER_MAX, PARTNER_SUMS, PARTNER_DAYS = 500, 500, 30
+local function clock() return time and time() or 0 end
+
+local function partnerStore()
+  if not ns.db then return {} end
+  if type(ns.db.partners) ~= "table" then ns.db.partners = {} end
+  return ns.db.partners
+end
+
+local function expired(e, now)
+  return type(e) ~= "table" or type(e.s) ~= "number" or type(e.t) ~= "number" or type(e.h) ~= "string"
+    or now - e.s > PARTNER_DAYS * 86400
+end
+
+-- Eintrag eines Partners; abgelaufene und kaputte fallen weg. create: neu anlegen, wenn es keinen gibt
+local function partnerOf(rep, create)
+  local store, now = partnerStore(), clock()
+  local e = store[rep]
+  if e ~= nil and expired(e, now) then store[rep], e = nil, nil end
+  if e or not create then return e end
+  local n, oldest = 0, nil
+  for r, x in pairs(store) do
+    n = n + 1
+    if not oldest or (tonumber(x.t) or 0) < (tonumber(store[oldest].t) or 0) then oldest = r end
+  end
+  if n >= PARTNER_MAX and oldest then store[oldest] = nil end
+  e = { s = now, t = now, h = "" }
+  store[rep] = e
+  return e
+end
+
+-- Prüfsummen, die ein Partner schon hat: { [Prüfsumme] = true }
+local function remembered(rep)
+  local have, e = {}, partnerOf(rep)
+  if e then
+    for i = 1, #e.h - 7, 8 do have[e.h:sub(i, i + 7)] = true end
+  end
+  return have
+end
+
+local function remember(rep, msg)
+  local e = partnerOf(rep, true)
+  e.h = e.h .. hash(msg)
+  if #e.h > PARTNER_SUMS * 8 then e.h = e.h:sub(-PARTNER_SUMS * 8) end
+  e.t = clock()
+end
+
+-- beim Einloggen: Abgelaufenes und Kaputtes wegräumen
+local function prunePartners()
+  local store, now = partnerStore(), clock()
+  for rep, e in pairs(store) do
+    if type(rep) ~= "string" or expired(e, now) then store[rep] = nil end
+  end
+end
+
 -- Zähmungen für eine Antwort (#235): REPLY_MAX Plätze, in dieser Reihenfolge und innerhalb jeder Gruppe zufällig
 -- gemischt: Abweichungen von den Stammdaten (eigene wie fremde), eigene noch nicht sicher belegte, fremde noch nicht
 -- sicher belegte. Sicher Belegtes (ns.ShareClasses) bekommt höchstens SURE_REPLY Plätze, die frischesten zuerst;
 -- aufgefüllt wird damit nicht, was so in den Stammdaten steht, hat der Partner schon. Nichts, was der Partner selbst
--- gemeldet hat (theirs). Weitergereichtes behält das Kürzel des Melders (outgoing). Liefert die fertigen Nachrichten.
+-- gemeldet hat (theirs), und nichts, was er laut Gedächtnis schon hat (have, #236); das fällt weg, bevor die Plätze
+-- vergeben werden. Weitergereichtes behält das Kürzel des Melders (outgoing). Liefert die fertigen Nachrichten.
 local SURE_REPLY = 2
-local function pickTames(theirs)
+local function pickTames(theirs, have)
   local groups = { dev = {}, own = {}, foreign = {}, sure = {} }
   for _, c in ipairs(ns.ShareClasses and ns.ShareClasses() or {}) do
     if c.o.own or c.o.rep ~= theirs then
@@ -540,7 +606,11 @@ local function pickTames(theirs)
     for _, c in ipairs(list) do
       if #out >= max then return end
       local msg = outgoing(c.s)
-      if msg then out[#out + 1] = msg; count(stats.picked, g) end
+      if msg and have[hash(msg)] then
+        stats.memSkipped = stats.memSkipped + 1
+      elseif msg then
+        out[#out + 1] = msg; count(stats.picked, g)
+      end
     end
   end
   local sure = math.min(SURE_REPLY, #groups.sure)
@@ -552,18 +622,31 @@ end
 -- Die Nachrichten eines Gesprächs, erzeugt erst, wenn es an der Reihe ist (#233)
 buildTalk = function(t)
   local out, target, theirs = {}, t.target, t.theirs
-  local function add(msg) out[#out + 1] = { msg = msg, kind = "WHISPER", target = target } end
-  local _, rep = me()
-  if rep and ns.OwnCellBundles then
-    for _, b in ipairs(ns.OwnCellBundles(CELL_REPLY)) do
-      add(("F1;%d;%d;%s;%s"):format(b.npc, b.map, b.cells, rep))
+  local have = remembered(theirs)
+  -- als geschickt gilt, was der Client angenommen hat (#236); Grüße kommen nicht ins Gedächtnis
+  local function sent(msg)
+    return function(_, accepted) if accepted then pcall(remember, theirs, msg) end end
+  end
+  local function add(msg) out[#out + 1] = { msg = msg, kind = "WHISPER", target = target, onSent = sent(msg) } end
+  -- Fundorte, Lesungen, Sichtungen: alle, die in Frage kommen, gemischt; was der Partner hat, fällt vor dem Abzählen weg
+  local function addNew(list, max, fmt)
+    local n = 0
+    for _, x in ipairs(list) do
+      if n >= max then return end
+      local msg = fmt(x)
+      if have[hash(msg)] then stats.memSkipped = stats.memSkipped + 1 else add(msg); n = n + 1 end
     end
   end
-  for _, msg in ipairs(pickTames(theirs)) do add(msg) end
+  local ALL = 100000
+  local _, rep = me()
+  if rep and ns.OwnCellBundles then
+    addNew(ns.OwnCellBundles(ALL), CELL_REPLY, function(b) return ("F1;%d;%d;%s;%s"):format(b.npc, b.map, b.cells, rep) end)
+  end
+  for _, msg in ipairs(pickTames(theirs, have)) do add(msg) end
   -- Stücke von Lesungen der Wildtierausbildung (#111): eigene zuerst, dann fremde, nicht die des Grüßenden
-  for _, s in ipairs(ns.ReadingsToShare and ns.ReadingsToShare(READING_REPLY, theirs) or {}) do add("L1;" .. s) end
+  addNew(ns.ReadingsToShare and ns.ReadingsToShare(ALL, theirs) or {}, READING_REPLY, function(x) return "L1;" .. x end)
   -- eigene Sichtungen, die die Daten nicht kennen, auch von Twinks (#157)
-  for _, s in ipairs(ns.OwnSightingsToShare and ns.OwnSightingsToShare(SIGHT_REPLY) or {}) do add("S1;" .. s) end
+  addNew(ns.OwnSightingsToShare and ns.OwnSightingsToShare(ALL) or {}, SIGHT_REPLY, function(x) return "S1;" .. x end)
   return out
 end
 
@@ -1048,6 +1131,9 @@ local function openLog()
   stats.rep = select(2, me())
   if yell == true or yell == false then stats.yell = yell and "an" or ("aus (" .. tostring(yellWhy) .. ")") end
   searchedAt, versionOf, senderSeen = {}, {}, {}
+  -- neue Sitzung: wem geantwortet und zurückgegrüßt wurde, gilt nur für die Sitzung (im Spiel nach dem Login ohnehin
+  -- leer; die Prüfung ohne Spiel loggt mehrmals ein, #236)
+  greeted, greetedOut, perSender = {}, {}, {}
   log[#log + 1] = stats
   while #log > LOG_MAX do table.remove(log, 1) end
   ns.db.shareStats = nil
@@ -1076,6 +1162,7 @@ ns.On("PLAYER_LOGIN", function()
   inGroup = grouped()
   ns.SafeCall("share", claimOwn)
   ns.SafeCall("share", markLegacy)
+  ns.SafeCall("share", prunePartners)
   ns.SafeCall("share", start)
   ns.After(15, function() ns.SafeCall("share", leave) end)
   ns.After(60, function() ns.SafeCall("share", leave) end)
