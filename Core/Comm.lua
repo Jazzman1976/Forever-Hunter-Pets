@@ -290,7 +290,12 @@ local buildTalk
 local function talkItem()
   while talks[1] do
     local t = talks[1]
-    if not t.msgs then t.msgs, t.i = buildTalk(t), 1 end
+    -- abgesichert: Ein Fehler beim Erzeugen darf pump nie anhalten, sonst stünde das Teilen für die ganze Sitzung
+    if not t.msgs then
+      local ok, msgs = pcall(buildTalk, t)
+      if not ok and ns.NoteError then pcall(ns.NoteError, "share", msgs) end
+      t.msgs, t.i = ok and type(msgs) == "table" and msgs or {}, 1
+    end
     local item = t.msgs[t.i]
     if item then return item, t end
     table.remove(talks, 1)

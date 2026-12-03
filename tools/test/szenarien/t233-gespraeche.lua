@@ -117,3 +117,15 @@ local n = #SENT
 run()
 ok(#SENT == n, "nach dem Ausschalten wird nichts mehr gesendet")
 ok(e.talksAborted == aborted + 4, "die beiden Gespräche zählen als abgebrochen")
+
+-- Ein Fehler beim Erzeugen eines Gesprächs hält das Teilen nicht an: das Gespräch fällt aus, das nächste läuft
+SENT = {}
+local real = NS.ShareClasses
+NS.ShareClasses = function() error("kaputt") end
+FireEvent("CHAT_MSG_ADDON", "FHPets", "H1;1.4.0;3", "GUILD", "Zehnter Spaeter")
+run()
+NS.ShareClasses = real
+FireEvent("CHAT_MSG_ADDON", "FHPets", "H1;1.4.0;3", "GUILD", "Elfter Spaeter")
+run()
+ok(whispersTo("Elfter Spaeter") >= 20, "nach einem Fehler läuft das nächste Gespräch")
+ok(e.errors.share and e.errors.share.n >= 1, "der Fehler steht im Verlauf")
