@@ -54,12 +54,13 @@ for _, s in ipairs(SENT) do
 end
 ok(#order == 30 and order[1] == "Jaeger Nr1" and order[30] == "Jaeger Nr30", "Gespräche nacheinander, in der Reihenfolge der Grüße")
 
--- Nachrichten entstehen erst, wenn das Gespräch dran ist: Was nach dem Gruß hinzukommt, ist dabei
+-- Nachrichten entstehen erst, wenn das Gespräch dran ist: Was nach dem Gruß hinzukommt, ist dabei (mit einem
+-- unbekannten Zauber, also eine Abweichung, die in der gemischten Auswahl immer vorne steht, #235)
 SENT = {}
 FireEvent("CHAT_MSG_ADDON", "FHPets", "H1;1.4.0;3", "GUILD", "Erster Spaeter")
 FireEvent("CHAT_MSG_ADDON", "FHPets", "H1;1.4.0;3", "GUILD", "Zweiter Spaeter")
 step(3)
-table.insert(db.obs, "4242;20;24423;2.0;1792450000;")
+table.insert(db.obs, "4242;20;999998;2.0;1792450000;")
 NS.ObservationsChanged()
 run()
 local got
