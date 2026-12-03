@@ -106,3 +106,11 @@ NS.ShareStatus()
 local found
 for _, p in ipairs(PRINTED) do if p:find("Verlauf: 30 Sitzungen", 1, true) and p:find("1.2.0", 1, true) then found = true end end
 ok(found, "/fhp teilen nennt Verlauf und Versionen")
+
+-- Gespräche, Auswahl, Gedächtnis und neu je Weg (#232) stehen im Verlauf, ohne Namen
+local last = db.shareLog[#db.shareLog]
+ok(type(last.talks) == "number" and type(last.talksDone) == "number" and type(last.talksAborted) == "number"
+  and type(last.talksMax) == "number", "Gespräche im Verlauf")
+ok(type(last.picked) == "table" and type(last.memSkipped) == "number" and type(last.newWay) == "table",
+  "Auswahl, Gedächtnis und neu je Weg im Verlauf")
+ok(last.talks >= 1, "Antworten zählen als Gespräche: " .. last.talks)

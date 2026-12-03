@@ -68,6 +68,7 @@ local function newStats()
     talks = 0, talksDone = 0, talksAborted = 0, talksMax = 0,         -- Gespräche (#233): begonnen, beendet, abgebrochen
     picked = {},                                                         -- gesendete Zähmungen je Gruppe (#235): dev, own, foreign, sure
     memSkipped = 0,                                                      -- übersprungen, weil der Partner es schon hat (#236)
+    newWay = {},                                                         -- je Weg neu gespeichert (#232)
   }
 end
 local stats = newStats()
@@ -973,7 +974,12 @@ ns.On("CHAT_MSG_ADDON", function(prefix, text, kind, sender)
   -- das Vermerken darf den Empfang nie stören.
   if rep and (ok or why == "schon bekannt") and ns.db then pcall(noteVia, rep, sender) end
   count(stats.recv, t)
-  if ok then count(stats.new, t) else count(stats.dropped, t .. " " .. tostring(why)) end
+  if ok then
+    count(stats.new, t)
+    if t ~= "H1" then count(stats.newWay, tostring(ns.clean(kind))) end
+  else
+    count(stats.dropped, t .. " " .. tostring(why))
+  end
   if not ok and not EXPECTED[why] then keepReject(text, why, kind) end
   stats.lastIn = { at = time and time() or 0, t = t, way = tostring(ns.clean(kind)) }
   pcall(noteHeard, key, tostring(ns.clean(kind)), text)
@@ -1281,12 +1287,20 @@ function ns.ShareStatus()
   ns.Print(L["Newly stored:"] .. " " .. perKind(stats.new))
   ns.Print(L["Sent per way:"] .. " " .. perWay(stats.sentWay))
   ns.Print(L["Received per way:"] .. " " .. perWay(stats.recvWay))
+  ns.Print(L["Newly stored per way:"] .. " " .. perWay(stats.newWay or {}))
   local why = {}
   for k, n in pairs(stats.dropped) do why[#why + 1] = droppedText(k) .. " " .. n end
   table.sort(why)
   if #why > 0 then ns.Print(L["Discarded:"] .. " " .. table.concat(why, " · ")) end
   ns.Print((L["Replies to greetings this session: %d, skipped: %d · greeted via search: %d unknown, %d known, of whom replied: %d"])
     :format(stats.replied, stats.skipped, stats.searchGreeted, stats.knownGreeted or 0, stats.hits))
+  -- Gespräche (#233), Auswahl (#235) und Gedächtnis (#236)
+  local partners = 0
+  for _ in pairs(type(ns.db and ns.db.partners) == "table" and ns.db.partners or {}) do partners = partners + 1 end
+  local p = stats.picked or {}
+  ns.Print((L["Conversations: %d started, %d finished, %d aborted, %d open · tames sent: differences %d, own %d, others' %d, confirmed %d · skipped as already sent %d · partners remembered %d"])
+    :format(stats.talks or 0, stats.talksDone or 0, stats.talksAborted or 0, #talks, p.dev or 0, p.own or 0, p.foreign or 0,
+      p.sure or 0, stats.memSkipped or 0, partners))
   local versions = {}
   for v, n in pairs(stats.versions) do versions[#versions + 1] = v .. " " .. n end
   table.sort(versions)

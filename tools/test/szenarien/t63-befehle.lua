@@ -64,6 +64,9 @@ ok(dropped:find("Rufen vom Client abgelehnt (Ergebnis 4) 1", 1, true), "Verworfe
 ok(not dropped:find("O1", 1, true) and not dropped:find("YELL", 1, true), "keine Kürzel unter „Verworfen“")
 ok(printed("Empfangen je Weg: Gilde 1 · Gruppe 0 · Schlachtzug 0 · Flüstern 1"), "Wege übersetzt")
 ok(printed("Zuletzt empfangen: Sichtungen über Flüstern"), "zuletzt empfangen: Art und Weg übersetzt")
+ok(printed("Davon neu gespeichert je Weg: Gilde 0"), "neu gespeichert je Weg (#232)")
+ok(printed("^.-Gespräche: %d+ begonnen, %d+ beendet, %d+ abgebrochen, %d+ offen · Zähmungen gesendet: Abweichungen"),
+  "Zeile zu Gesprächen, Auswahl und Gedächtnis übersetzt (#233, #235, #236)")
 -- gespeichert bleibt es wie bisher
 local log = NS.db.shareLog[#NS.db.shareLog]
 ok(log.dropped["O1 unlesbar"] == 1 and log.dropped["YELL vom Client abgelehnt (Ergebnis 4)"] == 1,
@@ -71,7 +74,7 @@ ok(log.dropped["O1 unlesbar"] == 1 and log.dropped["YELL vom Client abgelehnt (E
 ok(log.recvWay.GUILD == 1, "Verlauf speichert die Wege als Kürzel")
 -- kein englischer Schlüssel blieb stehen
 local english = { "Tames", "Sightings", "Guild", "Whisper", "Yell", "unreadable", "rejected", "result", "Sharing",
-  "Received", "Discarded", "Stored from", "Last received", "Known origin" }
+  "Received", "Discarded", "Stored from", "Last received", "Known origin", "Conversations", "skipped", "Newly" }
 local leaked
 for _, p in ipairs(PRINTED) do
   for _, w in ipairs(english) do if p:find(w, 1, true) then leaked = w end end
