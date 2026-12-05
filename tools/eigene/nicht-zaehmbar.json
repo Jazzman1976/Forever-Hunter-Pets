@@ -7,6 +7,8 @@
   {"npc":5919,"name":"Totem der Steinhaut II","karten":[1413],"grund":"besitzer","quelle":"Tooltip nennt einen Besitzer (Begleiter eines NPCs), eigener Treffer im Spiel","datum":"2026-10-22"},
   {"npc":5921,"name":"Totem der Erdstärke II","karten":[1426],"grund":"besitzer","quelle":"Tooltip nennt einen Besitzer (Begleiter eines NPCs), eigener Treffer im Spiel","datum":"2026-10-22"},
   {"npc":6250,"name":"Kriecher","karten":[1436],"grund":"besitzer","quelle":"Tooltip nennt einen Besitzer (Begleiter eines NPCs), eigener Treffer im Spiel","datum":"2026-11-10"},
+  {"npc":10928,"name":"Sukkubusdiener","karten":[1434],"grund":"besitzer","quelle":"Tooltip nennt einen Besitzer (Begleiter eines NPCs), eigener Treffer im Spiel","datum":"2026-12-01"},
+  {"npc":250874,"name":"Vuldrenalpha","karten":[2521],"grund":"besitzer","quelle":"Tooltip nennt einen Besitzer (Begleiter eines NPCs), eigener Treffer im Spiel","datum":"2026-11-21"},
   {"npc":256108,"name":"Schattenwindkreischer","karten":[2521],"grund":"zähmen-scheitert","quelle":"Zähmen scheitert mit „Ungültiges Ziel“; Tooltip ohne Besitzerzeile (#227)","datum":"2026-11-22"},
   {"npc":256518,"name":"Raylann","karten":[2521],"grund":"zähmen-scheitert","quelle":"Zähmen scheitert mit „Ungültiges Ziel“; Tooltip nennt einen Besitzer (Zeile vom Typ 0), Besitzer-Probe in #225","datum":"2026-11-21"},
   {"npc":267304,"name":"Himmelswindschreiter","karten":[2521],"grund":"befund","quelle":"Reittier neben dem Reitlehrer, freundlich und nicht zähmbar, eigener Befund im Spiel (#229)","datum":"2026-11-29"},

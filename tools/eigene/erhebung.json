@@ -84,7 +84,8 @@
     ],
     "2": [
       {"zeit":1794580922,"datum":"2026-11-13","zusammengefuehrt":true,"zeilen":{"1742":"available/8","1753":"available/10","2649":"used/0","4187":"available/5","4188":"available/10","4189":"unavailable/15","4190":"unavailable/25","14916":"used/0","14917":"unavailable/0","16827":"available/1","16828":"available/4","16829":"unavailable/7","16830":"unavailable/10","17253":"available/1","17255":"available/4","17256":"unavailable/7","17257":"unavailable/10","23992":"unavailable/5","24446":"unavailable/5","24488":"unavailable/5","24492":"unavailable/5","24493":"unavailable/5","24545":"available/1","24549":"available/5","24550":"unavailable/10","24551":"unavailable/15"}},
-      {"zeit":1795021644,"datum":"2026-11-18","zeilen":{"1742":"used/0","2649":"used/0","4187":"available/5","14916":"unavailable/0","16827":"available/1","16828":"available/4","17253":"available/1","17255":"available/4","24545":"available/1"}}
+      {"zeit":1795021644,"datum":"2026-11-18","zeilen":{"1742":"used/0","2649":"used/0","4187":"available/5","14916":"unavailable/0","16827":"available/1","16828":"available/4","17253":"available/1","17255":"available/4","24545":"available/1"}},
+      {"zeit":1795721968,"datum":"2026-11-26","zeilen":{"1742":"unavailable/8","2649":"available/0","4187":"available/5","4188":"unavailable/10","4189":"unavailable/15","14916":"unavailable/0","14917":"unavailable/0","16827":"available/1","16828":"unavailable/4","16829":"unavailable/7","17253":"available/1","17255":"unavailable/4","17256":"unavailable/7","23992":"unavailable/5","24446":"unavailable/5","24488":"unavailable/5","24492":"unavailable/5","24493":"unavailable/5","24545":"available/1","24549":"unavailable/5","24550":"unavailable/10"}}
     ],
     "3": [
       {"zeit":1794608914,"datum":"2026-11-13","zusammengefuehrt":true,"zeilen":{"1742":"available/8","1753":"available/10","2649":"available/0","4187":"available/5","4188":"available/10","4189":"available/15","4190":"unavailable/25","14916":"available/0","14917":"unavailable/0","17253":"used/1","17255":"used/4","17256":"used/0","17257":"unavailable/3","23992":"unavailable/5","24446":"unavailable/5","24488":"unavailable/5","24492":"unavailable/5","24493":"unavailable/5","24545":"available/1","24549":"available/5","24550":"available/10","24551":"unavailable/15"}},
@@ -92,11 +93,13 @@
     ],
     "4": [
       {"zeit":1794129631,"datum":"2026-11-08","zusammengefuehrt":true,"zeilen":{"1742":"available/8","4187":"available/5","4188":"available/5","14916":"unavailable/0","24545":"available/1","24549":"available/5"}},
-      {"zeit":1794682544,"datum":"2026-11-14","zeilen":{"1742":"available/8","2649":"used/0","4187":"used/0","4188":"available/5","4189":"unavailable/10","14916":"used/0","16827":"used/1","16828":"used/4","16829":"used/0","17253":"used/1","17255":"used/0","24545":"available/1","24549":"available/5","24550":"unavailable/10","1264494":"used/0"}}
+      {"zeit":1794682544,"datum":"2026-11-14","zeilen":{"1742":"available/8","2649":"used/0","4187":"used/0","4188":"available/5","4189":"unavailable/10","14916":"used/0","16827":"used/1","16828":"used/4","16829":"used/0","17253":"used/1","17255":"used/0","24545":"available/1","24549":"available/5","24550":"unavailable/10","1264494":"used/0"}},
+      {"zeit":1795346285,"datum":"2026-11-22","zeilen":{"1742":"available/8","2649":"used/0","4187":"available/5","4188":"unavailable/10","14916":"used/0","16827":"used/1","16828":"used/0","17253":"available/1","17255":"available/4","24545":"available/1","24549":"unavailable/5"}}
     ],
     "5": [
       {"zeit":1794609869,"datum":"2026-11-13","zusammengefuehrt":true,"zeilen":{"1742":"available/8","2649":"used/0","4187":"used/5","4188":"used/0","7371":"used/0","14916":"unavailable/0","17253":"used/1","17255":"used/0","24545":"used/1","24549":"used/0","26177":"used/0"}},
-      {"zeit":1795040280,"datum":"2026-11-18","zeilen":{"1742":"available/8","2649":"used/0","4187":"used/5","4188":"used/10","4189":"used/0","7371":"used/5","14916":"used/0","14917":"used/0","17253":"used/1","17255":"used/0","23992":"available/5","24446":"available/5","24488":"available/5","24492":"available/5","24493":"available/5","24545":"used/1","24549":"used/5","24550":"used/0","26177":"used/0"}}
+      {"zeit":1795040280,"datum":"2026-11-18","zeilen":{"1742":"available/8","2649":"used/0","4187":"used/5","4188":"used/10","4189":"used/0","7371":"used/5","14916":"used/0","14917":"used/0","17253":"used/1","17255":"used/0","23992":"available/5","24446":"available/5","24488":"available/5","24492":"available/5","24493":"available/5","24545":"used/1","24549":"used/5","24550":"used/0","26177":"used/0"}},
+      {"zeit":1796467821,"datum":"2026-12-05","zeilen":{"1742":"available/8","2649":"used/0","4187":"used/5","4188":"used/10","4189":"used/0","4190":"available/10","7371":"used/5","14916":"used/0","14917":"used/0","17253":"used/1","17255":"used/4","17256":"used/0","23992":"available/5","24446":"available/5","24488":"available/5","24492":"available/5","24493":"available/5","24545":"used/1","24549":"used/5","24550":"used/0","24551":"available/5","26177":"used/9","26178":"used/0"}}
     ],
     "6": [
       {"zeit":1794606057,"datum":"2026-11-13","zusammengefuehrt":true,"zeilen":{"1742":"available/8","2649":"used/0","4187":"available/5","4188":"available/10","4189":"unavailable/15","14916":"used/0","17255":"available/4","24545":"available/1","24549":"available/5","24550":"unavailable/10","1264758":"used/0"}}
@@ -106,30 +109,36 @@
     ],
     "8": [
       {"zeit":1794604331,"datum":"2026-11-13","zusammengefuehrt":true,"zeilen":{"1742":"available/8","2649":"used/0","4187":"available/5","4188":"available/10","14916":"unavailable/0","16827":"available/1","16828":"available/4","24545":"available/1","24549":"available/5","1264735":"used/0"}},
-      {"zeit":1794780638,"datum":"2026-11-15","zeilen":{"1742":"available/8","4189":"available/5","24549":"available/4","24550":"available/9"}}
+      {"zeit":1794780638,"datum":"2026-11-15","zeilen":{"1742":"available/8","4189":"available/5","24549":"available/4","24550":"available/9"}},
+      {"zeit":1795267561,"datum":"2026-11-21","zeilen":{"1742":"available/8","2649":"available/0","4187":"available/5","14916":"unavailable/0","16827":"used/1","24545":"available/1"}}
     ],
     "11": [
       {"zeit":1794638215,"datum":"2026-11-14","zusammengefuehrt":true,"zeilen":{"1742":"available/8","1753":"available/10","2649":"used/0","4187":"available/5","4188":"available/10","4189":"available/15","4190":"available/25","14916":"used/0","14917":"used/0","16827":"available/1","16828":"available/4","16829":"available/7","16830":"available/10","17253":"available/1","17255":"available/4","17256":"available/7","17257":"available/10","23992":"available/5","24446":"available/5","24488":"available/5","24492":"available/5","24493":"available/5","24545":"available/1","24549":"available/5","24550":"available/10","24551":"available/15","1265065":"used/0","1265066":"used/0"}},
-      {"zeit":1795019720,"datum":"2026-11-18","zeilen":{"1742":"available/8","2649":"used/0","4187":"available/5","14916":"unavailable/0","16827":"available/1","16828":"available/4","17253":"used/1","17255":"used/0","24545":"available/1"}}
+      {"zeit":1795019720,"datum":"2026-11-18","zeilen":{"1742":"available/8","2649":"used/0","4187":"available/5","14916":"unavailable/0","16827":"available/1","16828":"available/4","17253":"used/1","17255":"used/0","24545":"available/1"}},
+      {"zeit":1795962214,"datum":"2026-11-29","zeilen":{"1742":"available/8","2649":"available/0","4187":"available/5","4188":"available/10","4189":"unavailable/15","14916":"available/0","14917":"unavailable/0","16827":"available/1","16828":"available/4","16829":"unavailable/7","17253":"available/1","17255":"available/4","17256":"unavailable/7","23992":"unavailable/5","24446":"unavailable/5","24488":"unavailable/5","24492":"unavailable/5","24493":"unavailable/5","24545":"available/1","24549":"available/5","24550":"unavailable/10","1265065":"used/0"}}
     ],
     "12": [
-      {"zeit":1792680830,"datum":"2026-10-22","zusammengefuehrt":true,"zeilen":{"1742":"available/8","2649":"available/0","4187":"available/5","14916":"available/0","17253":"available/1","17255":"available/4","24545":"available/1"}}
+      {"zeit":1792680830,"datum":"2026-10-22","zusammengefuehrt":true,"zeilen":{"1742":"available/8","2649":"available/0","4187":"available/5","14916":"available/0","17253":"available/1","17255":"available/4","24545":"available/1"}},
+      {"zeit":1795728072,"datum":"2026-11-26","zeilen":{"1742":"available/8","2649":"used/0","4187":"available/5","4188":"available/10","4189":"unavailable/15","14916":"used/0","14917":"unavailable/0","17253":"available/1","17255":"available/4","17256":"unavailable/7","23992":"unavailable/5","24446":"unavailable/5","24488":"unavailable/5","24492":"unavailable/5","24493":"unavailable/5","24545":"available/1","24549":"available/5","24550":"unavailable/10"}}
     ],
     "20": [
       {"zeit":1794581723,"datum":"2026-11-13","zusammengefuehrt":true,"zeilen":{"1742":"available/8","2649":"used/0","4187":"available/5","14916":"used/0","16827":"used/1","16828":"used/0","24545":"available/1","24640":"used/0"}}
     ],
     "25": [
-      {"zeit":1792675504,"datum":"2026-10-22","zusammengefuehrt":true,"zeilen":{"1742":"available/8","1753":"unavailable/10","2649":"available/0","4187":"available/5","4188":"available/10","4189":"unavailable/15","4190":"unavailable/25","14916":"available/0","14917":"unavailable/0","17253":"available/1","17255":"available/4","17256":"unavailable/7","17257":"unavailable/10","23992":"unavailable/5","24446":"unavailable/5","24488":"unavailable/5","24492":"unavailable/5","24493":"unavailable/5","24545":"available/1","24549":"available/5","24550":"unavailable/10","24551":"unavailable/15","1265038":"available/0"}}
+      {"zeit":1792675504,"datum":"2026-10-22","zusammengefuehrt":true,"zeilen":{"1742":"available/8","1753":"unavailable/10","2649":"available/0","4187":"available/5","4188":"available/10","4189":"unavailable/15","4190":"unavailable/25","14916":"available/0","14917":"unavailable/0","17253":"available/1","17255":"available/4","17256":"unavailable/7","17257":"unavailable/10","23992":"unavailable/5","24446":"unavailable/5","24488":"unavailable/5","24492":"unavailable/5","24493":"unavailable/5","24545":"available/1","24549":"available/5","24550":"unavailable/10","24551":"unavailable/15","1265038":"available/0"}},
+      {"zeit":1795962320,"datum":"2026-11-29","zeilen":{"1742":"available/8","2649":"used/0","4187":"available/5","4188":"available/10","4189":"unavailable/15","14916":"used/0","14917":"unavailable/0","17253":"available/1","17255":"available/4","17256":"unavailable/7","23992":"unavailable/5","24446":"unavailable/5","24488":"unavailable/5","24492":"unavailable/5","24493":"unavailable/5","24545":"available/1","24549":"available/5","24550":"unavailable/10"}}
     ],
     "26": [
-      {"zeit":1792271344,"datum":"2026-10-17","zusammengefuehrt":true,"zeilen":{"1742":"available/8","1753":"unavailable/10","2649":"available/0","4187":"available/5","4188":"unavailable/10","4189":"unavailable/15","4190":"unavailable/25","14916":"unavailable/0","14917":"unavailable/0","16827":"used/0","16828":"unavailable/3","16829":"unavailable/6","23992":"unavailable/5","24446":"unavailable/5","24488":"unavailable/5","24492":"unavailable/5","24493":"unavailable/5","24545":"available/1","24549":"unavailable/5","24550":"unavailable/10","24551":"unavailable/15","1265054":"unavailable/0"}}
+      {"zeit":1792271344,"datum":"2026-10-17","zusammengefuehrt":true,"zeilen":{"1742":"available/8","1753":"unavailable/10","2649":"available/0","4187":"available/5","4188":"unavailable/10","4189":"unavailable/15","4190":"unavailable/25","14916":"unavailable/0","14917":"unavailable/0","16827":"used/0","16828":"unavailable/3","16829":"unavailable/6","23992":"unavailable/5","24446":"unavailable/5","24488":"unavailable/5","24492":"unavailable/5","24493":"unavailable/5","24545":"available/1","24549":"unavailable/5","24550":"unavailable/10","24551":"unavailable/15","1265054":"unavailable/0"}},
+      {"zeit":1795946686,"datum":"2026-11-29","zeilen":{"1742":"available/8","2649":"used/0","4187":"available/5","4188":"unavailable/10","14916":"used/0","16827":"available/1","16828":"available/4","24545":"available/1","24549":"unavailable/5"}}
     ],
     "27": [
       {"zeit":1792324621,"datum":"2026-10-18","zusammengefuehrt":true,"zeilen":{"1742":"available/8","1753":"available/10","2649":"available/0","4187":"available/5","4188":"available/10","4189":"available/15","4190":"unavailable/25","14916":"available/0","14917":"available/0","17253":"available/1","17255":"available/4","17256":"available/7","17257":"unavailable/10","23992":"available/5","24446":"available/5","24488":"available/5","24492":"available/5","24493":"available/5","24545":"available/1","24549":"available/5","24550":"available/10","24551":"unavailable/15","25008":"used/0"}}
     ],
     "319": [
       {"zeit":1792143881,"datum":"2026-10-16","zusammengefuehrt":true,"zeilen":{"1742":"available/8","1753":"available/10","2649":"used/0","4187":"available/5","4188":"available/10","4189":"available/15","4190":"unavailable/25","14916":"used/0","14917":"used/0","17253":"available/1","17255":"available/4","17256":"available/7","17257":"unavailable/10","23992":"available/5","24446":"available/5","24488":"available/5","24492":"available/5","24493":"available/5","24545":"available/1","24549":"available/5","24550":"available/10","24551":"unavailable/15","1310612":"used/0"}},
-      {"zeit":1795002551,"datum":"2026-11-18","zeilen":{"1742":"available/8","4188":"available/5","4189":"available/10","23992":"available/5","24446":"available/5","24488":"available/5","24492":"available/5","24493":"available/5","24549":"available/4","24550":"available/9"}}
+      {"zeit":1795002551,"datum":"2026-11-18","zeilen":{"1742":"available/8","4188":"available/5","4189":"available/10","23992":"available/5","24446":"available/5","24488":"available/5","24492":"available/5","24493":"available/5","24549":"available/4","24550":"available/9"}},
+      {"zeit":1795825262,"datum":"2026-11-28","zeilen":{"1742":"available/8","2649":"available/0","4187":"available/5","4188":"unavailable/10","14916":"unavailable/0","17253":"used/0","17255":"unavailable/3","24545":"available/1","24549":"unavailable/5"}}
     ]
   },
   "familien": {
@@ -151,37 +160,38 @@
     "319": {"name":{"deDE":"Fuchs"},"icon":458223}
   },
   "zauberbuch": {
-    "1742": {"name":{"deDE":"Ducken"},"familien":[2,12],"rang":1,"datum":"2026-10-16"},
+    "1742": {"name":{"deDE":"Ducken"},"familien":[2,12,26],"rang":1,"datum":"2026-10-16"},
     "1753": {"name":{"deDE":"Ducken"},"familien":[2,12],"rang":2,"datum":"2026-10-17"},
     "1755": {"name":{"deDE":"Ducken"},"familien":[2],"rang":4,"datum":"2026-10-18"},
-    "2649": {"name":{"deDE":"Knurren"},"familien":[1,2,3,4,5,8,11,20],"rang":1,"datum":"2026-10-16"},
-    "4187": {"name":{"deDE":"Große Ausdauer"},"familien":[1,4,5,319],"rang":1,"passiv":true,"datum":"2026-11-07"},
-    "4188": {"name":{"deDE":"Große Ausdauer"},"familien":[5,8],"rang":2,"passiv":true,"datum":"2026-11-07"},
+    "2649": {"name":{"deDE":"Knurren"},"familien":[1,2,3,4,5,8,11,12,20,26,319],"rang":1,"datum":"2026-10-16"},
+    "4187": {"name":{"deDE":"Große Ausdauer"},"familien":[1,4,5,26,319],"rang":1,"passiv":true,"datum":"2026-11-07"},
+    "4188": {"name":{"deDE":"Große Ausdauer"},"familien":[5,8,12,319],"rang":2,"passiv":true,"datum":"2026-11-07"},
     "4189": {"name":{"deDE":"Große Ausdauer"},"familien":[5,319],"rang":3,"passiv":true,"datum":"2026-10-16"},
     "7371": {"name":{"deDE":"Sturmangriff"},"familien":[5],"rang":1,"datum":"2026-10-17"},
-    "14916": {"name":{"deDE":"Knurren"},"familien":[1,2,4,5,6,7,8,11,20,25,26,27],"rang":2,"datum":"2026-10-17"},
-    "14917": {"name":{"deDE":"Knurren"},"familien":[1,3,4,5,6,11,319],"rang":3,"datum":"2026-10-16"},
+    "14916": {"name":{"deDE":"Knurren"},"familien":[1,2,4,5,6,7,8,11,12,20,25,26,27,319],"rang":2,"datum":"2026-10-17"},
+    "14917": {"name":{"deDE":"Knurren"},"familien":[1,3,4,5,6,8,11,319],"rang":3,"datum":"2026-10-16"},
     "16827": {"name":{"deDE":"Klaue"},"familien":[4,7,8,20,26],"rang":1,"datum":"2026-10-16"},
     "16828": {"name":{"deDE":"Klaue"},"familien":[4,8,20,26],"rang":2,"datum":"2026-10-16"},
     "16829": {"name":{"deDE":"Klaue"},"familien":[4,8],"rang":3,"datum":"2026-10-18"},
     "16830": {"name":{"deDE":"Klaue"},"familien":[4],"rang":4,"datum":"2026-10-18"},
-    "17253": {"name":{"deDE":"Beißen"},"familien":[1,3,4,5,6],"rang":1,"datum":"2026-10-17"},
-    "17255": {"name":{"deDE":"Beißen"},"familien":[1,3,4,5,6,11,319],"rang":2,"datum":"2026-10-16"},
+    "17253": {"name":{"deDE":"Beißen"},"familien":[1,3,4,5,6,319],"rang":1,"datum":"2026-10-17"},
+    "17255": {"name":{"deDE":"Beißen"},"familien":[1,3,4,5,6,11,12,319],"rang":2,"datum":"2026-10-16"},
     "17256": {"name":{"deDE":"Beißen"},"familien":[1,3,5,319],"rang":3,"datum":"2026-10-16"},
     "17257": {"name":{"deDE":"Beißen"},"familien":[3],"rang":4,"datum":"2026-10-18"},
     "23992": {"name":{"deDE":"Feuerwiderstand"},"familien":[5],"rang":1,"passiv":true,"datum":"2026-10-16"},
     "24423": {"name":{"deDE":"Demoralisierendes Kreischen"},"familien":[7],"rang":1,"datum":"2026-10-16"},
     "24492": {"name":{"deDE":"Naturwiderstand"},"familien":[5],"rang":1,"passiv":true,"datum":"2026-10-16"},
-    "24545": {"name":{"deDE":"Natürliche Rüstung"},"familien":[4,5,8,319],"rang":1,"passiv":true,"datum":"2026-11-07"},
-    "24549": {"name":{"deDE":"Natürliche Rüstung"},"familien":[5],"rang":2,"passiv":true,"datum":"2026-11-07"},
+    "24545": {"name":{"deDE":"Natürliche Rüstung"},"familien":[4,5,8,26,319],"rang":1,"passiv":true,"datum":"2026-11-07"},
+    "24549": {"name":{"deDE":"Natürliche Rüstung"},"familien":[5,12,319],"rang":2,"passiv":true,"datum":"2026-11-07"},
     "24550": {"name":{"deDE":"Natürliche Rüstung"},"familien":[5,319],"rang":3,"passiv":true,"datum":"2026-10-16"},
     "24604": {"name":{"deDE":"Wutgeheul"},"familien":[1],"rang":1,"datum":"2026-10-16"},
     "24640": {"name":{"deDE":"Skorpidgift"},"familien":[20],"rang":1,"datum":"2026-10-18"},
     "25008": {"name":{"deDE":"Blitzschlagatem"},"familien":[27],"rang":2,"datum":"2026-10-18"},
     "26177": {"name":{"deDE":"Sturmangriff"},"familien":[5],"rang":2,"datum":"2026-10-16"},
+    "26178": {"name":{"deDE":"Sturmangriff"},"familien":[5],"rang":3,"datum":"2026-12-05"},
     "1263099": {"name":{"deDE":"Schnellerer Angriff I"},"familien":[1],"passiv":true,"datum":"2026-10-17"},
     "1263100": {"name":{"deDE":"Schnellerer Angriff II"},"familien":[20],"passiv":true,"datum":"2026-11-13"},
-    "1263102": {"name":{"deDE":"Schnellerer Angriff III"},"familien":[1,2],"passiv":true,"datum":"2026-10-16"},
+    "1263102": {"name":{"deDE":"Schnellerer Angriff III"},"familien":[1,2,319],"passiv":true,"datum":"2026-10-16"},
     "1263104": {"name":{"deDE":"Schnellerer Angriff IV"},"familien":[1,2],"passiv":true,"datum":"2026-10-17"},
     "1263107": {"name":{"deDE":"Schnellerer Angriff V"},"familien":[2,12],"passiv":true,"datum":"2026-10-17"},
     "1263113": {"name":{"deDE":"Langsamerer Angriff II"},"familien":[4],"passiv":true,"datum":"2026-10-16"},
