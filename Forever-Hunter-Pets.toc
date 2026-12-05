@@ -24,6 +24,7 @@ Core\Sightings.lua
 Core\Places.lua
 Core\Discover.lua
 Core\Comm.lua
+Core\Channel.lua
 Core\Probe.lua
 Core\Survey.lua
 Core\ForeignRanks.lua

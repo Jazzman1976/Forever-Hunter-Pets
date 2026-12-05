@@ -7,6 +7,8 @@
 -- Client gar nicht erst an (Ergebnis 4). Ein Weg zu Spielern außerhalb von Gilde und Gruppe fehlt damit. Weil
 -- beides in der Beta ging, prüft das Addon YELL einmal je Sitzung und nutzt es, sobald der Client es wieder nimmt;
 -- den Kanal prüft der Selbsttest (#158).
+-- Kanal als Treffpunkt (#237): Seit 1.5.0 tritt das Addon ForeverHunterPetsNet bei (Core/Channel.lua), nur um andere mit
+-- dem Addon zu finden; gesendet wird darin weiter nie, gegrüßt und getauscht wird per Flüstern.
 --
 -- Nachrichten (Prefix FHPets, höchstens 255 Byte):
 --   O1;npc;stufe;zauberIDs;tempo;zeit;melder   eine Beobachtung, wie in ForeverHunterPetsDB.obs
@@ -70,9 +72,12 @@ local function newStats()
     picked = {},                                                         -- gesendete Zähmungen je Gruppe (#235): dev, own, foreign, sure
     memSkipped = 0,                                                      -- übersprungen, weil der Partner es schon hat (#236)
     newWay = {},                                                         -- je Weg neu gespeichert (#232)
+    chan = nil, chanAfter = nil, chanPw = 0,                             -- Kanal (#239, Core/Channel.lua): Platz oder Grund,
+                                                                         -- Sekunden bis zum Beitritt, Passwort entfernt
   }
 end
 local stats = newStats()
+function ns.ShareStats() return stats end   -- für Core/Channel.lua (#239)
 local function count(t, k, n) t[k] = (t[k] or 0) + (n or 1) end
 -- nur für die Sitzung: wer per Suche gegrüßt wurde (Zeit), wessen Version und welche Absender je Weg schon zählen
 local searchedAt, versionOf, senderSeen = {}, {}, {}
@@ -804,6 +809,7 @@ end
 local function isSelf(sender, name)
   return name ~= nil and plain(sender) == plain(name)
 end
+function ns.IsMe(sender) return type(sender) == "string" and isSelf(sender, me()) end   -- Core/Channel.lua (#239)
 
 -- ---- Flüstern an Spieler, die offline gegangen sind (#28) ----
 -- Die Antwort auf einen Gruß braucht wegen der Drosselung bis zu einer Minute. Geht der Grüßende vorher offline,
@@ -1155,7 +1161,8 @@ end
 -- die Stellen des Teilens, je Stelle mit dem ersten Text (gekürzt), höchstens ERR_MAX Stellen.
 local ERR_MAX = 5
 local SHARE_WHERE = { share = true, CHAT_MSG_ADDON = true, CHAT_MSG_SYSTEM = true, WHO_LIST_UPDATE = true,
-  GROUP_ROSTER_UPDATE = true, CHAT_MSG_CHANNEL_NOTICE = true, CHAT_MSG_CHANNEL_NOTICE_USER = true }
+  GROUP_ROSTER_UPDATE = true, CHAT_MSG_CHANNEL_NOTICE = true, CHAT_MSG_CHANNEL_NOTICE_USER = true,
+  CHANNEL_UI_UPDATE = true, CHANNEL_PASSWORD_REQUEST = true, CHAT_MSG_CHANNEL_JOIN = true }
 function ns.NoteError(where, err)
   if not SHARE_WHERE[where] then return end
   local e = stats.errors[where]
@@ -1294,6 +1301,7 @@ function ns.ShareStatus()
   ns.Print(L["Sent per way:"] .. " " .. perWay(stats.sentWay))
   ns.Print(L["Received per way:"] .. " " .. perWay(stats.recvWay))
   ns.Print(L["Newly stored per way:"] .. " " .. perWay(stats.newWay or {}))
+  if ns.ChannelStatusText then ns.Print(ns.ChannelStatusText()) end   -- Kanal (#239)
   local why = {}
   for k, n in pairs(stats.dropped) do why[#why + 1] = droppedText(k) .. " " .. n end
   table.sort(why)
@@ -1339,4 +1347,5 @@ function ns.ShareChanged()
     talks = {}
     if yell == "probe" then yell = nil end   -- die Probe lag noch in der Warteschlange
   end
+  if ns.ChannelChanged then ns.ChannelChanged() end   -- Kanal verlassen bzw. wieder prüfen (#239)
 end
