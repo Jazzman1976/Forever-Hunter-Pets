@@ -149,7 +149,14 @@ Nach Release 1.5.0, gemessen vom Maintainer im Betrieb (Verlauf `shareLog`) und 
 | Mitgliederliste | `/chatlist` (wie `ListChannelByName`) bringt die Liste als `CHAT_MSG_CHANNEL_LIST`, auch bei verborgenem Kanal; mal am Stück (75 Namen), mal in Teilen (74 und 5 Namen), vermutlich nach einer Grenze in Zeichen |
 | Erste Anforderung | Das erste `/chatlist` brachte manchmal nichts, das zweite sofort die Liste |
 
-Offen bis zum Test von #249: ob der Filter für Chatfenster die Liste verbirgt und wie die Namen darin aussehen (Zeichen für Besitzer oder Moderator).
+Test von #249 (05.12.2026, Hauptcharakter, Addon liest die Liste selbst):
+
+| Frage | Befund |
+| --- | --- |
+| Anforderung aus dem Addon | `ListChannelByName` 6 s nach dem Beitritt: die erste ohne Antwort, die zweite brachte die Liste (74 Namen in 2 Teilen) |
+| Verbergen | Ein Filter auf `CHAT_MSG_CHANNEL_LIST` (`ChatFrame_AddMessageEventFilter`) hält die Liste aus dem Chat; `/chatlist` von Hand zeigt sie weiter |
+| Namen in der Liste | durch Kommas getrennt, als Ziel fürs Flüstern brauchbar: 30 gegrüßt, 19 antworteten. Ob Besitzer oder Moderatoren ein Zeichen tragen, ist nicht gesehen; das Addon entfernt `*` und `@` vorsorglich |
+| Flüstern in Menge | In 30 Minuten 661 Nachrichten gesendet und 766 empfangen, 19 Gespräche, keine Drosselung, keine Fehler |
 
 ## Karte und Einstellungen
 
