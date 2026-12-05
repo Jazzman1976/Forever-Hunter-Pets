@@ -30,6 +30,7 @@ local frameMT = { __index = function(t, k)
     if k == "IsShown" then return self.shown ~= false end
     if k == "SetValue" then self.value = ... end
     if k == "SetText" then self.text = ... end
+    if k == "GetText" then return self.text end
     -- Maße für Dialoge, deren Höhe den Texten folgt (#177): ohne Schrift im Test immer 0
     if k:match("^Get.*Height$") or k:match("^Get.*Width$") then return 0 end
   end end }
@@ -71,6 +72,36 @@ C_Spell = { GetSpellName = function(id) return "Zauber " .. id end, GetSpellSubt
 ERR_CHAT_PLAYER_NOT_FOUND_S = "No player named '%s' is currently playing."
 ERR_FRIEND_OFFLINE_S = "%s has gone offline."
 C_ChatInfo = { RegisterAddonMessagePrefix = function() return true end, SendAddonMessage = function() return true end }
+
+-- Kanalliste (#239): CHANNELS = { { id, name, zone } … } nach Platz; zone > 0 heißt Standardkanal. Leer heißt: noch
+-- keine Plätze (wie im Intro), das Addon tritt dann nie bei. Ein Beitritt nimmt den ersten freien Platz hinter allen
+-- (wie in der Probe #238), JOINED und LEFT zählen mit; Meldungen des Servers feuert das Szenario selbst.
+CHANNELS, JOINED, LEFT, PASSWORDS = {}, {}, {}, {}
+function GetChannelList()
+  local out = {}
+  for _, c in ipairs(CHANNELS) do out[#out + 1] = c[1]; out[#out + 1] = c[2]; out[#out + 1] = false end
+  return table.unpack(out)
+end
+function GetChannelName(name)
+  for _, c in ipairs(CHANNELS) do if c[2] == name then return c[1], c[2] end end
+  return 0, nil
+end
+function JoinTemporaryChannel(name)
+  JOINED[#JOINED + 1] = name
+  local last = 0
+  for _, c in ipairs(CHANNELS) do last = math.max(last, c[1]) end
+  CHANNELS[#CHANNELS + 1] = { last + 1, name, 0 }
+end
+function LeaveChannelByName(name)
+  for i, c in ipairs(CHANNELS) do
+    if c[2] == name then table.remove(CHANNELS, i); LEFT[#LEFT + 1] = name; return end
+  end
+end
+function SetChannelPassword(name, pw) PASSWORDS[#PASSWORDS + 1] = name .. "=" .. pw end
+C_ChatInfo.GetChannelInfoFromIdentifier = function(name)
+  for _, c in ipairs(CHANNELS) do if c[2] == name then return { zoneChannelID = c[3] } end end
+  return nil
+end
 
 -- Fehler, die das Addon über ns.SafeCall meldet (run.mjs leitet ns.ReportError hierher)
 ERRORS = {}

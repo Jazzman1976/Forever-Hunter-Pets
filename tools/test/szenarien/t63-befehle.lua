@@ -22,9 +22,13 @@ slash("hilfe")
 local help = printed("Befehle:")
 ok(help ~= nil, "unbekannter Befehl zeigt die Hilfe")
 help = help or ""
-for _, cmd in ipairs({ "gebiet", "suchen", "teilen", "modus", "start", "tour" }) do
+for _, cmd in ipairs({ "gebiet", "teilen", "modus", "start", "tour", "neu" }) do
   ok(help:find("/fhp " .. cmd .. " ", 1, true), "Hilfe nennt /fhp " .. cmd)
 end
+ok(not help:find("suchen", 1, true), "Hilfe nennt die Suche nicht mehr (#243)")
+PRINTED = {}
+slash("suchen")
+ok(printed("Befehle:") ~= nil, "/fhp suchen zeigt nur noch die Hilfe")
 for _, cmd in ipairs({ "zonen", "erhebung", "api", "karte", "zaehmen", "besitzer", "test" }) do
   ok(not help:find(cmd, 1, true), "Hilfe nennt den Entwicklerbefehl " .. cmd .. " nicht")
 end

@@ -125,9 +125,12 @@ local function create()
   note:SetWidth(DW - 32)
   note:SetText(L["You can change this for this character at any time in the settings."])
 
-  -- beim Zeigen: Teilen kann sich seit dem letzten Mal geändert haben
+  -- beim Zeigen: Teilen kann sich seit dem letzten Mal geändert haben; der Satz zum Kanal (#241) nur, wenn er an ist
+  local shareText = share:GetText() or ""
   function f.Layout()
     local on = not (ns.db and ns.db.ui and ns.db.ui.share == false)
+    local chanOn = on and not (ns.db and ns.db.ui and ns.db.ui.shareChannel == false)
+    share:SetText(chanOn and shareText .. " " .. L["To find other players of the addon, it joins the channel ForeverHunterPetsNet. Others there see your character name, the data itself is whispered invisibly, and only a short code is stored."] or shareText)
     share:SetShown(on)
     local ny = on and y - share:GetStringHeight() - 10 or y
     note:ClearAllPoints()
@@ -141,6 +144,8 @@ end
 
 -- Zeigt den Dialog; onChosen läuft nach der Wahl (etwa: das Fenster öffnen)
 function ns.ShowModeDialog(onChosen)
+  -- ein Charakter, der jetzt die Startansicht bekommt, sieht „Neue Version“ erst beim nächsten Update (#242)
+  if not ns.ModeChosen() and ns.char and ns.char.newsBase == nil then ns.char.newsBase = ns.VersionCore(ns.version) end
   if not dialog then dialog = create() end
   after = onChosen
   dialog.Layout()

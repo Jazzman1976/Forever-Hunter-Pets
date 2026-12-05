@@ -212,4 +212,6 @@ function ns.Toggle()
   main:SetShown(not main:IsShown())
   -- beim ersten Öffnen im Entdeckermodus die Tour (#178), auch gleich nach der Wahl in der Startansicht
   if main:IsShown() and ns.MaybeTour then ns.SafeCall("tour", ns.MaybeTour) end
+  -- nach einem Update einmal je Konto „Neue Version“ (#242), über dem Fenster; nicht, solange die Tour läuft
+  if main:IsShown() and ns.MaybeNews then ns.SafeCall("news", ns.MaybeNews) end
 end

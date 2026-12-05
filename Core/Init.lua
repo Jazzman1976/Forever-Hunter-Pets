@@ -4,6 +4,11 @@ ns.ADDON = ADDON
 
 local getMeta = (C_AddOns and C_AddOns.GetAddOnMetadata) or GetAddOnMetadata
 ns.version = (getMeta and getMeta(ADDON, "Version")) or "?"
+-- Kern einer Version ohne Zusatz: „1.5.0-beta.2“ → „1.5.0“ (Fenster „Neue Version“, #242)
+function ns.VersionCore(v)
+  local a, b, c = tostring(v or ""):match("^(%d+)%.(%d+)%.(%d+)")
+  return a and (a .. "." .. b .. "." .. c) or tostring(v)
+end
 
 -- ---- Sprache: der Schlüssel ist der englische Text, Locales/*.lua übersetzen ----
 local strings = (ns.Locales or {})[GetLocale and GetLocale() or "enUS"] or {}
@@ -132,10 +137,11 @@ end)
 -- je Konto: Fensterposition, Knopf an der Minikarte (an/aus und sein Winkel am Ring in Grad),
 -- ob die Filter der Ansicht „Fähigkeiten“ die Sitzung überdauern, ob Tier-Tooltips ergänzt werden (mit Leerzeile
 -- davor, danach), ob Lehrtiere aus unsicheren oder unbelegten Quellen erscheinen und ob Beobachtungen
--- beim Zähmen mit anderen Spielern geteilt werden; den Lernstand von Hand ändern (manualEdit) ist standardmäßig aus;
+-- beim Zähmen mit anderen Spielern geteilt werden, auch über den Kanal ForeverHunterPetsNet (shareChannel, #241);
+-- den Lernstand von Hand ändern (manualEdit) ist standardmäßig aus;
 -- Stufe und EP-Leiste am Pet-Rahmen (petFrame mit petFrameLevel und petFrameXP, #120)
 local DEFAULTS = { ui = { minimap = true, minimapAngle = 215, keepFilters = true, tooltip = true, tooltipGapBefore = true, tooltipGapAfter = false,
-  showUncertain = false, showUnproven = false, share = true, manualEdit = false, tooltipShowKnown = true,
+  showUncertain = false, showUnproven = false, share = true, shareChannel = true, manualEdit = false, tooltipShowKnown = true,
   petFrame = true, petFrameLevel = true, petFrameXP = true } }
 -- je Charakter: Lernstand { [Fähigkeit] = { Ränge } } und die zuletzt gewählten Filter
 -- (show: abgewählte Häkchen = false; zone, fam: ID, "current" oder nichts für „Alle“)
@@ -151,11 +157,13 @@ end
 
 ns.On("ADDON_LOADED", function(name)
   if name ~= ADDON then return end
+  local fresh = ForeverHunterPetsDB == nil   -- ganz neuer Spieler: „Neue Version“ nie für diese Version (#242)
   ForeverHunterPetsDB = ForeverHunterPetsDB or {}
   ForeverHunterPetsCharDB = ForeverHunterPetsCharDB or {}
   applyDefaults(ForeverHunterPetsDB, DEFAULTS)
   applyDefaults(ForeverHunterPetsCharDB, CHAR_DEFAULTS)
   ns.db, ns.char = ForeverHunterPetsDB, ForeverHunterPetsCharDB
+  if fresh then ns.db.newsSeen = ns.VersionCore(ns.version) end
   -- Protokolle abgeschlossener Proben (Lehren, Vormarkieren) nicht weiter mitschleppen
   ns.db.teachProbe, ns.db.selectProbe, ns.db.selectMethod = nil, nil, nil
   -- Protokoll der letzten Probe bzw. des Selbsttests nur einen Tag aufheben (#68); ohne Zeitstempel ist es
@@ -190,8 +198,6 @@ SlashCmdList.FOREVERHUNTERPETS = function(msg)
     else
       ns.SafeCall("share", ns.ShareStatus)
     end
-  elseif cmd == "suchen" or cmd == "search" then
-    ns.SafeCall("share", ns.ShareSearch)
   elseif cmd == "erhebung" or cmd == "survey" then
     ns.SafeCall("survey", ns.SurveyStatus)
   elseif cmd == "gebiet" or cmd == "area" then
@@ -203,10 +209,12 @@ SlashCmdList.FOREVERHUNTERPETS = function(msg)
     ns.SafeCall("mode", ns.ModeCommand)   -- Modus wechseln (#179)
   elseif cmd == "tour" then
     ns.SafeCall("tour", ns.TourCommand)   -- Tour des Entdeckermodus noch einmal (#178)
+  elseif cmd == "neu" or cmd == "news" then
+    ns.SafeCall("news", ns.NewsCommand)   -- Fenster „Neue Version“ jederzeit (#242)
   elseif cmd == "zonen" or cmd == "zones" then
     ns.SafeCall("zones", ns.ZoneReport)
   else
-    ns.Print(L["Commands: /fhp (open or close), /fhp area (progress in this zone), /fhp search (greet other hunters), /fhp share (sharing status), /fhp mode (switch mode), /fhp start (choose the mode in the start view), /fhp tour (show the tour again)"])
+    ns.Print(L["Commands: /fhp (open or close), /fhp area (progress in this zone), /fhp share (sharing status), /fhp mode (switch mode), /fhp start (choose the mode in the start view), /fhp tour (show the tour again), /fhp news (what's new in this version)"])
   end
 end
 

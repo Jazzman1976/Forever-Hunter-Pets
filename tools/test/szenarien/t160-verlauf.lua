@@ -55,23 +55,16 @@ ok(e.whisperGreets == 1, "geflüsterter Gruß ohne R gezählt")
 ok(e.versions["1.2.0"] == 2 and e.versions["1.1.0"] == 2, "Versionen je verschiedenem Absender")
 ok(e.senders.WHISPER == 2 and e.senders.GUILD == 1 and e.senders.PARTY == 1, "verschiedene Absender je Weg")
 
--- Suche und Treffer: Antwort binnen 2 Minuten zählt, eine spätere nicht, jeder Name einmal
-who = {
-  { fullName = "Fuenfter Jaeger", filename = "HUNTER", fullGuildName = "" },
-  { fullName = "Sechster Jaeger", filename = "HUNTER", fullGuildName = "" },
-  { fullName = "Siebter Jaeger", filename = "HUNTER", fullGuildName = "" },
-}
-NS.ShareSearch()
+-- Suche entfernt (#243): keine Zähler mehr dafür, eine Wer-Liste grüßt niemanden, ein geflüsterter Gruß einer
+-- älteren Version (die noch sucht) wird weiter beantwortet und zurückgegrüßt
+ok(e.searches == nil and e.whoLists == nil and e.searchGreeted == nil and e.hits == nil and e.knownGreeted == nil,
+  "keine Zähler der Suche im Verlauf")
+ok(NS.ShareSearch == nil, "keine Suche mehr")
+local before = e.backSent
 FireEvent("WHO_LIST_UPDATE")
+FireEvent("CHAT_MSG_ADDON", "FHPets", "H1;1.4.0;3", "WHISPER", "Fuenfter Jaeger")
 run()
-ok(e.searches == 1 and e.whoLists == 1 and e.searchGreeted == 3, "Suche, Liste und Grüße per Suche gezählt")
-CLOCK = CLOCK + 60
-FireEvent("CHAT_MSG_ADDON", "FHPets", "O1;30;5;17253;;1792400000;abcdef01", "WHISPER", "Fuenfter Jaeger")
-FireEvent("CHAT_MSG_ADDON", "FHPets", "H1;1.2.0;3;R", "WHISPER", "Fuenfter Jaeger")
-CLOCK = CLOCK + 120
-FireEvent("CHAT_MSG_ADDON", "FHPets", "H1;1.1.0;3", "WHISPER", "Sechster Jaeger")
-run()
-ok(e.hits == 1, "Treffer: nur die Antwort binnen 2 Minuten, je Name einmal: " .. e.hits)
+ok(e.backSent == before + 1 and e.replied >= 1, "Gruß einer älteren Version per Suche: beantwortet und zurückgegrüßt")
 
 -- Höchststand der Warteschlange und Drosselung
 ok(e.queueMax >= 1, "Höchststand der Warteschlange: " .. e.queueMax)

@@ -116,4 +116,6 @@ ok(recvLine and recvLine:find("Gilde 1 · Gruppe 0 · Schlachtzug 0 · Flüstern
 local sentLine = printed("^.-Gesendet je Weg: ")
 ok(sentLine and not sentLine:find("Kanal", 1, true) and not sentLine:find("Rufen", 1, true), "Zeile „Gesendet je Weg“ ohne Kanal und Rufen")
 ok(printed("Rufen: aus %(Ergebnis 4%)"), "Kopf: Rufen aus (Ergebnis 4)")
-ok(not printed("Kanal Nr%.") and not printed("nicht beigetreten"), "keine Kanalnummer mehr im Kopf")
+ok(not printed("Kanal Nr%.") and not printed("FHPetsNet"), "keine Kanalnummer mehr im Kopf")
+-- seit #239 nennt eine eigene Zeile den Treffpunkt ForeverHunterPetsNet (hier ohne Kanalliste: wartet)
+ok(printed("^.-Kanal ForeverHunterPetsNet: nicht beigetreten %(wartet%)"), "Zeile zum Treffpunkt")

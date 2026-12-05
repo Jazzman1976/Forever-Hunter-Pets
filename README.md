@@ -43,6 +43,8 @@ The addon ships only data collected in the game and reads names, icons, maps and
 
 **Shared observations.** With **Share observations** on (the default), what you see and tame is shared with other players of the addon in the game, and it may become part of the shipped data under the MIT license once enough players have confirmed it. By playing with sharing on, you agree to this. No character names are stored, only a short code derived from the name – this keeps names out of the data, but it is a pseudonym, not full anonymity. Shared data that reaches the project is stored in its public repository even before it is confirmed, with the short code replaced by a new, secret one and the time cut to the day. Switch the setting off and nothing is sent or received.
 
+**The channel.** To find players of the addon outside your guild and group, the addon joins the chat channel `ForeverHunterPetsNet`. It never writes there; the data is whispered as invisible addon messages. Others in the channel can see your character name, like in any channel; only a short code is stored. The channel never takes the place of a default channel such as *General* or *Trade* and shows up in no chat window. Untick **Also share via the channel** in the settings to share with guild and group only.
+
 ## Contributing
 
 Play with the addon and leave sharing on – that is the easiest contribution. More in [CONTRIBUTING.md](https://github.com/Jazzman1976/Forever-Hunter-Pets/blob/main/CONTRIBUTING.md). The developer documentation is in German: [docs/konzept/konzept.md](https://github.com/Jazzman1976/Forever-Hunter-Pets/blob/main/docs/konzept/konzept.md) (goals, concept, decisions) and the technical pages linked there.
