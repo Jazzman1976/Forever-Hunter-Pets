@@ -23,6 +23,7 @@ local NEWS = {
     "New: the addon finds players outside your guild through the channel ForeverHunterPetsNet. It never writes there, the data is whispered. You can switch the channel off in the settings.",
     "In your guild, sharing now works both ways, and answers no longer get lost when many players reply at once.",
     "Answers start with what is new for the other player and skip what they already got from you.",
+    "The command /fhp search is gone: the channel now finds other hunters for you.",
     "This window shows what's new after an update. Type /fhp news to see it again.",
   } },
 }

@@ -68,7 +68,7 @@ Bis 0.5.0 hieß der Ordner `ForeverHunterPets`. Wer von dort kommt, benennt die 
 | `/fhp zaehmen` · `zähmen` · `tame` | Zähm-Probe |
 | `/fhp besitzer` · `owner` | Besitzer-Probe |
 
-`/fhp api` schreibt ein API-Protokoll dorthin (`ForeverHunterPetsDB.probe`). So kommt Spielausgabe in eine Datei, ohne dass jemand Chatzeilen abtippt. Das Protokoll (auch das des Selbsttests `/fhp teilen test`) trägt einen Zeitpunkt (`probeAt`) und wird beim Laden gelöscht, wenn es älter als ein Tag ist (#68); es enthält keine Spielernamen, nur Kürzel. Den Verlauf des Teilens über die letzten 30 Sitzungen (#160) liest man in derselben Datei unter `ForeverHunterPetsDB.shareLog`, Felder in [addon-technik.md](addon-technik.md) unter „Sichtbar“. Er zeigt nach einem Release, ob neue Wege ankommen: empfangene Rückgrüße (`backRecv`), geflüsterte Grüße (`whisperGreets`), Treffer der Suche (`hits`) und welche Versionen die anderen haben (`versions`).
+`/fhp api` schreibt ein API-Protokoll dorthin (`ForeverHunterPetsDB.probe`). So kommt Spielausgabe in eine Datei, ohne dass jemand Chatzeilen abtippt. Das Protokoll (auch das des Selbsttests `/fhp teilen test`) trägt einen Zeitpunkt (`probeAt`) und wird beim Laden gelöscht, wenn es älter als ein Tag ist (#68); es enthält keine Spielernamen, nur Kürzel. Den Verlauf des Teilens über die letzten 30 Sitzungen (#160) liest man in derselben Datei unter `ForeverHunterPetsDB.shareLog`, Felder in [addon-technik.md](addon-technik.md) unter „Sichtbar“. Er zeigt nach einem Release, ob neue Wege ankommen: empfangene Rückgrüße (`backRecv`), geflüsterte Grüße (`whisperGreets`), Grüße im Kanal (`chanGreeted`, `chanSeen`, `chanAnswered`) und welche Versionen die anderen haben (`versions`).
 
 ## Prüfen ohne Spiel
 

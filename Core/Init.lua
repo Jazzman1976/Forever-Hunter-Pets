@@ -198,8 +198,6 @@ SlashCmdList.FOREVERHUNTERPETS = function(msg)
     else
       ns.SafeCall("share", ns.ShareStatus)
     end
-  elseif cmd == "suchen" or cmd == "search" then
-    ns.SafeCall("share", ns.ShareSearch)
   elseif cmd == "erhebung" or cmd == "survey" then
     ns.SafeCall("survey", ns.SurveyStatus)
   elseif cmd == "gebiet" or cmd == "area" then
@@ -216,7 +214,7 @@ SlashCmdList.FOREVERHUNTERPETS = function(msg)
   elseif cmd == "zonen" or cmd == "zones" then
     ns.SafeCall("zones", ns.ZoneReport)
   else
-    ns.Print(L["Commands: /fhp (open or close), /fhp area (progress in this zone), /fhp search (greet other hunters), /fhp share (sharing status), /fhp mode (switch mode), /fhp start (choose the mode in the start view), /fhp tour (show the tour again), /fhp news (what's new in this version)"])
+    ns.Print(L["Commands: /fhp (open or close), /fhp area (progress in this zone), /fhp share (sharing status), /fhp mode (switch mode), /fhp start (choose the mode in the start view), /fhp tour (show the tour again), /fhp news (what's new in this version)"])
   end
 end
 

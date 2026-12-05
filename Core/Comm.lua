@@ -59,14 +59,11 @@ local queue, talks, busy = {}, {}, false
 -- Rückgruß und Suche ankommen. Ohne Namen: nur Kürzel, Zahlen, Versionen, Gründe. Felder in newStats().
 local KINDS = { "O1", "S1", "F1", "L1", "H1" }
 local LOG_MAX = 30
-local HIT_WINDOW = 120        -- Sekunden: Antwortet ein per Suche Gegrüßter so bald, ist das ein Treffer (#160)
 local function newStats()
   return {
     at = time and time() or 0, last = nil, v = ns.version, rep = nil, yell = "ungeprüft",
     sent = {}, recv = {}, new = {}, dropped = {}, sentWay = {}, recvWay = {}, lastIn = nil, replied = 0, skipped = 0,
     groupGreets = 0, backSent = 0, backRecv = 0, whisperGreets = 0,      -- Gruß (#156): Beitritt, Rückgruß, geflüstert ohne R
-    searches = 0, whoLists = 0, searchGreeted = 0, hits = 0,           -- Suche (#154) und Treffer
-    knownGreeted = 0,                                                    -- davon Bekannte, ohne Obergrenze (#166)
     versions = {}, senders = {}, errors = {}, queueMax = 0, throttled = 0,
     talks = 0, talksDone = 0, talksAborted = 0, talksMax = 0,         -- Gespräche (#233): begonnen, beendet, abgebrochen
     picked = {},                                                         -- gesendete Zähmungen je Gruppe (#235): dev, own, foreign, sure
@@ -83,7 +80,7 @@ local stats = newStats()
 function ns.ShareStats() return stats end   -- für Core/Channel.lua (#239)
 local function count(t, k, n) t[k] = (t[k] or 0) + (n or 1) end
 -- nur für die Sitzung: wer per Suche gegrüßt wurde (Zeit), wessen Version und welche Absender je Weg schon zählen
-local searchedAt, versionOf, senderSeen = {}, {}, {}
+local versionOf, senderSeen = {}, {}
 local function active() stats.last = time and time() or 0 end
 -- greeted: wem schon geantwortet wurde; greetedOut: wem schon ein eigener Gruß geflüstert wurde (#156). Beide je
 -- Name (plain), nur für die Sitzung, keine Namen in den SavedVariables.
@@ -924,19 +921,14 @@ local function keepReject(text, why, kind)
   while #list > MAX_REJECTS do table.remove(list, 1) end
 end
 
--- Für den Verlauf (#160), nach jeder gelesenen Nachricht eines anderen: verschiedene Absender je Weg, Treffer der
--- Suche (Antwort innerhalb von HIT_WINDOW s, je Name einmal), bei einem Gruß die Version (je Absender einmal, höchstens
--- 10 verschiedene) und ob es ein Rückgruß oder ein geflüsterter Gruß ohne R war.
+-- Für den Verlauf (#160), nach jeder gelesenen Nachricht eines anderen: verschiedene Absender je Weg, bei einem Gruß
+-- die Version (je Absender einmal, höchstens 10 verschiedene) und ob es ein Rückgruß oder ein geflüsterter Gruß ohne R
+-- war. Die Treffer der Suche (#154) entfallen mit ihr (#243).
 local function noteHeard(key, kind, text)
   active()
   local seen = senderSeen[kind] or {}
   senderSeen[kind] = seen
   if not seen[key] then seen[key] = true; count(stats.senders, kind) end
-  local at = searchedAt[key]
-  if at then
-    searchedAt[key] = nil
-    if GetTime() - at <= HIT_WINDOW then stats.hits = stats.hits + 1 end
-  end
   if text:sub(1, 3) ~= "H1;" then return end
   if text:find("^H1;[^;]*;[^;]*;R") then stats.backRecv = stats.backRecv + 1
   elseif kind == "WHISPER" then stats.whisperGreets = stats.whisperGreets + 1 end
@@ -1170,95 +1162,6 @@ ns.On("CHAT_MSG_ADDON", function(prefix, text, kind, sender)
   pcall(noteHeard, key, tostring(ns.clean(kind)), text)
 end)
 
--- ---- Jäger aus der Wer-Liste grüßen (#154) ----
--- Der einzige Weg zu Spielern außerhalb von Gilde und Gruppe (#153): Kommt eine Wer-Liste (WHO_LIST_UPDATE, nach
--- /fhp suchen oder einem /who des Spielers), flüstert das Addon jedem Jäger darin einmal je Sitzung den Gruß. Wer
--- das Addon hat, antwortet mit seinen Daten und grüßt zurück (#156), und die eigenen gehen zu ihm. Erkannt an
--- filename == "HUNTER", angeflüstert wird fullName („Vorname Nachname“, Probe vom 10.11.2026). Nicht man selbst,
--- nicht die eigene Gilde (die hat beim Einloggen einen Gruß bekommen), keiner zweimal (greetedOut). Höchstens
--- SEARCH_PER_LIST je Liste und SEARCH_MAX je Sitzung. Gesucht wird nur auf Befehl, nie im Hintergrund: Die Suche ist
--- für den Client eine Spieleraktion und wird gebremst („1 Sek. warten“), und ständiges Anflüstern Fremder wäre zu
--- viel Verkehr. Die Ergebnisse kommen erst mit WHO_LIST_UPDATE, nicht direkt nach SendWho.
--- Bekannte zuerst (#166): Jäger, deren Kürzel das Addon schon als Addon-Nutzer kennt, werden vor allen anderen
--- gegrüßt und zählen nicht gegen SEARCH_PER_LIST und SEARCH_MAX – auch nach 100 Grüßen. Mehr als einen Gruß je
--- Sitzung bekommen auch sie nicht (greetedOut), und eine Liste hat höchstens 50 Einträge.
-local SEARCH_PER_LIST, SEARCH_MAX = 20, 100
-
--- Kürzel bekannter Addon-Nutzer (#166): Melder (Schlüssel von via und viaLegacy) und Absender (Werte von via, je
--- 8 Zeichen), ohne die eigenen. Nur Kürzel, keine Namen; einmal je Wer-Liste gebildet.
-local function knownReps()
-  local known, db = {}, ns.db or {}
-  for rep, from in pairs(type(db.via) == "table" and db.via or {}) do
-    known[rep] = true
-    if type(from) == "string" then
-      for i = 1, #from - 7, 8 do known[from:sub(i, i + 7)] = true end
-    end
-  end
-  for rep in pairs(type(db.viaLegacy) == "table" and db.viaLegacy or {}) do known[rep] = true end
-  for rep in pairs(type(db.myReps) == "table" and db.myReps or {}) do known[rep] = nil end
-  return known
-end
-
-local function greetWhoList()
-  if not enabled() or ns.Quiet() then return end
-  if not (C_FriendList and C_FriendList.GetNumWhoResults and C_FriendList.GetWhoInfo) then return end
-  stats.whoLists = stats.whoLists + 1
-  local okN, n = pcall(C_FriendList.GetNumWhoResults)
-  n = okN and tonumber(ns.clean(n)) or 0
-  local okG, guild = pcall(GetGuildInfo, "player")
-  guild = okG and ns.clean(guild) or nil
-  local name = me()
-  -- Jäger der Liste, die man grüßen darf: nicht man selbst, nicht die eigene Gilde, noch nicht gegrüßt
-  local hunters = {}
-  for i = 1, math.min(n, 50) do
-    local ok, info = pcall(C_FriendList.GetWhoInfo, i)
-    if ok and type(info) == "table" and ns.clean(info.filename) == "HUNTER" then
-      local full, theirGuild = ns.clean(info.fullName), ns.clean(info.fullGuildName)
-      local sameGuild = type(guild) == "string" and guild ~= "" and theirGuild == guild
-      if type(full) == "string" and full ~= "" and not sameGuild and not isSelf(full, name) then hunters[#hunters + 1] = full end
-    end
-  end
-  local function greet(full)
-    if greetedOut[plain(full)] then return false end
-    greetedOut[plain(full)] = true
-    searchedAt[plain(full)] = GetTime()
-    enqueue(greeting(), "WHISPER", full)
-    return true
-  end
-  -- erst die Bekannten, ohne Obergrenze, dann die übrigen wie bisher
-  local known, rest = knownReps(), {}
-  for _, full in ipairs(hunters) do
-    if known[senderRep(full)] then
-      if greet(full) then stats.knownGreeted = (stats.knownGreeted or 0) + 1 end
-    else
-      rest[#rest + 1] = full
-    end
-  end
-  local per = 0
-  for _, full in ipairs(rest) do
-    if per >= SEARCH_PER_LIST or stats.searchGreeted >= SEARCH_MAX then break end
-    if greet(full) then per, stats.searchGreeted = per + 1, stats.searchGreeted + 1 end
-  end
-end
-ns.On("WHO_LIST_UPDATE", function() ns.SafeCall("share", greetWhoList) end)
-
--- /fhp suchen: eine Suche nach Jägern, mit dem Klassennamen in der Sprache des Clients; den Rest macht greetWhoList
-function ns.ShareSearch()
-  local L = ns.L
-  if not enabled() then ns.Print(L["Sharing is switched off (settings: Share observations)."]); return end
-  if ns.Quiet() then ns.Print(L["Not in combat or in an instance."]); return end
-  if not (C_FriendList and C_FriendList.SendWho) then return end
-  local class = LOCALIZED_CLASS_NAMES_MALE and LOCALIZED_CLASS_NAMES_MALE.HUNTER or "Hunter"
-  pcall(C_FriendList.SendWho, ('c-"%s"'):format(class))
-  stats.searches = stats.searches + 1
-  -- auch nach SEARCH_MAX: bekannte Addon-Nutzer werden weiter gegrüßt (#166)
-  if stats.searchGreeted >= SEARCH_MAX then
-    ns.Print((L["Already greeted %d hunters this session; only known addon users are greeted now."]):format(stats.searchGreeted))
-  else
-    ns.Print(L["Searching for hunters online. Those who have the addon get a greeting and share with you."])
-  end
-end
-
 -- ---- Alter Kanal und Gruß ----
 -- Bis 1.1.0 trat das Addon FHPetsNet bei. Der Client tritt gespeicherten Kanälen beim Einloggen selbst wieder bei,
 -- deshalb verlassen wir ihn nach 15 s und, falls er erst später kam, noch einmal nach 60 s (#153, #149). Immer,
@@ -1321,7 +1224,7 @@ local function openLog()
   stats = newStats()
   stats.rep = select(2, me())
   if yell == true or yell == false then stats.yell = yell and "an" or ("aus (" .. tostring(yellWhy) .. ")") end
-  searchedAt, versionOf, senderSeen = {}, {}, {}
+  versionOf, senderSeen = {}, {}
   -- neue Sitzung: wem geantwortet und zurückgegrüßt wurde, gilt nur für die Sitzung (im Spiel nach dem Login ohnehin
   -- leer; die Prüfung ohne Spiel loggt mehrmals ein, #236)
   greeted, greetedOut, perSender = {}, {}, {}
@@ -1334,7 +1237,7 @@ end
 -- Fehler im Teilen (#160): Init meldet jeden Fehler hierher, auch die, die der Chat nur einmal zeigt. Gezählt werden
 -- die Stellen des Teilens, je Stelle mit dem ersten Text (gekürzt), höchstens ERR_MAX Stellen.
 local ERR_MAX = 5
-local SHARE_WHERE = { share = true, CHAT_MSG_ADDON = true, CHAT_MSG_SYSTEM = true, WHO_LIST_UPDATE = true,
+local SHARE_WHERE = { share = true, CHAT_MSG_ADDON = true, CHAT_MSG_SYSTEM = true,
   GROUP_ROSTER_UPDATE = true, CHAT_MSG_CHANNEL_NOTICE = true, CHAT_MSG_CHANNEL_NOTICE_USER = true,
   CHANNEL_UI_UPDATE = true, CHANNEL_PASSWORD_REQUEST = true, CHAT_MSG_CHANNEL_JOIN = true }
 function ns.NoteError(where, err)
@@ -1483,8 +1386,7 @@ function ns.ShareStatus()
   for k, n in pairs(stats.dropped) do why[#why + 1] = droppedText(k) .. " " .. n end
   table.sort(why)
   if #why > 0 then ns.Print(L["Discarded:"] .. " " .. table.concat(why, " · ")) end
-  ns.Print((L["Replies to greetings this session: %d, skipped: %d · greeted via search: %d unknown, %d known, of whom replied: %d"])
-    :format(stats.replied, stats.skipped, stats.searchGreeted, stats.knownGreeted or 0, stats.hits))
+  ns.Print((L["Replies to greetings this session: %d, skipped: %d"]):format(stats.replied, stats.skipped))
   -- Gespräche (#233), Auswahl (#235) und Gedächtnis (#236)
   local partners = 0
   for _ in pairs(type(ns.db and ns.db.partners) == "table" and ns.db.partners or {}) do partners = partners + 1 end
