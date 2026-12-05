@@ -1,5 +1,14 @@
 [
   {
+    "de": "Schnellerer Angriff I",
+    "kind": "trait",
+    "source": "tame",
+    "speed": 1.7,
+    "families": [],
+    "ranks": [{ "id": 1263099, "rank": 1 }],
+    "beleg": "Zauberbuch des gezähmten Räudigen Wolfs (525), eigene Zähmung mit 1,7 s (17.10.2026), Sichtungen ebenfalls 1,7 s; eine fremde Zähmung (2681) maß unter einem Buff 1,5 s und hätte die Fähigkeit beim Import für 1.5.0 auf das Tempo von Schnellerer Angriff III gelegt (#246)"
+  },
+  {
     "de": "Schnellerer Angriff II",
     "kind": "trait",
     "source": "tame",
