@@ -67,6 +67,9 @@ SlashCmdList = {}
 PRINTED = {}
 DEFAULT_CHAT_FRAME = { AddMessage = function(_, m) PRINTED[#PRINTED + 1] = m end }
 C_Spell = { GetSpellName = function(id) return "Zauber " .. id end, GetSpellSubtext = function() return nil end }
+-- Textvorlagen des Clients für „nicht online“ (#28, #233)
+ERR_CHAT_PLAYER_NOT_FOUND_S = "No player named '%s' is currently playing."
+ERR_FRIEND_OFFLINE_S = "%s has gone offline."
 C_ChatInfo = { RegisterAddonMessagePrefix = function() return true end, SendAddonMessage = function() return true end }
 
 -- Fehler, die das Addon über ns.SafeCall meldet (run.mjs leitet ns.ReportError hierher)

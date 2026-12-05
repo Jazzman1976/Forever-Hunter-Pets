@@ -77,6 +77,7 @@ end
 -- ---- Gespeicherte Beobachtungen, ausgepackt je NPC ----
 -- byNpc[npc] = { { npc, level, spells = { [id] = true }, speed, time, rep, own }, … }
 local byNpc, keys
+local classes, classesOf, classesN   -- Einordnung fürs Teilen (#235, ns.ShareClasses)
 local function parse(s)
   if type(s) ~= "string" then return nil end
   -- Felder, die eine neuere Version hinten anhängt, bleiben unbeachtet (Protokollregel in Core/Comm.lua)
@@ -104,7 +105,7 @@ local function index()
 end
 
 function ns.ObservationsChanged()
-  byNpc = nil
+  byNpc, classes = nil, nil
   if ns.ShowConfChanged then ns.ShowConfChanged() end
 end
 
@@ -270,6 +271,75 @@ function ns.ObservedTeachers(a, r)
     end
   end
   return out
+end
+
+-- ---- Einordnen fürs Teilen (#235) ----
+-- Jede gespeicherte Zähmung bekommt eine Gruppe, gegen die Stammdaten (ns.DataTeaches, ohne Beobachtungen):
+--   "dev"  Abweichung: zeigt einen unbekannten Zauber (#114), einen Rang, den das Tier laut Stammdaten nicht lehrt,
+--          oder widerlegt einen, den es lehrt (gleiche Regel wie verdict). Verglichen wird nur, wozu die Stammdaten
+--          bei diesem Tier etwas sagen: Ränge, wenn sie dort lernbare Ränge kennen, das Angriffstempo, wenn sie
+--          dort eins kennen. Viele Tiere stehen ganz ohne Lehre darin, das ist keine Abweichung.
+--   "sure" sicher belegt: alles, was die Zähmung zeigt, steht so in den Stammdaten (belegt, ohne drittes Feld),
+--          oder das Tier hat ns.FOREIGN_SURE Melder über mindestens zwei Absender (eigene zählen als eigener Absender,
+--          fremde über ns.ViaDistinct). Gezählt wird je Tier, nicht je Stufe.
+--   "open" alles andere: noch nicht sicher belegt.
+-- Liefert { { s = Zeile, o = ausgepackt, class = … }, … } in der Reihenfolge von ForeverHunterPetsDB.obs; gerechnet
+-- wird erst bei Bedarf und nur neu, wenn sich Zähmungen oder Fähigkeiten geändert haben.
+ns.OnAbilitiesChanged(function() classes = nil end)
+
+local function classify(o, sureNpc)
+  if ns.HasUnknownSpell(o) then return "dev" end
+  local base = ns.DataTeaches and ns.DataTeaches(o.npc) or {}
+  local listed, hasLearn, hasTrait = {}, false, false
+  for _, x in ipairs(base) do
+    listed[x.r] = x.conf or 1
+    if ns.Learnable(x.a) then hasLearn = true else hasTrait = true end
+  end
+  for _, x in ipairs(base) do
+    if verdict(o, x.a, x.r) == "refuted" then return "dev" end
+  end
+  local idx, traits, sure = spellIndex(), traitIndex(), hasLearn
+  for id in pairs(o.spells) do
+    local x, learn = idx[id], true
+    if not x then x, learn = traits[id], false end
+    if x then
+      local conf = listed[x.r]
+      if not conf and ((learn and hasLearn) or (not learn and hasTrait)) then return "dev" end
+      if conf ~= 1 then sure = false end
+    end
+  end
+  if sure or sureNpc[o.npc] then return "sure" end
+  return "open"
+end
+
+function ns.ShareClasses()
+  local obs = (ns.db and ns.db.obs) or {}
+  if classes and classesOf == obs and classesN == #obs then return classes end
+  -- Melder je Tier: eigene und fremde getrennt
+  local reps = {}
+  for _, s in ipairs(obs) do
+    local o = parse(s)
+    if o then
+      local r = reps[o.npc] or { n = 0, own = false, foreign = {} }
+      reps[o.npc] = r
+      if o.own then
+        if not r.own then r.own = true; r.n = r.n + 1 end
+      elseif not r.foreign[o.rep] then
+        r.foreign[o.rep] = true; r.n = r.n + 1
+      end
+    end
+  end
+  local sureNpc = {}
+  for npc, r in pairs(reps) do
+    if r.n >= ns.FOREIGN_SURE and (r.own or not ns.ViaDistinct or ns.ViaDistinct(r.foreign)) then sureNpc[npc] = true end
+  end
+  classes = {}
+  for _, s in ipairs(obs) do
+    local o = parse(s)
+    if o then classes[#classes + 1] = { s = s, o = o, class = classify(o, sureNpc) } end
+  end
+  classesOf, classesN = obs, #obs
+  return classes
 end
 
 -- ---- Zähmen mitverfolgen ----
