@@ -146,7 +146,7 @@ local function join()
   local s = stats()
   s.chanAfter = loginAt and math.floor(now() - loginAt) or nil
   note("kein Platz")   -- bis der Beitritt kommt
-  if ns.ChannelJoining then ns.ChannelJoining() end   -- ab jetzt gemeldete Beitritte sind Anwesende (#240)
+  if ns.ChannelJoining then ns.ChannelJoining() end   -- der Beitritt kommt vom Addon: danach die Liste lesen (#249)
   if JoinTemporaryChannel then pcall(JoinTemporaryChannel, CHANNEL) end
   ns.After(NO_ANSWER, function()
     ns.SafeCall("share", function()
@@ -215,6 +215,7 @@ local function ours(chanString, baseName)
   if baseName == CHANNEL then return true end
   return type(chanString) == "string" and (chanString == CHANNEL or chanString:match("^%d+%.%s*(.-)$") == CHANNEL)
 end
+ns.ChannelOurs = ours   -- für die Mitgliederliste in Core/Comm.lua (#249)
 
 ns.On("CHAT_MSG_CHANNEL_NOTICE", function(kind, _, _, chanString, _, _, _, _, baseName)
   if not ours(chanString, baseName) then return end
@@ -222,7 +223,7 @@ ns.On("CHAT_MSG_CHANNEL_NOTICE", function(kind, _, _, chanString, _, _, _, _, ba
   if kind == "YOU_CHANGED" or kind == "YOU_JOINED" then
     leaving = false
     stats().chan = index() or stats().chan
-    if ns.ChannelJoined then ns.ChannelJoined() end   -- Anwesende sammeln (Core/Comm.lua, #240)
+    if ns.ChannelJoined then ns.ChannelJoined() end   -- Mitgliederliste anfordern (Core/Comm.lua, #240, #249)
     ns.After(VERIFY, function() ns.SafeCall("share", verify) end)
   elseif kind == "YOU_LEFT" then
     if leaving then leaving = false; return end

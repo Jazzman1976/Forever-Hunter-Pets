@@ -44,7 +44,8 @@ ok(text and text:find(L[START], 1, true), "Start-Fenster nennt den Kanal")
 
 -- Kanal aus: sofort verlassen, Wartendes aus dem Kanal fällt weg, keine Sperre für die Sitzung
 FireEvent("CHAT_MSG_CHANNEL_NOTICE", "YOU_CHANGED", "", "", "5. " .. CH, "", "", 0, 5, CH)
-FireEvent("CHAT_MSG_CHANNEL_JOIN", "", "Jemand Anwesend", "", "5. " .. CH, "", "", 0, 5, CH, 0, 0, "Player-1-2")
+wait(10)   -- Mitgliederliste angefordert (#249), ein Teil kommt, fertig ist sie noch nicht
+FireEvent("CHAT_MSG_CHANNEL_LIST", "Jemand Anwesend", "", "", "5. " .. CH, "", "", 0, 5, CH)
 db.ui.shareChannel = false
 NS.ChannelChanged()
 FireEvent("CHAT_MSG_CHANNEL_NOTICE", "YOU_LEFT", "", "", "5. " .. CH, "", "", 0, 5, CH)
@@ -55,7 +56,7 @@ ok(GetChannelName(CH) == 0 and db.shareLog[#db.shareLog].chan == "aus", "Kanal a
 ok(ForeverHunterPetsCharDB.chanBlock == nil, "keine Sperre durch das eigene Verlassen")
 local greetedPresent = false
 for _, t in ipairs(SENT) do if t == "Jemand Anwesend" then greetedPresent = true end end
-ok(not greetedPresent, "der wartende Gruß an einen Anwesenden fällt weg")
+ok(not greetedPresent, "die angefangene Liste fällt weg, niemand aus ihr gegrüßt")
 wait(400)
 ok(joins() == 1, "Kanal aus: kein neuer Beitritt")
 NS.ShowModeDialog()

@@ -98,6 +98,21 @@ function LeaveChannelByName(name)
   end
 end
 function SetChannelPassword(name, pw) PASSWORDS[#PASSWORDS + 1] = name .. "=" .. pw end
+-- Mitgliederliste (#249): ListChannelByName zählt nur mit (LISTED), die Teile der Liste feuert das Szenario selbst als
+-- CHAT_MSG_CHANNEL_LIST. Filter für Chatfenster stehen in CHAT_FILTERS; ChatShows fragt sie wie ein Chatfenster.
+LISTED = {}
+function ListChannelByName(name) LISTED[#LISTED + 1] = name end
+CHAT_FILTERS = {}
+function ChatFrame_AddMessageEventFilter(event, fn)
+  CHAT_FILTERS[event] = CHAT_FILTERS[event] or {}
+  table.insert(CHAT_FILTERS[event], fn)
+end
+function ChatShows(event, ...)
+  for _, fn in ipairs(CHAT_FILTERS[event] or {}) do
+    if fn(DEFAULT_CHAT_FRAME, event, ...) then return false end
+  end
+  return true
+end
 C_ChatInfo.GetChannelInfoFromIdentifier = function(name)
   for _, c in ipairs(CHANNELS) do if c[2] == name then return { zoneChannelID = c[3] } end end
   return nil
