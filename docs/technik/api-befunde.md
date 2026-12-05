@@ -139,6 +139,18 @@ Gemessen wurde mit einem Wegwerf-Addon, das nur lokal lag: zu zweit mit den eige
 
 Nicht gemessen: ob bei vielen Anwesenden alle als Beitritt kommen, die Ankunft des Flüsterns, ein sehr voller Kanal.
 
+### Voller Kanal (#249, 05.12.2026)
+
+Nach Release 1.5.0, gemessen vom Maintainer im Betrieb (Verlauf `shareLog`) und mit einem Empfänger per `/run` ohne Addon-Code:
+
+| Frage | Befund |
+| --- | --- |
+| Beitritte im vollen Kanal | Bei rund 75 bis 79 Mitgliedern kommt **kein** `CHAT_MSG_CHANNEL_JOIN`, `…_LEAVE` oder `…_NOTICE_USER` mehr, weder die Anwesenden beim eigenen Beitritt noch spätere Beitritte, über mehrere Minuten. Am Nachmittag (6 Anwesende) kamen sie noch, irgendwann zwischen etwa 16 und 20 Uhr hörten sie ganz auf. Ob der Server ab einer Größe schweigt oder jemand die Ansagen abgeschaltet hat, ist offen |
+| Mitgliederliste | `/chatlist` (wie `ListChannelByName`) bringt die Liste als `CHAT_MSG_CHANNEL_LIST`, auch bei verborgenem Kanal; mal am Stück (75 Namen), mal in Teilen (74 und 5 Namen), vermutlich nach einer Grenze in Zeichen |
+| Erste Anforderung | Das erste `/chatlist` brachte manchmal nichts, das zweite sofort die Liste |
+
+Offen bis zum Test von #249: ob der Filter für Chatfenster die Liste verbirgt und wie die Namen darin aussehen (Zeichen für Besitzer oder Moderator).
+
 ## Karte und Einstellungen
 
 - **Erkundete Gebiete:** `C_MapExplorationInfo.GetExploredMapTextures(uiMapID)` liefert die aufgedeckten Kartenteile – auch für Zonen, in denen der Charakter gerade nicht steht. Das Addon nutzt nur das; eine fremde Overlay-Tabelle, wie Karten-Aufdecker sie mitbringen, kommt aus Lizenzgründen nicht in Frage.
