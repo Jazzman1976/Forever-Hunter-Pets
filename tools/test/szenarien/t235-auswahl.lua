@@ -1,7 +1,7 @@
 -- #235: Eine Antwort nimmt nicht mehr die neuesten 20 Zähmungen, sondern mischt in dieser Reihenfolge: Abweichungen von
 -- den Stammdaten, eigene noch nicht sicher belegte, fremde noch nicht sicher belegte; sicher Belegtes höchstens 2,
 -- die frischesten. Nichts vom Partner selbst. Stammdaten im Test: Waldspinne (30) lehrt Beißen 1 (17253), belegt;
--- Verhungernder Berglöwe (2384) lehrt Ducken 2 (1753), unsicher; Minenspinne (43) steht ohne Lehre darin.
+-- Skorpashischnapper (4696) lehrt Klaue 4 (16830) und Skorpidgift 2 (24583), unsicher; Minenspinne (43) steht ohne Lehre darin.
 
 math.randomseed(42)
 SENT = {}
@@ -28,8 +28,8 @@ local obs = {
   ("30;5;1742;2.0;%d;%s"):format(T + 2, A),
   -- Abweichung: unbekannter Zauber, auch bei einem Tier ohne Lehre
   ("43;7;999999;2.0;%d;%s"):format(T + 3, B),
-  -- eigen, noch nicht sicher: Ducken 2 steht nur unsicher in den Stammdaten
-  ("2384;23;1753;2.0;%d;"):format(T + 4),
+  -- eigen, noch nicht sicher: Klaue 4 und Skorpidgift 2 stehen nur unsicher in den Stammdaten
+  ("4696;30;16830,24583;2.0;%d;"):format(T + 4),
   -- fremd, noch nicht sicher: Tier ohne Lehre in den Stammdaten, mit Beißen 1 (keine Abweichung)
   ("43;7;17253;2.0;%d;%s"):format(T + 6, C),
   -- sicher belegt über drei Melder und verschiedene Absender: ein Tier, das die Stammdaten nicht kennen
@@ -50,7 +50,7 @@ for _, c in ipairs(NS.ShareClasses()) do cls[c.o.npc .. "@" .. c.o.time] = c.cla
 ok(cls["30@" .. (T + 1)] == "sure", "Waldspinne mit Beißen 1: sicher belegt nach den Stammdaten")
 ok(cls["30@" .. (T + 2)] == "dev", "Waldspinne mit Ducken 1 statt Beißen 1: Abweichung")
 ok(cls["43@" .. (T + 3)] == "dev", "unbekannter Zauber: Abweichung")
-ok(cls["2384@" .. (T + 4)] == "open", "Rang, der nur unsicher in den Stammdaten steht: noch nicht sicher")
+ok(cls["4696@" .. (T + 4)] == "open", "Rang, der nur unsicher in den Stammdaten steht: noch nicht sicher")
 ok(cls["43@" .. (T + 6)] == "open", "Tier ohne Lehre in den Stammdaten: keine Abweichung, noch nicht sicher")
 ok(cls["99001@" .. (T + 7)] == "sure", "drei Melder über verschiedene Absender: sicher belegt")
 
@@ -68,7 +68,7 @@ end
 ok(not at("^O1;99002;"), "nichts, was der Partner selbst gemeldet hat")
 ok(at("^O1;30;5;1742;") and at("^O1;43;7;999999;") and at("^O1;30;5;1742;") <= 2 and at("^O1;43;7;999999;") <= 2,
   "Abweichungen vorne")
-ok(at("^O1;2384;") == 3, "dann eigenes, noch nicht sicher")
+ok(at("^O1;4696;") == 3, "dann eigenes, noch nicht sicher")
 ok(at("^O1;43;7;17253;") == 4, "dann fremdes, noch nicht sicher")
 ok(#got == 6, "dazu genau 2 sicher belegte, nicht mehr: " .. #got)
 ok(at(";" .. (T + 10) .. ";") and at(";" .. (T + 9) .. ";"), "die beiden frischesten sicher belegten")
