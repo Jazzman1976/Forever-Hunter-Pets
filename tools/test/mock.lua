@@ -30,6 +30,7 @@ local frameMT = { __index = function(t, k)
     if k == "IsShown" then return self.shown ~= false end
     if k == "SetValue" then self.value = ... end
     if k == "SetText" then self.text = ... end
+    if k == "GetText" then return self.text end
     -- Maße für Dialoge, deren Höhe den Texten folgt (#177): ohne Schrift im Test immer 0
     if k:match("^Get.*Height$") or k:match("^Get.*Width$") then return 0 end
   end end }

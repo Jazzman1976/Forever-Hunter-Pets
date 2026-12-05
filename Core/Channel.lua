@@ -259,7 +259,12 @@ end)
 -- Teilen oder Kanal umgeschaltet (Core/Comm.lua, UI/Settings.lua): aus verlässt sofort, an prüft wieder von vorn
 function ns.ChannelChanged()
   if not wanted() then
-    if index() then leaveSelf("aus", false) else note("aus") end
+    if index() then
+      leaveSelf("aus", false)
+    else
+      note("aus")
+      if ns.ChannelLeft then ns.ChannelLeft() end   -- auch ohne Kanal: Wartendes abbrechen
+    end
     return
   end
   if blocked() == "von Hand verlassen" then ns.char.chanBlock = nil end

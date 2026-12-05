@@ -214,8 +214,16 @@ local function registerSettings()
   local share = Settings.RegisterAddOnSetting(category, "ForeverHunterPets_Share", "share", ns.db.ui,
     Settings.VarType.Boolean, L["Share observations"], true)
   share:SetValueChangedCallback(function() ns.SafeCall("share", ns.ShareChanged) end)
-  Settings.CreateCheckbox(category, share,
-    (L["When you target or tame a beast, the addon notes what you see and shares it with other players of the addon (guild, group and other hunters who greet). Sent are: the beast with its name, level and family, the abilities and attack speed it brought along, where you saw it (rounded to about 100 m), the time, and a short code instead of your name. What others report counts once %d different characters saw the same. Confirmed data becomes part of the addon's data under the MIT license. Switched off, nothing is sent or received."]):format(ns.FOREIGN_SURE))
+  local shareInit = Settings.CreateCheckbox(category, share,
+    (L["When you target or tame a beast, the addon notes what you see and shares it with other players of the addon (guild, group and other hunters with the addon, found through its channel). Sent are: the beast with its name, level and family, the abilities and attack speed it brought along, where you saw it (rounded to about 100 m), the time, and a short code instead of your name. What others report counts once %d different characters saw the same. Confirmed data becomes part of the addon's data under the MIT license. Switched off, nothing is sent or received."]):format(ns.FOREIGN_SURE))
+  -- Kanal als Treffpunkt (#241): Unterpunkt von „Beobachtungen teilen“, je Konto, Standard an; wirkt sofort
+  local chan = Settings.RegisterAddOnSetting(category, "ForeverHunterPets_ShareChannel", "shareChannel", ns.db.ui,
+    Settings.VarType.Boolean, L["Also share with hunters outside your guild (channel)"], true)
+  chan:SetValueChangedCallback(function() ns.SafeCall("share", ns.ChannelChanged) end)
+  local chanInit = Settings.CreateCheckbox(category, chan, L["To find other players of the addon outside your guild and group, the addon joins the channel ForeverHunterPetsNet. It never writes there: the data is whispered as invisible addon messages. Others in the channel can see your character name; only a short code is stored. The channel never takes the place of a default channel such as General or Trade, and it shows up in no chat window. Switched off, the addon leaves the channel and shares with guild and group only."])
+  if shareInit and chanInit and chanInit.SetParentInitializer then
+    pcall(chanInit.SetParentInitializer, chanInit, shareInit, function() return ns.db.ui.share end)
+  end
   Settings.RegisterAddOnCategory(category)
   ns.settingsCategory = category
 end
