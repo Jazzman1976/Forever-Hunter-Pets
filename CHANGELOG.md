@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.5.1 – 2026-12-05
+
+A hotfix for the channel from 1.5.0.
+
+- **Greetings in a full channel:** once the channel `ForeverHunterPetsNet` got busy, WoW Forever stopped telling the addon who is there, so nobody was greeted and nothing was shared through the channel. The addon now reads the channel's member list once after joining – without showing it in your chat – and greets up to 30 hunters from it as before. Guild and group sharing were not affected.
+- Players on 1.5.0 still answer your greeting; they only start greeting others in a full channel once they update too.
+
 ## 1.5.0 – 2026-12-05
 
 Sharing reaches hunters beyond your guild again – through a channel of its own. A full release, straight without a beta.
