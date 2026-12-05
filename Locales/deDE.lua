@@ -386,6 +386,7 @@ ns.Locales.deDE = {
   ["left by hand"] = "von Hand verlassen",
   ["no slot"] = "kein Platz",
   ["check not possible"] = "Prüfung nicht möglich",
+  ["In the channel: present %d, greeted %d, guild skipped %d · joined later %d, answered %d, over the limit %d, expired %d"] = "Im Kanal: anwesend %d, gegrüßt %d, Gilde ausgelassen %d · später beigetreten %d, beantwortet %d, über der Grenze %d, verfallen %d",
   ["Conversations: %d started, %d finished, %d aborted, %d open · tames sent: differences %d, own %d, others' %d, confirmed %d · skipped as already sent %d · partners remembered %d"] = "Gespräche: %d begonnen, %d beendet, %d abgebrochen, %d offen · Zähmungen gesendet: Abweichungen %d, eigene %d, fremde %d, sicher belegte %d · übersprungen, schon geschickt %d · Partner gemerkt %d",
   ["Discarded:"] = "Verworfen:",
   ["Replies to greetings this session: %d, skipped: %d · greeted via search: %d unknown, %d known, of whom replied: %d"] = "Antworten auf Grüße diese Sitzung: %d, ausgelassen: %d · gegrüßt per Suche: %d Unbekannte, %d Bekannte, davon geantwortet: %d",

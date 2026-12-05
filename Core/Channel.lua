@@ -146,6 +146,7 @@ local function join()
   local s = stats()
   s.chanAfter = loginAt and math.floor(now() - loginAt) or nil
   note("kein Platz")   -- bis der Beitritt kommt
+  if ns.ChannelJoining then ns.ChannelJoining() end   -- ab jetzt gemeldete Beitritte sind Anwesende (#240)
   if JoinTemporaryChannel then pcall(JoinTemporaryChannel, CHANNEL) end
   ns.After(NO_ANSWER, function()
     ns.SafeCall("share", function()
