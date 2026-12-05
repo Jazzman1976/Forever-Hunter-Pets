@@ -22,7 +22,7 @@ local function shareText()
   end
 end
 
-ok(de[START] ~= nil and de["Also share with hunters outside your guild (channel)"] == "Auch mit Jägern außerhalb der Gilde teilen (Kanal)",
+ok(de[START] ~= nil and de["Also share via the channel"] == "Auch über den Kanal teilen",
   "Texte zum Kanal übersetzt")
 
 CHANNELS = { { 1, "Allgemein", 1 }, { 2, "Handel", 2 }, { 3, "LokaleVerteidigung", 22 }, { 4, "Handel (lokal)", 46 } }
