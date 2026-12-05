@@ -144,6 +144,8 @@ end
 
 -- Zeigt den Dialog; onChosen läuft nach der Wahl (etwa: das Fenster öffnen)
 function ns.ShowModeDialog(onChosen)
+  -- ein Charakter, der jetzt die Startansicht bekommt, sieht „Neue Version“ erst beim nächsten Update (#242)
+  if not ns.ModeChosen() and ns.char and ns.char.newsBase == nil then ns.char.newsBase = ns.VersionCore(ns.version) end
   if not dialog then dialog = create() end
   after = onChosen
   dialog.Layout()

@@ -1,0 +1,184 @@
+-- Forever Hunter Pets · Fenster „Neue Version“ (#242): Wer das Addon schon hat, erfährt nach einem Update kurz, was neu
+-- ist. Es geht nie von selbst auf, nur beim Öffnen des Addons (ns.Toggle) und mit /fhp neu.
+--
+-- Wer es sieht (Merken je Konto und je Charakter, verglichen wird nur Major.Minor.Patch, eine Beta wie ihre Zielversion):
+--   ForeverHunterPetsDB.newsSeen   zuletzt gesehene Version im Konto; ein ganz neuer Spieler bekommt beim ersten Laden
+--                                  die aktuelle (Core/Init.lua), sieht also nichts von dieser Version
+--   ForeverHunterPetsCharDB.newsBase  Version, mit der der Charakter die Startansicht bekam (UI/ModeDialog.lua); ein neuer
+--                                  Charakter sieht „Neue Version“ erst beim nächsten Update und verbraucht es nicht
+-- Gezeigt wird beim Öffnen, wenn der Modus gewählt ist, newsBase fehlt oder älter ist und es Punkte zwischen newsSeen und
+-- der installierten Version gibt; dann ist newsSeen sofort die installierte (auch ESC zählt als gesehen). Immer höchstens
+-- ein Fenster: nie zusammen mit der Startansicht, und läuft gerade die Tour, erst beim nächsten Öffnen.
+-- Das Fenster beschreibt nur die installierte Version und kündigt nie eine neuere oder eine Beta an (Maintainer,
+-- 05.12.2026); die Versionen anderer Spieler aus dem Gruß spielen hier keine Rolle.
+-- Der Inhalt (NEWS) wird im Release-Branch mit den Release Notes gepflegt: höchstens fünf kurze Punkte je Version,
+-- englischer Text als Schlüssel, deutsch in Locales/deDE.lua; Versionen ohne Eintrag (Hotfixes) zeigen nichts.
+local _, ns = ...
+local L = ns.L
+local W = ns.W
+
+-- neueste zuerst
+local NEWS = {
+  { v = "1.5.0", items = {
+    "New: the addon finds players outside your guild through the channel ForeverHunterPetsNet. It never writes there, the data is whispered. You can switch the channel off in the settings.",
+    "In your guild, sharing now works both ways, and answers no longer get lost when many players reply at once.",
+    "Answers start with what is new for the other player and skip what they already got from you.",
+    "This window shows what's new after an update. Type /fhp news to see it again.",
+  } },
+}
+ns.NEWS = NEWS
+
+local DW = 520
+local LOGO = "Interface\\AddOns\\Forever-Hunter-Pets\\media\\logo"
+local dialog
+
+-- 1.5.0-beta.2 → 1, 5, 0
+local function parts(v)
+  local a, b, c = tostring(v or ""):match("^(%d+)%.(%d+)%.(%d+)")
+  return tonumber(a), tonumber(b), tonumber(c)
+end
+-- Liefert -1, 0 oder 1; unlesbare Versionen gelten als ganz alt
+local function compare(x, y)
+  local a = { parts(x) }
+  local b = { parts(y) }
+  for i = 1, 3 do
+    local p, q = a[i] or -1, b[i] or -1
+    if p ~= q then return p < q and -1 or 1 end
+  end
+  return 0
+end
+ns.CompareVersions = compare
+
+-- Punkte für Versionen nach seen bis einschließlich der installierten; seen nil: alles bis zur installierten
+local function newsSince(seen)
+  local out = {}
+  for _, e in ipairs(NEWS) do
+    if compare(e.v, ns.version) <= 0 and (seen == nil or compare(e.v, seen) > 0) then out[#out + 1] = e end
+  end
+  return out
+end
+
+-- Für /fhp neu: die installierte Version, sonst die letzte mit Punkten davor (nach einem Hotfix)
+local function latest()
+  for _, e in ipairs(NEWS) do
+    if compare(e.v, ns.version) <= 0 then return { e } end
+  end
+  return {}
+end
+
+local function create()
+  local f = CreateFrame("Frame", "ForeverHunterPetsNewsDialog", UIParent)
+  f:SetWidth(DW)
+  f:SetPoint("CENTER", 0, 60)
+  f:SetFrameStrata("DIALOG")
+  f:SetToplevel(true)
+  f:SetClampedToScreen(true)
+  f:EnableMouse(true)
+  f:Hide()
+  table.insert(UISpecialFrames, "ForeverHunterPetsNewsDialog")
+  W.Fill(f, 0.06, 0.07, 0.09, 1, "BACKGROUND")
+  W.Border(f)
+
+  local logo = f:CreateTexture(nil, "ARTWORK")
+  logo:SetSize(64, 64)
+  logo:SetPoint("TOPLEFT", 16, -16)
+  logo:SetTexture(LOGO)
+  local title = W.Text(f, "GameFontNormalLarge")
+  title:SetPoint("LEFT", logo, "RIGHT", 16, 0)
+  title:SetText(L["What's new in Forever Hunter Pets"])
+
+  -- Zeilen werden je Zeigen neu belegt: Überschrift je Version, darunter die Punkte
+  local lines = {}
+  local function line(i, font)
+    local fs = lines[i]
+    if not fs then
+      fs = W.Text(f, font, true)
+      fs:SetWidth(DW - 32 - 12)
+      lines[i] = fs
+    end
+    fs:SetFontObject(font)
+    fs:Show()
+    return fs
+  end
+
+  local ok = CreateFrame("Button", nil, f, "UIPanelButtonTemplate")
+  ok:SetSize(140, 26)
+  ok:SetText(L["Got it"])
+  ok:SetScript("OnClick", function() f:Hide() end)
+  local settings = CreateFrame("Button", nil, f, "UIPanelButtonTemplate")
+  settings:SetSize(140, 26)
+  settings:SetText(L["Settings"])
+  settings:SetScript("OnClick", function()
+    f:Hide()
+    if ns.OpenSettings then ns.SafeCall("settings", ns.OpenSettings) end
+  end)
+
+  function f.Fill(entries)
+    f.versions = {}   -- für die Prüfung ohne Spiel
+    for _, e in ipairs(entries) do f.versions[#f.versions + 1] = e.v end
+    for _, fs in ipairs(lines) do fs:Hide() end
+    local y, n = -16 - 64 - 14, 0
+    for _, e in ipairs(entries) do
+      n = n + 1
+      local head = line(n, "GameFontNormal")
+      head:ClearAllPoints()
+      head:SetPoint("TOPLEFT", 16, y)
+      head:SetText((L["Version %s"]):format(e.v))
+      y = y - head:GetStringHeight() - 6
+      for _, item in ipairs(e.items) do
+        n = n + 1
+        local fs = line(n, "GameFontHighlight")
+        fs:ClearAllPoints()
+        fs:SetPoint("TOPLEFT", 16 + 12, y)
+        fs:SetText("• " .. L[item])
+        y = y - fs:GetStringHeight() - 6
+      end
+      y = y - 8
+    end
+    ok:ClearAllPoints()
+    ok:SetPoint("TOPRIGHT", f, "TOP", -6, y - 4)
+    settings:ClearAllPoints()
+    settings:SetPoint("TOPLEFT", f, "TOP", 6, y - 4)
+    f:SetHeight(-y + 4 + 26 + 16)
+  end
+  return f
+end
+
+local function show(entries)
+  if not dialog then dialog = create() end
+  dialog.Fill(entries)
+  dialog:Show()
+end
+
+-- für die Prüfung ohne Spiel: die gezeigten Versionen, nil bei geschlossenem Fenster
+function ns.NewsShown()
+  if not (dialog and dialog:IsShown()) then return nil end
+  return dialog.versions
+end
+ns.ShowNews = show
+
+-- Beim Öffnen des Addons (ns.Toggle): zeigen, wenn dieser Charakter schon vor dem Update dabei war und im Konto noch
+-- niemand die Punkte gesehen hat. Liefert true, wenn das Fenster aufging.
+function ns.MaybeNews()
+  if not (ns.db and ns.char and ns.ModeChosen and ns.ModeChosen()) then return false end
+  if ns.TourStep and ns.TourStep() then return false end   -- die Tour läuft gerade: beim nächsten Öffnen
+  local base = ns.char.newsBase
+  if base ~= nil and compare(base, ns.version) >= 0 then return false end   -- mit dieser Version angefangen
+  local seen = ns.db.newsSeen
+  if seen ~= nil and compare(seen, ns.version) >= 0 then return false end
+  local entries = newsSince(seen)
+  ns.db.newsSeen = ns.VersionCore(ns.version)
+  if #entries == 0 then return false end   -- Hotfix ohne Punkte: still als gesehen merken
+  show(entries)
+  return true
+end
+
+-- /fhp neu: jederzeit, auch für neue Charaktere; ändert nichts am Gemerkten
+function ns.NewsCommand()
+  local entries = latest()
+  if #entries == 0 then
+    ns.Print(L["There is nothing new to show for this version."])
+    return
+  end
+  show(entries)
+end

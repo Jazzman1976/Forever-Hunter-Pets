@@ -4,6 +4,11 @@ ns.ADDON = ADDON
 
 local getMeta = (C_AddOns and C_AddOns.GetAddOnMetadata) or GetAddOnMetadata
 ns.version = (getMeta and getMeta(ADDON, "Version")) or "?"
+-- Kern einer Version ohne Zusatz: „1.5.0-beta.2“ → „1.5.0“ (Fenster „Neue Version“, #242)
+function ns.VersionCore(v)
+  local a, b, c = tostring(v or ""):match("^(%d+)%.(%d+)%.(%d+)")
+  return a and (a .. "." .. b .. "." .. c) or tostring(v)
+end
 
 -- ---- Sprache: der Schlüssel ist der englische Text, Locales/*.lua übersetzen ----
 local strings = (ns.Locales or {})[GetLocale and GetLocale() or "enUS"] or {}
@@ -152,11 +157,13 @@ end
 
 ns.On("ADDON_LOADED", function(name)
   if name ~= ADDON then return end
+  local fresh = ForeverHunterPetsDB == nil   -- ganz neuer Spieler: „Neue Version“ nie für diese Version (#242)
   ForeverHunterPetsDB = ForeverHunterPetsDB or {}
   ForeverHunterPetsCharDB = ForeverHunterPetsCharDB or {}
   applyDefaults(ForeverHunterPetsDB, DEFAULTS)
   applyDefaults(ForeverHunterPetsCharDB, CHAR_DEFAULTS)
   ns.db, ns.char = ForeverHunterPetsDB, ForeverHunterPetsCharDB
+  if fresh then ns.db.newsSeen = ns.VersionCore(ns.version) end
   -- Protokolle abgeschlossener Proben (Lehren, Vormarkieren) nicht weiter mitschleppen
   ns.db.teachProbe, ns.db.selectProbe, ns.db.selectMethod = nil, nil, nil
   -- Protokoll der letzten Probe bzw. des Selbsttests nur einen Tag aufheben (#68); ohne Zeitstempel ist es
@@ -204,10 +211,12 @@ SlashCmdList.FOREVERHUNTERPETS = function(msg)
     ns.SafeCall("mode", ns.ModeCommand)   -- Modus wechseln (#179)
   elseif cmd == "tour" then
     ns.SafeCall("tour", ns.TourCommand)   -- Tour des Entdeckermodus noch einmal (#178)
+  elseif cmd == "neu" or cmd == "news" then
+    ns.SafeCall("news", ns.NewsCommand)   -- Fenster „Neue Version“ jederzeit (#242)
   elseif cmd == "zonen" or cmd == "zones" then
     ns.SafeCall("zones", ns.ZoneReport)
   else
-    ns.Print(L["Commands: /fhp (open or close), /fhp area (progress in this zone), /fhp search (greet other hunters), /fhp share (sharing status), /fhp mode (switch mode), /fhp start (choose the mode in the start view), /fhp tour (show the tour again)"])
+    ns.Print(L["Commands: /fhp (open or close), /fhp area (progress in this zone), /fhp search (greet other hunters), /fhp share (sharing status), /fhp mode (switch mode), /fhp start (choose the mode in the start view), /fhp tour (show the tour again), /fhp news (what's new in this version)"])
   end
 end
 

@@ -55,6 +55,8 @@ The window also tells you that **sharing** is on: what you see and tame is share
 
 In explorer mode, a short **tour** follows the first time you open the window: speech bubbles show you where the beasts, the checkboxes, the map and your progress are, and what the other tabs are for. Close it any time with the X or Esc. It comes once per account; `/fhp tour` shows it again.
 
+**After an update.** The first time you open the addon after an update, a small *What's new* window lists up to five points about the new version, with the buttons *Got it* and *Settings*. It comes once per account, only for characters that already had the addon before the update – a new character gets the start view instead. It never opens by itself and only tells you about the version you have installed, never about newer versions or betas. `/fhp news` shows it again any time.
+
 ![Tour, step 2 of 7: the list of beasts is framed in gold, and a speech bubble explains hidden, tracked, found and studied beasts (German client)](../images/tour.jpg)
 
 The current mode is shown in small letters in the top right corner of the window, next to the gear. Hover over it for a short explanation; click it to open the settings.
@@ -287,6 +289,7 @@ Game options → **AddOns → Forever Hunter Pets**, or the gear in the window.
 | `/fhp mode` | switch between explorer mode and complete mode; before complete mode it asks first |
 | `/fhp start` | show the start view again and choose the mode there; closing it keeps the mode you have |
 | `/fhp tour` | show the explorer mode tour again |
+| `/fhp news` | show the *What's new* window for this version again |
 
 Any other word after `/fhp` lists these commands in the chat.
 
