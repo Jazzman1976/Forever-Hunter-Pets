@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.5.0 – 2026-12-05
+
+Sharing reaches hunters beyond your guild again – through a channel of its own. A full release, straight without a beta.
+
+**Please restart the game** after updating – this version brings new files, and `/reload` is not enough.
+
+- **A meeting point for hunters:** the addon joins the chat channel `ForeverHunterPetsNet` once per login. It never writes there: it greets up to 30 hunters in the channel with an invisible addon message, and the data is whispered the same way. Others in the channel can see your character name, like in any channel; the addon only stores a short code. The channel never takes the place of a default channel such as *General* or *Trade* and shows up in no chat window. Untick **Also share via the channel** in the settings to share with guild and group only.
+- **`/fhp search` is gone:** the channel now finds other hunters for you. Greetings from older versions are still answered.
+- **Sharing both ways in your guild:** whoever greets you in the guild now gets a greeting back, like in a group or by whisper, so both sides receive what the other one has.
+- **Better answers:** answers no longer get lost when many players reply at once. They start with what is new – tames that differ from the addon's data first, then what isn't confirmed yet – and skip what you already sent that player within the last 30 days.
+- **What's new after an update:** when you open the addon after an update, a small window shows what is new, once per account. `/fhp news` shows it again any time.
+- **Fixes:** beasts that can't be tamed no longer show up as tamable – a companion of an NPC, a beast that fails with "Invalid target", and beasts you can't attack, such as the mounts next to the riding trainer.
+- **More data from the game:** 302 beasts (1.4.0: 251), 2354 spawn points (1.4.0: 1997), a new ability – Dash for wolves and cats – and Charge rank 2 now shows its training points. There are new teaching beasts for Cower, Charge, Claw, Bite, Web and more, and many for attack speed.
+
 ## 1.4.0 – 2026-11-18
 
 Training points and pet levels now travel between players, Beast Training is read more reliably, and the start view describes both modes anew. A full release, straight without a beta.

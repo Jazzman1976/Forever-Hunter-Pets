@@ -7,6 +7,8 @@
 -- Client gar nicht erst an (Ergebnis 4). Ein Weg zu Spielern außerhalb von Gilde und Gruppe fehlt damit. Weil
 -- beides in der Beta ging, prüft das Addon YELL einmal je Sitzung und nutzt es, sobald der Client es wieder nimmt;
 -- den Kanal prüft der Selbsttest (#158).
+-- Kanal als Treffpunkt (#237): Seit 1.5.0 tritt das Addon ForeverHunterPetsNet bei (Core/Channel.lua), nur um andere mit
+-- dem Addon zu finden; gesendet wird darin weiter nie, gegrüßt und getauscht wird per Flüstern.
 --
 -- Nachrichten (Prefix FHPets, höchstens 255 Byte):
 --   O1;npc;stufe;zauberIDs;tempo;zeit;melder   eine Beobachtung, wie in ForeverHunterPetsDB.obs
@@ -18,8 +20,9 @@
 --   L1;familie;zeilen;zeit;melder              ein Stück einer bestätigten Lesung der Wildtierausbildung, je
 --                                              Fähigkeit (Core/Readings.lua, #111); zeilen = id:s:tp:stufe,…
 --   H1;version;anzahl[;R]                      Gruß nach dem Einloggen und beim Beitritt in eine Gruppe;
---                                              Antwort: einige Beobachtungen per Flüstern an den, der
---                                              gegrüßt hat. R: Rückgruß (#156), der wird nicht erwidert
+--                                              Antwort: ein Gespräch per Flüstern an den, der gegrüßt hat
+--                                              (#233), gemischt ausgewählt (#235), ohne was er schon hat
+--                                              (#236). R: Rückgruß (#156, Gilde seit #234), nicht erwidert
 -- Der Melder ist ein Kürzel aus acht Hexziffern, gerechnet aus dem vollen Namen. Gespeichert werden nie
 -- Namen, nur die Kürzel – sie zählen, wie viele verschiedene Charaktere etwas gesehen haben.
 --
@@ -44,7 +47,10 @@ local MAX_REJECTS = 20        -- verschiedene verworfene Nachrichten, roh in For
 local REPLY_EVERY = 300       -- Sekunden: höchstens eine Antwort auf Grüße aus dem Kanal, und so weit zurück zählen (#52)
 local JOIN_DELAY = 5          -- Sekunden nach dem Beitritt in eine Gruppe bis zum Gruß (#156)
 
-local queue, busy = {}, false
+-- Zwei Stufen (#233): queue hält fertige Nachrichten, die vorgehen (eigene neue Funde, Grüße, Rückgrüße, Selbsttest),
+-- talks die offenen Gespräche, also Antworten auf Grüße. Ein Gespräch merkt sich nur, mit wem; seine Nachrichten
+-- entstehen erst, wenn es an der Reihe ist. Gesprochen wird nacheinander, ohne Grenze, nichts verfällt.
+local queue, talks, busy = {}, {}, false
 -- Zähler dieser Sitzung für /fhp teilen (M4, Plan Veröffentlichung V1): rein lokal, kein zusätzlicher Verkehr.
 -- Je Art (O1 Zähmung, S1 Sichtung, F1 Zellen, H1 Gruß): gesendet, empfangen, davon neu gespeichert, und warum
 -- verworfen. Dazu je Weg (#153): vom Client angenommen und empfangen, ohne Selbsttest-Nachrichten.
@@ -53,21 +59,28 @@ local queue, busy = {}, false
 -- Rückgruß und Suche ankommen. Ohne Namen: nur Kürzel, Zahlen, Versionen, Gründe. Felder in newStats().
 local KINDS = { "O1", "S1", "F1", "L1", "H1" }
 local LOG_MAX = 30
-local HIT_WINDOW = 120        -- Sekunden: Antwortet ein per Suche Gegrüßter so bald, ist das ein Treffer (#160)
 local function newStats()
   return {
     at = time and time() or 0, last = nil, v = ns.version, rep = nil, yell = "ungeprüft",
     sent = {}, recv = {}, new = {}, dropped = {}, sentWay = {}, recvWay = {}, lastIn = nil, replied = 0, skipped = 0,
     groupGreets = 0, backSent = 0, backRecv = 0, whisperGreets = 0,      -- Gruß (#156): Beitritt, Rückgruß, geflüstert ohne R
-    searches = 0, whoLists = 0, searchGreeted = 0, hits = 0,           -- Suche (#154) und Treffer
-    knownGreeted = 0,                                                    -- davon Bekannte, ohne Obergrenze (#166)
     versions = {}, senders = {}, errors = {}, queueMax = 0, throttled = 0,
+    talks = 0, talksDone = 0, talksAborted = 0, talksMax = 0,         -- Gespräche (#233): begonnen, beendet, abgebrochen
+    picked = {},                                                         -- gesendete Zähmungen je Gruppe (#235): dev, own, foreign, sure
+    memSkipped = 0,                                                      -- übersprungen, weil der Partner es schon hat (#236)
+    newWay = {},                                                         -- je Weg neu gespeichert (#232)
+    chan = nil, chanAfter = nil, chanPw = 0,                             -- Kanal (#239, Core/Channel.lua): Platz oder Grund,
+                                                                         -- Sekunden bis zum Beitritt, Passwort entfernt
+    chanPresent = 0, chanGreeted = 0, chanGuild = 0, chanSeen = 0,       -- Grüßen im Kanal (#240): Anwesende, gegrüßt, Gilde
+    chanAnswered = 0, chanSkipped = 0, chanExpired = 0,                  -- ausgelassen, später beigetreten, beantwortet,
+                                                                         -- über der Grenze, verfallen
   }
 end
 local stats = newStats()
+function ns.ShareStats() return stats end   -- für Core/Channel.lua (#239)
 local function count(t, k, n) t[k] = (t[k] or 0) + (n or 1) end
 -- nur für die Sitzung: wer per Suche gegrüßt wurde (Zeit), wessen Version und welche Absender je Weg schon zählen
-local searchedAt, versionOf, senderSeen = {}, {}, {}
+local versionOf, senderSeen = {}, {}
 local function active() stats.last = time and time() or 0 end
 -- greeted: wem schon geantwortet wurde; greetedOut: wem schon ein eigener Gruß geflüstert wurde (#156). Beide je
 -- Name (plain), nur für die Sitzung, keine Namen in den SavedVariables.
@@ -274,52 +287,70 @@ local function noteWhisper(target)
   whispered[target] = GetTime()
 end
 
+-- Nachrichten eines Gesprächs { target, key, theirs } erzeugen, wenn es an der Reihe ist: Liste von { msg, kind,
+-- target, onSent }. Gesetzt im Abschnitt Antwort weiter unten.
+local buildTalk
+
+-- Nächste Nachricht aus den offenen Gesprächen (#233): das vorderste, bis es leer ist, dann das nächste
+local function talkItem()
+  while talks[1] do
+    local t = talks[1]
+    -- abgesichert: Ein Fehler beim Erzeugen darf pump nie anhalten, sonst stünde das Teilen für die ganze Sitzung
+    if not t.msgs then
+      local ok, msgs = pcall(buildTalk, t)
+      if not ok and ns.NoteError then pcall(ns.NoteError, "share", msgs) end
+      t.msgs, t.i = ok and type(msgs) == "table" and msgs or {}, 1
+    end
+    local item = t.msgs[t.i]
+    if item then return item, t end
+    table.remove(talks, 1)
+    stats.talksDone = stats.talksDone + 1
+  end
+  return nil
+end
+
 local pump
 pump = function()
-  if #queue == 0 then busy = false; return end
+  if #queue == 0 and #talks == 0 then busy = false; return end
   busy = true
   if enabled() and not ns.Quiet() then
-    local item = queue[1]
-    local done, what, accepted = sendNow(item.msg, item.kind, item.target)
-    if item.kind == "WHISPER" and item.target then pcall(noteWhisper, item.target) end
-    if item.onSent then item.onSent(what, accepted, done) end
-    if done and what:find("^Ergebnis") then count(stats.sent, item.msg:sub(1, 2)); active() end
-    if not done then stats.throttled = stats.throttled + 1 end
-    if item.msg:sub(1, 3) ~= "T1;" then
-      if accepted then count(stats.sentWay, item.kind)
-      elseif done then count(stats.dropped, item.kind .. " vom Client abgelehnt (" .. what .. ")") end
+    -- eigenes zuerst (#52): erst die Warteschlange, dann die Gespräche
+    local item, talk = queue[1], nil
+    if not item then item, talk = talkItem() end
+    if item then
+      local done, what, accepted = sendNow(item.msg, item.kind, item.target)
+      if item.kind == "WHISPER" and item.target then pcall(noteWhisper, item.target) end
+      if item.onSent then item.onSent(what, accepted, done) end
+      if done and what:find("^Ergebnis") then count(stats.sent, item.msg:sub(1, 2)); active() end
+      if not done then stats.throttled = stats.throttled + 1 end
+      if item.msg:sub(1, 3) ~= "T1;" then
+        if accepted then count(stats.sentWay, item.kind)
+        elseif done then count(stats.dropped, item.kind .. " vom Client abgelehnt (" .. what .. ")") end
+      end
+      if done then
+        if talk then talk.i = talk.i + 1 else table.remove(queue, 1) end
+      end
     end
-    if done then table.remove(queue, 1) end
   end
   ns.After(INTERVAL, pump)
 end
 
--- Eigenes zuerst (#52): Antworten auf Grüße (low) stehen hinten, eigene Meldungen kommen vor die erste Antwort.
--- Ist die Schlange voll, verdrängt eine eigene Meldung die letzte Antwort; eine Antwort wird dann gar nicht erst
--- eingereiht. Was so wegfällt, zählt als „Warteschlange voll“ (/fhp teilen).
-local function enqueue(msg, kind, target, onSent, low)
+-- Fertige Nachrichten, die vorgehen. Antworten auf Grüße laufen als Gespräch (startTalk), deshalb wird die Schlange
+-- nur bei sehr vielen eigenen Funden voll; was dann nicht hineinpasst, zählt als „Warteschlange voll“ (/fhp teilen).
+local function enqueue(msg, kind, target, onSent)
   if #msg > 250 then return end
-  local item = { msg = msg, kind = kind, target = target, onSent = onSent, low = low }
-  if low then
-    if #queue >= MAX_QUEUE then count(stats.dropped, "Warteschlange voll"); return end
-    queue[#queue + 1] = item
-  else
-    if #queue >= MAX_QUEUE then
-      local last
-      for i = #queue, 1, -1 do
-        if queue[i].low then last = i; break end
-      end
-      count(stats.dropped, "Warteschlange voll")
-      if not last then return end
-      table.remove(queue, last)
-    end
-    local at = #queue + 1
-    for i, q in ipairs(queue) do
-      if q.low then at = i; break end
-    end
-    table.insert(queue, at, item)
-  end
+  if #queue >= MAX_QUEUE then count(stats.dropped, "Warteschlange voll"); return end
+  queue[#queue + 1] = { msg = msg, kind = kind, target = target, onSent = onSent }
   if #queue > stats.queueMax then stats.queueMax = #queue end
+  if not busy then pump() end
+end
+
+-- Ein Gespräch hinten anhängen (#233): key ist der Name ohne Leerzeichen (plain), target der zum Anflüstern, theirs
+-- das Kürzel des Partners; chan: das Gespräch kam über den Kanal (#240), Ausschalten bricht es ab
+local function startTalk(key, target, theirs, chan)
+  talks[#talks + 1] = { key = key, target = target, theirs = theirs, chan = chan }
+  stats.talks = stats.talks + 1
+  if #talks > stats.talksMax then stats.talksMax = #talks end
   if not busy then pump() end
 end
 
@@ -473,11 +504,12 @@ local function receiveSighting(body, sender)
   return true, nil, o.rep
 end
 
--- Auf einen Gruß ein paar Beobachtungen zurück: eigene zuerst, dann die neuesten; dazu bis zu
--- CELL_REPLY eigene Fundort-Bündel und bis zu SIGHT_REPLY eigene Sichtungen (#157). Weitergeleitet wird nichts
--- Fremdes außer Beobachtungen, und nichts, was der Grüßende selbst gemeldet hat (#12). Sein Kürzel kommt aus dem
--- Namen wie in me(): „Vorname Nachname“ → „Vorname-Nachname“. Twinks tragen ein anderes Kürzel, deren Zähmungen,
--- Zellen und Sichtungen gehen weiter mit.
+-- Auf einen Gruß eine Antwort per Flüstern, als offenes Gespräch (#233): bis zu REPLY_MAX Zähmungen, gemischt nach
+-- pickTames (#235), dazu bis zu CELL_REPLY eigene Fundort-Bündel, READING_REPLY Stücke von Lesungen und SIGHT_REPLY
+-- eigene Sichtungen (#157), jeweils zufällig gemischt. Weitergeleitet wird nichts Fremdes außer Zähmungen und
+-- Lesungen, und nichts, was der Grüßende selbst gemeldet hat (#12). Sein Kürzel kommt aus dem Namen wie in me():
+-- „Vorname Nachname“ → „Vorname-Nachname“. Twinks tragen ein anderes Kürzel, deren Zähmungen, Zellen und Sichtungen
+-- gehen weiter mit.
 --
 -- Damit die Antworten nicht mit der Zahl der Spieler wachsen (#52), gilt für Grüße aus dem Kanal (Gilde und Gruppe
 -- immer): höchstens eine Antwort je REPLY_EVERY Sekunden, und auch dann nur mit Wahrscheinlichkeit 1/n, n = Zahl
@@ -501,43 +533,143 @@ local function mayReply()
   return true
 end
 
-local function reply(sender, target, open)
+-- ---- Gedächtnis je Partner (#236) ----
+-- Was ein Partner schon bekommen hat, kommt nicht noch einmal. ForeverHunterPetsDB.partners[Kürzel] = { s = erster
+-- Kontakt, t = letzter Kontakt, h = Prüfsummen } (Zeit in Sekunden seit 1970). Schlüssel ist das Kürzel des Partners
+-- wie bei den Meldern, h die Prüfsummen der Nachrichten, die der Client angenommen hat, je 8 Hexziffern aneinander
+-- (dieselbe Rechnung wie die Kürzel). Keine Namen, keine Inhalte. Grenzen: PARTNER_MAX Partner (fällt der mit dem
+-- ältesten letzten Kontakt heraus), PARTNER_SUMS Prüfsummen je Partner (die ältesten zuerst), zusammen unter rund
+-- 2 MB. Nach PARTNER_DAYS Tagen ab dem ersten Kontakt wird ein Partner vergessen und bekommt alles noch einmal; das
+-- gleicht Verlorenes und Neuinstallationen aus. Ab dem ersten, nicht dem letzten Kontakt, sonst würde ein Partner,
+-- mit dem man oft spielt, nie zurückgesetzt.
+local PARTNER_MAX, PARTNER_SUMS, PARTNER_DAYS = 500, 500, 30
+local function clock() return time and time() or 0 end
+
+local function partnerStore()
+  if not ns.db then return {} end
+  if type(ns.db.partners) ~= "table" then ns.db.partners = {} end
+  return ns.db.partners
+end
+
+local function expired(e, now)
+  return type(e) ~= "table" or type(e.s) ~= "number" or type(e.t) ~= "number" or type(e.h) ~= "string"
+    or now - e.s > PARTNER_DAYS * 86400
+end
+
+-- Eintrag eines Partners; abgelaufene und kaputte fallen weg. create: neu anlegen, wenn es keinen gibt
+local function partnerOf(rep, create)
+  local store, now = partnerStore(), clock()
+  local e = store[rep]
+  if e ~= nil and expired(e, now) then store[rep], e = nil, nil end
+  if e or not create then return e end
+  local n, oldest = 0, nil
+  for r, x in pairs(store) do
+    n = n + 1
+    if not oldest or (tonumber(x.t) or 0) < (tonumber(store[oldest].t) or 0) then oldest = r end
+  end
+  if n >= PARTNER_MAX and oldest then store[oldest] = nil end
+  e = { s = now, t = now, h = "" }
+  store[rep] = e
+  return e
+end
+
+-- Prüfsummen, die ein Partner schon hat: { [Prüfsumme] = true }
+local function remembered(rep)
+  local have, e = {}, partnerOf(rep)
+  if e then
+    for i = 1, #e.h - 7, 8 do have[e.h:sub(i, i + 7)] = true end
+  end
+  return have
+end
+
+local function remember(rep, msg)
+  local e = partnerOf(rep, true)
+  e.h = e.h .. hash(msg)
+  if #e.h > PARTNER_SUMS * 8 then e.h = e.h:sub(-PARTNER_SUMS * 8) end
+  e.t = clock()
+end
+
+-- beim Einloggen: Abgelaufenes und Kaputtes wegräumen
+local function prunePartners()
+  local store, now = partnerStore(), clock()
+  for rep, e in pairs(store) do
+    if type(rep) ~= "string" or expired(e, now) then store[rep] = nil end
+  end
+end
+
+-- Zähmungen für eine Antwort (#235): REPLY_MAX Plätze, in dieser Reihenfolge und innerhalb jeder Gruppe zufällig
+-- gemischt: Abweichungen von den Stammdaten (eigene wie fremde), eigene noch nicht sicher belegte, fremde noch nicht
+-- sicher belegte. Sicher Belegtes (ns.ShareClasses) bekommt höchstens SURE_REPLY Plätze, die frischesten zuerst;
+-- aufgefüllt wird damit nicht, was so in den Stammdaten steht, hat der Partner schon. Nichts, was der Partner selbst
+-- gemeldet hat (theirs), und nichts, was er laut Gedächtnis schon hat (have, #236); das fällt weg, bevor die Plätze
+-- vergeben werden. Weitergereichtes behält das Kürzel des Melders (outgoing). Liefert die fertigen Nachrichten.
+local SURE_REPLY = 2
+local function pickTames(theirs, have)
+  local groups = { dev = {}, own = {}, foreign = {}, sure = {} }
+  for _, c in ipairs(ns.ShareClasses and ns.ShareClasses() or {}) do
+    if c.o.own or c.o.rep ~= theirs then
+      local g = c.class == "dev" and "dev" or c.class == "sure" and "sure" or c.o.own and "own" or "foreign"
+      groups[g][#groups[g] + 1] = c
+    end
+  end
+  table.sort(groups.sure, function(x, y) return (x.o.time or 0) > (y.o.time or 0) end)
+  local out = {}
+  local function take(list, max, g)
+    for _, c in ipairs(list) do
+      if #out >= max then return end
+      local msg = outgoing(c.s)
+      if msg and have[hash(msg)] then
+        stats.memSkipped = stats.memSkipped + 1
+      elseif msg then
+        out[#out + 1] = msg; count(stats.picked, g)
+      end
+    end
+  end
+  local sure = math.min(SURE_REPLY, #groups.sure)
+  for _, g in ipairs({ "dev", "own", "foreign" }) do take(ns.Shuffle(groups[g]), REPLY_MAX - sure, g) end
+  take(groups.sure, #out + sure, "sure")
+  return out
+end
+
+-- Die Nachrichten eines Gesprächs, erzeugt erst, wenn es an der Reihe ist (#233)
+buildTalk = function(t)
+  local out, target, theirs = {}, t.target, t.theirs
+  local have = remembered(theirs)
+  -- als geschickt gilt, was der Client angenommen hat (#236); Grüße kommen nicht ins Gedächtnis
+  local function sent(msg)
+    return function(_, accepted) if accepted then pcall(remember, theirs, msg) end end
+  end
+  local function add(msg) out[#out + 1] = { msg = msg, kind = "WHISPER", target = target, onSent = sent(msg) } end
+  -- Fundorte, Lesungen, Sichtungen: alle, die in Frage kommen, gemischt; was der Partner hat, fällt vor dem Abzählen weg
+  local function addNew(list, max, fmt)
+    local n = 0
+    for _, x in ipairs(list) do
+      if n >= max then return end
+      local msg = fmt(x)
+      if have[hash(msg)] then stats.memSkipped = stats.memSkipped + 1 else add(msg); n = n + 1 end
+    end
+  end
+  local ALL = 100000
+  local _, rep = me()
+  if rep and ns.OwnCellBundles then
+    addNew(ns.OwnCellBundles(ALL), CELL_REPLY, function(b) return ("F1;%d;%d;%s;%s"):format(b.npc, b.map, b.cells, rep) end)
+  end
+  for _, msg in ipairs(pickTames(theirs, have)) do add(msg) end
+  -- Stücke von Lesungen der Wildtierausbildung (#111): eigene zuerst, dann fremde, nicht die des Grüßenden
+  addNew(ns.ReadingsToShare and ns.ReadingsToShare(ALL, theirs) or {}, READING_REPLY, function(x) return "L1;" .. x end)
+  -- eigene Sichtungen, die die Daten nicht kennen, auch von Twinks (#157)
+  addNew(ns.OwnSightingsToShare and ns.OwnSightingsToShare(ALL) or {}, SIGHT_REPLY, function(x) return "S1;" .. x end)
+  return out
+end
+
+local function reply(sender, target, open, chan)
   if open then noteGreeting() end
   if greeted[sender] then return end
   if open and not mayReply() then stats.skipped = stats.skipped + 1; return end
   greeted[sender] = true
   stats.replied = stats.replied + 1
   target = target or sender
-  local theirs = hash((target:gsub(" ", "-")))
-  local _, rep = me()
-  if rep and ns.OwnCellBundles then
-    for _, b in ipairs(ns.OwnCellBundles(CELL_REPLY)) do
-      enqueue(("F1;%d;%d;%s;%s"):format(b.npc, b.map, b.cells, rep), "WHISPER", target, nil, true)
-    end
-  end
-  local own, other = {}, {}
-  for _, s in ipairs(ns.db.obs or {}) do
-    if type(s) == "string" then
-      local o = ns.ParseObservation(s)
-      if o and o.own then own[#own + 1] = s elseif o and o.rep ~= theirs then other[#other + 1] = s end
-    end
-  end
-  local n = 0
-  for _, list in ipairs({ own, other }) do
-    for i = #list, 1, -1 do
-      if n >= REPLY_MAX then break end
-      local msg = outgoing(list[i])
-      if msg then enqueue(msg, "WHISPER", target, nil, true); n = n + 1 end
-    end
-  end
-  -- Stücke von Lesungen der Wildtierausbildung (#111): eigene zuerst, dann fremde, nicht die des Grüßenden
-  for _, s in ipairs(ns.ReadingsToShare and ns.ReadingsToShare(READING_REPLY, theirs) or {}) do
-    enqueue("L1;" .. s, "WHISPER", target, nil, true)
-  end
-  -- eigene Sichtungen, die die Daten nicht kennen, auch von Twinks (#157)
-  for _, s in ipairs(ns.OwnSightingsToShare and ns.OwnSightingsToShare(SIGHT_REPLY) or {}) do
-    enqueue("S1;" .. s, "WHISPER", target, nil, true)
-  end
+  startTalk(sender, target, hash((target:gsub(" ", "-"))), chan)
 end
 
 -- ---- Gruß ----
@@ -547,12 +679,12 @@ local function greeting(back)
 end
 
 -- Rückgruß (#156): Ein Gruß holt nur die Daten der anderen zum Grüßenden. Damit auch er seine teilt, flüstert ihm
--- das Addon einmal je Sitzung den eigenen Gruß zurück, und er antwortet darauf wie auf jeden Gruß. Nur auf Grüße
--- über Gruppe, Schlachtzug und Flüstern: Über die Gilde grüßt man beim Einloggen alle auf einmal, und jeder
--- Rückgruß brächte eine ganze Antwort zurück – bei zehn Gildenmitgliedern mit dem Addon 300 Nachrichten, mehr als
--- die Warteschlange fasst. Auf einen Rückgruß (R) und an jemanden, dem schon ein Gruß geflüstert wurde, wird nicht
--- zurückgegrüßt; so endet jeder Austausch nach höchstens zwei Grüßen.
-local GREET_BACK = { PARTY = true, RAID = true, WHISPER = true }
+-- das Addon einmal je Sitzung den eigenen Gruß zurück, und er antwortet darauf wie auf jeden Gruß. Auf Grüße über
+-- Gilde (#234), Gruppe, Schlachtzug und Flüstern, überall gleich. In der Gilde fehlte er bis 1.4.0, weil die Antworten
+-- die Warteschlange gesprengt hätten; seit den offenen Gesprächen (#233) verfällt nichts mehr. Auf einen Rückgruß (R)
+-- und an jemanden, dem schon ein Gruß geflüstert wurde, wird nicht zurückgegrüßt; so endet jeder Austausch nach
+-- höchstens zwei Grüßen. Ältere Versionen antworten, grüßen in der Gilde aber nicht zurück.
+local GREET_BACK = { GUILD = true, PARTY = true, RAID = true, WHISPER = true }
 local function greetBack(key, target, kind, text)
   if not GREET_BACK[kind] or greetedOut[key] or text:find("^H1;[^;]*;[^;]*;R") then return end
   greetedOut[key] = true
@@ -677,13 +809,14 @@ end
 local function isSelf(sender, name)
   return name ~= nil and plain(sender) == plain(name)
 end
+function ns.IsMe(sender) return type(sender) == "string" and isSelf(sender, me()) end   -- Core/Channel.lua (#239)
 
 -- ---- Flüstern an Spieler, die offline gegangen sind (#28) ----
 -- Die Antwort auf einen Gruß braucht wegen der Drosselung bis zu einer Minute. Geht der Grüßende vorher offline,
 -- quittiert der Client jede weitere Nachricht mit „Momentan ist kein Spieler mit dem Namen '…' online.“ Deshalb:
--- Meldet der Client das oder „… ist jetzt offline“, fallen die wartenden Flüster-Nachrichten an ihn weg, und die
--- Meldung „kein Spieler …“ wird verschluckt – nur für Namen, an die das Addon in der letzten Minute geflüstert hat
--- oder für die noch etwas wartet. Die Muster kommen aus den Textvorlagen des Clients, damit jede Sprache greift.
+-- Meldet der Client das oder „… ist jetzt offline“, fallen die wartenden Flüster-Nachrichten und die offenen
+-- Gespräche (#233) an ihn weg, und die Meldung „kein Spieler …“ wird verschluckt – nur für Namen, an die das Addon in
+-- der letzten Minute geflüstert hat oder für die noch etwas wartet. Die Muster kommen aus den Textvorlagen des Clients, damit jede Sprache greift.
 -- Alles hier ist Beiwerk: Was beim Laden fehlschlägt (Textvorlage oder Filter-API fehlt oder sieht anders aus),
 -- schaltet nur diesen Schutz ab, nie das Teilen. Deshalb läuft jeder Schritt beim Laden in pcall.
 local WHISPER_MEMORY = 60   -- Sekunden
@@ -718,6 +851,9 @@ local function addonWhispers(name)
   for _, item in ipairs(queue) do
     if item.kind == "WHISPER" and item.target and plain(item.target) == key then return true end
   end
+  for _, t in ipairs(talks) do
+    if plain(t.target) == key then return true end
+  end
   return false
 end
 
@@ -731,6 +867,13 @@ local function dropWhispers(name)
     end
   end
   if n > 0 then count(stats.dropped, "Flüstern an Offline-Spieler", n) end
+  -- offene Gespräche mit ihm fallen weg, auch das laufende (#233)
+  for i = #talks, 1, -1 do
+    if plain(talks[i].target) == key then
+      table.remove(talks, i)
+      stats.talksAborted = stats.talksAborted + 1
+    end
+  end
 end
 
 ns.On("CHAT_MSG_SYSTEM", function(raw)
@@ -778,19 +921,14 @@ local function keepReject(text, why, kind)
   while #list > MAX_REJECTS do table.remove(list, 1) end
 end
 
--- Für den Verlauf (#160), nach jeder gelesenen Nachricht eines anderen: verschiedene Absender je Weg, Treffer der
--- Suche (Antwort innerhalb von HIT_WINDOW s, je Name einmal), bei einem Gruß die Version (je Absender einmal, höchstens
--- 10 verschiedene) und ob es ein Rückgruß oder ein geflüsterter Gruß ohne R war.
+-- Für den Verlauf (#160), nach jeder gelesenen Nachricht eines anderen: verschiedene Absender je Weg, bei einem Gruß
+-- die Version (je Absender einmal, höchstens 10 verschiedene) und ob es ein Rückgruß oder ein geflüsterter Gruß ohne R
+-- war. Die Treffer der Suche (#154) entfallen mit ihr (#243).
 local function noteHeard(key, kind, text)
   active()
   local seen = senderSeen[kind] or {}
   senderSeen[kind] = seen
   if not seen[key] then seen[key] = true; count(stats.senders, kind) end
-  local at = searchedAt[key]
-  if at then
-    searchedAt[key] = nil
-    if GetTime() - at <= HIT_WINDOW then stats.hits = stats.hits + 1 end
-  end
   if text:sub(1, 3) ~= "H1;" then return end
   if text:find("^H1;[^;]*;[^;]*;R") then stats.backRecv = stats.backRecv + 1
   elseif kind == "WHISPER" then stats.whisperGreets = stats.whisperGreets + 1 end
@@ -803,6 +941,174 @@ local function noteHeard(key, kind, text)
     versionOf[key] = v
     count(stats.versions, v)
   end
+end
+
+-- ---- Kanal als Treffpunkt: Grüßen (#240) ----
+-- Im Kanal ForeverHunterPetsNet (Core/Channel.lua) grüßt der Neue, die Anwesenden antworten nur (Maintainer,
+-- 02.12.2026). Beim eigenen Beitritt meldet der Client die Anwesenden als CHAT_MSG_CHANNEL_JOIN, im selben Augenblick
+-- wie YOU_CHANGED (Probe #238). Was vom Beitrittsversuch bis PRESENT_WINDOW s nach YOU_CHANGED kommt, gilt als
+-- anwesend; daraus grüßt das Addon zufällig höchstens PRESENT_MAX per Flüstern, ohne sich selbst, die Gilde (die
+-- läuft über die Gilde) und schon Gegrüßte. Spätere Beitritte sind Neue, die selbst grüßen: Ihre Namen merkt sich das
+-- Addon LATE_KEEP s, und ein geflüsterter Gruß von ihnen ist ein Gruß aus dem Kanal. Darauf antwortet es (Gespräch und
+-- Rückgruß wie überall) höchstens ANSWER_MAX Neuen je ANSWER_WINDOW s, darüber gar nicht. Kommt der Gruß in Kampf oder
+-- Instanz, wartet die Antwort bis zu LATE_KEEP s und geht erst dann von den ANSWER_MAX ab; danach verfällt sie. Das
+-- Protokoll ändert sich dafür nicht. Namen leben nur in der Sitzung, gespeichert werden nur Zahlen.
+local PRESENT_WINDOW, PRESENT_MAX = 5, 30
+local ANSWER_MAX, ANSWER_WINDOW, LATE_KEEP = 10, 3600, 600
+-- collecting: Beitritt läuft (closeAt: Ende des Fensters); present: Name → { target }; late: Name → GetTime();
+-- answeredAt: GetTime() der Antworten; pending: Name → { target, text, at }; chanTargets: im Kanal gegrüßte Namen
+local collecting, closeAt, present = false, nil, {}
+local late, answeredAt, pending, chanTargets = {}, {}, {}, {}
+
+local function channelOn()
+  return enabled() and ns.db.ui.shareChannel ~= false
+end
+
+local function chanCount(k) stats[k] = (stats[k] or 0) + 1 end
+
+-- Namen der eigenen Gilde (ohne Leerzeichen und Bindestriche), einmal beim Grüßen gelesen
+local function guildNames()
+  local names = {}
+  if not (IsInGuild and ns.clean(IsInGuild()) and GetNumGuildMembers and GetGuildRosterInfo) then return names end
+  local ok, n = pcall(GetNumGuildMembers)
+  n = ok and tonumber(ns.clean(n)) or 0
+  for i = 1, math.min(n, 1000) do
+    local okI, name = pcall(GetGuildRosterInfo, i)
+    name = okI and ns.clean(name)
+    if type(name) == "string" then names[plain(name)] = true end
+  end
+  return names
+end
+
+local function greetPresent()
+  collecting = false
+  local list = {}
+  for _, p in pairs(present) do list[#list + 1] = p end
+  present = {}
+  if not channelOn() then return end
+  local guild = guildNames()
+  local candidates = {}
+  for _, target in ipairs(list) do
+    local key = plain(target)
+    if guild[key] then chanCount("chanGuild")
+    elseif not greetedOut[key] then candidates[#candidates + 1] = target end
+  end
+  table.sort(candidates)   -- fester Ausgang, dann gemischt: pairs hat keine Reihenfolge
+  for i, target in ipairs(ns.Shuffle(candidates)) do
+    if i > PRESENT_MAX then break end
+    local key = plain(target)
+    greetedOut[key], chanTargets[key] = true, true
+    chanCount("chanGreeted")
+    enqueue(greeting(), "WHISPER", target)
+  end
+end
+
+-- Core/Channel.lua: der Beitritt beginnt bzw. der Server hat ihn bestätigt
+function ns.ChannelJoining()
+  collecting, closeAt, present = true, nil, {}
+end
+function ns.ChannelJoined()
+  if not collecting then return end   -- etwa nach /reload: kein eigener Beitritt, niemand ist „anwesend“
+  closeAt = GetTime() + PRESENT_WINDOW
+  ns.After(PRESENT_WINDOW, function() ns.SafeCall("share", greetPresent) end)
+end
+
+-- Kanal verlassen oder ausgeschaltet: alles Wartende aus dem Kanal fällt weg
+function ns.ChannelLeft()
+  collecting, closeAt, present, pending = false, nil, {}, {}
+  for i = #queue, 1, -1 do
+    local item = queue[i]
+    if item.kind == "WHISPER" and item.target and chanTargets[plain(item.target)] then table.remove(queue, i) end
+  end
+  for i = #talks, 1, -1 do
+    if talks[i].chan then
+      table.remove(talks, i)
+      stats.talksAborted = stats.talksAborted + 1
+    end
+  end
+end
+
+local function myGUID()
+  if not UnitGUID then return nil end
+  local ok, g = pcall(UnitGUID, "player")
+  return ok and ns.clean(g) or nil
+end
+
+ns.On("CHAT_MSG_CHANNEL_JOIN", function(_, who, _, chanString, _, _, _, _, baseName, _, _, guid)
+  baseName, chanString = ns.clean(baseName), ns.clean(chanString)
+  local ours = baseName == ns.CHANNEL
+    or (type(chanString) == "string" and chanString:match("^%d+%.%s*(.-)$") == ns.CHANNEL)
+  if not ours or not channelOn() then return end
+  who, guid = ns.clean(who), ns.clean(guid)
+  if type(who) ~= "string" or who == "" then return end   -- geheim oder leer: auslassen
+  if (guid and guid == myGUID()) or isSelf(who, me()) then return end
+  local key = plain(who)
+  if collecting and (not closeAt or GetTime() <= closeAt) then
+    if not present[key] then present[key] = who; chanCount("chanPresent") end
+  else
+    late[key] = GetTime()
+    chanCount("chanSeen")
+    -- in einem vollen Kanal nicht endlos sammeln: alle 100 Beitritte das Abgelaufene wegräumen
+    if stats.chanSeen % 100 == 0 then
+      for k, at in pairs(late) do
+        if GetTime() - at > LATE_KEEP then late[k] = nil end
+      end
+    end
+  end
+end)
+
+-- Antwort auf einen Gruß aus dem Kanal; false, wenn die Grenze erreicht ist
+local function answer(key, target, text)
+  local now = GetTime()
+  for i = #answeredAt, 1, -1 do
+    if now - answeredAt[i] > ANSWER_WINDOW then table.remove(answeredAt, i) end
+  end
+  if not greeted[key] then
+    if #answeredAt >= ANSWER_MAX then chanCount("chanSkipped"); return false end
+    answeredAt[#answeredAt + 1] = now
+    chanCount("chanAnswered")
+  end
+  chanTargets[key] = true
+  reply(key, target, false, true)
+  greetBack(key, target, "WHISPER", text)
+  return true
+end
+
+local waitingPending = false
+local function processPending()
+  waitingPending = false
+  local now, left = GetTime(), false
+  for key, p in pairs(pending) do
+    if now - p.at > LATE_KEEP then
+      pending[key] = nil
+      chanCount("chanExpired")
+    elseif not ns.Quiet() and channelOn() then
+      pending[key] = nil
+      answer(key, p.target, p.text)
+    else
+      left = true
+    end
+  end
+  if left and not waitingPending then
+    waitingPending = true
+    ns.After(5, function() ns.SafeCall("share", processPending) end)
+  end
+end
+
+-- Ein geflüsterter Gruß: kam er von einem, der eben dem Kanal beitrat? Dann gelten die Grenzen des Kanals, und
+-- true heißt: erledigt (beantwortet, aufgeschoben oder ausgelassen).
+local function channelGreeting(key, target, text)
+  local at = late[key]
+  if not at then return false end
+  late[key] = nil
+  if GetTime() - at > LATE_KEEP or not channelOn() then return false end
+  if ns.Quiet() then
+    pending[key] = { target = target, text = text, at = GetTime() }
+    processPending()
+    return true
+  end
+  answer(key, target, text)
+  return true
 end
 
 ns.On("CHAT_MSG_ADDON", function(prefix, text, kind, sender)
@@ -832,9 +1138,11 @@ ns.On("CHAT_MSG_ADDON", function(prefix, text, kind, sender)
     ok, why, rep = receiveCells(text, key)
   elseif text:sub(1, 3) == "H1;" then
     ok = true
-    -- zurückgeflüstert wird an den Namen, den der Client nannte
-    reply(key, sender, ns.clean(kind) == "CHANNEL" or ns.clean(kind) == "YELL")
-    greetBack(key, sender, ns.clean(kind), text)
+    -- zurückgeflüstert wird an den Namen, den der Client nannte; Grüße aus dem Kanal mit dessen Grenzen (#240)
+    if not (ns.clean(kind) == "WHISPER" and channelGreeting(key, sender, text)) then
+      reply(key, sender, ns.clean(kind) == "CHANNEL" or ns.clean(kind) == "YELL", chanTargets[key])
+      greetBack(key, sender, ns.clean(kind), text)
+    end
   else
     return
   end
@@ -843,100 +1151,16 @@ ns.On("CHAT_MSG_ADDON", function(prefix, text, kind, sender)
   -- das Vermerken darf den Empfang nie stören.
   if rep and (ok or why == "schon bekannt") and ns.db then pcall(noteVia, rep, sender) end
   count(stats.recv, t)
-  if ok then count(stats.new, t) else count(stats.dropped, t .. " " .. tostring(why)) end
+  if ok then
+    count(stats.new, t)
+    if t ~= "H1" then count(stats.newWay, tostring(ns.clean(kind))) end
+  else
+    count(stats.dropped, t .. " " .. tostring(why))
+  end
   if not ok and not EXPECTED[why] then keepReject(text, why, kind) end
   stats.lastIn = { at = time and time() or 0, t = t, way = tostring(ns.clean(kind)) }
   pcall(noteHeard, key, tostring(ns.clean(kind)), text)
 end)
-
--- ---- Jäger aus der Wer-Liste grüßen (#154) ----
--- Der einzige Weg zu Spielern außerhalb von Gilde und Gruppe (#153): Kommt eine Wer-Liste (WHO_LIST_UPDATE, nach
--- /fhp suchen oder einem /who des Spielers), flüstert das Addon jedem Jäger darin einmal je Sitzung den Gruß. Wer
--- das Addon hat, antwortet mit seinen Daten und grüßt zurück (#156), und die eigenen gehen zu ihm. Erkannt an
--- filename == "HUNTER", angeflüstert wird fullName („Vorname Nachname“, Probe vom 10.11.2026). Nicht man selbst,
--- nicht die eigene Gilde (die hat beim Einloggen einen Gruß bekommen), keiner zweimal (greetedOut). Höchstens
--- SEARCH_PER_LIST je Liste und SEARCH_MAX je Sitzung. Gesucht wird nur auf Befehl, nie im Hintergrund: Die Suche ist
--- für den Client eine Spieleraktion und wird gebremst („1 Sek. warten“), und ständiges Anflüstern Fremder wäre zu
--- viel Verkehr. Die Ergebnisse kommen erst mit WHO_LIST_UPDATE, nicht direkt nach SendWho.
--- Bekannte zuerst (#166): Jäger, deren Kürzel das Addon schon als Addon-Nutzer kennt, werden vor allen anderen
--- gegrüßt und zählen nicht gegen SEARCH_PER_LIST und SEARCH_MAX – auch nach 100 Grüßen. Mehr als einen Gruß je
--- Sitzung bekommen auch sie nicht (greetedOut), und eine Liste hat höchstens 50 Einträge.
-local SEARCH_PER_LIST, SEARCH_MAX = 20, 100
-
--- Kürzel bekannter Addon-Nutzer (#166): Melder (Schlüssel von via und viaLegacy) und Absender (Werte von via, je
--- 8 Zeichen), ohne die eigenen. Nur Kürzel, keine Namen; einmal je Wer-Liste gebildet.
-local function knownReps()
-  local known, db = {}, ns.db or {}
-  for rep, from in pairs(type(db.via) == "table" and db.via or {}) do
-    known[rep] = true
-    if type(from) == "string" then
-      for i = 1, #from - 7, 8 do known[from:sub(i, i + 7)] = true end
-    end
-  end
-  for rep in pairs(type(db.viaLegacy) == "table" and db.viaLegacy or {}) do known[rep] = true end
-  for rep in pairs(type(db.myReps) == "table" and db.myReps or {}) do known[rep] = nil end
-  return known
-end
-
-local function greetWhoList()
-  if not enabled() or ns.Quiet() then return end
-  if not (C_FriendList and C_FriendList.GetNumWhoResults and C_FriendList.GetWhoInfo) then return end
-  stats.whoLists = stats.whoLists + 1
-  local okN, n = pcall(C_FriendList.GetNumWhoResults)
-  n = okN and tonumber(ns.clean(n)) or 0
-  local okG, guild = pcall(GetGuildInfo, "player")
-  guild = okG and ns.clean(guild) or nil
-  local name = me()
-  -- Jäger der Liste, die man grüßen darf: nicht man selbst, nicht die eigene Gilde, noch nicht gegrüßt
-  local hunters = {}
-  for i = 1, math.min(n, 50) do
-    local ok, info = pcall(C_FriendList.GetWhoInfo, i)
-    if ok and type(info) == "table" and ns.clean(info.filename) == "HUNTER" then
-      local full, theirGuild = ns.clean(info.fullName), ns.clean(info.fullGuildName)
-      local sameGuild = type(guild) == "string" and guild ~= "" and theirGuild == guild
-      if type(full) == "string" and full ~= "" and not sameGuild and not isSelf(full, name) then hunters[#hunters + 1] = full end
-    end
-  end
-  local function greet(full)
-    if greetedOut[plain(full)] then return false end
-    greetedOut[plain(full)] = true
-    searchedAt[plain(full)] = GetTime()
-    enqueue(greeting(), "WHISPER", full)
-    return true
-  end
-  -- erst die Bekannten, ohne Obergrenze, dann die übrigen wie bisher
-  local known, rest = knownReps(), {}
-  for _, full in ipairs(hunters) do
-    if known[senderRep(full)] then
-      if greet(full) then stats.knownGreeted = (stats.knownGreeted or 0) + 1 end
-    else
-      rest[#rest + 1] = full
-    end
-  end
-  local per = 0
-  for _, full in ipairs(rest) do
-    if per >= SEARCH_PER_LIST or stats.searchGreeted >= SEARCH_MAX then break end
-    if greet(full) then per, stats.searchGreeted = per + 1, stats.searchGreeted + 1 end
-  end
-end
-ns.On("WHO_LIST_UPDATE", function() ns.SafeCall("share", greetWhoList) end)
-
--- /fhp suchen: eine Suche nach Jägern, mit dem Klassennamen in der Sprache des Clients; den Rest macht greetWhoList
-function ns.ShareSearch()
-  local L = ns.L
-  if not enabled() then ns.Print(L["Sharing is switched off (settings: Share observations)."]); return end
-  if ns.Quiet() then ns.Print(L["Not in combat or in an instance."]); return end
-  if not (C_FriendList and C_FriendList.SendWho) then return end
-  local class = LOCALIZED_CLASS_NAMES_MALE and LOCALIZED_CLASS_NAMES_MALE.HUNTER or "Hunter"
-  pcall(C_FriendList.SendWho, ('c-"%s"'):format(class))
-  stats.searches = stats.searches + 1
-  -- auch nach SEARCH_MAX: bekannte Addon-Nutzer werden weiter gegrüßt (#166)
-  if stats.searchGreeted >= SEARCH_MAX then
-    ns.Print((L["Already greeted %d hunters this session; only known addon users are greeted now."]):format(stats.searchGreeted))
-  else
-    ns.Print(L["Searching for hunters online. Those who have the addon get a greeting and share with you."])
-  end
-end
 
 -- ---- Alter Kanal und Gruß ----
 -- Bis 1.1.0 trat das Addon FHPetsNet bei. Der Client tritt gespeicherten Kanälen beim Einloggen selbst wieder bei,
@@ -1000,7 +1224,11 @@ local function openLog()
   stats = newStats()
   stats.rep = select(2, me())
   if yell == true or yell == false then stats.yell = yell and "an" or ("aus (" .. tostring(yellWhy) .. ")") end
-  searchedAt, versionOf, senderSeen = {}, {}, {}
+  versionOf, senderSeen = {}, {}
+  -- neue Sitzung: wem geantwortet und zurückgegrüßt wurde, gilt nur für die Sitzung (im Spiel nach dem Login ohnehin
+  -- leer; die Prüfung ohne Spiel loggt mehrmals ein, #236)
+  greeted, greetedOut, perSender = {}, {}, {}
+  collecting, closeAt, present, late, answeredAt, pending, chanTargets = false, nil, {}, {}, {}, {}, {}   -- Kanal (#240)
   log[#log + 1] = stats
   while #log > LOG_MAX do table.remove(log, 1) end
   ns.db.shareStats = nil
@@ -1009,8 +1237,9 @@ end
 -- Fehler im Teilen (#160): Init meldet jeden Fehler hierher, auch die, die der Chat nur einmal zeigt. Gezählt werden
 -- die Stellen des Teilens, je Stelle mit dem ersten Text (gekürzt), höchstens ERR_MAX Stellen.
 local ERR_MAX = 5
-local SHARE_WHERE = { share = true, CHAT_MSG_ADDON = true, CHAT_MSG_SYSTEM = true, WHO_LIST_UPDATE = true,
-  GROUP_ROSTER_UPDATE = true, CHAT_MSG_CHANNEL_NOTICE = true, CHAT_MSG_CHANNEL_NOTICE_USER = true }
+local SHARE_WHERE = { share = true, CHAT_MSG_ADDON = true, CHAT_MSG_SYSTEM = true,
+  GROUP_ROSTER_UPDATE = true, CHAT_MSG_CHANNEL_NOTICE = true, CHAT_MSG_CHANNEL_NOTICE_USER = true,
+  CHANNEL_UI_UPDATE = true, CHANNEL_PASSWORD_REQUEST = true, CHAT_MSG_CHANNEL_JOIN = true }
 function ns.NoteError(where, err)
   if not SHARE_WHERE[where] then return end
   local e = stats.errors[where]
@@ -1029,6 +1258,7 @@ ns.On("PLAYER_LOGIN", function()
   inGroup = grouped()
   ns.SafeCall("share", claimOwn)
   ns.SafeCall("share", markLegacy)
+  ns.SafeCall("share", prunePartners)
   ns.SafeCall("share", start)
   ns.After(15, function() ns.SafeCall("share", leave) end)
   ns.After(60, function() ns.SafeCall("share", leave) end)
@@ -1147,12 +1377,23 @@ function ns.ShareStatus()
   ns.Print(L["Newly stored:"] .. " " .. perKind(stats.new))
   ns.Print(L["Sent per way:"] .. " " .. perWay(stats.sentWay))
   ns.Print(L["Received per way:"] .. " " .. perWay(stats.recvWay))
+  ns.Print(L["Newly stored per way:"] .. " " .. perWay(stats.newWay or {}))
+  if ns.ChannelStatusText then ns.Print(ns.ChannelStatusText()) end   -- Kanal (#239)
+  ns.Print((L["In the channel: present %d, greeted %d, guild skipped %d · joined later %d, answered %d, over the limit %d, expired %d"])
+    :format(stats.chanPresent or 0, stats.chanGreeted or 0, stats.chanGuild or 0, stats.chanSeen or 0,
+      stats.chanAnswered or 0, stats.chanSkipped or 0, stats.chanExpired or 0))
   local why = {}
   for k, n in pairs(stats.dropped) do why[#why + 1] = droppedText(k) .. " " .. n end
   table.sort(why)
   if #why > 0 then ns.Print(L["Discarded:"] .. " " .. table.concat(why, " · ")) end
-  ns.Print((L["Replies to greetings this session: %d, skipped: %d · greeted via search: %d unknown, %d known, of whom replied: %d"])
-    :format(stats.replied, stats.skipped, stats.searchGreeted, stats.knownGreeted or 0, stats.hits))
+  ns.Print((L["Replies to greetings this session: %d, skipped: %d"]):format(stats.replied, stats.skipped))
+  -- Gespräche (#233), Auswahl (#235) und Gedächtnis (#236)
+  local partners = 0
+  for _ in pairs(type(ns.db and ns.db.partners) == "table" and ns.db.partners or {}) do partners = partners + 1 end
+  local p = stats.picked or {}
+  ns.Print((L["Conversations: %d started, %d finished, %d aborted, %d open · tames sent: differences %d, own %d, others' %d, confirmed %d · skipped as already sent %d · partners remembered %d"])
+    :format(stats.talks or 0, stats.talksDone or 0, stats.talksAborted or 0, #talks, p.dev or 0, p.own or 0, p.foreign or 0,
+      p.sure or 0, stats.memSkipped or 0, partners))
   local versions = {}
   for v, n in pairs(stats.versions) do versions[#versions + 1] = v .. " " .. n end
   table.sort(versions)
@@ -1181,6 +1422,9 @@ function ns.ShareChanged()
     start()
   else
     queue = {}
+    stats.talksAborted = stats.talksAborted + #talks
+    talks = {}
     if yell == "probe" then yell = nil end   -- die Probe lag noch in der Warteschlange
   end
+  if ns.ChannelChanged then ns.ChannelChanged() end   -- Kanal verlassen bzw. wieder prüfen (#239)
 end

@@ -62,7 +62,12 @@ FireEvent("CHAT_MSG_ADDON", "FHPets", "H1;1.1.0;0", "GUILD", "Zweiter Jaeger")
 run()
 got = sightsTo("Zweiter Jaeger")
 ok(#got == 10, "höchstens 10 Sichtungen: " .. #got)
-ok(has(got, "^S1;990712;") and not has(got, "^S1;990601;"), "die neuesten zuerst")
+-- gemischt statt die neuesten (#235): 10 verschiedene Tiere aus den 15, die in Frage kommen
+local npcs = {}
+for _, m in ipairs(got) do npcs[m:match("^S1;(%d+);")] = true end
+local distinct = 0
+for _ in pairs(npcs) do distinct = distinct + 1 end
+ok(distinct == 10, "10 verschiedene Tiere, gemischt aus allen, die in Frage kommen")
 
 -- Die Antwort hat höchstens 40 Nachrichten
 local n = 0

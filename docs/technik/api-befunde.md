@@ -93,9 +93,16 @@ Geprüft am Wolf der Grimmhauer (NPC 3939, Begleiter des Jägers der Grimmhauer)
 - **Die Abfragen unterscheiden einen NPC-Begleiter nicht von einem wilden Tier:** `UnitPlayerControlled`, `UnitIsOtherPlayersPet` und `UnitIsCharmed` sind `false`, Kreaturtyp Wildtier, die GUID ist `Creature-…-3939-…` wie bei wilden Tieren.
 - **Der Tooltip unterscheidet sie:** `C_TooltipInfo.GetUnit(unit)` liefert beim Begleiter eine Zeile vom Typ `Enum.TooltipDataLineType.UnitOwner` (16) mit „Begleiter von Jäger der Grimmhauer“. Wilde Tiere haben keine solche Zeile. Der Zeilentyp hängt nicht von der Sprache ab.
 - **Auch bei Namensplaketten:** Die Zeile kommt für `nameplateN` genauso wie für Ziel und Maus. Der versteckte Tooltip (`SetUnit`) zeigt dieselben Zeilen, nur ohne Typ.
-- **Vorlagen:** Der Text der Zeile folgt `UNITNAME_SUMMON_TITLE1` („Begleiter von %s“); `UNITNAME_TITLE_*` gibt es in Forever nicht. Mit dem Zeilentyp ist kein Textvergleich nötig.
+- **Vorlagen:** Der Text der Zeile folgt `UNITNAME_SUMMON_TITLE1` („Begleiter von %s“); `UNITNAME_TITLE_*` gibt es in Forever nicht. Der Zeilentyp reicht fast immer; Ausnahmen mit Typ 0 stehen unten („Besitzerzeile ohne Typ“) und kommen in die Sperrliste.
 - **Pet eines Spielers:** GUID `Pet-…`, `UnitPlayerControlled` = `true`, dieselbe Zeile vom Typ 16. Es wird schon über `UnitPlayerControlled` ausgeschlossen.
 - **Zähmen eines NPC-Begleiters:** `UI_ERROR_MESSAGE` mit der Fehler-ID **306** und „Kreatur wird bereits kontrolliert..“; keine Konstante in `_G` hat genau diesen Text, und `UNIT_SPELLCAST_FAILED` kommt dabei nicht. Das Ziel ist in dem Moment noch das Tier. Beim Pet eines Spielers kommt dagegen `UNIT_SPELLCAST_FAILED` (1515) und `UI_ERROR_MESSAGE` 57 „Ungültiges Ziel“ (`SPELL_FAILED_BAD_TARGETS`).
+- **Besitzerzeile ohne Typ** (zweite Besitzer-Probe, 21.11.2026, Build 71037, #225): Raylann (NPC 256518, Katze, Karte 2521) ist ein Begleiter, der mit seinem Besitzer im Level steigt. Er hat eine Creature-GUID und den Kreaturtyp Wildtier. `UnitPlayerControlled`, `UnitIsOtherPlayersPet` und `UnitIsCharmed` sind `false`, die Reaktion ist freundlich (5), `UnitCanAttack` ist `false`.
+  - Die Zeile „Begleiter von …“ kommt schon beim ersten Blick, aber mit dem **Typ 0** statt 16. Deshalb erkennt `ns.HasOwner` sie nicht, und das Tier kam bei drei Meldern als wildes Tier in die Daten.
+  - In derselben Probe hat die Zeile beim Pet eines Spielers (`Pet-…`) wie erwartet den Typ 16.
+  - Auch „Stufe 6“ kommt als Typ 0, obwohl es `UnitLevel` (47) gibt: Forever belegt die Zeilentypen nicht vollständig.
+  - Zähmen scheitert mit `UI_ERROR_MESSAGE` 57 „Ungültiges Ziel“, wie beim Pet eines Spielers.
+  - Behoben über die Sperrliste, ohne Codeänderung (Entscheidung des Maintainers). Eine Erkennung am Text der Vorlagen `UNITNAME_SUMMON_TITLE*` ist zurückgestellt, bis sich solche Fälle häufen.
+- **Nicht angreifbare Tiere** (29.11.2026, #229): Reittiere beim Reitlehrer (NPC 267304, 267305, 267306, Karte 2521) haben eine Familie und kamen als wilde Tiere in die Daten; ihre Namen sind grün (freundlich). Ihr Wert von `UnitCanAttack` ist nicht ausgelesen; mit der Prüfung darauf und der Sperrliste bekommen sie im Spiel keine Zeilen mehr. Gemessen ist `UnitCanAttack` = `false` bei Raylann. Der Schattenwindkreischer (NPC 256108, #227) ist feindlich und ließ sich im Spiel ebenfalls nicht angreifen, ein Wert fehlt. Ein freundliches Tier, das sich zähmen lässt, ist nicht bekannt.
 
 ## Addon-Nachrichten (Selbsttest `/fhp teilen test`, 14.10.2026 in der Beta, 10.11.2026 live)
 
@@ -109,6 +116,29 @@ Geprüft am Wolf der Grimmhauer (NPC 3939, Begleiter des Jägers der Grimmhauer)
 - **Flüstern an Fremde:** `SendAddonMessage(…, "WHISPER", fullName)` an einen Jäger aus der Wer-Liste liefert `0`, ohne Systemmeldung – der Name aus der Liste taugt als Ziel. Ob ein Flüstern an die andere Fraktion abgelehnt wird, ist ungeprüft.
 - **Namen in Forever: „Vorname Nachname“.** Als Absender steht `Grimmbart Hesingway`, mit Leerzeichen und ohne Realm. `UnitFullName("player")` liefert die beiden Teile getrennt (`Grimmbart`, `Hesingway`). Ein Vergleich mit „Name-Realm“ schlägt deshalb fehl. Das Addon vergleicht ohne Leerzeichen und Bindestriche, immer den vollen Namen. Geflüstert wird an genau den Namen, den der Client als Absender nennt. An `Grimmbart-Hesingway` kam das Flüstern ebenfalls an.
 
+## Eigener Kanal als Treffpunkt (Kanal-Probe, 01. und 02.12.2026, #238)
+
+Gemessen wurde mit einem Wegwerf-Addon, das nur lokal lag: zu zweit mit den eigenen Charakteren (Darnassus, Sturmwind, Brachland), allein mit zwei neuen Charakteren (Dun Morogh, Eisenschmiede). Beigetreten ist es mit `JoinTemporaryChannel`, wie das Addon es täte; es hat nie in den Kanal gesendet.
+
+| Frage | Befund |
+| --- | --- |
+| Beitritt eines anderen | `CHAT_MSG_CHANNEL_JOIN` mit Name („Vorname Nachname“), GUID und Grundname des Kanals, **auch wenn der Kanal in keinem Chatfenster steht**; nichts geheim. Der eigene Beitritt kommt nicht als `CHANNEL_JOIN`, nur als `CHAT_MSG_CHANNEL_NOTICE` `YOU_CHANGED` (nach rund 0,2 s) |
+| Anwesende | Beim eigenen Beitritt meldet der Client die Anwesenden als `CHANNEL_JOIN`, im selben Augenblick wie `YOU_CHANGED` (dreimal mit einem Anwesenden gemessen) |
+| Austritt, `/reload`, Login | Austritt und Ausloggen kommen als `CHAT_MSG_CHANNEL_LEAVE` mit Name. `/reload` des anderen meldet nichts. Das Einloggen eines mit `/join` beigetretenen Spielers kommt von selbst als Beitritt, auf einer Flugreise erst nach der Landung |
+| Name als Ziel | Flüstern an den gemeldeten Namen liefert `0` ohne „Spieler nicht gefunden“, an einen erfundenen Namen kommt die Meldung. Die Ankunft ist nicht gemessen |
+| Besitzer | Verlässt der Besitzer den Kanal, wird ein Anwesender neuer Besitzer |
+| Mitgliederliste | `ListChannelByName` geht bei Tastendruck und aus einem Timer, ohne Sperre; die Liste erscheint im Chat, auch bei verborgenem Kanal |
+| Chatfenster | Ein Beitritt über `JoinTemporaryChannel` steht in keinem Chatfenster |
+| Standardkanäle erkennen | `C_ChatInfo.GetChannelInfoFromIdentifier`: Standardkanäle haben `zoneChannelID` über 0 (*Allgemein* 1, *Handel* 2, *LokaleVerteidigung* 22, *Handel (lokal)* 46) und `channelType` 1. Ein eigener Kanal hat `zoneChannelID` 0, `channelType` 0 oder 3. `EnumerateServerChannels` nennt nur die Standardkanäle |
+| Plätze außerhalb einer Stadt | *Handel* (2) und *Handel (lokal)* (4) fehlen, ihre Plätze bleiben aber reserviert (`GetChannelList` nennt sie als „aus“), **auch bei einem neuen Charakter, der noch nie in einer Stadt war**. In der Stadt kommen beide nach rund 1 bis 4 s zurück |
+| Platz des eigenen Kanals | immer der erste freie hinter allen belegten und reservierten Plätzen; er hat nie den Platz eines Standardkanals genommen. Ein neuer Charakter hatte bis zum ersten Aus- und Einloggen zusätzlich einen reservierten Platz 5 (kein Kanal des Servers, Name nicht mitgeschrieben); der Kanal kam dann auf 6 |
+| Intro | Während des Intros gibt es keine Plätze. Nach dem Ende (angesehen oder abgebrochen) sind alle in höchstens 1 s da und verschieben sich danach nicht mehr |
+| Verschieben | `C_ChatInfo.SwapChatChannelsByChannelIndex` auf einen leeren Platz: ohne Fehler, ohne Wirkung |
+| Haltbarkeit | Ein mit `JoinTemporaryChannel` betretener Kanal übersteht `/reload`, aber kein Aus- und Einloggen; der Platz kann sich beim neuen Beitritt ändern. Ein mit `/join` betretener Kanal übersteht beides |
+| Passwort | Beitritt zu einem Kanal mit Passwort: `CHANNEL_PASSWORD_REQUEST` und `CHANNEL_NOTICE` `WRONG_PASSWORD`; **das Fenster `CHAT_CHANNEL_PASSWORD` geht immer auf**, auch mit einem mitgegebenen (falschen) Passwort. Der Kanal bekommt keinen Platz |
+
+Nicht gemessen: ob bei vielen Anwesenden alle als Beitritt kommen, die Ankunft des Flüsterns, ein sehr voller Kanal.
+
 ## Karte und Einstellungen
 
 - **Erkundete Gebiete:** `C_MapExplorationInfo.GetExploredMapTextures(uiMapID)` liefert die aufgedeckten Kartenteile – auch für Zonen, in denen der Charakter gerade nicht steht. Das Addon nutzt nur das; eine fremde Overlay-Tabelle, wie Karten-Aufdecker sie mitbringen, kommt aus Lizenzgründen nicht in Frage.
@@ -119,6 +149,25 @@ Geprüft am Wolf der Grimmhauer (NPC 3939, Begleiter des Jägers der Grimmhauer)
 ## Geheime Werte
 
 In Kampf und Instanzen liefert die API „secret values“, die schon beim Vergleichen einen Fehler werfen. Nur `issecretvalue()` ist ein sicherer Test. Auslesen also nur außerhalb des Kampfs und durch `ns.clean()`.
+
+## Instanzen (Instanz-Probe, 25. und 30.11.2026, Addon 1.4.0, #223)
+
+Gemessen wurde mit einem Entwicklerbefehl, den es nur im Branch von #223 gab (nicht gemergt): zur Kontrolle in der offenen Welt und vor dem Portal der Höhlen des Wehklagens, dann in den Höhlen selbst (Instanz-ID 43), dort nur in einer Gruppe, mit und ohne Kampf. Die Messung wurde danach abgebrochen: Ein zweiter Dungeon, ein Schlachtzug und eine Instanz ohne Gruppe sind nicht gemessen.
+
+| Wert | offene Welt | in der Instanz, auch ohne Kampf |
+| --- | --- | --- |
+| `UnitGUID` (NPC-ID), `UnitName`, `UnitCreatureFamily`, `UnitCreatureType` (Ziel, Maus, Namensplakette) | lesbar | **geheim** |
+| Tooltip-Zeilen (`C_TooltipInfo.GetUnit`, versteckter Tooltip) | lesbar | **geheim**, alle; lesbar bleibt nur der Zeilentyp |
+| `UnitLevel`, `UnitClassification`, `UnitIsPlayer`, `UnitPlayerControlled`, `UnitIsOtherPlayersPet`, `UnitIsBossMob`, `CheckInteractDistance` | lesbar | lesbar |
+| `IsInInstance`, `GetInstanceInfo` (Name, Typ, Instanz-ID), Zonennamen, `InCombatLockdown` | lesbar | lesbar |
+| `C_Map.GetBestMapForUnit`, Position | lesbar | fehlt (`UnitPosition` nennt nur die Instanz-ID) |
+| Addon-Nachrichten: Flüstern an sich selbst, Gruppe | kommen an | kommen an (Gilde, Flüstern an andere, Schlachtzug nicht gemessen) |
+
+- **Folge:** Ein Tier lässt sich in der Instanz weder an der NPC-ID noch am Namen erkennen. Ein geheimer Wert lässt sich nicht vergleichen und nicht nachschlagen.
+- **Zähmen (aus dem Code, im Spiel nicht versucht):** `Core/Observe.lua` nimmt die NPC-ID beim Zauberbeginn aus der GUID des Ziels. Ist sie geheim, wird die Zähmung nicht aufgezeichnet.
+- **Keine Dungeonkarten:** Unter den Karten-IDs 1–4000 hat keine den `mapType` 4 (30.11.2026).
+- **Eingangsbereich vor dem Portal:** Er gilt als offene Welt auf der Kontinentkarte (1414, Kalimdor), alles ist lesbar.
+- **Bild einer Instanz:** `C_LoadingScreen` und `GetLoadingScreenInfo` gibt es nicht. Ob `C_EncounterJournal.GetInstanceForGameMap` weiterführt, ist nicht gemessen.
 
 ## Pet-Rahmen (Test von #120, 07.11.2026)
 

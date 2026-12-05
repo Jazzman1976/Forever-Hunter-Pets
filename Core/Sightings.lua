@@ -223,20 +223,21 @@ local function known(o)
   return b.min ~= nil and o.level >= b.min and o.level <= (b.max or b.min)
 end
 
--- Bis zu n eigene Sichtungen (aller eigenen Charaktere) für die Antwort auf einen Gruß (#157), die neuesten zuerst,
--- höchstens eine je Tier, nur was die mitgelieferten Daten nicht kennen – dieselbe Regel wie beim Senden einer
+-- Bis zu n eigene Sichtungen (aller eigenen Charaktere) für die Antwort auf einen Gruß (#157), zufällig gemischt
+-- (#235), höchstens eine je Tier (die neueste), nur was die mitgelieferten Daten nicht kennen – dieselbe Regel wie beim Senden einer
 -- Sichtung. So kommen auch Sichtungen von Twinks auf anderen Realms über die Gilde des Hauptcharakters weiter.
 function ns.OwnSightingsToShare(n)
   local out, seen = {}, {}
   local list = (ns.db and ns.db.sights) or {}
   for i = #list, 1, -1 do
-    if #out >= n then break end
     local o = ns.ParseSighting(list[i])
     if o and o.own and #o.rep == 8 and not seen[o.npc] and not known(o) and not ns.BlockedSighting(o.npc, o.level) then
       seen[o.npc] = true
       out[#out + 1] = list[i]
     end
   end
+  ns.Shuffle(out)
+  for i = #out, n + 1, -1 do out[i] = nil end
   return out
 end
 
@@ -531,8 +532,19 @@ local function byPlayer(unit)
   return false
 end
 
--- Gehört die Einheit nicht in die Daten, weil sie einen Besitzer hat oder gesperrt ist? Für Sichtung und Tooltip.
--- Gemerkt werden nur Begleiter von NPCs, nie Tiere, die ein Spieler steuert (#124).
+-- Kann der Spieler die Einheit nicht angreifen? Dann lässt sie sich auch nicht zähmen: Reittiere beim Reitlehrer,
+-- Raylann, Schattenwindkreischer (#229, #225, #227). Nur ein klares false heißt „nicht angreifbar“; ein geheimer Wert,
+-- ein Fehler oder eine fehlende Funktion schließt nichts aus.
+local function notAttackable(unit)
+  if not UnitCanAttack then return false end
+  local ok, v = pcall(UnitCanAttack, "player", unit)
+  return ok and ns.clean(v) == false
+end
+
+-- Gehört die Einheit nicht in die Daten, weil sie einen Besitzer hat, gesperrt oder nicht angreifbar ist? Für Sichtung
+-- und Tooltip. Gemerkt werden nur Begleiter von NPCs, nie Tiere, die ein Spieler steuert (#124). „Nicht angreifbar“
+-- gilt nur für diesen Blick: Es hängt am Spieler (Fraktion) und kann sich ändern. Was die Stammdaten auf dieser Karte
+-- führen, bleibt davon unberührt (#124).
 function ns.Excluded(unit, npc, guid)
   local map = ns.CellHere and ns.CellHere()
   if ns.HasOwner(unit, guid) then
@@ -540,7 +552,8 @@ function ns.Excluded(unit, npc, guid)
     return true
   end
   local okL, level = pcall(UnitLevel, unit)
-  return ns.Blocked(npc, map, okL and tonumber(ns.clean(level)) or nil)
+  if ns.Blocked(npc, map, okL and tonumber(ns.clean(level)) or nil) then return true end
+  return not inData(npc, map) and notAttackable(unit)
 end
 
 local cleaned = false

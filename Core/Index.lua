@@ -545,6 +545,12 @@ local function baseTeaches()
   return teaches
 end
 
+-- Was ein Tier laut Stammdaten beibringt, ohne Beobachtungen und Einstellungen: { { a, r, conf }, … } oder nil.
+-- Für die Auswahl beim Teilen (#235, ns.ShareClasses in Core/Observe.lua).
+function ns.DataTeaches(npcId)
+  return baseTeaches()[npcId]
+end
+
 -- alles, unabhängig von den Einstellungen
 function ns.AllBeastTeaches(npcId)
   local base = baseTeaches()[npcId]
