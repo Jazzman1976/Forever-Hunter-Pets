@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.5.1 – 2026-12-05
+
+A hotfix for the channel from 1.5.0.
+
+- **Greetings in a full channel:** once the channel `ForeverHunterPetsNet` got busy, WoW Forever stopped telling the addon who is there, so nobody was greeted and nothing was shared through the channel. The addon now reads the channel's member list once after joining – without showing it in your chat – and greets up to 30 hunters from it as before. Guild and group sharing were not affected.
+- Players on 1.5.0 still answer your greeting; they only start greeting others in a full channel once they update too.
+- **More data from the game:** a lot of new data came in through the channel since 1.5.0. 344 beasts (1.5.0: 302), 2517 spawn points (1.5.0: 2354), two new abilities – Dive for carrion birds and Shell Shield for turtles – and new ranks such as Cower 6, Claw 5 to 8, Bite 6 and 8, Furious Howl 3, Scorpid Poison 2 and 3, Dash 2 and Prowl 2 and 3. Turtles learn Bite, tallstriders and hyenas learn Dash. 36 more ranks now show their training points or pet level, among them the resistances, Great Stamina and Natural Armor, and there are many new teaching beasts, also for attack speed.
+
 ## 1.5.0 – 2026-12-05
 
 Sharing reaches hunters beyond your guild again – through a channel of its own. A full release, straight without a beta.
