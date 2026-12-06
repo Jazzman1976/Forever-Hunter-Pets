@@ -31,22 +31,22 @@ SENT = {}
 local T = NOW - 100
 
 -- Sender: eine bestätigte Lesung des Wolfs (Familie 1). Beißen ist vollständig bekannt (keine Lücke), Große Ausdauer
--- R7 hat keine TP (Lücke), Klaue lernen Wölfe laut Daten nicht (fremde Familie).
+-- R9 hat keine TP (Lücke; bis 1.6.0 war es R7), Klaue lernen Wölfe laut Daten nicht (fremde Familie).
 NS.ReadingConfirmed(1, { at = T, rows = {
   [17253] = { status = "used", cost = 0, level = 1 }, [17255] = { status = "available", cost = 3, level = 8 },
   [4187] = { status = "used", cost = 5, level = 1 }, [4188] = { status = "used", cost = 10, level = 12 },
   [4189] = { status = "used", cost = 15, level = 18 }, [4190] = { status = "used", cost = 0, level = 24 },
-  [4193] = { status = "unavailable", cost = 9, level = 42 },
+  [5041] = { status = "unavailable", cost = 125, level = 54 },
   [16827] = { status = "available", cost = 0, level = 1 },
 } })
 run()
 local out = sentL1("GUILD")
 ok(#out == 1, "genau ein Stück gesendet: " .. #out)
-ok(out[1] and out[1]:find("^L1;1;4187:u:5:1,4188:u:10:12,4189:u:15:18,4190:u:0:24,4193:n:9:42;%d+;%x+$"),
+ok(out[1] and out[1]:find("^L1;1;4187:u:5:1,4188:u:10:12,4189:u:15:18,4190:u:0:24,5041:n:125:54;%d+;%x+$"),
   "Große Ausdauer mit allen Rängen der Lesung, nach Rang: " .. tostring(out[1]))
 ok(#NS.db.readings == 1, "eigenes Stück abgelegt")
 NS.ReadingConfirmed(1, { at = T, rows = { [4190] = { status = "used", cost = 0, level = 24 },
-  [4193] = { status = "unavailable", cost = 9, level = 42 }, [4187] = { status = "used", cost = 5, level = 1 },
+  [5041] = { status = "unavailable", cost = 125, level = 54 }, [4187] = { status = "used", cost = 5, level = 1 },
   [4188] = { status = "used", cost = 10, level = 12 }, [4189] = { status = "used", cost = 15, level = 18 } } })
 run()
 ok(#sentL1("GUILD") == 1, "dieselbe Lesung wird nicht noch einmal gesendet")
