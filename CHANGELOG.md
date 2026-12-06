@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.6.0 – 2026-12-06
+
+Mostly new data that you shared – and more room to keep it. A full release, straight without a beta.
+
+- **More room for shared Beast Training readings:** the addon now keeps up to 2000 readings from other players instead of 500. Since the channel arrived in 1.5.0, the old limit filled up quickly, and readings dropped out before they could make it into the addon's data. Readings of the highest ranks – more than 100 training points, such as Great Stamina 8 and 9 – were rejected until now; they come through as well. Your SavedVariables may grow by up to about 100 KB.
+- **More data from the game:** 435 beasts (1.5.1: 344), 3291 spawn points (1.5.1: 2517), two new abilities – Thunderstomp for gorillas and a new one for bats – and Dive now also for birds of prey and wind serpents. New ranks such as Charge 4, Bite 7, Demoralizing Screech 2, Furious Howl 4, Lightning Breath 3 and 4, Dash 3 and Dive 2 and 3, plus higher ranks of several abilities that are new in WoW Forever. 45 more ranks now show their training points or pet level, among them Great Stamina 7 and 8 and Natural Armor 8 and 9, and there are many new teaching beasts, also for attack speed.
+
 ## 1.5.1 – 2026-12-05
 
 A hotfix for the channel from 1.5.0.
