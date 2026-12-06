@@ -101,12 +101,13 @@ NS.ShareStatus()
 ok(printed("Lesungen %d+ · von"), "/fhp teilen zählt fremde Lesungen")
 ok(printed("Lesungen %d+ · Grüße") or printed("Lesungen 0"), "/fhp teilen nennt die Art Lesungen")
 
--- Obergrenze 500: voll, dann fällt das älteste fremde weg, eigene bleiben
+-- Obergrenze 2000 (bis #254: 500): voll, dann fällt das älteste fremde weg, eigene bleiben
+local MAX = 2000
 local list = NS.db.readings
 local own = 0
 for _, s in ipairs(list) do if s:find(NS.MyRep() .. "$") then own = own + 1 end end
 local i = 0
-while #list < 500 do
+while #list < MAX do
   i = i + 1
   list[#list + 1] = ("5;7371:u:5:1;%d;%08x"):format(T, 0x10000000 + i)
 end
@@ -118,4 +119,22 @@ for _, s in ipairs(list) do
   if s:find(NS.MyRep() .. "$") then stillOwn = stillOwn + 1 end
   if s == oldestForeign then stillOldest = true end
 end
-ok(#list == 500 and stillOwn == own and not stillOldest, "500 bleiben, das älteste fremde fällt weg, eigene bleiben")
+ok(#list == MAX and stillOwn == own and not stillOldest, MAX .. " bleiben, das älteste fremde fällt weg, eigene bleiben")
+
+-- #254: Beim Ablegen wird nur zerlegt, was das Kürzel des Melders enthält. Ergebnis wie vorher:
+-- ein neueres Stück desselben Melders ersetzt das ältere auch bei vollem Speicher
+local function has(s) for _, x in ipairs(list) do if x == s then return true end end return false end
+local older = ("5;7371:u:5:1;%d;9f9f9f9f"):format(T)
+local newer = ("5;7371:u:5:1,26177:u:0:12;%d;9f9f9f9f"):format(T + 10)
+ok(NS.ReceiveReading(newer) == true and #list == MAX and has(newer) and not has(older),
+  "voll: neueres Stück desselben Melders ersetzt das ältere")
+-- Ein Kürzel, das als Ziffernfolge in der Zeit der anderen Stücke steckt, trifft den Vorfilter, ersetzt aber nichts
+local digits = tostring(T):sub(1, 8)
+ok(#digits == 8, "Zeit hat mindestens 8 Ziffern")
+local before = {}
+for _, x in ipairs(list) do if not x:find(";" .. digits .. "$") then before[#before + 1] = x end end
+local lookalike = ("5;7371:u:5:1;%d;%s"):format(T, digits)
+ok(NS.ReceiveReading(lookalike) == true and has(lookalike) and #list == MAX, "Kürzel wie die Zeit: angenommen")
+local gone = 0
+for _, x in ipairs(before) do if not has(x) then gone = gone + 1 end end
+ok(gone == 1 and has(newer), "nur das älteste fremde fiel weg (Platz), kein Stück eines anderen Melders ersetzt: " .. gone)
