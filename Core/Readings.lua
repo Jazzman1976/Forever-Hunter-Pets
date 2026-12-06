@@ -18,7 +18,9 @@
 -- höchstens MAX_STORED; ist es voll, fallen die ältesten fremden weg. Nachricht: „L1;“ davor (Core/Comm.lua).
 local _, ns = ...
 
-local MAX_RANKS, MAX_STORED, MAX_TP, MAX_LEVEL = 12, 2000, 100, 63   -- bis #254 höchstens 500 (war voll)
+-- Bis #254: höchstens 500 Stücke (war voll) und 100 TP (verwarf echte Lesungen der höchsten Ränge, etwa Große
+-- Ausdauer R9 mit 150 TP). 300 TP hat ein Pet der Stufe 60 höchstens insgesamt; mehr kann kein Rang kosten.
+local MAX_RANKS, MAX_STORED, MAX_TP, MAX_LEVEL = 12, 2000, 300, 63
 local MIN_TIME = 1788220800   -- 01.09.2026, wie in Core/Comm.lua
 local CODE = { used = "u", available = "a", unavailable = "n" }
 

@@ -70,6 +70,15 @@ receive(("1;17253:u:0:1,1742:a:8:5;%d;e1b2c3d4"):format(T))
 ok((log().dropped["L1 mehrere Fähigkeiten"] or 0) == 1, "zwei Fähigkeiten in einem Stück: verworfen")
 receive(("5;7371:u:500:1;%d;f1b2c3d4"):format(T))
 ok((log().dropped["L1 Werte"] or 0) == 1, "500 TP: unplausibel")
+receive(("5;7371:u:301:1;%d;f2b2c3d4"):format(T))
+ok((log().dropped["L1 Werte"] or 0) == 2, "301 TP: unplausibel (höchstens 300)")
+-- #254: echte Lesung der höchsten Ränge, bis dahin wegen TP über 100 verworfen (Große Ausdauer R8 125, R9 150)
+local high = ("2;4187:a:5:1,4188:a:10:12,4189:a:15:18,4190:a:25:24,4191:a:50:30,4192:a:75:36,4193:a:100:42,"
+  .. "4194:a:125:48,5041:a:150:54;%d;f3b2c3d4"):format(T)
+local before = #NS.db.readings
+receive(high)
+ok(#NS.db.readings == before + 1 and NS.db.readings[#NS.db.readings] == high and (log().dropped["L1 Werte"] or 0) == 2,
+  "Große Ausdauer bis R9 mit 150 TP: angenommen")
 receive(("5;99999:u:5:1;%d;a2b2c3d4"):format(T))
 ok((log().dropped["L1 unbekannter Rang"] or 0) == 1, "unbekannter Zauber: verworfen")
 receive(("5;7371:u:5:1;%d;" .. NS.MyRep()):format(T))

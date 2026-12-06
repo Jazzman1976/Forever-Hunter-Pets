@@ -539,7 +539,8 @@ for (const f of files) {
     let ok = true;
     for (const item of rows.split(',')) {
       const r = item.match(/^(\d+):([uan]):(\d+):(\d+)$/);
-      if (!r || Number(r[3]) > 100 || Number(r[4]) < 1 || Number(r[4]) > 63) { ok = false; break; }
+      // TP bis 300 wie MAX_TP in Core/Readings.lua (bis #254: 100, verwarf echte Lesungen der höchsten Ränge)
+      if (!r || Number(r[3]) > 300 || Number(r[4]) < 1 || Number(r[4]) > 63) { ok = false; break; }
       zeilen[r[1]] = `${STATUS_OF[r[2]]}/${Number(r[3])}`;
       stufen[r[1]] = Number(r[4]);
     }
