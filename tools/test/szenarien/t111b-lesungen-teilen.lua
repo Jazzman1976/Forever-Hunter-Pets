@@ -70,6 +70,15 @@ receive(("1;17253:u:0:1,1742:a:8:5;%d;e1b2c3d4"):format(T))
 ok((log().dropped["L1 mehrere Fähigkeiten"] or 0) == 1, "zwei Fähigkeiten in einem Stück: verworfen")
 receive(("5;7371:u:500:1;%d;f1b2c3d4"):format(T))
 ok((log().dropped["L1 Werte"] or 0) == 1, "500 TP: unplausibel")
+receive(("5;7371:u:301:1;%d;f2b2c3d4"):format(T))
+ok((log().dropped["L1 Werte"] or 0) == 2, "301 TP: unplausibel (höchstens 300)")
+-- #254: echte Lesung der höchsten Ränge, bis dahin wegen TP über 100 verworfen (Große Ausdauer R8 125, R9 150)
+local high = ("2;4187:a:5:1,4188:a:10:12,4189:a:15:18,4190:a:25:24,4191:a:50:30,4192:a:75:36,4193:a:100:42,"
+  .. "4194:a:125:48,5041:a:150:54;%d;f3b2c3d4"):format(T)
+local before = #NS.db.readings
+receive(high)
+ok(#NS.db.readings == before + 1 and NS.db.readings[#NS.db.readings] == high and (log().dropped["L1 Werte"] or 0) == 2,
+  "Große Ausdauer bis R9 mit 150 TP: angenommen")
 receive(("5;99999:u:5:1;%d;a2b2c3d4"):format(T))
 ok((log().dropped["L1 unbekannter Rang"] or 0) == 1, "unbekannter Zauber: verworfen")
 receive(("5;7371:u:5:1;%d;" .. NS.MyRep()):format(T))
@@ -101,12 +110,13 @@ NS.ShareStatus()
 ok(printed("Lesungen %d+ · von"), "/fhp teilen zählt fremde Lesungen")
 ok(printed("Lesungen %d+ · Grüße") or printed("Lesungen 0"), "/fhp teilen nennt die Art Lesungen")
 
--- Obergrenze 500: voll, dann fällt das älteste fremde weg, eigene bleiben
+-- Obergrenze 2000 (bis #254: 500): voll, dann fällt das älteste fremde weg, eigene bleiben
+local MAX = 2000
 local list = NS.db.readings
 local own = 0
 for _, s in ipairs(list) do if s:find(NS.MyRep() .. "$") then own = own + 1 end end
 local i = 0
-while #list < 500 do
+while #list < MAX do
   i = i + 1
   list[#list + 1] = ("5;7371:u:5:1;%d;%08x"):format(T, 0x10000000 + i)
 end
@@ -118,4 +128,22 @@ for _, s in ipairs(list) do
   if s:find(NS.MyRep() .. "$") then stillOwn = stillOwn + 1 end
   if s == oldestForeign then stillOldest = true end
 end
-ok(#list == 500 and stillOwn == own and not stillOldest, "500 bleiben, das älteste fremde fällt weg, eigene bleiben")
+ok(#list == MAX and stillOwn == own and not stillOldest, MAX .. " bleiben, das älteste fremde fällt weg, eigene bleiben")
+
+-- #254: Beim Ablegen wird nur zerlegt, was das Kürzel des Melders enthält. Ergebnis wie vorher:
+-- ein neueres Stück desselben Melders ersetzt das ältere auch bei vollem Speicher
+local function has(s) for _, x in ipairs(list) do if x == s then return true end end return false end
+local older = ("5;7371:u:5:1;%d;9f9f9f9f"):format(T)
+local newer = ("5;7371:u:5:1,26177:u:0:12;%d;9f9f9f9f"):format(T + 10)
+ok(NS.ReceiveReading(newer) == true and #list == MAX and has(newer) and not has(older),
+  "voll: neueres Stück desselben Melders ersetzt das ältere")
+-- Ein Kürzel, das als Ziffernfolge in der Zeit der anderen Stücke steckt, trifft den Vorfilter, ersetzt aber nichts
+local digits = tostring(T):sub(1, 8)
+ok(#digits == 8, "Zeit hat mindestens 8 Ziffern")
+local before = {}
+for _, x in ipairs(list) do if not x:find(";" .. digits .. "$") then before[#before + 1] = x end end
+local lookalike = ("5;7371:u:5:1;%d;%s"):format(T, digits)
+ok(NS.ReceiveReading(lookalike) == true and has(lookalike) and #list == MAX, "Kürzel wie die Zeit: angenommen")
+local gone = 0
+for _, x in ipairs(before) do if not has(x) then gone = gone + 1 end end
+ok(gone == 1 and has(newer), "nur das älteste fremde fiel weg (Platz), kein Stück eines anderen Melders ersetzt: " .. gone)
