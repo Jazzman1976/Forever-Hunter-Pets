@@ -90,6 +90,14 @@ SlashCmdList.FOREVERHUNTERPETS("neu")
 ok(shown() == "1.5.0", "/fhp neu auch für einen neuen Charakter und bei gesehener Version")
 close()
 
+-- #255: Update von 1.5.1 auf 1.6.0 zeigt nur 1.6.0, ein Sprung von 1.4.0 beide, neueste zuerst
+db = login({ newsSeen = "1.5.1" }, { modeChosen = true }, "1.6.0")
+ok(NS.MaybeNews() == true and shown() == "1.6.0" and db.newsSeen == "1.6.0", "1.5.1 → 1.6.0: Punkte von 1.6.0")
+close()
+db = login({ newsSeen = "1.4.0" }, { modeChosen = true }, "1.6.0")
+ok(NS.MaybeNews() == true and shown() == "1.6.0,1.5.0", "1.4.0 → 1.6.0: 1.6.0 und 1.5.0: " .. tostring(shown()))
+close()
+
 -- ältere Version ohne Punkte: Chatzeile
 login({}, { modeChosen = true }, "1.4.0")
 PRINTED = {}

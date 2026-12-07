@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-05T22:20:17.984Z",
+ "generatedAt": "2026-12-06T22:02:23.121Z",
  "families": {
   "1": {
    "de": "Wolf",
@@ -85,7 +85,7 @@
  "beasts": {
   "30": {
    "de": "Waldspinne",
-   "en": null,
+   "en": "Forest Spider",
    "fam": 3,
    "min": 5,
    "max": 6,
@@ -101,7 +101,7 @@
   },
   "69": {
    "de": "Wilder Waldwolf",
-   "en": null,
+   "en": "Timber Wolf",
    "fam": 1,
    "min": 2,
    "max": 2,
@@ -117,7 +117,7 @@
   },
   "118": {
    "de": "Streuner",
-   "en": null,
+   "en": "Prowler",
    "fam": 1,
    "min": 9,
    "max": 10,
@@ -133,7 +133,7 @@
   },
   "154": {
    "de": "Großer Fleischreißer",
-   "en": null,
+   "en": "Greater Fleshripper",
    "fam": 7,
    "min": 16,
    "max": 17,
@@ -141,7 +141,7 @@
   },
   "157": {
    "de": "Geiferzahn",
-   "en": null,
+   "en": "Goretusk",
    "fam": 5,
    "min": 14,
    "max": 15,
@@ -149,7 +149,7 @@
   },
   "199": {
    "de": "Junger Fleischreißer",
-   "en": null,
+   "en": "Young Fleshripper",
    "fam": 7,
    "min": 10,
    "max": 11,
@@ -157,7 +157,7 @@
   },
   "213": {
    "de": "Ausgehungerter Terrorwolf",
-   "en": null,
+   "en": "Starving Dire Wolf",
    "fam": 1,
    "min": 19,
    "max": 20,
@@ -165,7 +165,7 @@
   },
   "217": {
    "de": "Giftweberspinne",
-   "en": null,
+   "en": "Venom Web Spider",
    "fam": 3,
    "min": 19,
    "max": 20,
@@ -221,7 +221,7 @@
   },
   "454": {
    "de": "Junger Geiferzahn",
-   "en": null,
+   "en": "Young Goretusk",
    "fam": 5,
    "min": 12,
    "max": 13,
@@ -229,7 +229,7 @@
   },
   "471": {
    "de": "Giftzahnbrutmutter",
-   "en": null,
+   "en": "Mother Fang",
    "fam": 3,
    "min": 7,
    "max": 7,
@@ -243,9 +243,17 @@
    "max": 20,
    "cls": 0
   },
+  "521": {
+   "de": "Lupos",
+   "en": null,
+   "fam": 1,
+   "min": 23,
+   "max": 23,
+   "cls": 4
+  },
   "524": {
    "de": "Steinhauteber",
-   "en": null,
+   "en": "Rockhide Boar",
    "fam": 5,
    "min": 7,
    "max": 8,
@@ -253,7 +261,7 @@
   },
   "525": {
    "de": "Räudiger Wolf",
-   "en": null,
+   "en": "Mangy Wolf",
    "fam": 1,
    "min": 5,
    "max": 6,
@@ -269,7 +277,7 @@
   },
   "547": {
    "de": "Großer Geiferzahn",
-   "en": null,
+   "en": "Great Goretusk",
    "fam": 5,
    "min": 16,
    "max": 17,
@@ -277,7 +285,7 @@
   },
   "565": {
    "de": "Tollwütiger Terrorwolf",
-   "en": null,
+   "en": "Rabid Dire Wolf",
    "fam": 1,
    "min": 20,
    "max": 21,
@@ -293,7 +301,7 @@
   },
   "628": {
    "de": "Schwarzer Verheerer",
-   "en": null,
+   "en": "Black Ravager",
    "fam": 1,
    "min": 24,
    "max": 25,
@@ -309,7 +317,7 @@
   },
   "682": {
    "de": "Schlingendorntiger",
-   "en": null,
+   "en": "Stranglethorn Tiger",
    "fam": 2,
    "min": 32,
    "max": 33,
@@ -317,7 +325,7 @@
   },
   "683": {
    "de": "Junger Panther",
-   "en": null,
+   "en": "Young Panther",
    "fam": 2,
    "min": 30,
    "max": 31,
@@ -325,7 +333,7 @@
   },
   "684": {
    "de": "Schattentatzenpanther",
-   "en": null,
+   "en": "Shadowmaw Panther",
    "fam": 2,
    "min": 37,
    "max": 38,
@@ -341,7 +349,7 @@
   },
   "686": {
    "de": "Schmetterschwanz",
-   "en": null,
+   "en": "Lashtail Raptor",
    "fam": 11,
    "min": 35,
    "max": 36,
@@ -349,7 +357,7 @@
   },
   "687": {
    "de": "Dschungelpirscher",
-   "en": null,
+   "en": "Jungle Stalker",
    "fam": 11,
    "min": 40,
    "max": 41,
@@ -419,9 +427,17 @@
    "max": 33,
    "cls": 0
   },
+  "767": {
+   "de": "Sumpfjaguar",
+   "en": null,
+   "fam": 2,
+   "min": 36,
+   "max": 37,
+   "cls": 0
+  },
   "772": {
    "de": "Schlingendorntigerin",
-   "en": null,
+   "en": "Stranglethorn Tigress",
    "fam": 2,
    "min": 37,
    "max": 38,
@@ -429,7 +445,7 @@
   },
   "822": {
    "de": "Junger Waldbär",
-   "en": null,
+   "en": "Young Forest Bear",
    "fam": 4,
    "min": 8,
    "max": 9,
@@ -437,7 +453,7 @@
   },
   "830": {
    "de": "Sandkriecher",
-   "en": null,
+   "en": "Sand Crawler",
    "fam": 8,
    "min": 13,
    "max": 14,
@@ -469,7 +485,7 @@
   },
   "854": {
    "de": "Junger Dschungelpirscher",
-   "en": null,
+   "en": "Young Jungle Stalker",
    "fam": 11,
    "min": 36,
    "max": 37,
@@ -484,11 +500,27 @@
    "cls": 0
   },
   "856": {
-   "de": null,
+   "de": "Junger Schmetterschwanz",
    "en": null,
    "fam": 11,
    "min": 33,
    "max": 34,
+   "cls": 0
+  },
+  "858": {
+   "de": "Trauerspinner",
+   "en": null,
+   "fam": 3,
+   "min": 36,
+   "max": 37,
+   "cls": 0
+  },
+  "922": {
+   "de": null,
+   "en": null,
+   "fam": null,
+   "min": 40,
+   "max": 41,
    "cls": 0
   },
   "923": {
@@ -509,15 +541,23 @@
   },
   "949": {
    "de": "Aaskrabbler",
-   "en": null,
+   "en": "Carrion Recluse",
    "fam": 3,
-   "min": 26,
+   "min": 25,
    "max": 26,
+   "cls": 0
+  },
+  "976": {
+   "de": "Kurzens Kriegstiger",
+   "en": null,
+   "fam": 2,
+   "min": 32,
+   "max": 33,
    "cls": 0
   },
   "977": {
    "de": "Kurzens Kriegspanther",
-   "en": null,
+   "en": "Kurzen War Panther",
    "fam": 2,
    "min": 32,
    "max": 33,
@@ -533,7 +573,7 @@
   },
   "1016": {
    "de": "Hochlandschmetterschwanz",
-   "en": null,
+   "en": "Highland Lashtail",
    "fam": 11,
    "min": 24,
    "max": 25,
@@ -581,7 +621,7 @@
   },
   "1022": {
    "de": "Scheckige Sensenklaue",
-   "en": null,
+   "en": "Mottled Scytheclaw",
    "fam": 11,
    "min": 25,
    "max": 25,
@@ -595,9 +635,25 @@
    "max": 27,
    "cls": 0
   },
+  "1082": {
+   "de": "Sägezahnkrokilisk",
+   "en": null,
+   "fam": 6,
+   "min": 38,
+   "max": 39,
+   "cls": 0
+  },
+  "1084": {
+   "de": null,
+   "en": null,
+   "fam": 6,
+   "min": 35,
+   "max": 36,
+   "cls": 0
+  },
   "1085": {
    "de": "Alter Schlingendorntiger",
-   "en": null,
+   "en": "Elder Stranglethorn Tiger",
    "fam": 2,
    "min": 34,
    "max": 35,
@@ -621,7 +677,7 @@
   },
   "1111": {
    "de": "Egelpirscher",
-   "en": null,
+   "en": "Leech Stalker",
    "fam": 3,
    "min": 21,
    "max": 22,
@@ -629,9 +685,9 @@
   },
   "1114": {
    "de": "Dschungeldonnerer",
-   "en": null,
+   "en": "Jungle Thunderer",
    "fam": 9,
-   "min": 38,
+   "min": 37,
    "max": 38,
    "cls": 0
   },
@@ -645,7 +701,7 @@
   },
   "1126": {
    "de": "Großer Klippeneber",
-   "en": null,
+   "en": "Large Crag Boar",
    "fam": 5,
    "min": 6,
    "max": 7,
@@ -677,7 +733,7 @@
   },
   "1131": {
    "de": "Winterwolf",
-   "en": null,
+   "en": "Winter Wolf",
    "fam": 1,
    "min": 7,
    "max": 8,
@@ -701,7 +757,7 @@
   },
   "1138": {
    "de": "Schneefährtenleserwolf",
-   "en": null,
+   "en": "Snow Tracker Wolf",
    "fam": 1,
    "min": 6,
    "max": 7,
@@ -709,7 +765,7 @@
   },
   "1150": {
    "de": "Flusskrokilisk",
-   "en": null,
+   "en": "River Crocolisk",
    "fam": 6,
    "min": 30,
    "max": 31,
@@ -725,7 +781,7 @@
   },
   "1152": {
    "de": "Schnappkieferkrokilisk",
-   "en": null,
+   "en": "Snapjaw Crocolisk",
    "fam": 6,
    "min": 35,
    "max": 36,
@@ -733,7 +789,7 @@
   },
   "1184": {
    "de": "Klippenlauerer",
-   "en": null,
+   "en": "Cliff Lurker",
    "fam": 3,
    "min": 13,
    "max": 14,
@@ -773,7 +829,7 @@
   },
   "1190": {
    "de": "Bergeber",
-   "en": null,
+   "en": "Mountain Boar",
    "fam": 5,
    "min": 10,
    "max": 11,
@@ -781,7 +837,7 @@
   },
   "1191": {
    "de": "Räudiger Bergeber",
-   "en": null,
+   "en": "Mangy Mountain Boar",
    "fam": 5,
    "min": 14,
    "max": 15,
@@ -869,7 +925,7 @@
   },
   "1400": {
    "de": "Sumpflandkrokilisk",
-   "en": null,
+   "en": "Wetlands Crocolisk",
    "fam": 6,
    "min": 23,
    "max": 24,
@@ -877,15 +933,71 @@
   },
   "1417": {
    "de": "Junger Sumpflandkrokilisk",
-   "en": null,
+   "en": "Young Wetlands Crocolisk",
    "fam": 6,
    "min": 21,
    "max": 22,
    "cls": 0
   },
+  "1504": {
+   "de": "Junger Nachtweber",
+   "en": null,
+   "fam": 3,
+   "min": 2,
+   "max": 3,
+   "cls": 0
+  },
+  "1505": {
+   "de": "Nachtweber",
+   "en": null,
+   "fam": 3,
+   "min": 3,
+   "max": 4,
+   "cls": 0
+  },
+  "1508": {
+   "de": "Junger Aasfresser",
+   "en": null,
+   "fam": 1,
+   "min": 1,
+   "max": 1,
+   "cls": 0
+  },
+  "1509": {
+   "de": "Struppiger Aasfresser",
+   "en": null,
+   "fam": 1,
+   "min": 2,
+   "max": 3,
+   "cls": 0
+  },
+  "1512": {
+   "de": "Nachtsauger",
+   "en": null,
+   "fam": 24,
+   "min": 1,
+   "max": 2,
+   "cls": 0
+  },
+  "1513": {
+   "de": "Räudiger Nachtsauger",
+   "en": null,
+   "fam": 24,
+   "min": 3,
+   "max": 4,
+   "cls": 0
+  },
+  "1516": {
+   "de": null,
+   "en": null,
+   "fam": 9,
+   "min": 43,
+   "max": 43,
+   "cls": 0
+  },
   "1553": {
    "de": "Großer Nachtsauger",
-   "en": null,
+   "en": "Greater Duskbat",
    "fam": 24,
    "min": 6,
    "max": 7,
@@ -917,7 +1029,7 @@
   },
   "1689": {
    "de": "Vernarbter Klippeneber",
-   "en": null,
+   "en": "Scarred Crag Boar",
    "fam": 5,
    "min": 9,
    "max": 10,
@@ -969,6 +1081,14 @@
    "fam": 4,
    "min": 12,
    "max": 13,
+   "cls": 0
+  },
+  "1822": {
+   "de": "Giftnebellauerer",
+   "en": null,
+   "fam": 3,
+   "min": 50,
+   "max": 51,
    "cls": 0
   },
   "1922": {
@@ -1157,7 +1277,7 @@
   },
   "2089": {
    "de": "Riesiger Sumpflandkrokilisk",
-   "en": null,
+   "en": "Giant Wetlands Crocolisk",
    "fam": 6,
    "min": 25,
    "max": 26,
@@ -1181,7 +1301,7 @@
   },
   "2231": {
    "de": "Zwerggezeitenkriecher",
-   "en": null,
+   "en": "Pygmy Tide Crawler",
    "fam": 8,
    "min": 9,
    "max": 10,
@@ -1235,6 +1355,14 @@
    "max": 18,
    "cls": 0
   },
+  "2274": {
+   "de": null,
+   "en": null,
+   "fam": 1,
+   "min": 24,
+   "max": 24,
+   "cls": 0
+  },
   "2321": {
    "de": "Waldschreiterjunges",
    "en": null,
@@ -1245,7 +1373,7 @@
   },
   "2322": {
    "de": "Waldschreiter",
-   "en": null,
+   "en": "Foreststrider",
    "fam": 12,
    "min": 14,
    "max": 16,
@@ -1253,7 +1381,7 @@
   },
   "2323": {
    "de": "Riesiger Waldschreiter",
-   "en": null,
+   "en": "Giant Foreststrider",
    "fam": 12,
    "min": 17,
    "max": 19,
@@ -1269,7 +1397,7 @@
   },
   "2349": {
    "de": "Riesiger Mooskrabbler",
-   "en": null,
+   "en": "Giant Moss Creeper",
    "fam": 3,
    "min": 24,
    "max": 25,
@@ -1277,7 +1405,7 @@
   },
   "2350": {
    "de": "Waldmooskrabbler",
-   "en": null,
+   "en": "Forest Moss Creeper",
    "fam": 3,
    "min": 20,
    "max": 21,
@@ -1293,7 +1421,7 @@
   },
   "2354": {
    "de": "Heimtückischer Graubär",
-   "en": null,
+   "en": "Vicious Gray Bear",
    "fam": 4,
    "min": 22,
    "max": 23,
@@ -1309,7 +1437,7 @@
   },
   "2384": {
    "de": "Verhungernder Berglöwe",
-   "en": null,
+   "en": "Starving Mountain Lion",
    "fam": 2,
    "min": 23,
    "max": 24,
@@ -1319,7 +1447,7 @@
    "de": "Wilder Berglöwe",
    "en": null,
    "fam": 2,
-   "min": 28,
+   "min": 27,
    "max": 28,
    "cls": 0
   },
@@ -1341,7 +1469,7 @@
   },
   "2408": {
    "de": "Schnappkiefer",
-   "en": null,
+   "en": "Snapjaw",
    "fam": 21,
    "min": 30,
    "max": 31,
@@ -1354,6 +1482,30 @@
    "min": 22,
    "max": 22,
    "cls": 4
+  },
+  "2505": {
+   "de": null,
+   "en": null,
+   "fam": null,
+   "min": 49,
+   "max": 50,
+   "cls": 0
+  },
+  "2522": {
+   "de": "Jagueropirscher",
+   "en": null,
+   "fam": 2,
+   "min": 50,
+   "max": 50,
+   "cls": 0
+  },
+  "2544": {
+   "de": "Südlicher Sandkriecher",
+   "en": null,
+   "fam": 8,
+   "min": 40,
+   "max": 41,
+   "cls": 0
   },
   "2559": {
    "de": "Hochlandschreiter",
@@ -1371,12 +1523,28 @@
    "max": 34,
    "cls": 0
   },
+  "2561": {
+   "de": "Hochlandfleischpirscher",
+   "en": null,
+   "fam": 11,
+   "min": 36,
+   "max": 37,
+   "cls": 0
+  },
   "2563": {
    "de": "Ebenenkrabbler",
    "en": null,
    "fam": 3,
    "min": 32,
    "max": 33,
+   "cls": 0
+  },
+  "2565": {
+   "de": "Riesiger Ebenenkrabbler",
+   "en": null,
+   "fam": 3,
+   "min": 35,
+   "max": 36,
    "cls": 0
   },
   "2578": {
@@ -1389,10 +1557,18 @@
   },
   "2579": {
    "de": "Mesabussard",
-   "en": null,
+   "en": "Mesa Buzzard",
    "fam": 7,
    "min": 34,
    "max": 35,
+   "cls": 0
+  },
+  "2580": {
+   "de": "Alter Mesabussard",
+   "en": "Elder Mesa Buzzard",
+   "fam": 7,
+   "min": 37,
+   "max": 38,
    "cls": 0
   },
   "2635": {
@@ -1403,12 +1579,36 @@
    "max": 38,
    "cls": 1
   },
+  "2680": {
+   "de": null,
+   "en": null,
+   "fam": 1,
+   "min": 46,
+   "max": 47,
+   "cls": 0
+  },
+  "2681": {
+   "de": null,
+   "en": null,
+   "fam": null,
+   "min": null,
+   "max": null,
+   "cls": 0
+  },
   "2727": {
    "de": "Klippenkojote",
    "en": null,
    "fam": 1,
    "min": 35,
    "max": 36,
+   "cls": 0
+  },
+  "2728": {
+   "de": "Wilder Klippenkojote",
+   "en": null,
+   "fam": 1,
+   "min": 37,
+   "max": 38,
    "cls": 0
   },
   "2729": {
@@ -1432,13 +1632,13 @@
    "en": null,
    "fam": 2,
    "min": 38,
-   "max": 38,
+   "max": 39,
    "cls": 0
   },
   "2734": {
    "de": null,
    "en": null,
-   "fam": null,
+   "fam": 2,
    "min": 40,
    "max": 41,
    "cls": 0
@@ -1447,7 +1647,7 @@
    "de": "Verhungernder Bussard",
    "en": null,
    "fam": 7,
-   "min": 36,
+   "min": 35,
    "max": 37,
    "cls": 0
   },
@@ -1459,9 +1659,41 @@
    "max": 39,
    "cls": 0
   },
+  "2923": {
+   "de": "Räudige Silbermähne",
+   "en": null,
+   "fam": 1,
+   "min": 41,
+   "max": 42,
+   "cls": 0
+  },
+  "2924": {
+   "de": "Silbermähnenwolf",
+   "en": null,
+   "fam": 1,
+   "min": 43,
+   "max": 44,
+   "cls": 0
+  },
+  "2925": {
+   "de": null,
+   "en": null,
+   "fam": 1,
+   "min": 45,
+   "max": 46,
+   "cls": 0
+  },
+  "2955": {
+   "de": "Ebenenschreiter",
+   "en": null,
+   "fam": 12,
+   "min": 1,
+   "max": 2,
+   "cls": 0
+  },
   "2956": {
    "de": "Erwachsener Ebenenschreiter",
-   "en": null,
+   "en": "Adult Plainstrider",
    "fam": 12,
    "min": 6,
    "max": 7,
@@ -1549,7 +1781,7 @@
   },
   "3100": {
    "de": "Alter scheckiger Eber",
-   "en": null,
+   "en": "Elder Mottled Boar",
    "fam": 5,
    "min": 8,
    "max": 9,
@@ -1565,7 +1797,7 @@
   },
   "3107": {
    "de": "Brandungskriecher",
-   "en": null,
+   "en": "Surf Crawler",
    "fam": 8,
    "min": 7,
    "max": 8,
@@ -1621,7 +1853,7 @@
   },
   "3125": {
    "de": "Rasselnder Skorpid",
-   "en": null,
+   "en": "Clattering Scorpid",
    "fam": 20,
    "min": 5,
    "max": 6,
@@ -1675,6 +1907,14 @@
    "max": 10,
    "cls": 0
   },
+  "3231": {
+   "de": "Verderbter Schaudermagenkrokilisk",
+   "en": null,
+   "fam": 6,
+   "min": 11,
+   "max": 12,
+   "cls": 0
+  },
   "3241": {
    "de": "Savannenpatriarch",
    "en": null,
@@ -1701,7 +1941,7 @@
   },
   "3245": {
    "de": "Störrischer Ebenenschreiter",
-   "en": null,
+   "en": "Ornery Plainstrider",
    "fam": 12,
    "min": 16,
    "max": 17,
@@ -1709,7 +1949,7 @@
   },
   "3246": {
    "de": "Flüchtiger Ebenenschreiter",
-   "en": null,
+   "en": "Fleeting Plainstrider",
    "fam": 12,
    "min": 12,
    "max": 13,
@@ -1757,7 +1997,7 @@
   },
   "3255": {
    "de": "Bluthornkreischer",
-   "en": null,
+   "en": "Sunscale Screecher",
    "fam": 11,
    "min": 13,
    "max": 15,
@@ -1771,6 +2011,14 @@
    "max": 18,
    "cls": 0
   },
+  "3257": {
+   "de": null,
+   "en": null,
+   "fam": null,
+   "min": null,
+   "max": null,
+   "cls": 0
+  },
   "3281": {
    "de": "Sarkoth",
    "en": null,
@@ -1781,7 +2029,7 @@
   },
   "3415": {
    "de": "Savannenjägerin",
-   "en": null,
+   "en": "Savannah Huntress",
    "fam": 2,
    "min": 11,
    "max": 12,
@@ -1819,6 +2067,14 @@
    "max": 16,
    "cls": 0
   },
+  "3503": {
+   "de": null,
+   "en": null,
+   "fam": 8,
+   "min": 18,
+   "max": 19,
+   "cls": 0
+  },
   "3566": {
    "de": "Flachlandstreuner",
    "en": null,
@@ -1828,10 +2084,10 @@
    "cls": 0
   },
   "3619": {
-   "de": null,
+   "de": "Geistersäbler",
    "en": null,
-   "fam": null,
-   "min": 20,
+   "fam": 2,
+   "min": 19,
    "max": 20,
    "cls": 0
   },
@@ -1869,7 +2125,7 @@
   },
   "3634": {
    "de": "Deviatpirscher",
-   "en": null,
+   "en": "Deviate Stalker",
    "fam": 11,
    "min": 15,
    "max": 16,
@@ -1877,7 +2133,7 @@
   },
   "3809": {
    "de": "Ashenvalebär",
-   "en": null,
+   "en": "Ashenvale Bear",
    "fam": 4,
    "min": 21,
    "max": 22,
@@ -1885,7 +2141,7 @@
   },
   "3810": {
    "de": "Alter Ashenvalebär",
-   "en": null,
+   "en": "Elder Ashenvale Bear",
    "fam": 4,
    "min": 25,
    "max": 26,
@@ -1909,7 +2165,7 @@
   },
   "3819": {
    "de": "Wilddornpirscher",
-   "en": null,
+   "en": "Wildthorn Stalker",
    "fam": 3,
    "min": 20,
    "max": 21,
@@ -1917,7 +2173,7 @@
   },
   "3820": {
    "de": "Wilddorngiftspucker",
-   "en": null,
+   "en": "Wildthorn Venomspitter",
    "fam": 3,
    "min": 24,
    "max": 25,
@@ -1949,7 +2205,7 @@
   },
   "3825": {
    "de": "Geisterpfotenalpha",
-   "en": null,
+   "en": "Ghostpaw Alpha",
    "fam": 1,
    "min": 27,
    "max": 28,
@@ -1973,7 +2229,7 @@
   },
   "4007": {
    "de": "Kluftmoosgiftspucker",
-   "en": null,
+   "en": "Deepmoss Venomspitter",
    "fam": 3,
    "min": 17,
    "max": 18,
@@ -2003,6 +2259,14 @@
    "max": 24,
    "cls": 0
   },
+  "4117": {
+   "de": "Wolkenschlange",
+   "en": null,
+   "fam": 27,
+   "min": 25,
+   "max": 26,
+   "cls": 0
+  },
   "4118": {
    "de": "Giftige Wolkenschlange",
    "en": null,
@@ -2015,7 +2279,7 @@
    "de": "Alte Wolkenschlange",
    "en": null,
    "fam": 27,
-   "min": 28,
+   "min": 27,
    "max": 29,
    "cls": 0
   },
@@ -2028,16 +2292,16 @@
    "cls": 0
   },
   "4126": {
-   "de": null,
+   "de": "Klippenpirscher",
    "en": null,
-   "fam": null,
-   "min": null,
-   "max": null,
+   "fam": 2,
+   "min": 25,
+   "max": 26,
    "cls": 0
   },
   "4127": {
    "de": "Fleischreißerhyäne",
-   "en": null,
+   "en": "Hecklefang Hyena",
    "fam": 25,
    "min": 15,
    "max": 16,
@@ -2060,15 +2324,31 @@
    "cls": 0
   },
   "4139": {
-   "de": null,
+   "de": "Skorpidschrecker",
    "en": null,
    "fam": 20,
    "min": 33,
    "max": 34,
    "cls": 0
   },
+  "4140": {
+   "de": "Skorpidhäscher",
+   "en": null,
+   "fam": 20,
+   "min": 31,
+   "max": 32,
+   "cls": 0
+  },
+  "4142": {
+   "de": "Spiegelpanzerschildkröte",
+   "en": null,
+   "fam": 21,
+   "min": 30,
+   "max": 31,
+   "cls": 0
+  },
   "4143": {
-   "de": null,
+   "de": "Spiegelpanzerschnapper",
    "en": null,
    "fam": 21,
    "min": 34,
@@ -2084,16 +2364,24 @@
    "cls": 0
   },
   "4154": {
-   "de": null,
+   "de": "Salzwüstenaasfresser",
    "en": null,
    "fam": 7,
    "min": 30,
    "max": 32,
    "cls": 0
   },
+  "4158": {
+   "de": "Salzwüstengeier",
+   "en": null,
+   "fam": 7,
+   "min": 32,
+   "max": 34,
+   "cls": 0
+  },
   "4248": {
    "de": "Pestfleckenhyäne",
-   "en": null,
+   "en": "Pesterhide Hyena",
    "fam": 25,
    "min": 26,
    "max": 27,
@@ -2108,8 +2396,8 @@
    "cls": 0
   },
   "4263": {
-   "de": null,
-   "en": null,
+   "de": "Kluftmoosjungtier",
+   "en": "Deepmoss Hatchling",
    "fam": 3,
    "min": 14,
    "max": 14,
@@ -2147,6 +2435,14 @@
    "max": 38,
    "cls": 0
   },
+  "4351": {
+   "de": "Blutsumpfraptor",
+   "en": null,
+   "fam": 11,
+   "min": 35,
+   "max": 36,
+   "cls": 0
+  },
   "4355": {
    "de": "Blutsumpfsensenklaue",
    "en": null,
@@ -2171,12 +2467,28 @@
    "max": 38,
    "cls": 0
   },
+  "4400": {
+   "de": null,
+   "en": null,
+   "fam": 21,
+   "min": 41,
+   "max": 41,
+   "cls": 0
+  },
   "4411": {
    "de": "Dunkelzahnlauerer",
    "en": null,
    "fam": 3,
    "min": 36,
    "max": 37,
+   "cls": 0
+  },
+  "4412": {
+   "de": null,
+   "en": null,
+   "fam": 3,
+   "min": 38,
+   "max": 39,
    "cls": 0
   },
   "4413": {
@@ -2195,12 +2507,52 @@
    "max": 37,
    "cls": 0
   },
+  "4662": {
+   "de": "Skelettpfote der Magram",
+   "en": null,
+   "fam": 25,
+   "min": 37,
+   "max": 38,
+   "cls": 0
+  },
+  "4688": {
+   "de": "Skelettpfotenhyäne",
+   "en": null,
+   "fam": 25,
+   "min": 33,
+   "max": 35,
+   "cls": 0
+  },
+  "4689": {
+   "de": "Verhungernde Skelettpfote",
+   "en": null,
+   "fam": 25,
+   "min": 27,
+   "max": 32,
+   "cls": 0
+  },
   "4692": {
    "de": "Schreckenssturzflieger",
    "en": null,
    "fam": 7,
    "min": 32,
    "max": 33,
+   "cls": 0
+  },
+  "4693": {
+   "de": "Schreckensflieger",
+   "en": null,
+   "fam": 7,
+   "min": 36,
+   "max": 37,
+   "cls": 0
+  },
+  "4695": {
+   "de": "Aasschrecken",
+   "en": null,
+   "fam": 7,
+   "min": 35,
+   "max": 37,
    "cls": 0
   },
   "4696": {
@@ -2224,15 +2576,39 @@
    "en": null,
    "fam": 20,
    "min": 38,
-   "max": 38,
+   "max": 39,
    "cls": 0
   },
   "4724": {
+   "de": "Sandschreiter",
+   "en": null,
+   "fam": 12,
+   "min": 30,
+   "max": 31,
+   "cls": 0
+  },
+  "4725": {
    "de": null,
    "en": null,
    "fam": null,
-   "min": 30,
-   "max": 31,
+   "min": null,
+   "max": null,
+   "cls": 0
+  },
+  "5260": {
+   "de": "Groddoc-Affe",
+   "en": null,
+   "fam": 9,
+   "min": 42,
+   "max": 43,
+   "cls": 0
+  },
+  "5262": {
+   "de": null,
+   "en": null,
+   "fam": 9,
+   "min": 49,
+   "max": 50,
    "cls": 0
   },
   "5268": {
@@ -2243,12 +2619,60 @@
    "max": 42,
    "cls": 0
   },
+  "5272": {
+   "de": "Grauer Eisenfellbär",
+   "en": null,
+   "fam": 4,
+   "min": 44,
+   "max": 45,
+   "cls": 0
+  },
+  "5274": {
+   "de": null,
+   "en": null,
+   "fam": 4,
+   "min": 48,
+   "max": 48,
+   "cls": 0
+  },
   "5286": {
+   "de": "Langzahnläufer",
+   "en": null,
+   "fam": 1,
+   "min": 40,
+   "max": 41,
+   "cls": 0
+  },
+  "5287": {
+   "de": "Langzahnheuler",
+   "en": null,
+   "fam": 1,
+   "min": 43,
+   "max": 44,
+   "cls": 0
+  },
+  "5288": {
+   "de": "Tollwütiger Langzahn",
+   "en": null,
+   "fam": 1,
+   "min": 47,
+   "max": 48,
+   "cls": 0
+  },
+  "5307": {
    "de": null,
    "en": null,
    "fam": null,
-   "min": 40,
-   "max": 41,
+   "min": null,
+   "max": null,
+   "cls": 0
+  },
+  "5308": {
+   "de": "Wilder Talkreischer",
+   "en": null,
+   "fam": 27,
+   "min": 44,
+   "max": 46,
    "cls": 0
   },
   "5422": {
@@ -2259,9 +2683,25 @@
    "max": 41,
    "cls": 0
   },
+  "5423": {
+   "de": "Skorpidschwanzpeitscher",
+   "en": null,
+   "fam": 20,
+   "min": 43,
+   "max": 44,
+   "cls": 0
+  },
+  "5424": {
+   "de": "Skorpiddünenpirscher",
+   "en": null,
+   "fam": 20,
+   "min": 46,
+   "max": 47,
+   "cls": 0
+  },
   "5425": {
    "de": "Verhungernde Eiterpfote",
-   "en": null,
+   "en": "Starving Blisterpaw",
    "fam": 25,
    "min": 41,
    "max": 42,
@@ -2270,9 +2710,17 @@
   "5426": {
    "de": null,
    "en": null,
-   "fam": null,
-   "min": null,
-   "max": null,
+   "fam": 25,
+   "min": 44,
+   "max": 45,
+   "cls": 0
+  },
+  "5427": {
+   "de": null,
+   "en": null,
+   "fam": 25,
+   "min": 47,
+   "max": 48,
    "cls": 0
   },
   "5428": {
@@ -2282,6 +2730,30 @@
    "min": 42,
    "max": 43,
    "cls": 0
+  },
+  "5429": {
+   "de": "Feuerroc",
+   "en": null,
+   "fam": 7,
+   "min": 43,
+   "max": 45,
+   "cls": 0
+  },
+  "5431": {
+   "de": "Brandungsgleiter",
+   "en": null,
+   "fam": 21,
+   "min": 48,
+   "max": 50,
+   "cls": 0
+  },
+  "5807": {
+   "de": null,
+   "en": null,
+   "fam": 2,
+   "min": 10,
+   "max": 10,
+   "cls": 4
   },
   "5823": {
    "de": "Todesschinder",
@@ -2297,6 +2769,22 @@
    "fam": null,
    "min": 23,
    "max": 23,
+   "cls": 0
+  },
+  "5829": {
+   "de": null,
+   "en": null,
+   "fam": 25,
+   "min": 17,
+   "max": 17,
+   "cls": 4
+  },
+  "5834": {
+   "de": null,
+   "en": null,
+   "fam": null,
+   "min": null,
+   "max": null,
    "cls": 0
   },
   "5858": {
@@ -2323,6 +2811,30 @@
    "max": 10,
    "cls": 0
   },
+  "7097": {
+   "de": null,
+   "en": null,
+   "fam": 26,
+   "min": 48,
+   "max": 49,
+   "cls": 0
+  },
+  "7098": {
+   "de": null,
+   "en": null,
+   "fam": 26,
+   "min": 52,
+   "max": 53,
+   "cls": 0
+  },
+  "7099": {
+   "de": null,
+   "en": null,
+   "fam": null,
+   "min": 50,
+   "max": 51,
+   "cls": 0
+  },
   "7319": {
    "de": "Lady Sathrah",
    "en": null,
@@ -2331,7 +2843,7 @@
    "max": 12,
    "cls": 0
   },
-  "7456": {
+  "7432": {
    "de": null,
    "en": null,
    "fam": null,
@@ -2339,12 +2851,60 @@
    "max": null,
    "cls": 0
   },
-  "10806": {
+  "7433": {
    "de": null,
    "en": null,
    "fam": null,
    "min": null,
    "max": null,
+   "cls": 0
+  },
+  "7456": {
+   "de": null,
+   "en": null,
+   "fam": null,
+   "min": 57,
+   "max": 59,
+   "cls": 0
+  },
+  "7803": {
+   "de": null,
+   "en": null,
+   "fam": 20,
+   "min": 47,
+   "max": 47,
+   "cls": 0
+  },
+  "8958": {
+   "de": null,
+   "en": null,
+   "fam": null,
+   "min": 49,
+   "max": 50,
+   "cls": 0
+  },
+  "8959": {
+   "de": null,
+   "en": null,
+   "fam": 1,
+   "min": 47,
+   "max": 47,
+   "cls": 0
+  },
+  "8961": {
+   "de": null,
+   "en": null,
+   "fam": null,
+   "min": 51,
+   "max": 52,
+   "cls": 0
+  },
+  "10806": {
+   "de": null,
+   "en": null,
+   "fam": null,
+   "min": 56,
+   "max": 56,
    "cls": 0
   },
   "10992": {
@@ -2355,6 +2915,30 @@
    "max": null,
    "cls": 0
   },
+  "11024": {
+   "de": "Della",
+   "en": null,
+   "fam": 1,
+   "min": 49,
+   "max": 49,
+   "cls": 0
+  },
+  "11871": {
+   "de": "Grinsender Hund",
+   "en": null,
+   "fam": 1,
+   "min": 48,
+   "max": 48,
+   "cls": 1
+  },
+  "12347": {
+   "de": "Wütender Riffkriecher",
+   "en": null,
+   "fam": 8,
+   "min": 30,
+   "max": 31,
+   "cls": 0
+  },
   "14123": {
    "de": "Stahlkieferschnapper",
    "en": null,
@@ -2362,6 +2946,22 @@
    "min": 42,
    "max": 43,
    "cls": 0
+  },
+  "14266": {
+   "de": "Shanda die Weberin",
+   "en": null,
+   "fam": 3,
+   "min": 19,
+   "max": 19,
+   "cls": 4
+  },
+  "14268": {
+   "de": "Lord Condar",
+   "en": null,
+   "fam": 7,
+   "min": 16,
+   "max": 16,
+   "cls": 4
   },
   "14430": {
    "de": "Dämmerpirscher",
@@ -2379,7 +2979,23 @@
    "max": 12,
    "cls": 1
   },
+  "249224": {
+   "de": null,
+   "en": null,
+   "fam": null,
+   "min": null,
+   "max": null,
+   "cls": 0
+  },
   "249225": {
+   "de": null,
+   "en": null,
+   "fam": null,
+   "min": 56,
+   "max": 57,
+   "cls": 0
+  },
+  "249474": {
    "de": null,
    "en": null,
    "fam": null,
@@ -2547,12 +3163,28 @@
    "max": 10,
    "cls": 4
   },
-  "257017": {
-   "de": null,
+  "256807": {
+   "de": "Küstenkriecher",
    "en": null,
+   "fam": 8,
+   "min": 39,
+   "max": 40,
+   "cls": 0
+  },
+  "257017": {
+   "de": "Twilight-Worg",
+   "en": "Twilight Worg",
    "fam": 1,
    "min": 37,
    "max": 38,
+   "cls": 0
+  },
+  "257753": {
+   "de": null,
+   "en": null,
+   "fam": null,
+   "min": null,
+   "max": null,
    "cls": 0
   },
   "258331": {
@@ -2571,12 +3203,44 @@
    "max": 38,
    "cls": 0
   },
+  "258922": {
+   "de": null,
+   "en": null,
+   "fam": 6,
+   "min": 37,
+   "max": 38,
+   "cls": 0
+  },
   "259046": {
    "de": "Süßwasserkrokilisk",
    "en": null,
    "fam": 6,
-   "min": 39,
+   "min": 38,
    "max": 39,
+   "cls": 0
+  },
+  "259054": {
+   "de": "Wildebenenpatriarch",
+   "en": null,
+   "fam": 2,
+   "min": 38,
+   "max": 39,
+   "cls": 0
+  },
+  "259055": {
+   "de": "Wildebenenjägerin",
+   "en": null,
+   "fam": 2,
+   "min": 38,
+   "max": 39,
+   "cls": 0
+  },
+  "259263": {
+   "de": "Kojotenstreuner",
+   "en": null,
+   "fam": 1,
+   "min": 36,
+   "max": 37,
    "cls": 0
   },
   "259267": {
@@ -2589,7 +3253,7 @@
   },
   "259269": {
    "de": "Hochebenenbussard",
-   "en": null,
+   "en": "High Plains Buzzard",
    "fam": 7,
    "min": 38,
    "max": 39,
@@ -2624,7 +3288,7 @@
    "en": null,
    "fam": 3,
    "min": 28,
-   "max": 28,
+   "max": 29,
    "cls": 1
   },
   "260809": {
@@ -2635,23 +3299,47 @@
    "max": 26,
    "cls": 0
   },
-  "263315": {
-   "de": null,
+  "262037": {
+   "de": "Nistender Nachtsauger",
    "en": null,
-   "fam": null,
-   "min": 41,
-   "max": 41,
+   "fam": 24,
+   "min": 37,
+   "max": 38,
    "cls": 0
   },
+  "263315": {
+   "de": "Ombassa",
+   "en": "Ombassa",
+   "fam": 2,
+   "min": 41,
+   "max": 41,
+   "cls": 1
+  },
   "263343": {
-   "de": null,
+   "de": "Tiefebenenbussard",
    "en": null,
-   "fam": null,
-   "min": null,
-   "max": null,
+   "fam": 7,
+   "min": 37,
+   "max": 38,
    "cls": 0
   },
   "263348": {
+   "de": "Umherstreifender Weitschreiter",
+   "en": null,
+   "fam": 12,
+   "min": 37,
+   "max": 38,
+   "cls": 0
+  },
+  "263380": {
+   "de": "Geisterrachen",
+   "en": null,
+   "fam": 6,
+   "min": 42,
+   "max": 42,
+   "cls": 1
+  },
+  "263615": {
    "de": null,
    "en": null,
    "fam": null,
@@ -2661,7 +3349,7 @@
   },
   "266849": {
    "de": "Kammschattenlauerer",
-   "en": null,
+   "en": "Ridgeshade Lurker",
    "fam": 3,
    "min": 5,
    "max": 6,
@@ -2699,6 +3387,22 @@
    "max": 9,
    "cls": 0
   },
+  "268558": {
+   "de": null,
+   "en": null,
+   "fam": 1,
+   "min": 5,
+   "max": 6,
+   "cls": 0
+  },
+  "268831": {
+   "de": "Ebenenstreuner",
+   "en": null,
+   "fam": 1,
+   "min": 39,
+   "max": 40,
+   "cls": 0
+  },
   "269075": {
    "de": "Schneeleopardenpirscher",
    "en": null,
@@ -2721,6 +3425,14 @@
    "fam": 26,
    "min": 11,
    "max": 12,
+   "cls": 0
+  },
+  "270664": {
+   "de": "Giftweberspeier",
+   "en": null,
+   "fam": 3,
+   "min": 37,
+   "max": 38,
    "cls": 0
   },
   "270693": {
@@ -2783,8 +3495,8 @@
    "de": null,
    "en": null,
    "fam": null,
-   "min": null,
-   "max": null,
+   "min": 12,
+   "max": 12,
    "cls": 0
   },
   "276101": {
@@ -2827,12 +3539,28 @@
    "max": 23,
    "cls": 0
   },
+  "277730": {
+   "de": "Tollwütiger Waldwolf",
+   "en": null,
+   "fam": 1,
+   "min": 8,
+   "max": 9,
+   "cls": 0
+  },
   "277882": {
    "de": "Vorgebirge-Nachtsauger",
    "en": null,
    "fam": 24,
    "min": 12,
    "max": 13,
+   "cls": 0
+  },
+  "278305": {
+   "de": null,
+   "en": null,
+   "fam": null,
+   "min": null,
+   "max": null,
    "cls": 0
   }
  },
@@ -2848,7 +3576,9 @@
     390,
     750,
     370,
-    750
+    750,
+    370,
+    770
    ]
   },
   "43": {
@@ -2881,12 +3611,20 @@
     410,
     470,
     370,
+    530,
+    430,
+    490,
+    450,
     510,
     450,
     510,
     430,
     490,
-    330
+    470,
+    490,
+    330,
+    510,
+    350
    ]
   },
   "113": {
@@ -2921,6 +3659,8 @@
     870,
     410,
     850,
+    390,
+    870,
     330,
     850,
     310,
@@ -2929,6 +3669,8 @@
     830,
     330,
     830,
+    410,
+    690,
     430,
     710
    ]
@@ -2939,20 +3681,30 @@
     630,
     850,
     610,
+    870,
+    670,
+    870,
+    690,
     830,
     590,
     810,
     590,
     670,
     450,
+    850,
+    710,
     790,
     630,
     810,
     610,
     830,
     610,
+    790,
+    410,
     770,
     630,
+    730,
+    670,
     890,
     790,
     770,
@@ -2962,7 +3714,9 @@
   "119": {
    "1429": [
     250,
-    810
+    810,
+    250,
+    830
    ]
   },
   "154": {
@@ -3071,6 +3825,10 @@
     450,
     570,
     570,
+    470,
+    630,
+    550,
+    670,
     430,
     410,
     450,
@@ -3079,8 +3837,12 @@
     430,
     410,
     430,
+    410,
+    450,
     450,
     610,
+    610,
+    470,
     430,
     530,
     470,
@@ -3093,14 +3855,30 @@
     470,
     530,
     590,
+    450,
+    490,
+    510,
+    590,
+    490,
+    570,
+    510,
+    610,
+    390,
+    610,
     510,
     570,
     550,
     590,
     450,
     530,
+    550,
+    650,
     430,
-    630
+    630,
+    430,
+    370,
+    430,
+    390
    ]
   },
   "199": {
@@ -3128,7 +3906,9 @@
     490,
     350,
     490,
-    370
+    370,
+    630,
+    270
    ]
   },
   "213": {
@@ -3203,8 +3983,40 @@
     170,
     110,
     490,
+    670,
+    190,
+    650,
+    190,
+    630,
+    170,
+    490,
+    170,
+    470,
+    170,
+    450,
+    170,
+    370,
+    230,
+    310,
+    250,
+    250,
+    270,
+    230,
+    270,
+    210,
+    270,
+    270,
+    290,
     610,
     170,
+    150,
+    250,
+    590,
+    190,
+    290,
+    290,
+    110,
+    290,
     650,
     170
    ]
@@ -3262,7 +4074,19 @@
     170,
     690,
     90,
-    370
+    370,
+    730,
+    230,
+    190,
+    270,
+    250,
+    270,
+    470,
+    190,
+    470,
+    170,
+    110,
+    530
    ]
   },
   "299": {
@@ -3302,7 +4126,9 @@
     530,
     410,
     510,
-    450
+    450,
+    450,
+    570
    ]
   },
   "330": {
@@ -3316,7 +4142,17 @@
     110,
     490,
     110,
+    470,
+    130,
     470
+   ]
+  },
+  "390": {
+   "1429": [
+    690,
+    790,
+    710,
+    790
    ]
   },
   "428": {
@@ -3325,32 +4161,84 @@
     350,
     190,
     370,
+    410,
+    350,
+    430,
+    350,
+    470,
+    410,
+    470,
+    390,
+    390,
+    330,
+    430,
+    330,
+    450,
+    330,
+    450,
+    730,
     490,
     790,
     490,
     770,
+    550,
+    770,
+    510,
+    770,
+    490,
+    750,
+    490,
+    730,
+    590,
+    750,
+    490,
+    450,
+    450,
+    750,
+    530,
+    750,
+    510,
+    730,
+    410,
+    370,
+    510,
+    450,
     310,
     710,
     410,
     770,
     510,
-    750
+    750,
+    570,
+    770,
+    630,
+    770
    ]
   },
   "442": {
    "1433": [
     50,
     730,
+    50,
+    750,
     70,
     750,
+    70,
+    770,
     130,
+    710,
+    150,
     710,
     310,
     750,
+    90,
+    790,
     130,
     690,
     150,
-    690
+    690,
+    290,
+    750
    ]
   },
   "454": {
@@ -3395,8 +4283,36 @@
     350,
     550,
     390,
+    510,
+    210,
     530,
     410,
+    550,
+    450,
+    590,
+    150,
+    510,
+    450,
+    570,
+    150,
+    490,
+    250,
+    510,
+    370,
+    550,
+    270,
+    490,
+    190,
+    350,
+    290,
+    570,
+    410,
+    590,
+    310,
+    550,
+    430,
+    530,
+    450,
     530,
     470,
     470,
@@ -3420,6 +4336,8 @@
     470,
     370,
     490,
+    370,
+    490,
     390,
     490,
     410,
@@ -3428,9 +4346,29 @@
     510,
     410,
     510,
+    490,
+    510,
+    470,
+    530,
+    450,
+    470,
+    410,
+    510,
     450,
     490,
-    450
+    450,
+    470,
+    430,
+    450,
+    390,
+    510,
+    430
+   ]
+  },
+  "521": {
+   "1431": [
+    610,
+    250
    ]
   },
   "524": {
@@ -3449,23 +4387,53 @@
     810,
     550,
     790,
+    470,
+    810,
     610,
     770,
     710,
     830,
+    490,
+    750,
+    490,
+    770,
+    510,
+    790,
+    550,
+    750,
+    490,
+    730,
+    730,
+    790,
+    550,
+    730,
+    690,
+    750,
     530,
     830,
     630,
     790,
+    710,
+    730,
+    690,
+    730,
     670,
     770,
     650,
     790,
     610,
     790,
+    570,
+    770,
     530,
     750,
+    570,
+    750,
     650,
+    770,
+    550,
+    830,
+    470,
     770,
     590,
     770
@@ -3483,8 +4451,12 @@
     750,
     550,
     590,
+    550,
+    610,
     530,
     610,
+    330,
+    670,
     290,
     730,
     470,
@@ -3493,9 +4465,13 @@
     690,
     570,
     590,
+    570,
+    610,
     550,
     690,
     490,
+    590,
+    350,
     590,
     530,
     690
@@ -3523,10 +4499,52 @@
     450,
     110,
     470,
+    610,
+    170,
+    530,
+    130,
+    190,
+    270,
+    210,
+    290,
+    290,
+    290,
+    270,
+    290,
+    330,
+    250,
+    370,
+    230,
+    390,
+    210,
+    730,
+    190,
+    130,
+    690,
+    110,
+    670,
+    110,
+    610,
     110,
     510,
     130,
-    590
+    590,
+    490,
+    150,
+    790,
+    190,
+    90,
+    550,
+    90,
+    530,
+    110,
+    550,
+    110,
+    570,
+    130,
+    670,
+    110,
+    690
    ]
   },
   "547": {
@@ -3541,6 +4559,8 @@
     450,
     110,
     470,
+    290,
+    650,
     150,
     390,
     110,
@@ -3550,15 +4570,49 @@
     110,
     490,
     110,
+    510,
+    110,
     530,
+    130,
+    470,
+    130,
+    710,
+    410,
+    250,
+    410,
+    150,
+    410,
+    170,
+    270,
+    710,
+    270,
+    690,
+    510,
+    410,
+    490,
+    410,
+    410,
+    130,
     490,
     430,
+    410,
+    210,
+    50,
+    870,
+    170,
+    690,
     290,
     610,
     290,
     670,
+    330,
+    730,
     410,
-    230
+    230,
+    50,
+    850,
+    210,
+    590
    ],
    "1436": [
     590,
@@ -3571,6 +4625,8 @@
     510,
     530,
     690,
+    590,
+    670,
     610,
     530
    ]
@@ -3642,7 +4698,45 @@
     110,
     570,
     90,
-    390
+    390,
+    730,
+    230,
+    710,
+    210,
+    650,
+    170,
+    590,
+    170,
+    590,
+    190,
+    570,
+    190,
+    530,
+    130,
+    490,
+    170,
+    390,
+    210,
+    250,
+    270,
+    250,
+    290,
+    210,
+    270,
+    170,
+    250,
+    110,
+    350,
+    190,
+    270,
+    210,
+    290,
+    330,
+    250,
+    670,
+    210,
+    230,
+    270
    ]
   },
   "569": {
@@ -3672,7 +4766,9 @@
     110,
     410,
     130,
-    450
+    450,
+    170,
+    690
    ]
   },
   "628": {
@@ -3688,12 +4784,34 @@
     690,
     330,
     670,
-    270
+    270,
+    530,
+    630,
+    650,
+    290,
+    530,
+    650,
+    550,
+    630,
+    550,
+    570,
+    650,
+    270,
+    670,
+    310,
+    590,
+    590,
+    550,
+    590
    ]
   },
   "681": {
    "1434": [
     330,
+    110,
+    390,
+    90,
+    370,
     110,
     390,
     130,
@@ -3709,6 +4827,10 @@
     150,
     350,
     130,
+    330,
+    90,
+    310,
+    90,
     370,
     130,
     410,
@@ -3719,20 +4841,76 @@
     150
    ]
   },
+  "682": {
+   "1434": [
+    450,
+    130,
+    430,
+    150,
+    470,
+    190,
+    450,
+    150,
+    470,
+    150,
+    470,
+    170
+   ]
+  },
   "683": {
    "1434": [
     390,
+    70,
+    430,
+    130,
+    370,
+    130,
+    390,
     90,
+    430,
+    110,
+    370,
+    150,
+    390,
+    150,
     410,
     90,
+    430,
+    90,
     410,
-    110
+    110,
+    410,
+    130
    ]
   },
   "684": {
    "1434": [
     390,
-    390
+    390,
+    390,
+    370
+   ]
+  },
+  "685": {
+   "1434": [
+    290,
+    150,
+    270,
+    170,
+    250,
+    150,
+    250,
+    170,
+    270,
+    150
+   ]
+  },
+  "686": {
+   "1434": [
+    310,
+    210,
+    330,
+    250
    ]
   },
   "687": {
@@ -3745,7 +4923,21 @@
     410,
     230,
     490,
+    290,
+    450,
     310,
+    390,
+    350,
+    410,
+    330,
+    410,
+    290,
+    430,
+    330,
+    390,
+    330,
+    370,
+    350,
     390
    ]
   },
@@ -3770,7 +4962,11 @@
     230,
     770,
     250,
-    750
+    750,
+    250,
+    810,
+    230,
+    810
    ]
   },
   "705": {
@@ -3809,6 +5005,10 @@
     770,
     310,
     770,
+    330,
+    710,
+    310,
+    710,
     290,
     710
    ]
@@ -3844,6 +5044,10 @@
     250,
     770,
     210,
+    770,
+    330,
+    710,
+    210,
     750,
     250,
     790,
@@ -3859,12 +5063,50 @@
   },
   "728": {
    "1434": [
+    490,
+    210,
     470,
     290
    ]
   },
+  "729": {
+   "1434": [
+    330,
+    170
+   ]
+  },
+  "731": {
+   "1434": [
+    390,
+    370,
+    390,
+    350
+   ]
+  },
+  "736": {
+   "1434": [
+    290,
+    150,
+    290,
+    130,
+    310,
+    110
+   ]
+  },
+  "767": {
+   "1435": [
+    410,
+    430
+   ]
+  },
   "772": {
    "1434": [
+    470,
+    230,
+    490,
+    230,
+    490,
+    210,
     390,
     450,
     390,
@@ -3911,6 +5153,10 @@
     750,
     790,
     610,
+    810,
+    590,
+    830,
+    590,
     870,
     650,
     870,
@@ -3982,7 +5228,9 @@
     330,
     230,
     350,
-    190
+    190,
+    310,
+    250
    ]
   },
   "833": {
@@ -4033,12 +5281,46 @@
     410,
     570,
     270,
+    510,
+    350,
     550,
     290,
     470,
     210,
+    530,
+    370,
     550,
-    390
+    390,
+    510,
+    470,
+    590,
+    170,
+    590,
+    130,
+    550,
+    210,
+    550,
+    310,
+    510,
+    170,
+    570,
+    290,
+    530,
+    390,
+    530,
+    210
+   ]
+  },
+  "855": {
+   "1434": [
+    250,
+    150
+   ]
+  },
+  "858": {
+   "1435": [
+    250,
+    610
    ]
   },
   "923": {
@@ -4095,8 +5377,30 @@
     630,
     310,
     610,
+    510,
+    650,
     490,
-    670
+    650,
+    550,
+    630,
+    550,
+    650,
+    550,
+    610,
+    530,
+    650,
+    670,
+    290,
+    690,
+    290,
+    530,
+    750,
+    490,
+    670,
+    670,
+    270,
+    590,
+    590
    ]
   },
   "930": {
@@ -4104,13 +5408,87 @@
     350,
     610,
     330,
-    610
+    610,
+    350,
+    550,
+    370,
+    570,
+    310,
+    450,
+    330,
+    550,
+    330,
+    490,
+    330,
+    450,
+    330,
+    430,
+    350,
+    350,
+    350,
+    330,
+    850,
+    490,
+    870,
+    490,
+    870,
+    510,
+    830,
+    570,
+    370,
+    590,
+    370,
+    610,
+    310,
+    490,
+    810,
+    650,
+    810,
+    630,
+    850,
+    510,
+    770,
+    570,
+    850,
+    570,
+    830,
+    530,
+    810,
+    530,
+    790,
+    530,
+    810,
+    610,
+    350,
+    570,
+    810,
+    510,
+    810,
+    550
    ]
   },
   "949": {
    "1431": [
     170,
-    370
+    370,
+    210,
+    390,
+    230,
+    350,
+    170,
+    390
+   ]
+  },
+  "976": {
+   "1434": [
+    450,
+    90
+   ]
+  },
+  "1015": {
+   "1437": [
+    550,
+    250
    ]
   },
   "1017": {
@@ -4120,17 +5498,29 @@
     370,
     230,
     310,
+    170,
+    310,
     150,
     370,
     210,
     390,
     190,
     330,
-    170
+    170,
+    390,
+    230,
+    350,
+    190
    ]
   },
   "1018": {
    "1437": [
+    370,
+    170,
+    670,
+    350,
+    670,
+    370,
     690,
     370,
     670,
@@ -4139,16 +5529,36 @@
     290,
     710,
     310,
+    370,
+    190,
+    370,
+    210,
+    350,
+    190,
+    370,
+    150,
+    330,
+    150,
+    650,
+    290,
     690,
     350,
     690,
     330,
     690,
     290,
+    710,
+    290,
     690,
     310,
     670,
-    330
+    330,
+    350,
+    210,
+    350,
+    170,
+    330,
+    170
    ]
   },
   "1019": {
@@ -4158,11 +5568,23 @@
     690,
     330,
     690,
+    310,
+    690,
+    270,
+    670,
+    290,
+    670,
+    310,
+    690,
     290,
     710,
     290,
     710,
-    310
+    310,
+    330,
+    130,
+    330,
+    150
    ]
   },
   "1020": {
@@ -4185,8 +5607,14 @@
     470,
     250,
     450,
+    210,
+    530,
     290,
     430,
+    310,
+    470,
+    290,
+    470,
     270,
     450,
     270,
@@ -4201,8 +5629,12 @@
     430,
     230,
     490,
+    310,
+    430,
     290,
-    450
+    450,
+    230,
+    550
    ]
   },
   "1021": {
@@ -4213,6 +5645,8 @@
     430,
     290,
     430,
+    250,
+    470,
     270,
     470,
     270,
@@ -4235,7 +5669,13 @@
   },
   "1022": {
    "1437": [
+    370,
+    450,
+    330,
+    490,
     350,
+    430,
+    370,
     430,
     350,
     450,
@@ -4268,11 +5708,25 @@
     330,
     490,
     330,
+    450,
+    330,
     510
    ]
   },
   "1085": {
    "1434": [
+    330,
+    190,
+    350,
+    190,
+    350,
+    170,
+    310,
+    170,
+    330,
+    170,
+    310,
+    150,
     310,
     190
    ]
@@ -4339,10 +5793,14 @@
     430,
     490,
     510,
+    530,
+    230,
     410,
     590,
     490,
     570,
+    590,
+    450,
     470,
     630,
     450,
@@ -4363,6 +5821,12 @@
     630,
     490,
     610,
+    570,
+    650,
+    530,
+    650,
+    550,
+    670,
     530,
     630,
     470,
@@ -4374,7 +5838,15 @@
     550,
     650,
     570,
-    630
+    630,
+    550,
+    610
+   ]
+  },
+  "1114": {
+   "1434": [
+    430,
+    270
    ]
   },
   "1125": {
@@ -4440,7 +5912,17 @@
     410,
     610,
     450,
+    610,
+    470,
+    570,
+    450,
+    670,
+    450,
     510,
+    450,
+    490,
+    430,
+    590,
     370,
     630,
     390,
@@ -4513,12 +5995,18 @@
     550,
     630,
     550,
+    510,
+    430,
+    490,
+    490,
     490,
     630,
     390,
     490,
     390,
     510,
+    390,
+    470,
     410,
     470,
     450,
@@ -4527,6 +6015,10 @@
     550,
     530,
     490,
+    670,
+    510,
+    650,
+    510,
     530,
     450
    ]
@@ -4663,10 +6155,22 @@
     350,
     370,
     510,
+    290,
+    390,
+    270,
+    430,
     250,
     450,
     270,
     410,
+    330,
+    370,
+    350,
+    350,
+    310,
+    370,
+    370,
+    330,
     310,
     390,
     430,
@@ -4677,6 +6181,8 @@
     470,
     310,
     510,
+    790,
+    570,
     690,
     530,
     530,
@@ -4693,6 +6199,8 @@
     510,
     630,
     570,
+    270,
+    530,
     290,
     450,
     590,
@@ -4727,12 +6235,22 @@
     490,
     450,
     510,
+    430,
+    510,
     350,
     610,
+    430,
+    590,
     390,
     590,
     390,
     630,
+    510,
+    510,
+    430,
+    530,
+    430,
+    610,
     450,
     590
    ]
@@ -4802,15 +6320,41 @@
     510,
     450,
     450,
-    450
+    450,
+    430,
+    470,
+    450,
+    470
+   ]
+  },
+  "1150": {
+   "1434": [
+    370,
+    110,
+    350,
+    110,
+    350,
+    90,
+    330,
+    90,
+    410,
+    110
    ]
   },
   "1152": {
    "1434": [
     390,
+    330,
+    390,
     310,
     390,
-    210
+    210,
+    410,
+    290,
+    390,
+    290,
+    410,
+    270
    ]
   },
   "1184": {
@@ -4909,8 +6453,14 @@
     110,
     390,
     330,
+    310,
+    270,
+    370,
+    330,
     290,
-    130
+    130,
+    310,
+    150
    ]
   },
   "1188": {
@@ -5039,6 +6589,8 @@
     350,
     310,
     330,
+    250,
+    150,
     290,
     170,
     330,
@@ -5115,6 +6667,8 @@
     670,
     650,
     630,
+    450,
+    690,
     410,
     550,
     450,
@@ -5123,6 +6677,8 @@
     650,
     650,
     650,
+    610,
+    610,
     750,
     530,
     590,
@@ -5172,6 +6728,8 @@
     770,
     470,
     630,
+    390,
+    690,
     390
    ]
   },
@@ -5231,6 +6789,16 @@
     510,
     310,
     430,
+    310,
+    530,
+    330,
+    170,
+    270,
+    210,
+    310,
+    230,
+    330,
+    290,
     290,
     210,
     330,
@@ -5287,16 +6855,30 @@
     470,
     590,
     510,
+    650,
+    610,
+    290,
+    510,
     470,
     630,
     290,
     430,
     370,
     430,
+    310,
+    410,
+    330,
+    370,
+    310,
+    390,
     250,
     470,
     310,
+    350,
+    310,
     430,
+    430,
+    290,
     330,
     470,
     310,
@@ -5323,6 +6905,8 @@
     610,
     410,
     610,
+    350,
+    590,
     450,
     570
    ]
@@ -5393,8 +6977,18 @@
     570,
     430,
     310,
+    270,
+    450,
+    270,
+    470,
+    290,
+    450,
     390,
-    390
+    390,
+    370,
+    370,
+    410,
+    310
    ]
   },
   "1216": {
@@ -5432,13 +7026,21 @@
   "1225": {
    "1432": [
     370,
-    610
+    610,
+    370,
+    630
    ]
   },
   "1258": {
    "1431": [
     670,
-    350
+    350,
+    670,
+    370,
+    650,
+    310,
+    650,
+    290
    ]
   },
   "1353": {
@@ -5474,7 +7076,15 @@
     230,
     430,
     330,
-    250
+    250,
+    450,
+    310,
+    450,
+    330,
+    410,
+    310,
+    230,
+    310
    ]
   },
   "1417": {
@@ -5517,16 +7127,36 @@
     550,
     170,
     490,
+    270,
+    390,
     190,
     490,
+    310,
+    390,
+    330,
+    390,
+    370,
+    370,
+    390,
+    370,
+    630,
+    750,
     30,
     590,
     50,
+    530,
+    50,
     510,
+    50,
+    490,
+    70,
+    490,
     70,
     470,
     90,
     470,
+    90,
+    490,
     30,
     570,
     30,
@@ -5534,11 +7164,67 @@
     70,
     510,
     70,
+    530,
+    130,
+    490,
+    150,
+    490,
+    210,
+    450,
+    70,
+    630,
+    650,
+    750,
+    190,
+    470,
+    70,
+    670,
+    50,
+    670
+   ]
+  },
+  "1508": {
+   "1420": [
+    350,
+    670,
+    330,
+    670
+   ]
+  },
+  "1509": {
+   "1420": [
+    350,
     630
+   ]
+  },
+  "1553": {
+   "1420": [
+    650,
+    570,
+    650,
+    550,
+    550,
+    650,
+    670,
+    570,
+    590,
+    610,
+    650,
+    590
    ]
   },
   "1557": {
    "1434": [
+    350,
+    630,
+    310,
+    610,
+    330,
+    610,
+    350,
+    670,
+    310,
+    690,
     330,
     670,
     310,
@@ -5550,6 +7236,12 @@
     330,
     590,
     330,
+    650
+   ]
+  },
+  "1558": {
+   "1434": [
+    350,
     650
    ]
   },
@@ -5589,8 +7281,16 @@
     510,
     750,
     490,
+    770,
+    570,
     750,
-    570
+    570,
+    810,
+    430,
+    790,
+    590,
+    850,
+    510
    ]
   },
   "1693": {
@@ -5649,6 +7349,14 @@
   },
   "1778": {
    "1421": [
+    510,
+    370,
+    490,
+    270,
+    470,
+    190,
+    470,
+    330,
     490,
     330,
     490,
@@ -5670,7 +7378,11 @@
     630,
     630,
     630,
+    610,
+    630,
     690,
+    750,
+    650,
     750,
     630,
     650,
@@ -5684,7 +7396,25 @@
     590,
     650,
     610,
-    710
+    710,
+    650,
+    590,
+    590,
+    630,
+    690,
+    590,
+    430,
+    670,
+    590,
+    690,
+    690,
+    630
+   ]
+  },
+  "1923": {
+   "1421": [
+    510,
+    770
    ]
   },
   "1961": {
@@ -5713,10 +7443,16 @@
     470,
     590,
     430,
+    550,
+    430,
     570,
     450,
+    630,
+    410,
     570,
-    390
+    390,
+    590,
+    470
    ]
   },
   "1985": {
@@ -5813,10 +7549,16 @@
     630,
     630,
     650,
+    630,
+    610,
     550,
     670,
     510,
     590,
+    530,
+    630,
+    550,
+    610,
     630,
     630,
     670,
@@ -5831,6 +7573,8 @@
     590,
     630,
     550,
+    530,
+    610,
     650,
     610,
     550,
@@ -5878,6 +7622,8 @@
     410,
     670,
     430,
+    510,
+    410,
     510
    ]
   },
@@ -5904,7 +7650,17 @@
     450,
     330,
     470,
-    330
+    330,
+    410,
+    450,
+    450,
+    410,
+    390,
+    330,
+    370,
+    390,
+    390,
+    310
    ]
   },
   "1998": {
@@ -5929,14 +7685,28 @@
     590,
     610,
     550,
+    630,
+    630,
+    650,
+    610,
+    590,
+    570,
     510,
     530,
+    530,
+    670,
+    510,
+    650,
+    550,
+    650,
     530,
     630,
     630,
     610,
     590,
     550,
+    590,
+    610,
     450,
     470,
     610,
@@ -6041,6 +7811,8 @@
     370,
     610,
     350,
+    590,
+    370,
     610,
     390
    ]
@@ -6064,13 +7836,19 @@
     450,
     350,
     390,
-    450
+    450,
+    470,
+    410,
+    450,
+    330
    ]
   },
   "2034": {
    "1438": [
     390,
     270,
+    390,
+    290,
     390,
     250
    ]
@@ -6178,6 +7956,18 @@
     510,
     330,
     390,
+    670,
+    370,
+    730,
+    410,
+    690,
+    390,
+    730,
+    510,
+    350,
+    490,
+    270,
+    390,
     770,
     510,
     310,
@@ -6191,8 +7981,12 @@
     650,
     490,
     290,
+    410,
+    750,
     390,
-    570
+    570,
+    410,
+    710
    ]
   },
   "2070": {
@@ -6208,6 +8002,8 @@
     430,
     570,
     450,
+    410,
+    410,
     410,
     430,
     490,
@@ -6231,6 +8027,8 @@
     450,
     450,
     330,
+    430,
+    310,
     450,
     230,
     370,
@@ -6245,6 +8043,18 @@
     470,
     390,
     510,
+    450,
+    310,
+    390,
+    390,
+    470,
+    410,
+    430,
+    550,
+    410,
+    370,
+    390,
+    330,
     470,
     430
    ]
@@ -6259,12 +8069,18 @@
     70,
     350,
     910,
+    370,
+    910,
     610,
     130,
     610,
     110,
     610,
-    90
+    90,
+    630,
+    90,
+    410,
+    930
    ]
   },
   "2089": {
@@ -6272,7 +8088,29 @@
     170,
     590,
     210,
-    590
+    590,
+    170,
+    270,
+    190,
+    210,
+    270,
+    190,
+    250,
+    210,
+    190,
+    270,
+    190,
+    250,
+    150,
+    290,
+    170,
+    290,
+    210,
+    250,
+    190,
+    290,
+    230,
+    230
    ]
   },
   "2163": {
@@ -6285,10 +8123,44 @@
     430,
     470,
     250,
+    430,
+    410,
+    450,
+    330,
+    410,
+    470,
+    390,
+    470,
     390,
     510,
     390,
     370,
+    430,
+    330,
+    410,
+    370,
+    470,
+    230,
+    470,
+    530,
+    390,
+    530,
+    390,
+    350,
+    410,
+    410,
+    450,
+    430,
+    430,
+    470,
+    490,
+    390,
+    450,
+    270,
+    390,
+    490,
+    470,
+    430,
     370,
     490
    ]
@@ -6300,7 +8172,21 @@
     390,
     690,
     370,
-    730
+    730,
+    370,
+    710,
+    430,
+    790,
+    390,
+    830,
+    370,
+    830,
+    410,
+    810,
+    410,
+    750,
+    390,
+    810
    ]
   },
   "2231": {
@@ -6320,7 +8206,13 @@
     370,
     490,
     370,
-    510
+    510,
+    370,
+    470,
+    350,
+    470,
+    350,
+    490
    ]
   },
   "2232": {
@@ -6333,10 +8225,14 @@
     250,
     410,
     310,
+    430,
+    290,
     370,
     670,
     370,
     690,
+    370,
+    650,
     370,
     630
    ]
@@ -6356,7 +8252,11 @@
     530,
     190,
     330,
-    810
+    810,
+    330,
+    830,
+    310,
+    830
    ]
   },
   "2234": {
@@ -6382,7 +8282,9 @@
     390,
     310,
     410,
-    310
+    310,
+    370,
+    610
    ]
   },
   "2235": {
@@ -6410,7 +8312,13 @@
     550,
     170,
     550,
-    190
+    190,
+    290,
+    910,
+    570,
+    170,
+    570,
+    130
    ]
   },
   "2237": {
@@ -6425,6 +8333,14 @@
     90,
     630,
     90,
+    610,
+    70,
+    630,
+    70,
+    390,
+    830,
+    390,
+    810,
     610,
     130
    ]
@@ -6509,6 +8425,8 @@
     490,
     390,
     590,
+    410,
+    430,
     450,
     330,
     450,
@@ -6525,10 +8443,14 @@
     290,
     490,
     230,
+    430,
+    250,
     390,
     510,
     450,
     230,
+    450,
+    250,
     410,
     650,
     390,
@@ -6565,10 +8487,14 @@
     370,
     490,
     310,
+    530,
+    270,
     490,
     330,
     390,
     690,
+    510,
+    330,
     510,
     310
    ]
@@ -6601,6 +8527,8 @@
     950,
     370,
     830,
+    410,
+    830,
     350,
     810,
     570,
@@ -6617,22 +8545,178 @@
     130
    ]
   },
+  "2351": {
+   "1416": [
+    510,
+    690
+   ],
+   "1424": [
+    650,
+    350
+   ]
+  },
   "2354": {
    "1424": [
+    450,
+    410,
     490,
-    490
+    470,
+    390,
+    350,
+    430,
+    390,
+    490,
+    450,
+    490,
+    490,
+    690,
+    430,
+    450,
+    450,
+    450,
+    370,
+    410,
+    370
    ]
   },
   "2384": {
    "1424": [
+    430,
+    370,
+    550,
+    290,
+    550,
+    270,
+    550,
+    450,
+    510,
+    410,
     490,
-    410
+    410,
+    450,
+    450,
+    550,
+    310,
+    470,
+    450,
+    550,
+    410,
+    530,
+    470,
+    530,
+    310,
+    390,
+    430,
+    390,
+    450,
+    490,
+    310,
+    470,
+    270
+   ]
+  },
+  "2406": {
+   "1416": [
+    310,
+    810,
+    390,
+    910,
+    290,
+    770,
+    390,
+    870,
+    390,
+    930,
+    370,
+    890,
+    370,
+    870,
+    350,
+    850,
+    310,
+    850,
+    350,
+    830,
+    310,
+    830
+   ]
+  },
+  "2407": {
+   "1416": [
+    370,
+    870,
+    390,
+    870,
+    390,
+    910,
+    430,
+    790,
+    370,
+    890,
+    330,
+    830,
+    510,
+    250,
+    470,
+    790,
+    390,
+    890
+   ]
+  },
+  "2408": {
+   "1416": [
+    310,
+    350,
+    350,
+    290,
+    290,
+    410,
+    310,
+    370,
+    330,
+    290
+   ],
+   "1424": [
+    670,
+    230,
+    630,
+    410,
+    570,
+    470,
+    550,
+    570
+   ]
+  },
+  "2559": {
+   "1417": [
+    410,
+    530
+   ]
+  },
+  "2561": {
+   "1417": [
+    550,
+    670
+   ]
+  },
+  "2731": {
+   "1418": [
+    350,
+    390
    ]
   },
   "2829": {
    "1418": [
     510,
     270
+   ]
+  },
+  "2925": {
+   "1425": [
+    430,
+    550,
+    450,
+    590
    ]
   },
   "2956": {
@@ -7045,8 +9129,12 @@
     250,
     410,
     430,
+    490,
+    210,
     530,
-    170
+    170,
+    510,
+    130
    ]
   },
   "3106": {
@@ -7290,7 +9378,9 @@
     610,
     790,
     630,
-    810
+    810,
+    570,
+    250
    ]
   },
   "3123": {
@@ -7406,7 +9496,13 @@
     510,
     570,
     530,
-    750
+    750,
+    550,
+    770,
+    590,
+    450,
+    530,
+    790
    ]
   },
   "3126": {
@@ -7445,6 +9541,8 @@
     470,
     450,
     430,
+    370,
+    350,
     570,
     270,
     390,
@@ -7578,7 +9676,21 @@
     510,
     210,
     530,
-    210
+    210,
+    530,
+    250,
+    510,
+    330,
+    490,
+    150,
+    530,
+    290,
+    510,
+    270,
+    530,
+    310,
+    490,
+    290
    ]
   },
   "3245": {
@@ -7590,7 +9702,13 @@
     490,
     490,
     450,
-    170
+    170,
+    390,
+    250,
+    490,
+    110,
+    370,
+    270
    ]
   },
   "3246": {
@@ -7648,7 +9766,9 @@
   "3249": {
    "1413": [
     470,
-    730
+    730,
+    470,
+    750
    ]
   },
   "3250": {
@@ -7660,6 +9780,8 @@
   "3252": {
    "1413": [
     450,
+    710,
+    490,
     710
    ]
   },
@@ -7688,7 +9810,17 @@
     530,
     350,
     570,
+    410,
+    570,
+    370,
+    510,
+    370,
+    590,
+    110,
+    570,
     130,
+    590,
+    410,
     570,
     430,
     530,
@@ -7717,13 +9849,37 @@
     510,
     530,
     510,
+    570,
+    530,
+    490,
+    510,
     510,
     510,
     530,
     470,
     390,
     250,
+    570,
+    510,
+    490,
+    470,
+    370,
+    270,
     610,
+    310,
+    450,
+    150,
+    430,
+    150,
+    450,
+    170,
+    590,
+    530
+   ]
+  },
+  "3257": {
+   "1413": [
+    590,
     310
    ]
   },
@@ -7747,6 +9903,8 @@
   },
   "3416": {
    "1413": [
+    630,
+    330,
     610,
     350
    ]
@@ -7766,11 +9924,17 @@
     630,
     250,
     630,
-    270
+    270,
+    430,
+    290,
+    410,
+    290
    ]
   },
   "3461": {
    "1413": [
+    550,
+    430,
     470,
     390
    ]
@@ -7787,6 +9951,8 @@
   },
   "3630": {
    "1414": [
+    530,
+    550,
     510,
     550
    ]
@@ -7841,6 +10007,12 @@
     550,
     370,
     610,
+    470,
+    570,
+    430,
+    610,
+    590,
+    550,
     570,
     570,
     430,
@@ -7849,6 +10021,8 @@
     670,
     430,
     590,
+    390,
+    690,
     390,
     630,
     430,
@@ -7872,6 +10046,8 @@
     690,
     610,
     730,
+    510,
+    690,
     510
    ]
   },
@@ -7920,7 +10096,11 @@
     730,
     530,
     730,
-    490
+    490,
+    550,
+    770,
+    730,
+    470
    ]
   },
   "3821": {
@@ -7938,13 +10118,23 @@
     290,
     490,
     190,
-    270
+    270,
+    310,
+    590,
+    310,
+    510
    ]
   },
   "3824": {
    "1440": [
     590,
     670,
+    550,
+    750,
+    530,
+    730,
+    550,
+    690,
     590,
     690
    ]
@@ -7955,6 +10145,20 @@
     570,
     750,
     570
+   ]
+  },
+  "4006": {
+   "1442": [
+    750,
+    470
+   ]
+  },
+  "4007": {
+   "1442": [
+    610,
+    630,
+    610,
+    650
    ]
   },
   "4011": {
@@ -7977,6 +10181,18 @@
     610,
     510,
     590
+   ]
+  },
+  "4067": {
+   "1442": [
+    350,
+    90,
+    330,
+    130,
+    330,
+    110,
+    330,
+    90
    ]
   },
   "4118": {
@@ -8011,12 +10227,16 @@
     590,
     630,
     610,
+    150,
+    270,
     610,
     610
    ]
   },
   "4126": {
    "1441": [
+    330,
+    350,
     330,
     310,
     370,
@@ -8062,6 +10282,18 @@
     530,
     470,
     530,
+    130,
+    550,
+    390,
+    570,
+    390,
+    490,
+    410,
+    470,
+    430,
+    550,
+    150,
+    530,
     430,
     550,
     450,
@@ -8073,6 +10305,12 @@
    "1413": [
     470,
     730,
+    470,
+    810,
+    470,
+    750,
+    470,
+    790,
     490,
     750,
     470,
@@ -8095,6 +10333,38 @@
     470
    ]
   },
+  "4140": {
+   "1441": [
+    850,
+    590
+   ]
+  },
+  "4142": {
+   "1441": [
+    710,
+    690,
+    710,
+    670,
+    710,
+    630,
+    730,
+    570,
+    750,
+    570,
+    830,
+    530,
+    810,
+    550
+   ]
+  },
+  "4154": {
+   "1441": [
+    830,
+    550,
+    870,
+    650
+   ]
+  },
   "4316": {
    "1413": [
     530,
@@ -8103,6 +10373,8 @@
     410,
     450,
     410,
+    570,
+    430,
     530,
     450,
     550,
@@ -8121,10 +10393,32 @@
     530
    ]
   },
+  "5834": {
+   "1413": [
+    450,
+    630
+   ]
+  },
+  "5858": {
+   "1427": [
+    270,
+    450,
+    270,
+    470,
+    330,
+    390,
+    290,
+    490,
+    290,
+    430
+   ]
+  },
   "7319": {
    "1438": [
     390,
-    250
+    250,
+    390,
+    270
    ]
   },
   "10992": {
@@ -8133,6 +10427,16 @@
     250,
     230,
     230
+   ]
+  },
+  "14123": {
+   "1446": [
+    650,
+    250,
+    650,
+    230,
+    670,
+    190
    ]
   },
   "14430": {
@@ -8145,6 +10449,14 @@
    "1429": [
     770,
     410
+   ]
+  },
+  "249224": {
+   "2482": [
+    330,
+    450,
+    330,
+    430
    ]
   },
   "250868": {
@@ -8208,6 +10520,8 @@
     410,
     290,
     450,
+    210,
+    430,
     210
    ]
   },
@@ -8444,7 +10758,17 @@
     530,
     630,
     370,
-    590
+    590,
+    410,
+    390,
+    470,
+    370,
+    410,
+    450,
+    370,
+    470,
+    470,
+    390
    ]
   },
   "251707": {
@@ -8491,10 +10815,26 @@
     810,
     530,
     750,
+    490,
+    750,
+    530,
+    730,
     610,
     690,
+    570,
+    730,
+    550,
+    730,
+    550,
+    750,
+    550,
+    710,
+    570,
+    750,
     590,
-    650
+    650,
+    590,
+    630
    ]
   },
   "253282": {
@@ -8557,10 +10897,38 @@
     530
    ]
   },
+  "255851": {
+   "2548": [
+    710,
+    510
+   ]
+  },
   "255887": {
    "2521": [
     510,
     510
+   ]
+  },
+  "255901": {
+   "2548": [
+    710,
+    670,
+    730,
+    670,
+    710,
+    710,
+    690,
+    710,
+    730,
+    710,
+    630,
+    770,
+    730,
+    730,
+    710,
+    650,
+    730,
+    610
    ]
   },
   "256092": {
@@ -8605,12 +10973,74 @@
     850
    ]
   },
+  "257017": {
+   "2548": [
+    490,
+    490,
+    470,
+    470,
+    490,
+    450,
+    490,
+    510,
+    450,
+    470,
+    470,
+    450
+   ]
+  },
+  "257753": {
+   "2482": [
+    490,
+    850
+   ]
+  },
+  "259054": {
+   "2548": [
+    610,
+    530,
+    570,
+    530,
+    570,
+    550,
+    590,
+    570,
+    590,
+    530,
+    590,
+    550,
+    610,
+    550,
+    590,
+    510
+   ]
+  },
+  "259055": {
+   "2548": [
+    570,
+    530,
+    590,
+    550,
+    590,
+    530
+   ]
+  },
+  "259267": {
+   "2548": [
+    550,
+    850,
+    550,
+    870
+   ]
+  },
   "259388": {
    "2521": [
     590,
     330,
     610,
-    330
+    330,
+    590,
+    370
    ]
   },
   "260157": {
@@ -8628,7 +11058,45 @@
     770,
     610,
     730,
-    590
+    590,
+    730,
+    610
+   ]
+  },
+  "260803": {
+   "1437": [
+    530,
+    650,
+    510,
+    630,
+    510,
+    610
+   ]
+  },
+  "260809": {
+   "1437": [
+    490,
+    570
+   ]
+  },
+  "262037": {
+   "2548": [
+    610,
+    850
+   ]
+  },
+  "263315": {
+   "2548": [
+    590,
+    530
+   ]
+  },
+  "263348": {
+   "2548": [
+    570,
+    570,
+    670,
+    470
    ]
   },
   "266849": {
@@ -8676,7 +11144,9 @@
     510,
     490,
     490,
-    570
+    570,
+    510,
+    650
    ]
   },
   "266851": {
@@ -8715,6 +11185,12 @@
     570
    ]
   },
+  "270664": {
+   "2548": [
+    390,
+    630
+   ]
+  },
   "270693": {
    "1432": [
     590,
@@ -8725,6 +11201,20 @@
     510,
     610,
     410
+   ]
+  },
+  "271334": {
+   "1437": [
+    590,
+    410,
+    690,
+    490
+   ]
+  },
+  "271336": {
+   "1437": [
+    690,
+    290
    ]
   },
   "272096": {
@@ -8812,7 +11302,21 @@
     370,
     650,
     150,
-    570
+    570,
+    130,
+    350
+   ]
+  },
+  "277882": {
+   "1421": [
+    390,
+    230
+   ]
+  },
+  "278305": {
+   "2482": [
+    370,
+    790
    ]
   }
  },
@@ -8857,19 +11361,19 @@
     {
      "id": 1754,
      "rank": 3,
-     "level": null,
-     "tp": null
+     "level": 25,
+     "tp": 12
     },
     {
      "id": 1755,
      "rank": 4,
      "level": 35,
-     "tp": null
+     "tp": 14
     },
     {
      "id": 16697,
      "rank": 6,
-     "level": null,
+     "level": 55,
      "tp": null
     }
    ],
@@ -8950,7 +11454,17 @@
      "conf": 1
     },
     {
+     "id": 4067,
+     "rank": 2,
+     "conf": 2
+    },
+    {
      "id": 683,
+     "rank": 3,
+     "conf": 1
+    },
+    {
+     "id": 2385,
      "rank": 3,
      "conf": 1
     },
@@ -8970,12 +11484,17 @@
      "conf": 1
     },
     {
+     "id": 263348,
+     "rank": 4,
+     "conf": 1
+    },
+    {
      "id": 2731,
      "rank": 4,
      "conf": 2
     },
     {
-     "id": 263348,
+     "id": 4725,
      "rank": 4,
      "conf": 2
     },
@@ -9029,13 +11548,13 @@
      "id": 14920,
      "rank": 6,
      "level": 50,
-     "tp": null
+     "tp": 0
     },
     {
      "id": 14921,
      "rank": 7,
-     "level": null,
-     "tp": null
+     "level": 60,
+     "tp": 0
     }
    ],
    "teach": []
@@ -9089,13 +11608,13 @@
      "id": 4193,
      "rank": 7,
      "level": 42,
-     "tp": null
+     "tp": 100
     },
     {
      "id": 4194,
      "rank": 8,
-     "level": null,
-     "tp": null
+     "level": 48,
+     "tp": 125
     },
     {
      "id": 5041,
@@ -9139,6 +11658,12 @@
      "id": 26178,
      "rank": 3,
      "level": 24,
+     "tp": null
+    },
+    {
+     "id": 26179,
+     "rank": 4,
+     "level": null,
      "tp": null
     }
    ],
@@ -9232,6 +11757,16 @@
      "id": 345,
      "rank": 3,
      "conf": 1
+    },
+    {
+     "id": 255851,
+     "rank": 4,
+     "conf": 1
+    },
+    {
+     "id": 258331,
+     "rank": 4,
+     "conf": 1
     }
    ]
   },
@@ -9279,25 +11814,25 @@
     {
      "id": 16831,
      "rank": 5,
-     "level": null,
-     "tp": null
+     "level": 32,
+     "tp": 13
     },
     {
      "id": 16832,
      "rank": 6,
-     "level": null,
-     "tp": null
+     "level": 40,
+     "tp": 17
     },
     {
      "id": 3010,
      "rank": 7,
-     "level": null,
-     "tp": null
+     "level": 48,
+     "tp": 21
     },
     {
      "id": 3009,
      "rank": 8,
-     "level": null,
+     "level": 56,
      "tp": null
     }
    ],
@@ -9448,6 +11983,11 @@
      "conf": 1
     },
     {
+     "id": 4140,
+     "rank": 4,
+     "conf": 2
+    },
+    {
      "id": 4696,
      "rank": 4,
      "conf": 2
@@ -9463,6 +12003,11 @@
      "conf": 2
     },
     {
+     "id": 922,
+     "rank": 6,
+     "conf": 1
+    },
+    {
      "id": 5268,
      "rank": 6,
      "conf": 1
@@ -9470,17 +12015,27 @@
     {
      "id": 5422,
      "rank": 6,
-     "conf": 2
+     "conf": 1
+    },
+    {
+     "id": 7099,
+     "rank": 7,
+     "conf": 1
+    },
+    {
+     "id": 8958,
+     "rank": 7,
+     "conf": 1
     },
     {
      "id": 7456,
      "rank": 8,
-     "conf": 2
+     "conf": 1
     },
     {
      "id": 10806,
      "rank": 8,
-     "conf": 2
+     "conf": 1
     }
    ]
   },
@@ -9535,12 +12090,18 @@
      "id": 17258,
      "rank": 5,
      "level": 32,
-     "tp": null
+     "tp": 13
     },
     {
      "id": 17259,
      "rank": 6,
-     "level": null,
+     "level": 40,
+     "tp": 17
+    },
+    {
+     "id": 17260,
+     "rank": 7,
+     "level": 48,
      "tp": null
     },
     {
@@ -9682,9 +12243,19 @@
      "conf": 1
     },
     {
+     "id": 442,
+     "rank": 2,
+     "conf": 2
+    },
+    {
      "id": 3461,
      "rank": 2,
      "conf": 2
+    },
+    {
+     "id": 521,
+     "rank": 3,
+     "conf": 1
     },
     {
      "id": 569,
@@ -9722,19 +12293,24 @@
      "conf": 1
     },
     {
+     "id": 2408,
+     "rank": 4,
+     "conf": 1
+    },
+    {
      "id": 3825,
      "rank": 4,
      "conf": 1
     },
     {
-     "id": 2408,
-     "rank": 4,
-     "conf": 2
-    },
-    {
      "id": 2563,
      "rank": 5,
      "conf": 1
+    },
+    {
+     "id": 2565,
+     "rank": 5,
+     "conf": 2
     },
     {
      "id": 2727,
@@ -9752,9 +12328,29 @@
      "conf": 1
     },
     {
+     "id": 263615,
+     "rank": 6,
+     "conf": 2
+    },
+    {
+     "id": 2505,
+     "rank": 7,
+     "conf": 1
+    },
+    {
+     "id": 8961,
+     "rank": 7,
+     "conf": 1
+    },
+    {
+     "id": 2681,
+     "rank": 7,
+     "conf": 2
+    },
+    {
      "id": 249225,
      "rank": 8,
-     "conf": 2
+     "conf": 1
     }
    ]
   },
@@ -9788,8 +12384,8 @@
     {
      "id": 24445,
      "rank": 4,
-     "level": null,
-     "tp": null
+     "level": 50,
+     "tp": 90
     }
    ],
    "teach": []
@@ -9810,6 +12406,12 @@
      "rank": 1,
      "level": 8,
      "tp": 10
+    },
+    {
+     "id": 24577,
+     "rank": 2,
+     "level": null,
+     "tp": null
     }
    ],
    "teach": [
@@ -9826,6 +12428,11 @@
     {
      "id": 2971,
      "rank": 1,
+     "conf": 1
+    },
+    {
+     "id": 4158,
+     "rank": 2,
      "conf": 1
     }
    ]
@@ -9860,8 +12467,8 @@
     {
      "id": 24449,
      "rank": 4,
-     "level": null,
-     "tp": null
+     "level": 50,
+     "tp": 90
     }
    ],
    "teach": []
@@ -9890,14 +12497,14 @@
     {
      "id": 24506,
      "rank": 3,
-     "level": null,
-     "tp": null
+     "level": 40,
+     "tp": 45
     },
     {
      "id": 24507,
      "rank": 4,
-     "level": null,
-     "tp": null
+     "level": 40,
+     "tp": 90
     }
    ],
    "teach": []
@@ -9932,8 +12539,8 @@
     {
      "id": 24504,
      "rank": 4,
-     "level": null,
-     "tp": null
+     "level": 50,
+     "tp": 90
     }
    ],
    "teach": []
@@ -9968,8 +12575,8 @@
     {
      "id": 24501,
      "rank": 4,
-     "level": null,
-     "tp": null
+     "level": 50,
+     "tp": 90
     }
    ],
    "teach": []
@@ -10028,14 +12635,14 @@
     {
      "id": 24555,
      "rank": 8,
-     "level": null,
-     "tp": null
+     "level": 48,
+     "tp": 100
     },
     {
      "id": 24629,
      "rank": 9,
-     "level": null,
-     "tp": null
+     "level": 54,
+     "tp": 125
     },
     {
      "id": 24630,
@@ -10072,6 +12679,12 @@
     {
      "id": 24603,
      "rank": 3,
+     "level": 40,
+     "tp": null
+    },
+    {
+     "id": 24597,
+     "rank": 4,
      "level": null,
      "tp": null
     }
@@ -10085,7 +12698,7 @@
     {
      "id": 274300,
      "rank": 1,
-     "conf": 2
+     "conf": 1
     },
     {
      "id": 1258,
@@ -10105,6 +12718,11 @@
     {
      "id": 5286,
      "rank": 3,
+     "conf": 1
+    },
+    {
+     "id": 249225,
+     "rank": 4,
      "conf": 1
     }
    ]
@@ -10166,6 +12784,11 @@
      "conf": 1
     },
     {
+     "id": 4140,
+     "rank": 2,
+     "conf": 2
+    },
+    {
      "id": 4696,
      "rank": 2,
      "conf": 2
@@ -10173,7 +12796,7 @@
     {
      "id": 5422,
      "rank": 3,
-     "conf": 2
+     "conf": 1
     }
    ]
   },
@@ -10193,6 +12816,18 @@
      "rank": 2,
      "level": 12,
      "tp": null
+    },
+    {
+     "id": 25009,
+     "rank": 3,
+     "level": null,
+     "tp": null
+    },
+    {
+     "id": 25010,
+     "rank": 4,
+     "level": null,
+     "tp": null
     }
    ],
    "teach": [
@@ -10210,6 +12845,21 @@
      "id": 3424,
      "rank": 2,
      "conf": 1
+    },
+    {
+     "id": 4117,
+     "rank": 3,
+     "conf": 1
+    },
+    {
+     "id": 4118,
+     "rank": 3,
+     "conf": 1
+    },
+    {
+     "id": 5307,
+     "rank": 4,
+     "conf": 2
     }
    ]
   },
@@ -10233,12 +12883,18 @@
     {
      "id": 1264497,
      "rank": 2,
-     "level": null,
+     "level": 24,
      "tp": null
     },
     {
      "id": 1264498,
      "rank": 3,
+     "level": null,
+     "tp": null
+    },
+    {
+     "id": 1264501,
+     "rank": 4,
      "level": null,
      "tp": null
     },
@@ -10261,6 +12917,11 @@
      "conf": 1
     },
     {
+     "id": 259388,
+     "rank": 1,
+     "conf": 1
+    },
+    {
      "id": 2356,
      "rank": 2,
      "conf": 1
@@ -10268,7 +12929,7 @@
     {
      "id": 271334,
      "rank": 2,
-     "conf": 2
+     "conf": 1
     },
     {
      "id": 5268,
@@ -10276,9 +12937,14 @@
      "conf": 1
     },
     {
+     "id": 8958,
+     "rank": 4,
+     "conf": 1
+    },
+    {
      "id": 10806,
      "rank": 5,
-     "conf": 2
+     "conf": 1
     }
    ]
   },
@@ -10297,6 +12963,12 @@
      "id": 1264735,
      "rank": 1,
      "level": 12,
+     "tp": null
+    },
+    {
+     "id": 1264739,
+     "rank": 3,
+     "level": null,
      "tp": null
     }
    ],
@@ -10325,6 +12997,11 @@
      "id": 2236,
      "rank": 1,
      "conf": 1
+    },
+    {
+     "id": 922,
+     "rank": 3,
+     "conf": 1
     }
    ]
   },
@@ -10343,6 +13020,12 @@
      "id": 1264758,
      "rank": 1,
      "level": 12,
+     "tp": null
+    },
+    {
+     "id": 1264927,
+     "rank": 2,
+     "level": null,
      "tp": null
     },
     {
@@ -10374,6 +13057,21 @@
      "conf": 1
     },
     {
+     "id": 1150,
+     "rank": 2,
+     "conf": 1
+    },
+    {
+     "id": 1084,
+     "rank": 2,
+     "conf": 2
+    },
+    {
+     "id": 1151,
+     "rank": 2,
+     "conf": 2
+    },
+    {
      "id": 259046,
      "rank": 3,
      "conf": 2
@@ -10396,12 +13094,28 @@
      "rank": 1,
      "level": 12,
      "tp": null
+    },
+    {
+     "id": 1265039,
+     "rank": 2,
+     "level": null,
+     "tp": null
     }
    ],
    "teach": [
     {
      "id": 4127,
      "rank": 1,
+     "conf": 1
+    },
+    {
+     "id": 4248,
+     "rank": 2,
+     "conf": 1
+    },
+    {
+     "id": 4249,
+     "rank": 2,
      "conf": 1
     }
    ]
@@ -10422,6 +13136,18 @@
      "rank": 1,
      "level": 10,
      "tp": null
+    },
+    {
+     "id": 1265057,
+     "rank": 4,
+     "level": null,
+     "tp": null
+    },
+    {
+     "id": 1265058,
+     "rank": 5,
+     "level": null,
+     "tp": null
     }
    ],
    "teach": [
@@ -10438,6 +13164,16 @@
     {
      "id": 276101,
      "rank": 1,
+     "conf": 1
+    },
+    {
+     "id": 7097,
+     "rank": 4,
+     "conf": 1
+    },
+    {
+     "id": 7456,
+     "rank": 5,
      "conf": 1
     }
    ]
@@ -10464,6 +13200,12 @@
      "rank": 2,
      "level": 24,
      "tp": null
+    },
+    {
+     "id": 1265067,
+     "rank": 3,
+     "level": null,
+     "tp": null
     }
    ],
    "teach": [
@@ -10476,6 +13218,16 @@
      "id": 1021,
      "rank": 2,
      "conf": 1
+    },
+    {
+     "id": 687,
+     "rank": 3,
+     "conf": 1
+    },
+    {
+     "id": 4355,
+     "rank": 3,
+     "conf": 2
     }
    ]
   },
@@ -10510,6 +13262,11 @@
      "conf": 1
     },
     {
+     "id": 539,
+     "rank": 1,
+     "conf": 1
+    },
+    {
      "id": 1184,
      "rank": 1,
      "conf": 1
@@ -10520,9 +13277,14 @@
      "conf": 1
     },
     {
-     "id": 539,
-     "rank": 1,
-     "conf": 2
+     "id": 930,
+     "rank": 2,
+     "conf": 1
+    },
+    {
+     "id": 949,
+     "rank": 2,
+     "conf": 1
     },
     {
      "id": 2349,
@@ -10558,6 +13320,12 @@
      "rank": 2,
      "level": null,
      "tp": null
+    },
+    {
+     "id": 1265902,
+     "rank": 3,
+     "level": null,
+     "tp": null
     }
    ],
    "teach": [
@@ -10575,6 +13343,16 @@
      "id": 4724,
      "rank": 2,
      "conf": 1
+    },
+    {
+     "id": 263348,
+     "rank": 3,
+     "conf": 1
+    },
+    {
+     "id": 4725,
+     "rank": 3,
+     "conf": 2
     }
    ]
   },
@@ -10601,6 +13379,11 @@
      "id": 277645,
      "rank": 1,
      "conf": 1
+    },
+    {
+     "id": 249474,
+     "rank": 1,
+     "conf": 2
     }
    ]
   },
@@ -10621,12 +13404,18 @@
     {
      "id": 23099,
      "rank": 1,
-     "level": null,
+     "level": 30,
      "tp": null
     },
     {
      "id": 23109,
      "rank": 2,
+     "level": 40,
+     "tp": 20
+    },
+    {
+     "id": 23110,
+     "rank": 3,
      "level": null,
      "tp": null
     }
@@ -10634,6 +13423,11 @@
    "teach": [
     {
      "id": 682,
+     "rank": 1,
+     "conf": 1
+    },
+    {
+     "id": 767,
      "rank": 1,
      "conf": 1
     },
@@ -10653,6 +13447,16 @@
      "conf": 2
     },
     {
+     "id": 4725,
+     "rank": 1,
+     "conf": 2
+    },
+    {
+     "id": 1713,
+     "rank": 2,
+     "conf": 1
+    },
+    {
      "id": 2734,
      "rank": 2,
      "conf": 1
@@ -10668,13 +13472,23 @@
      "conf": 1
     },
     {
-     "id": 1713,
+     "id": 5426,
      "rank": 2,
      "conf": 2
     },
     {
-     "id": 5426,
-     "rank": 2,
+     "id": 2681,
+     "rank": 3,
+     "conf": 2
+    },
+    {
+     "id": 7432,
+     "rank": 3,
+     "conf": 2
+    },
+    {
+     "id": 7433,
+     "rank": 3,
      "conf": 2
     }
    ]
@@ -10687,12 +13501,26 @@
    "source": "tame",
    "speed": null,
    "families": [
-    7
+    7,
+    26,
+    27
    ],
    "ranks": [
     {
      "id": 23145,
      "rank": 1,
+     "level": null,
+     "tp": null
+    },
+    {
+     "id": 23147,
+     "rank": 2,
+     "level": null,
+     "tp": null
+    },
+    {
+     "id": 23148,
+     "rank": 3,
      "level": null,
      "tp": null
     }
@@ -10702,6 +13530,41 @@
      "id": 2578,
      "rank": 1,
      "conf": 1
+    },
+    {
+     "id": 2579,
+     "rank": 1,
+     "conf": 2
+    },
+    {
+     "id": 5428,
+     "rank": 2,
+     "conf": 1
+    },
+    {
+     "id": 7097,
+     "rank": 2,
+     "conf": 1
+    },
+    {
+     "id": 5307,
+     "rank": 2,
+     "conf": 2
+    },
+    {
+     "id": 5429,
+     "rank": 2,
+     "conf": 2
+    },
+    {
+     "id": 7099,
+     "rank": 3,
+     "conf": 1
+    },
+    {
+     "id": 7098,
+     "rank": 3,
+     "conf": 2
     }
    ]
   },
@@ -10719,19 +13582,19 @@
     {
      "id": 24450,
      "rank": 1,
-     "level": null,
-     "tp": null
+     "level": 30,
+     "tp": 15
     },
     {
      "id": 24452,
      "rank": 2,
-     "level": null,
+     "level": 40,
      "tp": null
     },
     {
      "id": 24453,
      "rank": 3,
-     "level": null,
+     "level": 50,
      "tp": null
     }
    ],
@@ -10742,19 +13605,24 @@
      "conf": 2
     },
     {
+     "id": 1713,
+     "rank": 2,
+     "conf": 1
+    },
+    {
      "id": 2734,
      "rank": 2,
      "conf": 1
     },
     {
-     "id": 1713,
-     "rank": 2,
-     "conf": 2
-    },
-    {
      "id": 268231,
      "rank": 3,
      "conf": 1
+    },
+    {
+     "id": 7432,
+     "rank": 3,
+     "conf": 2
     }
    ]
   },
@@ -10780,7 +13648,85 @@
     {
      "id": 2408,
      "rank": 1,
+     "conf": 1
+    },
+    {
+     "id": 263615,
+     "rank": 1,
      "conf": 2
+    }
+   ]
+  },
+  {
+   "en": null,
+   "de": "Donnerstampfer",
+   "icon": null,
+   "kind": "family",
+   "source": "tame",
+   "speed": null,
+   "families": [
+    9
+   ],
+   "ranks": [
+    {
+     "id": 26090,
+     "rank": 1,
+     "level": null,
+     "tp": null
+    },
+    {
+     "id": 26187,
+     "rank": 2,
+     "level": null,
+     "tp": null
+    }
+   ],
+   "teach": [
+    {
+     "id": 1108,
+     "rank": 1,
+     "conf": 1
+    },
+    {
+     "id": 1114,
+     "rank": 1,
+     "conf": 1
+    },
+    {
+     "id": 1557,
+     "rank": 2,
+     "conf": 1
+    },
+    {
+     "id": 5262,
+     "rank": 2,
+     "conf": 2
+    }
+   ]
+  },
+  {
+   "en": null,
+   "de": "Überschall",
+   "icon": null,
+   "kind": "family",
+   "source": "tame",
+   "speed": null,
+   "families": [
+    24
+   ],
+   "ranks": [
+    {
+     "id": 1264478,
+     "rank": 1,
+     "level": null,
+     "tp": null
+    }
+   ],
+   "teach": [
+    {
+     "id": 277882,
+     "rank": 1,
+     "conf": 1
     }
    ]
   },
@@ -10885,6 +13831,11 @@
      "id": 2731,
      "rank": 1,
      "conf": 2
+    },
+    {
+     "id": 4067,
+     "rank": 1,
+     "conf": 2
     }
    ]
   },
@@ -10965,6 +13916,11 @@
      "conf": 1
     },
     {
+     "id": 1713,
+     "rank": 1,
+     "conf": 1
+    },
+    {
      "id": 2034,
      "rank": 1,
      "conf": 1
@@ -11000,12 +13956,17 @@
      "conf": 1
     },
     {
-     "id": 1713,
+     "id": 274300,
+     "rank": 1,
+     "conf": 1
+    },
+    {
+     "id": 7432,
      "rank": 1,
      "conf": 2
     },
     {
-     "id": 274300,
+     "id": 7433,
      "rank": 1,
      "conf": 2
     }
@@ -11030,6 +13991,11 @@
    "teach": [
     {
      "id": 5823,
+     "rank": 1,
+     "conf": 1
+    },
+    {
+     "id": 259388,
      "rank": 1,
      "conf": 1
     },
@@ -11066,6 +14032,11 @@
      "id": 525,
      "rank": 1,
      "conf": 1
+    },
+    {
+     "id": 2681,
+     "rank": 1,
+     "conf": 2
     }
    ]
   },

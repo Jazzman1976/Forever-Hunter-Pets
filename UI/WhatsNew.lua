@@ -19,6 +19,10 @@ local W = ns.W
 
 -- neueste zuerst
 local NEWS = {
+  { v = "1.6.0", items = {
+    "Many new beasts, spawn points and ranks, shared by hunters like you through the addon.",
+    "The addon now keeps more of what other hunters share, so less gets lost before the next update.",
+  } },
   { v = "1.5.0", items = {
     "New: the addon finds players outside your guild through the channel ForeverHunterPetsNet. It never writes there, the data is whispered. You can switch the channel off in the settings.",
     "In your guild, sharing now works both ways, and answers no longer get lost when many players reply at once.",
