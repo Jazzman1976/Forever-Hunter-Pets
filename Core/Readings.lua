@@ -18,7 +18,9 @@
 -- höchstens MAX_STORED; ist es voll, fallen die ältesten fremden weg. Nachricht: „L1;“ davor (Core/Comm.lua).
 local _, ns = ...
 
-local MAX_RANKS, MAX_STORED, MAX_TP, MAX_LEVEL = 12, 500, 100, 63
+-- Bis #254: höchstens 500 Stücke (war voll) und 100 TP (verwarf echte Lesungen der höchsten Ränge, etwa Große
+-- Ausdauer R9 mit 150 TP). 300 TP hat ein Pet der Stufe 60 höchstens insgesamt; mehr kann kein Rang kosten.
+local MAX_RANKS, MAX_STORED, MAX_TP, MAX_LEVEL = 12, 2000, 300, 63
 local MIN_TIME = 1788220800   -- 01.09.2026, wie in Core/Comm.lua
 local CODE = { used = "u", available = "a", unavailable = "n" }
 
@@ -116,12 +118,15 @@ local function store()
 end
 
 -- Ablegen: je Melder, Familie und Fähigkeit nur das neueste. Liefert true (neu), false (schon bekannt oder älter).
+-- Zerlegt wird nur, was das Kürzel des Melders enthält (#254): Bei bis zu 2000 Stücken wäre sonst jede empfangene
+-- Nachricht ein Durchlauf mit 2000 ParseReading. Ein zufälliger Treffer (etwa in der Zeit) fällt beim Zerlegen raus.
 local function keep(o, a, s)
   local list = store()
   if not list then return false end
   local key = abilityKey(a)
+  local mark = ";" .. o.rep
   for i = #list, 1, -1 do
-    local old = ns.ParseReading(list[i])
+    local old = type(list[i]) == "string" and list[i]:find(mark, 1, true) and ns.ParseReading(list[i])
     local hit = old and old.rep == o.rep and old.fam == o.fam and old.rows[1] and ns.RankById(old.rows[1].id)
     if hit and abilityKey(hit.a) == key then
       if list[i] == s or old.time >= o.time then return false end
