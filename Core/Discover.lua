@@ -221,13 +221,14 @@ function ns.TrackName(npc)
 end
 
 -- ---- Fährte aufnehmen (E7) ----
--- Aufgerufen von der Sichtung, vom Tooltip und von der Witterung, je nachdem, wer zuerst dran ist. Eine eigene
+-- Aufgerufen von der Sichtung und vom Tooltip, je nachdem, wer zuerst dran ist. Die Witterung an der Minikarte gibt
+-- es seit #261 nicht mehr: Der Client liefert den Text der Spur-Pins geheim (#257). Eine eigene
 -- Meldung „eben aufgenommen“ gibt es nicht mehr: Der Status heißt selbst „Fährte aufgenommen“ (17.10.2026).
 function ns.NoteTrack(npc, map)
   ns.NoteSeenIn(npc, map)
 end
 
--- ---- Texte, überall gleich (Reiter „Gebiet“, Tier-Tooltip, Witterung) ----
+-- ---- Texte, überall gleich (Reiter „Gebiet“, Tier-Tooltip) ----
 -- Status-Tags des Entdeckermodus (Nutzer, 17.10.2026; seit #171 „Noch nie gesehen“ und „Tier studiert“, vorher
 -- „? unentdeckt“ und „Fähigkeiten bekannt“): „Noch nie gesehen“, „Fährte aufgenommen“, „Tier gefunden“, „Tier
 -- studiert“ – Jäger-Sprache, ohne Icon. Im Komplettmodus gibt es keinen Status: Dort zählt nicht, was der Spieler
