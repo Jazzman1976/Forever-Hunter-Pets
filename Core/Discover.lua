@@ -302,8 +302,10 @@ end
 -- und auf der Karte, solange sie für das Tier keinen Fundort zeigt (ns.MapHint). Nur im Entdeckermodus; eine
 -- bewusste Ausnahme von „knapp“ (Grundsatz 7, Rückmeldungen der Spieler, #186). Der Tier-Tooltip in der Welt bleibt
 -- ohne. Die Namen der Jägerzauber kommen vom Client, damit sie in jeder Sprache stimmen; fehlt einer, steht der
--- übersetzte Name aus Locales/ da.
-local HUNTER_SPELLS = { { 1494, "Track Beasts" }, { 6197, "Eagle Eye" }, { 1002, "Eyes of the Beast" } }
+-- übersetzte Name aus Locales/ da. Der Satz bei „Noch nie gesehen“ sagt, was eine Fährte bringt, und nennt die
+-- Jägerzauber so, wie sie helfen (#261): die beiden Fernsichten aus großer Entfernung, „Wildtiere aufspüren“ nur
+-- noch, wo Tiere sind – seit die Witterung entfernt ist, gibt es selbst keine Fährte mehr.
+local HUNTER_SPELLS = { { 1002, "Eyes of the Beast" }, { 6197, "Eagle Eye" }, { 1494, "Track Beasts" } }
 local function hunterSpell(i)
   local id, name = HUNTER_SPELLS[i][1], HUNTER_SPELLS[i][2]
   if C_Spell and C_Spell.GetSpellName then
@@ -319,7 +321,7 @@ function ns.StatusHint(st)
   if not ns.Discovering() then return nil end
   local L = ns.L
   if st == "unknown" then
-    return (L["You only need to see it somewhere to pick up its trail. Then you find out more about the beast. “%s”, “%s” or “%s” work too."])
+    return (L["Target it, hover over it or see its nameplate to pick up its trail. “%s” and “%s” help from far away, and “%s” shows you on the minimap where beasts are."])
       :format(hunterSpell(1), hunterSpell(2), hunterSpell(3))
   elseif st == "track" then
     -- derselbe Satz, auch wenn die Lehre aus einer anderen Zone schon bekannt ist

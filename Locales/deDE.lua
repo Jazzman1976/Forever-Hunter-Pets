@@ -280,7 +280,7 @@ ns.Locales.deDE = {
   ["tick"] = "Haken",
   ["No beast found yet"] = "Noch kein Tier gefunden",
   -- Hinweise im Reiter „Gebiet“, was als Nächstes zu tun ist (#175)
-  ["You only need to see it somewhere to pick up its trail. Then you find out more about the beast. “%s”, “%s” or “%s” work too."] = "Du musst es nur irgendwo sehen, um seine Fährte aufzunehmen. Dann findest du mehr über das Tier heraus. Das geht auch mit „%s“, „%s“ oder „%s“.",
+  ["Target it, hover over it or see its nameplate to pick up its trail. “%s” and “%s” help from far away, and “%s” shows you on the minimap where beasts are."] = "Nimm es ins Ziel, fahre mit der Maus darüber oder sieh seine Namensplakette, dann hast du seine Fährte. „%s“ und „%s“ helfen dabei aus großer Entfernung, „%s“ zeigt dir auf der Minikarte, wo Tiere sind.",
   ["You need to get closer to find it. Then you can tell whether it might teach you something."] = "Du musst näher ran, um es zu finden. Dann kannst du einschätzen, ob es etwas beibringen könnte.",
   ["Tame it to find out its abilities."] = "Durch Zähmen findest du seine Fähigkeiten heraus.",
   ["Somewhere in this zone this beast is hiding. You have just never seen it."] = "Irgendwo in diesem Gebiet versteckt sich dieses Tier. Du hast es nur noch nie gesehen.",
