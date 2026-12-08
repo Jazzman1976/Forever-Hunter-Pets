@@ -50,6 +50,8 @@ Der Client meldet `## Interface: 16001` und `WOW_PROJECT_ID == WOW_PROJECT_CAMEL
 - `UnitPosition` liefert für fremde Einheiten und das Pet nichts.
 - **Minikarte** (zweite Probe, 16.10.2026): Die Namen der Spur stehen im **GameTooltip mit dem Besitzer `UIParent`** (nicht `Minimap`), alle in Zeile 1, durch Zeilenumbrüche getrennt, gleiche Tiere auch doppelt („Großer Fleischreißer
 Großer Fleischreißer“). Lesbar, kein geheimer Wert. Der Client tauscht den Text aus, ohne den Tooltip neu zu zeigen – `OnShow` reicht also nicht, man muss nachsehen, solange die Maus über der Minikarte ist. Dazwischen stehen auch Spieler, Pets und Knöpfe („Vergrößern“).
+- **Minikarte, Nachtrag (Probe des Maintainers, 08.12.2026, #257):** Der Text ist inzwischen ein **geheimer Wert**, auch außerhalb des Kampfs und auch ohne Pfeil: `GameTooltipTextLeft1:GetText()` zeigt mit `print` den Namen („Sturzflieger“ in Mulgore), `issecretvalue` sagt `true`, jede Bearbeitung (`gsub`, `#`, `byte`) bricht still ab. Seit wann, ist unbekannt. Ein Pfeil vor dem Namen (▲ höher, ▼ tiefer, keiner: gleiche Ebene) zeigt wie sonst in WoW eine andere Ebene. Folge: Die Witterung ist entfernt (#261); ob der Text wieder lesbar wird, soll das Addon selbst beobachten (#260).
+- **Namensplaketten aus der Ferne** (Maintainer, 08.12.2026): Während „Augen des Wildtiers“ zeigt der Client Namensplaketten, während „Adlerauge“ nicht – dort gibt es Fährten nur über Maus und Ziel.
 
 ## Ausbilden (Lehrprobe)
 

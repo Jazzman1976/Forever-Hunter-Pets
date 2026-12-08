@@ -140,7 +140,7 @@ A progress book for one zone at a time. At the top, *Current zone* is selected: 
 
   Sorted by status: studied first, never seen last. Every row can be selected, hidden beasts too – their name stays hidden in the map title and in the tooltip.
 
-  **What to do next.** Hover over a row: below what it teaches, a gold line tells you how to get to the next step – for a hidden beast, that you only need to see it somewhere to pick up its trail, and that *Track Beasts*, *Eagle Eye* or *Eyes of the Beast* work too; for a tracked beast, that you need to get closer to find it; for a found beast, that taming it tells you its abilities. While the map shows no spawn point for the selected beast, it says the same in its middle: that a hidden beast is hiding somewhere in this zone, or that you have picked up the trail of a tracked beast but need to get closer to see where it lives.
+  **What to do next.** Hover over a row: below what it teaches, a gold line tells you how to get to the next step – for a hidden beast, that targeting it, hovering over it or seeing its nameplate picks up its trail, that *Eyes of the Beast* and *Eagle Eye* help from far away, and that *Track Beasts* shows you on the minimap where beasts are; for a tracked beast, that you need to get closer to find it; for a found beast, that taming it tells you its abilities. While the map shows no spawn point for the selected beast, it says the same in its middle: that a hidden beast is hiding somewhere in this zone, or that you have picked up the trail of a tracked beast but need to get closer to see where it lives.
 
   When other hunters have discovered beasts in a zone since you last looked at it, a line above the beasts says so: *+ Since you last looked here, other hunters have discovered 1 new beast – the hunt goes on.* That is why a zone can grow from *8 of 8* to *8 of 9*: there is something new to find, nothing was lost. Beasts you found yourself never count here. The line stays until you pick another zone or close the window.
 - **Complete mode:** every beast with its name, no status. The checkbox is ticked when it is known what the beast teaches. Beasts with known abilities come first.
@@ -195,7 +195,7 @@ The addon looks at beasts you **target**, **hover over** with the mouse, or see 
 | about 28 m | name, level, classification, family and attack speed – this is shared |
 | about 10 m | the **spawn point** (see below) |
 
-**Tips for tracking:** *Track Beasts* – the names under the paw marks on your minimap give a track when you hover over them. *Eagle Eye* and *Eyes of the Beast* – hover over beasts far away to get tracks. While you look through them, no spawn points are recorded: you are standing somewhere else.
+**Tips for tracking:** *Eyes of the Beast* – nameplates, hovering and targeting work far away, so you pick up tracks from a distance. *Eagle Eye* – the same, but without nameplates: hover over beasts or target them. While you look through either, no spawn points are recorded: you are standing somewhere else. *Track Beasts* – shows on your minimap where beasts are, so you know where to look; it does not give a track by itself.
 
 ### Spawn points
 
