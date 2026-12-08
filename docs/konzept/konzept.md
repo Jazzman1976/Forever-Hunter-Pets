@@ -17,7 +17,7 @@ Wer etwas ändert, prüft hier zuerst, ob es einer Entscheidung widerspricht. En
 - **Lücken sind Aufgaben, keine Schwäche.** Was niemand kennt, kann man entdecken. Daraus sollen später Erfolge werden (eigenes Konzept in #184, siehe §7).
 - **Was man nicht kennt, sucht man nicht.** Das Addon verrät deshalb im Entdeckermodus, *dass* und *wie viel* es zu finden gibt, aber nicht *was*.
 - **Ziel des Spiels ist „Tier studiert“** (17.10.2026, bis #171 „Fähigkeiten bekannt“): Nur das deckt Lehrtiere und Ränge auf. Fährte und Fund sind Schritte dorthin; der Fund lässt seit #176 schon den Zähler „Tiere“ wachsen, damit auch dieser Schritt sichtbar belohnt wird.
-- **Nebenbei werden alte Jäger-Fähigkeiten sinnvoll:** „Wildtiere aufspüren“, „Adlerauge“ und „Augen des Wildtiers“ bringen Fährten – in WoW eher Nebensache, hier Werkzeuge der Suche.
+- **Nebenbei werden alte Jäger-Fähigkeiten sinnvoll:** „Augen des Wildtiers“ und „Adlerauge“ bringen Fährten aus großer Entfernung, „Wildtiere aufspüren“ zeigt, wo Tiere sind – in WoW eher Nebensache, hier Werkzeuge der Suche.
 - **Das Classic-Gefühl zurückholen,** wo der Forever-Client es schlechter macht (Beispiel: Ansicht „Ausbildung“).
 
 **Warum nur eigene Daten:** In frühen Entwicklungsständen stammten Daten aus fremden Quellen, deren Bedingungen das Weiterverbreiten nicht erlaubten oder deren Rechte sich nicht zweifelsfrei klären ließen. Dieser Bestand wurde vollständig verworfen. Seit 15.10.2026 enthält das Addon nur, was im Spiel selbst erhoben wurde, und was der Client zur Laufzeit liefert. Aus der Not wurde das Spielprinzip: Die Lücken füllen die Spieler.
@@ -59,7 +59,6 @@ Wer etwas ändert, prüft hier zuerst, ob es einer Entscheidung widerspricht. En
 | --- | --- | --- |
 | **Erhebung** | Wildtierausbildung öffnen, Tierausbilder besuchen, Pet rufen | Fähigkeiten, Ränge (Zauber-ID), Pet-Stufe, Kosten, Familien; Familien-Icon (`GetPetIcon`) |
 | **Sichtung** | Ziel, Maus, Namensplakette; außerhalb Kampf und Instanz | Fährte (jede Entfernung), Stammdaten (28 m), Fundort (10 m) |
-| **Witterung** | Maus über einem Punkt von „Wildtiere aufspüren“ auf der Minikarte | Fährte (über den Namen zugeordnet) |
 | **Zähmen** | „Wildtier zähmen“ gelingt | Zauber-IDs, Stufe, Tempo, Fundort (immer), Fährte |
 | **Fremde Ränge** | eine fremde Zähmung zeigt einen unbekannten Zauber (#103) | Name und Rang vom eigenen Client |
 | **Lernmeldung, Ausbildungsfenster** | „Ihr habt einen neuen Zauber erlernt“, Wildtierausbildung | Lernstand des Jägers |
@@ -177,10 +176,10 @@ Nur im Entdeckermodus. Im Komplettmodus gibt es keinen Status.
 
 ## 9 Fährten
 
-- **Aus jeder Entfernung** (E7): Maus, Ziel, Plakette, „Adlerauge“, „Augen des Wildtiers“ und die Witterung an der Minikarte. Vorher erst ab 28 m – deshalb gab es kaum Fährten, vieles war sofort „gefunden“.
+- **Aus jeder Entfernung** (E7): Maus, Ziel, Plakette, „Augen des Wildtiers“ (mit Plaketten) und „Adlerauge“ (ohne Plaketten, nur Maus und Ziel). Vorher erst ab 28 m – deshalb gab es kaum Fährten, vieles war sofort „gefunden“.
 - **Auch ohne Fundort** (Nutzer: „Tiere ohne Fundorte sollen Fährten haben. Das ist ja gerade der Sinn von Fährte“). Hat ein Tier nirgends einen Fundort, zählt seine Fährte in der Zone, in der man es sah. Sobald es irgendwo einen hat, zählt es nur noch dort – eine Fährte über eine Zonengrenze hinweg verschwindet dann.
 - **Name aus der Ferne:** Die Sichtung speichert erst ab 28 m. Damit ein Tier nicht „Unbekanntes Tier (#833)“ heißt, merkt sich die Fährte Name und Familie lokal (`trackNames`), **ohne zu teilen** (Verkehr). Mit der ersten Sichtung fällt der Eintrag weg.
-- **Witterung** (`UI/Scent.lua`): Die Spur-Punkte auf der Minikarte zeigt der Client im GameTooltip (Besitzer `UIParent`), alle Namen in Zeile 1. Das Addon liest sie, solange der Tooltip offen und die Maus über der Minikarte ist, und gibt passenden Tieren der Zone still eine Fährte. **Angezeigt wird dort nichts** (Nutzer: zu überladen, der Tier-Tooltip reicht).
+- **Keine Witterung mehr** (Maintainer, 08.12.2026, #261): Bis 1.6.0 gaben die Namen unter den Pins von „Wildtiere aufspüren“ auf der Minikarte still eine Fährte. Der Client liefert diesen Text inzwischen als geheimen Wert (#257), deshalb ist die Witterung entfernt. „Wildtiere aufspüren“ zeigt nur noch, wo Tiere sind; ob der Text wieder lesbar wird, beobachtet das Addon selbst (#260).
 - **Fährten stehen nicht auf der Karte**, nur Fundorte.
 
 ## 10 Belegung: was gilt als wahr
@@ -271,6 +270,7 @@ Nur im Entdeckermodus. Im Komplettmodus gibt es keinen Status.
 | Karte, die sich mit eigenen Funden aufdeckt (E6) | entfallen | Die Karte deckt sich durch normales Erkunden auf |
 | Fundort ab 28 m | verworfen | Genauigkeit vor Menge |
 | Zeilen im Minikarten-Kasten der Spur | verworfen | zu überladen |
+| Witterung an der Minikarte (E7c) | entfernt (#261) | Der Client liefert den Text der Spur-Pins geheim (#257) |
 | Pfoten-Icon vor „Fährte“ | entfernt | einziges Status-Wort mit Icon, zu viel |
 | Fährtenbuch für Namen ohne Tier der Zone | nicht gebaut | Die Spur zeigt auch Unzähmbares – Rauschen |
 | Wahrscheinlichkeiten im Tooltip | verworfen | Fähigkeiten hängen an der NPC-ID |
