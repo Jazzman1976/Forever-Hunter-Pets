@@ -188,6 +188,7 @@ Gemessen wurde mit einem Entwicklerbefehl, den es nur im Branch von #223 gab (ni
 - **Zähmen (aus dem Code, im Spiel nicht versucht):** `Core/Observe.lua` nimmt die NPC-ID beim Zauberbeginn aus der GUID des Ziels. Ist sie geheim, wird die Zähmung nicht aufgezeichnet.
 - **Keine Dungeonkarten:** Unter den Karten-IDs 1–4000 hat keine den `mapType` 4 (30.11.2026).
 - **Eingangsbereich vor dem Portal:** Er gilt als offene Welt auf der Kontinentkarte (1414, Kalimdor), alles ist lesbar.
+- **Herkunft des Pets (Stall-Probe, 09.12.2026, #231):** `C_StableInfo.GetActivePetList()` nennt je aktivem Pet `creatureID`, und das ist die NPC-ID des gezähmten Tiers: In der offenen Welt kam für ein am 06.12.2026 gezähmtes und umbenanntes Pet 259388, dieselbe NPC-ID wie in der aufgezeichneten Zähmung (Nebelmähne, Bär, Stufe 13). Der Name des Pets taugt dafür nicht: Beim Zähmen heißt es nach seiner Familie, später wie umbenannt. Ob `creatureID` in einer Instanz lesbar ist, ist nicht gemessen.
 - **Bild einer Instanz:** `C_LoadingScreen` und `GetLoadingScreenInfo` gibt es nicht. Ob `C_EncounterJournal.GetInstanceForGameMap` weiterführt, ist nicht gemessen.
 
 ## Pet-Rahmen (Test von #120, 07.11.2026)
