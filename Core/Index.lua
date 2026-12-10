@@ -181,10 +181,27 @@ end
 -- der anderen Sprache; sonst „Unbekanntes Tier (#ID)“ – dann kennt ihn noch niemand, und Anvisieren liefert ihn.
 -- Die fremde Sichtung steht hinter den Daten, damit ein einzelner Melder keinen bekannten Namen ersetzt (#47); ist
 -- sie unsicher (#136), steht „?“ dahinter.
+-- Name, den der eigene Client zur NPC-ID nannte (#231, Core/Observe.lua), in der Sprache des Clients
+function ns.ClientName(id)
+  local byNpc = ns.db and ns.db.names and ns.db.names[id]
+  return type(byNpc) == "table" and byNpc[GetLocale and GetLocale() or "enUS"] or nil
+end
+
+-- Hat das Tier einen Namen in der Sprache des Clients, aus eigener Sichtung, Daten oder vom Client? (#231)
+function ns.HasOwnName(id)
+  if ns.SeenName then
+    local seen, own = ns.SeenName(id)
+    if seen and own then return true end
+  end
+  return ownName(D.beasts[id]) ~= nil or ns.ClientName(id) ~= nil
+end
+
 function ns.BeastName(id)
   local seen, own, conf
   if ns.SeenName then seen, own, conf = ns.SeenName(id) end
   if seen and own then return seen end
+  local client = ns.ClientName(id)
+  if client then return client end
   local b = D.beasts[id]
   if ownName(b) then return ownName(b) end
   local far = ns.TrackName and ns.TrackName(id)

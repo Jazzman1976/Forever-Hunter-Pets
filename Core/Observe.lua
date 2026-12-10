@@ -410,6 +410,60 @@ local function announceDiscovery(npc, map, before)
   end
 end
 
+-- ---- Name zur NPC-ID vom Client (#231) ----
+-- In einer Instanz ist der Name des Ziels geheim; ein dort gezähmtes Tier, das nicht in den Daten steht, hätte keinen.
+-- Draußen nennt der Client den Namen zur NPC-ID, sobald er das Tier kennt (Probe vom 10.12.2026, api-befunde.md):
+-- C_TooltipInfo.GetHyperlink("unit:Creature-0-0-0-0-<NPC-ID>-0000000000"), erste Zeile. Gefragt wird nur für eigene
+-- Zähmungen ohne Namen in der Sprache des Clients, außerhalb von Kampf und Instanz (dort geheim). Gespeichert kontoweit
+-- in ForeverHunterPetsDB.names[npc][Sprache]; der Import nimmt ihn in die Stammdaten (tools/eigene/namen.json).
+local NAME_LINK = "unit:Creature-0-0-0-0-%d-0000000000"
+local function clientName(npc)
+  if not (C_TooltipInfo and C_TooltipInfo.GetHyperlink) then return nil end
+  local ok, d = pcall(C_TooltipInfo.GetHyperlink, NAME_LINK:format(npc))
+  d = ok and ns.clean(d)
+  local lines = type(d) == "table" and ns.clean(d.lines)
+  local line = type(lines) == "table" and ns.clean(lines[1])
+  local name = type(line) == "table" and ns.clean(line.leftText)
+  if type(name) == "string" and name ~= "" then return name end
+  return nil
+end
+
+-- Fragt für alle eigenen Zähmungen ohne Namen; liefert, wie viele noch fehlen
+local function resolveNames()
+  if not ns.db or ns.Quiet() then return 0 end
+  local lang = GetLocale and GetLocale() or "enUS"
+  local added, missing = 0, 0
+  for npc, list in pairs(index()) do
+    local own = false
+    for _, o in ipairs(list) do if o.own then own = true break end end
+    if own and not ns.HasOwnName(npc) then
+      local name = clientName(npc)
+      if name then
+        ns.db.names = ns.db.names or {}
+        ns.db.names[npc] = ns.db.names[npc] or {}
+        ns.db.names[npc][lang] = name
+        added = added + 1
+      else
+        missing = missing + 1
+      end
+    end
+  end
+  if added > 0 then ns.ObservationsChanged() end
+  return missing
+end
+ns.ResolveNames = resolveNames
+
+-- Nach dem Laden (auch beim Verlassen einer Instanz) und nach einer Zähmung; kennt der Client ein Tier noch nicht,
+-- lädt ihn die erste Frage nach, deshalb ein zweiter Versuch
+local function resolveSoon(delay)
+  ns.After(delay, function()
+    local missing = 0
+    ns.SafeCall("names", function() missing = resolveNames() end)
+    if missing > 0 then ns.After(10, function() ns.SafeCall("names", resolveNames) end) end
+  end)
+end
+ns.On("PLAYER_ENTERING_WORLD", function() resolveSoon(5) end)
+
 -- ---- NPC-ID vom eigenen Pet (#231) ----
 -- In einer Instanz ist die GUID des Ziels in der Gruppe geheim (api-befunde.md). Die NPC-ID des gezähmten Tiers
 -- nennt dann das neue Pet: C_StableInfo.GetActivePetList() → creatureID (Gegenprobe vom 10.12.2026: bei 7 Zähmungen
@@ -486,6 +540,7 @@ local function record()
   end
   p.time = time and time() or 0
   table.insert(ns.db.obs, entry(speed))
+  resolveSoon(2)   -- Name vom Client, falls das Tier keinen hat (#231); in der Instanz erst beim Verlassen
   -- Das Tempo ist beim ersten Lesen oft noch geheim (Zähm-Probe): kurz danach nachtragen
   if not speed then
     local slot = #ns.db.obs

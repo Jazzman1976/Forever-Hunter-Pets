@@ -107,3 +107,35 @@ NS.Discovering = function() return true end
 ok(NS.StatusHint("unknown", ZONE) == NS.L["In instances, beasts only become known by taming them."], "Hinweis in der Instanz")
 ok(NS.StatusHint("unknown", 1413) ~= NS.StatusHint("unknown", ZONE), "draußen der bisherige Hinweis")
 NS.Discovering = real
+
+-- 9. Name vom Client (#231): draußen über die NPC-ID, gespeichert in names; drinnen geheim, dann nichts
+local tipName = { [990010] = "Deviatwächter" }
+C_TooltipInfo = { GetHyperlink = function(link)
+  local npc = tonumber(link:match("^unit:Creature%-0%-0%-0%-0%-(%d+)%-"))
+  local n = tipName[npc]
+  if not n then return { lines = {} } end
+  if inside then SECRETS[n] = true else SECRETS[n] = nil end
+  return { lines = { { leftText = n } } }
+end }
+ok(NS.BeastName(990010):find("#990010", 1, true), "vorher ohne Namen")
+inside = true
+NS.ResolveNames()
+ok(not (NS.db.names and NS.db.names[990010]), "in der Instanz: nichts gefragt oder gespeichert")
+inside = false
+SECRETS["Deviatwächter"] = true   -- auch draußen geheim: nicht gespeichert
+local prevQuiet = NS.Quiet
+NS.Quiet = function() return false end
+inside = true   -- GetHyperlink liefert geheim
+NS.ResolveNames()
+ok(not (NS.db.names and NS.db.names[990010]), "geheimer Name wird nicht gespeichert")
+inside = false
+local missing = NS.ResolveNames()
+ok(NS.db.names and NS.db.names[990010] and NS.db.names[990010].deDE == "Deviatwächter", "draußen: Name gespeichert (deDE)")
+ok(NS.BeastName(990010) == "Deviatwächter", "Name wird angezeigt")
+ok(missing >= 1, "Tiere ohne Namen beim Client zählen als fehlend: " .. tostring(missing))
+tipName[990011] = "Anderer Name"
+NS.db.names[990011] = { deDE = "Gespeichert" }
+NS.ResolveNames()
+ok(NS.db.names[990011].deDE == "Gespeichert", "vorhandener Name wird nicht überschrieben")
+ok(not NS.db.names[3000], "nur eigene Zähmungen")
+NS.Quiet = prevQuiet
