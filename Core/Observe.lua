@@ -410,51 +410,6 @@ local function announceDiscovery(npc, map, before)
   end
 end
 
--- ---- Gegenprobe creatureID (#231, Schritt 0, vorübergehend; kommt nie nach develop) ----
--- Prüft beim Maintainer, ob die creatureID des neuen Pets die NPC-ID des gezähmten Tiers ist. Still, ohne Chatzeile
--- und ohne Teilen: ForeverHunterPetsDB.probeCreature, je Zähmung „NPC-ID vom Ziel;creatureID;neue Pets;
--- displayID (Skin);ID aus der Pet-GUID;Zeit“, höchstens 50. „-“: kein neues Pet in der Liste, „x“: Liste nicht lesbar.
-local function activePets()
-  local SI = C_StableInfo
-  if not (SI and SI.GetActivePetList) then return nil end
-  local ok, list = pcall(SI.GetActivePetList)
-  list = ok and ns.clean(list)
-  if type(list) ~= "table" then return nil end
-  local out = {}
-  for _, info in ipairs(list) do
-    info = ns.clean(info)
-    local num = type(info) == "table" and tonumber(ns.clean(info.petNumber))
-    if num then
-      out[num] = { c = tonumber(ns.clean(info.creatureID)), d = tonumber(ns.clean(info.displayID)) }
-    end
-  end
-  return out
-end
-
-local function probeCreature(p)
-  local now, cid, disp, new = activePets(), "x", "x", 0
-  if now and p.petsBefore then
-    cid, disp = "-", "-"
-    for num, e in pairs(now) do
-      if p.petsBefore[num] == nil then
-        new = new + 1
-        cid, disp = e.c and tostring(e.c) or "?", e.d and tostring(e.d) or "?"
-      end
-    end
-  end
-  local okG, guid = pcall(UnitGUID, "pet")
-  guid = okG and ns.clean(guid)
-  local fromGuid = "-"
-  if type(guid) == "string" then
-    local kind, _, _, _, _, id = strsplit("-", guid)
-    fromGuid = (kind or "?") .. ":" .. (id or "?")
-  end
-  local list = ns.db.probeCreature or {}
-  ns.db.probeCreature = list
-  list[#list + 1] = ("%d;%s;%d;%s;%s;%d"):format(p.npc, cid, new, disp, fromGuid, time and time() or 0)
-  while #list > 50 do table.remove(list, 1) end
-end
-
 local function record()
   if not pending then return end
   local now = GetTime()
@@ -473,7 +428,6 @@ local function record()
   speed = okS and tonumber(ns.clean(speed))
   local p = pending
   pending = nil
-  ns.After(2, function() ns.SafeCall("observe", probeCreature, p) end)   -- Gegenprobe (#231, vorübergehend)
   local before = discoverState(p.npc, p.seenMap)   -- vor Zelle, Zone und Zähmung (#51)
   -- Ein Tier mit Besitzer lässt sich nicht zähmen: Die Zähmung hebt einen eigenen Treffer am Tooltip
   -- (ForeverHunterPetsDB.owned) auf dieser Karte auf, bevor Zelle und Zone gespeichert werden (#124)
@@ -556,7 +510,6 @@ ns.On("UNIT_SPELLCAST_CHANNEL_START", function(unit, _, spellID)
   if not npc then pending = nil; return end
   local okL, level = pcall(UnitLevel, "target")
   pending = { npc = npc, level = okL and tonumber(ns.clean(level)) or nil, started = GetTime() }
-  pending.petsBefore = activePets()   -- Gegenprobe (#231, vorübergehend)
   -- Fundort beim Zauberbeginn, solange das Tier noch steht; gespeichert wird er erst, wenn das Zähmen gelingt.
   -- Immer, nicht erst aus 10 m (Core/Places.lua): „Wildtier zähmen“ reicht nur etwa 30 m, die Zelle des
   -- Spielers (60–100 m) zeigt also die Gegend des Tiers. Vorher fehlte Tieren, die man aus der Ferne zähmte,
