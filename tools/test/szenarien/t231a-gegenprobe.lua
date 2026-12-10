@@ -1,5 +1,5 @@
 -- #231 Schritt 0 (vorübergehend, fällt mit dem Ausbau weg): Die Gegenprobe legt je Zähmung still
--- „NPC-ID;creatureID;neue Pets;Pet-GUID;Zeit“ in ForeverHunterPetsDB.probeCreature ab, höchstens 50.
+-- „NPC-ID;creatureID;neue Pets;displayID;Pet-GUID;Zeit“ in ForeverHunterPetsDB.probeCreature ab, höchstens 50.
 Login({ ui = { share = true } })
 
 local spell
@@ -29,7 +29,7 @@ local function tame(npc, creatureID, at)
   FireEvent("UNIT_SPELLCAST_CHANNEL_START", "player", "cast", 1515)
   CLOCK = at + 20
   FireEvent("UNIT_SPELLCAST_CHANNEL_STOP", "player", "cast", 1515)
-  pets[#pets + 1] = { petNumber = #pets + 1, creatureID = creatureID }
+  pets[#pets + 1] = { petNumber = #pets + 1, creatureID = creatureID, displayID = 800 + #pets }
   hasPet = true
   CLOCK = at + 20.1
   FireEvent("UNIT_PET", "player")
@@ -37,11 +37,11 @@ local function tame(npc, creatureID, at)
 end
 
 -- ein Pet schon vorhanden, dann zwei Zähmungen
-pets[1] = { petNumber = 1, creatureID = 3000 }
+pets[1] = { petNumber = 1, creatureID = 3000, displayID = 700 }
 tame(990010, 990010, 1000)
 local list = NS.db.probeCreature
 ok(type(list) == "table" and #list == 1, "eine Zähmung: ein Eintrag")
-ok(list and list[1]:match("^990010;990010;1;Pet:990010;%d+$"), "Eintrag: NPC-ID, creatureID des neuen Pets, 1 neues, Pet-GUID")
+ok(list and list[1]:match("^990010;990010;1;801;Pet:990010;%d+$"), "Eintrag: NPC-ID, creatureID und displayID des neuen Pets, 1 neues, Pet-GUID")
 
 tame(990011, 123, 2000)
 ok(#list == 2 and list[2]:match("^990011;123;1;"), "Abweichung wird mit der creatureID festgehalten")
@@ -49,7 +49,7 @@ ok(#list == 2 and list[2]:match("^990011;123;1;"), "Abweichung wird mit der crea
 -- Liste nicht lesbar
 C_StableInfo = nil
 tame(990012, 990012, 3000)
-ok(#list == 3 and list[3]:match("^990012;x;0;"), "ohne Liste: x")
+ok(#list == 3 and list[3]:match("^990012;x;0;x;"), "ohne Liste: x")
 C_StableInfo = { GetActivePetList = function() return pets end }
 
 -- höchstens 50

@@ -413,7 +413,7 @@ end
 -- ---- Gegenprobe creatureID (#231, Schritt 0, vorübergehend; kommt nie nach develop) ----
 -- Prüft beim Maintainer, ob die creatureID des neuen Pets die NPC-ID des gezähmten Tiers ist. Still, ohne Chatzeile
 -- und ohne Teilen: ForeverHunterPetsDB.probeCreature, je Zähmung „NPC-ID vom Ziel;creatureID;neue Pets;
--- ID aus der Pet-GUID;Zeit“, höchstens 50. „-“: kein neues Pet in der Liste, „x“: Liste nicht lesbar.
+-- displayID (Skin);ID aus der Pet-GUID;Zeit“, höchstens 50. „-“: kein neues Pet in der Liste, „x“: Liste nicht lesbar.
 local function activePets()
   local SI = C_StableInfo
   if not (SI and SI.GetActivePetList) then return nil end
@@ -424,19 +424,21 @@ local function activePets()
   for _, info in ipairs(list) do
     info = ns.clean(info)
     local num = type(info) == "table" and tonumber(ns.clean(info.petNumber))
-    if num then out[num] = tonumber(ns.clean(info.creatureID)) or false end
+    if num then
+      out[num] = { c = tonumber(ns.clean(info.creatureID)), d = tonumber(ns.clean(info.displayID)) }
+    end
   end
   return out
 end
 
 local function probeCreature(p)
-  local now, cid, new = activePets(), "x", 0
+  local now, cid, disp, new = activePets(), "x", "x", 0
   if now and p.petsBefore then
-    cid = "-"
-    for num, c in pairs(now) do
+    cid, disp = "-", "-"
+    for num, e in pairs(now) do
       if p.petsBefore[num] == nil then
         new = new + 1
-        cid = c and tostring(c) or "?"
+        cid, disp = e.c and tostring(e.c) or "?", e.d and tostring(e.d) or "?"
       end
     end
   end
@@ -449,7 +451,7 @@ local function probeCreature(p)
   end
   local list = ns.db.probeCreature or {}
   ns.db.probeCreature = list
-  list[#list + 1] = ("%d;%s;%d;%s;%d"):format(p.npc, cid, new, fromGuid, time and time() or 0)
+  list[#list + 1] = ("%d;%s;%d;%s;%s;%d"):format(p.npc, cid, new, disp, fromGuid, time and time() or 0)
   while #list > 50 do table.remove(list, 1) end
 end
 
