@@ -169,6 +169,7 @@ Nur im Entdeckermodus. Im Komplettmodus gibt es keinen Status.
 - **Der Client nennt nur die Position des Spielers.** Deshalb zählt ein Fundort nur, wenn das Tier in etwa **10 m** steht (`CheckInteractDistance` 3, sonst 2), gerundet auf ein Raster von 2 % der Karte (50 × 50 Zellen, 60–100 m).
 - **Genauigkeit vor Menge** (16.10.2026): Eine Anhebung auf 28 m wurde verworfen. Die Karte soll „hier ungefähr“ zeigen, nicht daneben.
 - **Zähmen gibt immer einen Fundort**, vom Beginn des Zauberns: „Wildtier zähmen“ reicht nur etwa 30 m, das liegt in derselben oder der Nachbarzelle. Ältere Zähmungen ohne Zelle zählen nur dafür, wo ein Tier lebt (`ns.TamedZones`, `ns.LivesIn`), nicht als eigener Fund: Eine Zähmung speichert ihre Zone nicht, und sonst stand ein anderswo gezähmtes Tier in jeder Zone, in der man es nur von Weitem sah, als „Tier studiert“ da (#170, 13.11.2026).
+- **Instanzen** (Maintainer, 09. und 10.12.2026, #231): Eine Instanz ist eine eigene Zone mit einer einzigen Zelle, „irgendwo in dieser Instanz“; das Spiel hat für Dungeons und Schlachtzüge keine Karte. Fundorte entstehen dort nur beim Zähmen, allein wie in der Gruppe; die NPC-ID nennt notfalls das neue Pet. Den Namen nennt der Client. Statt einer Karte zeigt der Reiter *Gebiet* wie das Spiel die Weltkarte mit einem kurzen Satz. Im Entdeckermodus zählen Instanzen wie jede Zone. Sichtung und Tooltip bleiben in Instanzen aus (geheime Werte).
 - **Kampf:** Während des Kampfs ruht das Addon (geheime Werte). Fundorte entstehen trotzdem – beim Heranlaufen und danach neben dem toten Tier. Eine eigene Behandlung brachte in der Probe nichts.
 - **Fernsicht:** Während „Augen des Wildtiers“ (1002) und „Adlerauge“ (6197) entstehen keine Zellen (`ns.Possessing`), weil der Jäger woanders steht als das, was er sieht. `CheckInteractDistance` misst dabei vom Jäger aus; die Sperre ist die zweite Sicherung.
 - **Je Tier und Zelle einmal.** Wandernde Tiere ergeben eine Kette – für die Suche nützlicher als ein Punkt.
@@ -277,6 +278,8 @@ Nur im Entdeckermodus. Im Komplettmodus gibt es keinen Status.
 | Familien-Icons fest im Code | verworfen | nicht selbst erhoben; Icons kommen über `GetPetIcon` |
 | Kampf eigens auswerten | verworfen | Probe ergab nichts Zusätzliches |
 | Erfolge (E8, #184), Design wie Original-Fenster (M3) | zurückgestellt | erst, wenn es viel mehr eigene Daten gibt; Erfolge seit dem Epic #186 als Folgethema mit eigenem Konzept |
+| Eingang einer Instanz als Fundort (#231) | verworfen | Wegfindung, keine Pet-Frage |
+| Instanzkarten aus Kacheln des Clients (#231) | verworfen | nicht für alle Instanzen, unklar, welche Ebene passt, laufendes Nachtragen |
 | Lehrtiere schätzen („!“) | offen | nimmt etwas vom Entdecken, kann falsch liegen |
 
 ## 15 Arbeitsweise

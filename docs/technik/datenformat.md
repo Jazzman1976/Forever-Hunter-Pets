@@ -20,6 +20,7 @@ tools/eigene/*.json  ──>  tools/build-data.mjs  ──>  tools/data.json  �
 | `erhebung-fremd.json` | `[{ familie, zeit, datum, melder, zeilen: { Zauber-ID: "Status/angezeigte TP" }, stufen: { Zauber-ID: Pet-Stufe } }]`, je Eintrag ein Stück einer bestätigten Lesung der Wildtierausbildung eines anderen Spielers: alle Ränge einer Fähigkeit aus einer Lesung (#111). Melder gesalzen, eigene Stücke nicht darin, dasselbe Stück nicht doppelt. Ein Wert (TP, Pet-Stufe) gilt ab 3 Meldern über zwei Absender, nur wo Stammdaten und Erhebung keinen haben (`tools/build-data.mjs`) | Import aus `ForeverHunterPetsDB.readings` |
 | `fremde-raenge.json` | `{ Zauber-ID: { name: { Sprache: Name }, rang, quelle, datum } }`, Name und Rang, die der eigene Client zu einem unbekannten Zauber aus fremden Zähmungen nannte (#103). Der Beleg sind die Zähmungen in `beobachtungen.json`: Ein Rang wird daraus ab 3 fremden Meldern über zwei Absender oder mit einem eigenen Melder – zu einer Fähigkeit gleichen Namens, die man von Tieren lernt, sonst als neue Fähigkeit (dann bricht der Generator ab, bis sie mit `--neue-faehigkeiten` bestätigt ist, #37). Ohne Pet-Stufe und TP, bis die Erhebung sie liefert; die Erhebung geht vor | Import aus `ForeverHunterPetsDB.spellNames` |
 | `eigene-melder.json` | Kürzel der eigenen Charaktere (keine Konto-Hashes mehr, #62; die eigenen Kontoordner stehen privat in `.ignore/eigene-konten.json`) | Import aus `ForeverHunterPetsDB.myReps` |
+| `instanzen.json` | `{ Instanz-ID: { typ: "party" \| "raid", quelle, datum } }`, Typ der Instanzen, die als eigene Zonen (1000000 + Instanz-ID) Fundorte haben (#231); der Name kommt vom Client und steht nicht darin. Freiwillig: Fehlt ein Eintrag, warnt `build-data.mjs` nur, die Zone kommt ohne Typ (ohne Aufschlag beim Aufwand) | Import aus `ForeverHunterPetsDB.instances`; vorhandene Einträge bleiben; die Datei entsteht erst mit der ersten Instanz |
 | `melder-wege.json` | `{ melder: [absender, …] }`, über welche Absender ein fremdes Kürzel ankam, nur Kürzel (#15); über alle importierten Dateien vereinigt. Fremde Melder zählen nur, wenn sie zusammen über mindestens zwei Absender kamen; ein Melder ohne Eintrag trägt nichts bei. Fehlt die Datei, zählt kein fremder Melder (#60) | Import aus `ForeverHunterPetsDB.via` (je Melder `"abs1abs2…"`, höchstens 4 Absender, höchstens 5000 Melder); die Datei entsteht erst, wenn es etwas zu vermerken gibt |
 | `korrekturen.json` | `[{ npc, name, ability, rank, zauber?, befund: bestätigt\|widerlegt, quelle, datum }]`; `zauber` ist die ID des Rangs und geht vor dem Namen | von Hand |
 | `fundorte.json` | `[{ npc, name, map, punkte: [[x, y], …] in Prozent, quelle, datum }]` | von Hand |
@@ -38,7 +39,7 @@ Ein Melder ist ein Kürzel aus acht Hexziffern, der djb2-Hash des vollen Charakt
 ## `tools/data.json`
 
 ```js
-{ generatedAt, families, beasts, coords, abilities, nichtZaehmbar }
+{ generatedAt, families, beasts, coords, abilities, nichtZaehmbar, instances }
 ```
 
 `build-data.mjs` vergleicht jeden neuen Stand mit dem in Git und bricht bei neuen, weggefallenen oder umgezogenen Fähigkeiten ab, bis man sie mit `--neue-faehigkeiten` bestätigt (#37, [entwicklung.md](entwicklung.md#daten-bauen)).
@@ -48,6 +49,7 @@ Ein Melder ist ein Kürzel aus acht Hexziffern, der djb2-Hash des vollen Charakt
 | `families` | `{ ID: { de, en, icon } }` |
 | `beasts` | `{ NPC-ID: { de, en, fam, min, max, cls } }`; `cls` ist die Einstufung: 0 normal, 1 Elite, 2 Rar-Elite, 3 Boss, 4 Rar |
 | `coords` | `{ NPC-ID: { uiMapID: [x, y, x, y, …] } }` in Promille der Karte |
+| `instances` | `{ Instanz-ID: { typ } }` aus `instanzen.json` (#231) |
 | `nichtZaehmbar[]` | `{ npc, karten, stufen }` aus `nicht-zaehmbar.json`, ohne Name und Beleg; `null`, wo ein Feld fehlt |
 | `abilities[]` | `{ en, de, icon, kind, source, speed, families, ranks: [{ id, rank, level, tp }], teach: [{ id, rank, conf }] }`; `tp` ist leer (`null`), solange kein Preis belegt ist – eine 0 nur aus einer einzigen Familie reicht nicht (#4) |
 
@@ -60,7 +62,7 @@ Ein Melder ist ein Kürzel aus acht Hexziffern, der djb2-Hash des vollen Charakt
 
 Dieselben Daten als Lua-Tabelle `ns.Data`, kompakt:
 
-- `zones = { [uiMapID] = { map = uiMapID } }`: jede Karte, auf der ein Fundort liegt. Den Namen nennt der Client.
+- `zones = { [uiMapID] = { map = uiMapID } }`: jede Karte, auf der ein Fundort liegt. Den Namen nennt der Client. Instanzen (#231) stehen als `[1000000 + Instanz-ID] = { map = …, inst = 2 }` darin, `inst` 2 Dungeon, 3 Schlachtzug, nur mit Eintrag in `instanzen.json`.
 - `beasts[npc]` trägt zusätzlich `zones = { uiMapID, … }`; Felder ohne Wert fehlen.
 - `coords[npc][uiMapID]` ist eine Zeichenkette mit sechs Ziffern je Punkt (x und y in Promille); das Addon packt sie erst aus, wenn eine Karte aufgeht.
 - `teach = { { NPC-ID, Rang }, { NPC-ID, Rang, 2 } }`: das dritte Feld nur bei unsicher (2) oder unbelegt (3).
