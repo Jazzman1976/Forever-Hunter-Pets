@@ -31,6 +31,7 @@ const SIGHT_OUT = path.join(HERE, 'eigene', 'sichtungen.json');
 const CELLS_OUT = path.join(HERE, 'eigene', 'zellen.json');
 const FOREIGN_CELLS_OUT = path.join(HERE, 'eigene', 'zellen-fremd.json');
 const WAYS_OUT = path.join(HERE, 'eigene', 'melder-wege.json');
+const INSTANCES_OUT = path.join(HERE, 'eigene', 'instanzen.json');
 // Namen der eigenen Kontoordner (#104, #62): privat wie das Salz, weil ein Hash des Namens sich zurückrechnen ließe
 const ACCOUNTS_FILE = path.join(HERE, '..', '.ignore', 'eigene-konten.json');
 const BLOCK_OUT = path.join(HERE, 'eigene', 'nicht-zaehmbar.json');
@@ -352,6 +353,29 @@ const sortedForeign = Object.fromEntries(Object.entries(foreignOut).sort(([a], [
     .map(([map, byRep]) => [map, Object.fromEntries(Object.entries(byRep).sort(([a], [b]) => a.localeCompare(b)))]))]));
 fs.writeFileSync(FOREIGN_CELLS_OUT, '{\n' + Object.entries(sortedForeign).map(([npc, maps]) => `  ${JSON.stringify(npc)}: ${JSON.stringify(maps)}`).join(',\n') + '\n}\n');
 console.log(`${foreignNew} neue fremde Fundort-Zellen → tools/eigene/zellen-fremd.json (${Object.keys(sortedForeign).length} Tiere)`);
+
+// ---- Typ der Instanzen (Core/Places.lua, #231) → tools/eigene/instanzen.json ----
+// { Instanz-ID: { typ: "party" | "raid", quelle, datum } }, aus ForeverHunterPetsDB.instances, das das Addon beim
+// Betreten einer Instanz füllt (GetInstanceInfo). Den Namen nennt der Client, er steht deshalb nicht hier. Vorhandene
+// Einträge bleiben, auch Felder, die von Hand dazukamen; die Datei entsteht erst, wenn es eine Instanz gibt.
+const instancesOut = fs.existsSync(INSTANCES_OUT) ? JSON.parse(fs.readFileSync(INSTANCES_OUT, 'utf8')) : {};
+let instancesNew = 0;
+for (const f of files) {
+  let inst;
+  try {
+    inst = parseSavedVariables(fs.readFileSync(f, 'utf8')).ForeverHunterPetsDB?.instances;
+  } catch { continue; }
+  for (const [id, typ] of Object.entries(inst || {})) {
+    if (!/^\d{1,5}$/.test(id) || !['party', 'raid'].includes(typ) || instancesOut[id]) continue;
+    instancesOut[id] = { typ, quelle: 'GetInstanceInfo im Spiel (SavedVariables)', datum: new Date().toISOString().slice(0, 10) };
+    instancesNew++;
+  }
+}
+if (Object.keys(instancesOut).length) {
+  const sortedInst = Object.fromEntries(Object.entries(instancesOut).sort(([a], [b]) => a - b));
+  fs.writeFileSync(INSTANCES_OUT, '{\n' + Object.entries(sortedInst).map(([id, e]) => `  ${JSON.stringify(id)}: ${JSON.stringify(e)}`).join(',\n') + '\n}\n');
+  console.log(`${instancesNew} neue Instanzen → tools/eigene/instanzen.json (${Object.keys(sortedInst).length})`);
+}
 
 // ---- Herkunft fremder Kürzel (Core/Comm.lua, #15) → tools/eigene/melder-wege.json ----
 // { melder: [absender, …] }, aus ForeverHunterPetsDB.via (je Melder „abs1abs2…“), nur Kürzel. Über alle Dateien
