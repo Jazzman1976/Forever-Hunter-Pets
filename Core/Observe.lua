@@ -410,6 +410,40 @@ local function announceDiscovery(npc, map, before)
   end
 end
 
+-- ---- NPC-ID vom eigenen Pet (#231) ----
+-- In einer Instanz ist die GUID des Ziels in der Gruppe geheim (api-befunde.md). Die NPC-ID des gezähmten Tiers
+-- nennt dann das neue Pet: C_StableInfo.GetActivePetList() → creatureID (Gegenprobe vom 10.12.2026: bei 7 Zähmungen
+-- gleich der NPC-ID vom Ziel). Das neue Pet ist das, dessen petNumber beim Zauberbeginn noch nicht da war.
+-- Liefert { [petNumber] = creatureID | false } oder nil, wenn der Client die Liste nicht nennt.
+local function activePets()
+  local SI = C_StableInfo
+  if not (SI and SI.GetActivePetList) then return nil end
+  local ok, list = pcall(SI.GetActivePetList)
+  list = ok and ns.clean(list)
+  if type(list) ~= "table" then return nil end
+  local out = {}
+  for _, info in ipairs(list) do
+    info = ns.clean(info)
+    local num = type(info) == "table" and tonumber(ns.clean(info.petNumber))
+    if num then out[num] = tonumber(ns.clean(info.creatureID)) or false end
+  end
+  return out
+end
+
+-- creatureID des Pets, das seit before neu ist; nil, solange es keins gibt, und wenn es mehr als eins ist
+local function newPetCreature(before)
+  local now = activePets()
+  if not (now and before) then return nil end
+  local found
+  for num, cid in pairs(now) do
+    if before[num] == nil then
+      if found ~= nil or not cid then return nil end
+      found = cid
+    end
+  end
+  return found
+end
+
 local function record()
   if not pending then return end
   local now = GetTime()
@@ -422,6 +456,11 @@ local function record()
   if not (ok and ns.clean(exists)) then return end
   local ids = petSpells()
   if not ids then return end
+  -- in einer Instanz ohne lesbare NPC-ID am Ziel: vom neuen Pet (#231); bis es in der Liste steht, später noch einmal
+  if not pending.npc then
+    pending.npc = newPetCreature(pending.petsBefore)
+    if not pending.npc then return end
+  end
   local okL, level = pcall(UnitLevel, "pet")
   level = okL and tonumber(ns.clean(level)) or pending.level
   local okS, speed = pcall(UnitAttackSpeed, "pet")
@@ -506,10 +545,20 @@ end
 ns.On("UNIT_SPELLCAST_CHANNEL_START", function(unit, _, spellID)
   if ns.clean(unit) ~= "player" or ns.clean(spellID) ~= TAME_BEAST then return end
   local okG, guid = pcall(UnitGUID, "target")
-  local npc = okG and npcFromGuid(guid)
-  if not npc then pending = nil; return end
+  local npc = okG and npcFromGuid(guid) or nil
+  -- In einer Instanz (#231) kommt der Ort immer aus der Instanz, allein wie in der Gruppe; ist die NPC-ID am Ziel
+  -- geheim, nennt sie nach dem Zähmen das neue Pet (record). Lesbar geht sie vor.
+  local instZone, instCell
+  if ns.InstanceHere then instZone, instCell = ns.InstanceHere() end
+  if not npc and not instZone then pending = nil; return end
   local okL, level = pcall(UnitLevel, "target")
   pending = { npc = npc, level = okL and tonumber(ns.clean(level)) or nil, started = GetTime() }
+  if instZone then
+    pending.map, pending.cell, pending.seenMap = instZone, instCell, instZone
+    pending.petsBefore = activePets()
+    if not (npc or pending.petsBefore) then pending = nil end   -- ohne Pet-Liste ließe sich das Tier nicht bestimmen
+    return
+  end
   -- Fundort beim Zauberbeginn, solange das Tier noch steht; gespeichert wird er erst, wenn das Zähmen gelingt.
   -- Immer, nicht erst aus 10 m (Core/Places.lua): „Wildtier zähmen“ reicht nur etwa 30 m, die Zelle des
   -- Spielers (60–100 m) zeigt also die Gegend des Tiers. Vorher fehlte Tieren, die man aus der Ferne zähmte,
