@@ -251,6 +251,9 @@ end
 function ns.BeastFamily(id)
   local b = D.beasts[id]
   if b and b.fam then return b.fam end
+  -- Familie des selbst gezähmten Pets (#231, Core/Observe.lua): sicher wie die Daten
+  local tamed = ns.db and ns.db.tameFams and ns.db.tameFams[id]
+  if tamed then return tamed end
   local seen = ns.TrustedSighting and ns.TrustedSighting(id)
   if seen and seen.fam then return seen.fam, seen.conf end
   local fam

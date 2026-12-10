@@ -448,6 +448,32 @@ local function resolveNames()
       end
     end
   end
+  -- Familie nachtragen für Tiere, die schon gezähmt sind (vor #231 nicht gemerkt): aus der Liste der eigenen Pets,
+  -- Familien-ID oder Familienname in der Sprache des Clients
+  local SI = C_StableInfo
+  local okP, pets = false, nil
+  if SI and SI.GetActivePetList then okP, pets = pcall(SI.GetActivePetList) end
+  pets = okP and ns.clean(pets)
+  for _, info in ipairs(type(pets) == "table" and pets or {}) do
+    info = ns.clean(info)
+    local npc = type(info) == "table" and tonumber(ns.clean(info.creatureID))
+    if npc and not ns.BeastFamily(npc) then
+      local own = false
+      for _, o in ipairs(index()[npc] or {}) do if o.own then own = true break end end
+      local fam = own and tonumber(ns.clean(info.familyID))
+      local famName = own and not fam and ns.clean(info.familyName)
+      if type(famName) == "string" and famName ~= "" then
+        for id in pairs(ns.FamilyIds()) do
+          if ns.FamilyName(id) == famName then fam = id break end
+        end
+      end
+      if fam then
+        ns.db.tameFams = ns.db.tameFams or {}
+        ns.db.tameFams[npc] = fam
+        added = added + 1
+      end
+    end
+  end
   if added > 0 then ns.ObservationsChanged() end
   return missing
 end
@@ -540,6 +566,14 @@ local function record()
   end
   p.time = time and time() or 0
   table.insert(ns.db.obs, entry(speed))
+  -- Familie vom neuen Pet, falls das Tier keine hat (#231: in der Instanz ist sie am Ziel geheim, das Tier fehlt den Daten)
+  if ns.PetFamily and not ns.BeastFamily(p.npc) then
+    local fam = ns.PetFamily()
+    if type(fam) == "number" then
+      ns.db.tameFams = ns.db.tameFams or {}
+      ns.db.tameFams[p.npc] = fam
+    end
+  end
   resolveSoon(2)   -- Name vom Client, falls das Tier keinen hat (#231); in der Instanz erst beim Verlassen
   -- Das Tempo ist beim ersten Lesen oft noch geheim (Zähm-Probe): kurz danach nachtragen
   if not speed then

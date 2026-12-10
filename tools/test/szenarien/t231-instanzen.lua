@@ -139,3 +139,24 @@ NS.ResolveNames()
 ok(NS.db.names[990011].deDE == "Gespeichert", "vorhandener Name wird nicht überschrieben")
 ok(not NS.db.names[3000], "nur eigene Zähmungen")
 NS.Quiet = prevQuiet
+
+-- 10. Familie (#231): beim Zähmen vom neuen Pet, für schon Gezähmte aus der Pet-Liste nachgetragen
+function UnitCreatureFamily(unit) if unit == "pet" then return "Raptor", 11 end end
+inside, secretGuid = true, true
+tame(990030, 990030, 6000)
+ok(NS.db.tameFams and NS.db.tameFams[990030] == 11, "Familie beim Zähmen vom Pet gemerkt")
+ok(NS.BeastFamily(990030) == 11, "Familie wird angezeigt")
+inside = false
+local famName = NS.FamilyName(11)
+NS.db.tameFams[990010], NS.db.tameFams[990011] = nil, nil
+for _, p in ipairs(pets) do
+  if p.creatureID == 990010 then p.familyName = famName end
+  if p.creatureID == 990011 then p.familyID = 7 end
+  if p.creatureID == 3000 then p.familyID = 5 end
+end
+NS.Quiet = function() return false end
+NS.ResolveNames()
+ok(NS.db.tameFams[990010] == 11, "aus der Pet-Liste über den Familiennamen („" .. famName .. "“)")
+ok(NS.db.tameFams[990011] == 7, "aus der Pet-Liste über die Familien-ID")
+ok(not NS.db.tameFams[3000], "nur eigene Zähmungen")
+NS.Quiet = prevQuiet
