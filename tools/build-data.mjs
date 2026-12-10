@@ -61,6 +61,9 @@ const blockList = fs.existsSync(path.join(OWN, 'nicht-zaehmbar.json')) ? read('n
 // der Generator nur; die Zone kommt trotzdem, ohne Typ (dann ohne Aufschlag beim Aufwand). Den Namen nennt der Client.
 const INSTANCE_BASE = 1000000;
 const instancesIn = fs.existsSync(path.join(OWN, 'instanzen.json')) ? read('instanzen.json') : {};
+// namen.json: { NPC-ID: { name: { Sprache: Name }, quelle, datum } }, Namen vom eigenen Client zur NPC-ID eines selbst
+// gezähmten Tiers (tools/import-observations.mjs, #231). Sie füllen nur, was Stammdaten und Sichtungen offen lassen.
+const clientNamesIn = fs.existsSync(path.join(OWN, 'namen.json')) ? read('namen.json') : {};
 
 // Fremde Melder zählen nur, wenn sie zusammen über mindestens zwei verschiedene Absender kamen – ein einzelner
 // Absender genügt nie (#15, wie ns.ViaDistinct in Core/Comm.lua). Ein Melder ohne Angabe trägt nichts bei, und
@@ -675,11 +678,14 @@ for (const id of [...beastIds].sort((x, y) => x - y)) {
   const b = beastsIn[id] || {};
   const s = sighted.get(id) || {};
   const n = sightedNames.get(id) || {};
+  const cn = clientNamesIn[id];
+  if (cn && !(cn.quelle && cn.datum)) warnings.push(`Name vom Client zu ${id} ohne Quelle oder Datum – nicht übernommen`);
+  const cName = (cn && cn.quelle && cn.datum && cn.name) || {};
   const lv = [level.get(id), s.min != null ? [s.min, s.max] : null].filter(Boolean);
   const min = lv.length ? Math.min(...lv.map((x) => x[0])) : null;
   const max = lv.length ? Math.max(...lv.map((x) => x[1])) : null;
   beasts[id] = {
-    de: b.de || n.de || null, en: b.en || n.en || null, fam: b.fam ?? s.fam ?? null,
+    de: b.de || n.de || cName.deDE || null, en: b.en || n.en || cName.enUS || cName.enGB || null, fam: b.fam ?? s.fam ?? null,
     min: b.min ?? min, max: b.max ?? max, cls: b.cls ?? s.cls ?? 0,
   };
 }
