@@ -378,22 +378,32 @@ if (Object.keys(instancesOut).length) {
   console.log(`${instancesNew} neue Instanzen → tools/eigene/instanzen.json (${Object.keys(sortedInst).length})`);
 }
 
-// ---- Namen vom Client (Core/Observe.lua, #231) → tools/eigene/namen.json ----
-// { NPC-ID: { name: { Sprache: Name }, quelle, datum } }, aus ForeverHunterPetsDB.names: Namen, die der eigene Client
-// zur NPC-ID eines selbst gezähmten Tiers nannte (C_TooltipInfo.GetHyperlink). Vorhandene Namen bleiben, neue Sprachen
-// kommen dazu; die Datei entsteht erst mit dem ersten Namen.
+// ---- Namen und Familien vom Client (Core/Observe.lua, #231) → tools/eigene/namen.json ----
+// { NPC-ID: { name: { Sprache: Name }, familie?, quelle, datum } }, aus ForeverHunterPetsDB.names (Namen, die der eigene
+// Client zur NPC-ID eines selbst gezähmten Tiers nannte, C_TooltipInfo.GetHyperlink) und ForeverHunterPetsDB.tameFams
+// (Familie des eigenen Pets nach dem Zähmen). Vorhandenes bleibt, Neues kommt dazu; die Datei entsteht erst mit dem
+// ersten Eintrag.
 const namesOut = fs.existsSync(NAMES_OUT) ? JSON.parse(fs.readFileSync(NAMES_OUT, 'utf8')) : {};
 let namesNew = 0;
 for (const f of files) {
-  let names;
+  let names, fams;
   try {
-    names = parseSavedVariables(fs.readFileSync(f, 'utf8')).ForeverHunterPetsDB?.names;
+    const db = parseSavedVariables(fs.readFileSync(f, 'utf8')).ForeverHunterPetsDB;
+    names = db?.names;
+    fams = db?.tameFams;
   } catch { continue; }
+  for (const [npc, fam] of Object.entries(fams || {})) {
+    if (!/^\d{1,7}$/.test(npc) || !Number.isInteger(fam) || fam < 1 || fam > 1000) continue;
+    const e = (namesOut[npc] ??= { name: {}, quelle: 'C_TooltipInfo.GetHyperlink und Pet nach dem Zähmen im Spiel (SavedVariables)', datum: new Date().toISOString().slice(0, 10) });
+    if (e.familie != null) continue;
+    e.familie = fam;
+    namesNew++;
+  }
   for (const [npc, byLang] of Object.entries(names || {})) {
     if (!/^\d{1,7}$/.test(npc) || !byLang || typeof byLang !== 'object') continue;
     for (const [lang, name] of Object.entries(byLang)) {
       if (!/^[a-z]{2}[A-Z]{2}$/.test(lang) || typeof name !== 'string' || !name.trim() || name.length > 80) continue;
-      const e = (namesOut[npc] ??= { name: {}, quelle: 'C_TooltipInfo.GetHyperlink im Spiel (SavedVariables)', datum: new Date().toISOString().slice(0, 10) });
+      const e = (namesOut[npc] ??= { name: {}, quelle: 'C_TooltipInfo.GetHyperlink und Pet nach dem Zähmen im Spiel (SavedVariables)', datum: new Date().toISOString().slice(0, 10) });
       if (e.name[lang]) continue;
       e.name[lang] = name.trim();
       namesNew++;
@@ -403,7 +413,7 @@ for (const f of files) {
 if (Object.keys(namesOut).length) {
   const sortedNames = Object.fromEntries(Object.entries(namesOut).sort(([a], [b]) => a - b));
   fs.writeFileSync(NAMES_OUT, '{\n' + Object.entries(sortedNames).map(([id, e]) => `  ${JSON.stringify(id)}: ${JSON.stringify(e)}`).join(',\n') + '\n}\n');
-  console.log(`${namesNew} neue Namen vom Client → tools/eigene/namen.json (${Object.keys(sortedNames).length} Tiere)`);
+  console.log(`${namesNew} neue Namen und Familien vom Client → tools/eigene/namen.json (${Object.keys(sortedNames).length} Tiere)`);
 }
 
 // ---- Herkunft fremder Kürzel (Core/Comm.lua, #15) → tools/eigene/melder-wege.json ----
