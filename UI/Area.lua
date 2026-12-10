@@ -22,7 +22,6 @@ local ICON_UNKNOWN = "Interface\\Icons\\INV_Misc_QuestionMark"
 local ICON_DONE = "Interface\\RAIDFRAME\\ReadyCheck-Ready"   -- Zone, in der alles gefunden ist (#180)
 local STATUS = { known = { order = 1 }, found = { order = 2 }, track = { order = 3 } }   -- Entdeckermodus
 
-local WORLD_MAP = 947        -- Azeroth: zeigt das Spiel in einer Instanz (#231, api-befunde.md)
 local CURRENT = "current"   -- Wert der Auswahl „Aktuelle Zone“ (#22), wie in „Fähigkeiten“
 
 -- uiMapID der Zone, in der der Spieler steht, sonst nil; in einem Dungeon oder Schlachtzug die Instanz-Zone (#231)
@@ -540,9 +539,7 @@ function ns.BuildArea(parent)
     -- Instanz (#231): Das Spiel hat keine Karte und das Addon keine Fundorte darin. Wie das Spiel drinnen zeigt die
     -- Karte die Welt (Azeroth), ohne Pins, mit dem Namen der Instanz und einem kurzen Satz darauf.
     if ns.IsInstanceZone(zone) then
-      local okW = canvas:Show_(WORLD_MAP, {}, false)
-      if not okW then canvas.msg:Hide() end
-      canvas:SetHint(ns.ZoneName(zone) .. "\n" .. L["No map and no spawn points: the game does not reveal them in instances."])
+      canvas:ShowInstance(zone)
       mapInfo:SetText("")
       return
     end
