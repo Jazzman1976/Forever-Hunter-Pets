@@ -137,8 +137,19 @@ function ns.FamilyIds()
   return out
 end
 
--- Zonen sind uiMapIDs (die Karte, auf der ein Fundort erfasst wurde); den Namen nennt der Client
+-- Zonen sind uiMapIDs (die Karte, auf der ein Fundort erfasst wurde); den Namen nennt der Client. Instanzen (#231,
+-- Core/Places.lua) haben keine Karte; ihren Namen nennt GetRealZoneText(Instanz-ID), auch von draußen und für
+-- Instanzen, in denen man nie war (api-befunde.md), sonst „Instanz 43“.
 function ns.ZoneName(id)
+  if ns.IsInstanceZone and ns.IsInstanceZone(id) then
+    local inst = id - ns.INSTANCE_BASE
+    if GetRealZoneText then
+      local ok, name = pcall(GetRealZoneText, inst)
+      name = ok and ns.clean(name)
+      if type(name) == "string" and name ~= "" then return name end
+    end
+    return (L["Instance %d"]):format(inst)
+  end
   if C_Map and C_Map.GetMapInfo then
     local ok, info = pcall(C_Map.GetMapInfo, id)
     info = ok and ns.clean(info)
@@ -170,10 +181,27 @@ end
 -- der anderen Sprache; sonst „Unbekanntes Tier (#ID)“ – dann kennt ihn noch niemand, und Anvisieren liefert ihn.
 -- Die fremde Sichtung steht hinter den Daten, damit ein einzelner Melder keinen bekannten Namen ersetzt (#47); ist
 -- sie unsicher (#136), steht „?“ dahinter.
+-- Name, den der eigene Client zur NPC-ID nannte (#231, Core/Observe.lua), in der Sprache des Clients
+function ns.ClientName(id)
+  local byNpc = ns.db and ns.db.names and ns.db.names[id]
+  return type(byNpc) == "table" and byNpc[GetLocale and GetLocale() or "enUS"] or nil
+end
+
+-- Hat das Tier einen Namen in der Sprache des Clients, aus eigener Sichtung, Daten oder vom Client? (#231)
+function ns.HasOwnName(id)
+  if ns.SeenName then
+    local seen, own = ns.SeenName(id)
+    if seen and own then return true end
+  end
+  return ownName(D.beasts[id]) ~= nil or ns.ClientName(id) ~= nil
+end
+
 function ns.BeastName(id)
   local seen, own, conf
   if ns.SeenName then seen, own, conf = ns.SeenName(id) end
   if seen and own then return seen end
+  local client = ns.ClientName(id)
+  if client then return client end
   local b = D.beasts[id]
   if ownName(b) then return ownName(b) end
   local far = ns.TrackName and ns.TrackName(id)
@@ -223,6 +251,9 @@ end
 function ns.BeastFamily(id)
   local b = D.beasts[id]
   if b and b.fam then return b.fam end
+  -- Familie des selbst gezähmten Pets (#231, Core/Observe.lua): sicher wie die Daten
+  local tamed = ns.db and ns.db.tameFams and ns.db.tameFams[id]
+  if tamed then return tamed end
   local seen = ns.TrustedSighting and ns.TrustedSighting(id)
   if seen and seen.fam then return seen.fam, seen.conf end
   local fam

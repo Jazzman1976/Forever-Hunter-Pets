@@ -317,9 +317,13 @@ local function hunterSpell(i)
 end
 
 -- Satz für den Tooltip der Zeile; nil im Komplettmodus und bei „Tier studiert“ (dort steht die Lehre)
-function ns.StatusHint(st)
+function ns.StatusHint(st, zone)
   if not ns.Discovering() then return nil end
   local L = ns.L
+  -- in einer Instanz sind Name und NPC-ID am Ziel geheim: kein Anvisieren, keine Fährte, nur Zähmen (#231)
+  if st == "unknown" and ns.IsInstanceZone and ns.IsInstanceZone(zone) then
+    return L["In instances, beasts only become known by taming them."]
+  end
   if st == "unknown" then
     return (L["Target it, hover over it or see its nameplate to pick up its trail. “%s” and “%s” help from far away, and “%s” shows you on the minimap where beasts are."])
       :format(hunterSpell(1), hunterSpell(2), hunterSpell(3))

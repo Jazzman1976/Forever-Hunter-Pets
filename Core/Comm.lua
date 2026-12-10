@@ -455,7 +455,9 @@ local function receiveCells(body, sender)
   if not (npc and map and rep) or (rest ~= "" and rest:sub(1, 1) ~= ";") then return false, "unlesbar" end
   if rep == myRep or (ns.db and ns.db.myReps and ns.db.myReps[rep]) then return false, "eigene" end
   if #rep ~= 8 then return false, "Melder" end
-  if npc < 1 or npc > 9999999 or map < 1 or map > 100000 or #cells > ns.CELL_BUNDLE * 2 then return false, "Karte oder Größe" end
+  -- uiMapIDs liegen unter 100000; dazu Instanzen als eigene Zonen (#231, Core/Places.lua)
+  local mapOk = (map >= 1 and map <= 100000) or (ns.IsInstanceZone and ns.IsInstanceZone(map))
+  if npc < 1 or npc > 9999999 or not mapOk or #cells > ns.CELL_BUNDLE * 2 then return false, "Karte oder Größe" end
   if not ns.ValidCells(cells) then return false, "Zellen" end
   if ns.Blocked(npc, map) then return false, "nicht zähmbar" end   -- ältere Versionen anderer Spieler (#90)
   cellsPerSender[sender] = (cellsPerSender[sender] or 0) + 1

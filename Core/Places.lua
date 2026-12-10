@@ -114,6 +114,39 @@ function ns.CellHere()
   return map, ALPHA:sub(cx + 1, cx + 1) .. ALPHA:sub(cy + 1, cy + 1)
 end
 
+-- ---- Instanzen als eigene Zonen (#231) ----
+-- Für Dungeons und Schlachtzüge hat Forever keine Karten (api-befunde.md). Eine Instanz wird deshalb zu einer
+-- eigenen Zone mit der Kennung INSTANCE_BASE + Instanz-ID (Höhlen des Wehklagens 43 → 1000043) und einer festen
+-- Zelle, „irgendwo in dieser Instanz“. Echte uiMapIDs liegen weit darunter. So laufen Zellen, Teilen, Import,
+-- Generator, Entdeckermodus und beide Reiter ohne neue Datenwege. Ob eine Zone eine Instanz ist, sagt immer die
+-- Kennung, nie der Typ in den Daten (der ist freiwillig und zählt nur für den Aufwand).
+ns.INSTANCE_BASE = 1000000
+ns.INSTANCE_CELL = "PP"   -- Mitte des Rasters
+local INSTANCE_TYPES = { party = true, raid = true }
+
+function ns.IsInstanceZone(z)
+  z = tonumber(z)
+  return z ~= nil and z > ns.INSTANCE_BASE and z < ns.INSTANCE_BASE + 100000
+end
+
+-- In einem Dungeon oder Schlachtzug: Zone und feste Zelle, sonst nil. Den Typ merkt sich das Addon kontoweit
+-- (ForeverHunterPetsDB.instances[ID] = "party" | "raid"), damit der Import ihn kennt; den Namen nennt der Client.
+-- Schlachtfelder und Arenen zählen nicht.
+function ns.InstanceHere()
+  if not (IsInInstance and GetInstanceInfo) then return nil end
+  local ok, inside = pcall(IsInInstance)
+  if not (ok and ns.clean(inside)) then return nil end
+  local ok2, _, kind, _, _, _, _, _, id = pcall(GetInstanceInfo)
+  if not ok2 then return nil end
+  kind, id = ns.clean(kind), tonumber(ns.clean(id))
+  if not (INSTANCE_TYPES[kind] and id and id > 0 and id < 100000) then return nil end
+  if ns.db then
+    ns.db.instances = ns.db.instances or {}
+    ns.db.instances[id] = kind
+  end
+  return ns.INSTANCE_BASE + id, ns.INSTANCE_CELL
+end
+
 -- Sieht der Spieler gerade von woanders aus („Augen des Wildtiers“ 1002 oder „Adlerauge“ 6197, beides
 -- Kanalzauber)? Dann ist seine Position nicht die des Gesehenen: keine Zellen. Die Spur-Probe (16.10.2026)
 -- zeigte beide IDs; CheckInteractDistance misst dabei vom Jäger aus, das hier ist die zweite Sicherung.

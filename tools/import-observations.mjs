@@ -31,6 +31,8 @@ const SIGHT_OUT = path.join(HERE, 'eigene', 'sichtungen.json');
 const CELLS_OUT = path.join(HERE, 'eigene', 'zellen.json');
 const FOREIGN_CELLS_OUT = path.join(HERE, 'eigene', 'zellen-fremd.json');
 const WAYS_OUT = path.join(HERE, 'eigene', 'melder-wege.json');
+const INSTANCES_OUT = path.join(HERE, 'eigene', 'instanzen.json');
+const NAMES_OUT = path.join(HERE, 'eigene', 'namen.json');
 // Namen der eigenen Kontoordner (#104, #62): privat wie das Salz, weil ein Hash des Namens sich zurückrechnen ließe
 const ACCOUNTS_FILE = path.join(HERE, '..', '.ignore', 'eigene-konten.json');
 const BLOCK_OUT = path.join(HERE, 'eigene', 'nicht-zaehmbar.json');
@@ -352,6 +354,67 @@ const sortedForeign = Object.fromEntries(Object.entries(foreignOut).sort(([a], [
     .map(([map, byRep]) => [map, Object.fromEntries(Object.entries(byRep).sort(([a], [b]) => a.localeCompare(b)))]))]));
 fs.writeFileSync(FOREIGN_CELLS_OUT, '{\n' + Object.entries(sortedForeign).map(([npc, maps]) => `  ${JSON.stringify(npc)}: ${JSON.stringify(maps)}`).join(',\n') + '\n}\n');
 console.log(`${foreignNew} neue fremde Fundort-Zellen → tools/eigene/zellen-fremd.json (${Object.keys(sortedForeign).length} Tiere)`);
+
+// ---- Typ der Instanzen (Core/Places.lua, #231) → tools/eigene/instanzen.json ----
+// { Instanz-ID: { typ: "party" | "raid", quelle, datum } }, aus ForeverHunterPetsDB.instances, das das Addon beim
+// Betreten einer Instanz füllt (GetInstanceInfo). Den Namen nennt der Client, er steht deshalb nicht hier. Vorhandene
+// Einträge bleiben, auch Felder, die von Hand dazukamen; die Datei entsteht erst, wenn es eine Instanz gibt.
+const instancesOut = fs.existsSync(INSTANCES_OUT) ? JSON.parse(fs.readFileSync(INSTANCES_OUT, 'utf8')) : {};
+let instancesNew = 0;
+for (const f of files) {
+  let inst;
+  try {
+    inst = parseSavedVariables(fs.readFileSync(f, 'utf8')).ForeverHunterPetsDB?.instances;
+  } catch { continue; }
+  for (const [id, typ] of Object.entries(inst || {})) {
+    if (!/^\d{1,5}$/.test(id) || !['party', 'raid'].includes(typ) || instancesOut[id]) continue;
+    instancesOut[id] = { typ, quelle: 'GetInstanceInfo im Spiel (SavedVariables)', datum: new Date().toISOString().slice(0, 10) };
+    instancesNew++;
+  }
+}
+if (Object.keys(instancesOut).length) {
+  const sortedInst = Object.fromEntries(Object.entries(instancesOut).sort(([a], [b]) => a - b));
+  fs.writeFileSync(INSTANCES_OUT, '{\n' + Object.entries(sortedInst).map(([id, e]) => `  ${JSON.stringify(id)}: ${JSON.stringify(e)}`).join(',\n') + '\n}\n');
+  console.log(`${instancesNew} neue Instanzen → tools/eigene/instanzen.json (${Object.keys(sortedInst).length})`);
+}
+
+// ---- Namen und Familien vom Client (Core/Observe.lua, #231) → tools/eigene/namen.json ----
+// { NPC-ID: { name: { Sprache: Name }, familie?, quelle, datum } }, aus ForeverHunterPetsDB.names (Namen, die der eigene
+// Client zur NPC-ID eines selbst gezähmten Tiers nannte, C_TooltipInfo.GetHyperlink) und ForeverHunterPetsDB.tameFams
+// (Familie des eigenen Pets nach dem Zähmen). Vorhandenes bleibt, Neues kommt dazu; die Datei entsteht erst mit dem
+// ersten Eintrag.
+const namesOut = fs.existsSync(NAMES_OUT) ? JSON.parse(fs.readFileSync(NAMES_OUT, 'utf8')) : {};
+let namesNew = 0;
+for (const f of files) {
+  let names, fams;
+  try {
+    const db = parseSavedVariables(fs.readFileSync(f, 'utf8')).ForeverHunterPetsDB;
+    names = db?.names;
+    fams = db?.tameFams;
+  } catch { continue; }
+  for (const [npc, fam] of Object.entries(fams || {})) {
+    if (!/^\d{1,7}$/.test(npc) || !Number.isInteger(fam) || fam < 1 || fam > 1000) continue;
+    const e = (namesOut[npc] ??= { name: {}, quelle: 'C_TooltipInfo.GetHyperlink und Pet nach dem Zähmen im Spiel (SavedVariables)', datum: new Date().toISOString().slice(0, 10) });
+    if (e.familie != null) continue;
+    e.familie = fam;
+    namesNew++;
+  }
+  for (const [npc, byLang] of Object.entries(names || {})) {
+    if (!/^\d{1,7}$/.test(npc) || !byLang || typeof byLang !== 'object') continue;
+    for (const [lang, name] of Object.entries(byLang)) {
+      if (!/^[a-z]{2}[A-Z]{2}$/.test(lang) || typeof name !== 'string' || !name.trim() || name.length > 80) continue;
+      const e = (namesOut[npc] ??= { name: {}, quelle: 'C_TooltipInfo.GetHyperlink und Pet nach dem Zähmen im Spiel (SavedVariables)', datum: new Date().toISOString().slice(0, 10) });
+      if (e.name[lang]) continue;
+      e.name[lang] = name.trim();
+      namesNew++;
+    }
+  }
+}
+if (Object.keys(namesOut).length) {
+  const sortedNames = Object.fromEntries(Object.entries(namesOut).sort(([a], [b]) => a - b));
+  fs.writeFileSync(NAMES_OUT, '{\n' + Object.entries(sortedNames).map(([id, e]) => `  ${JSON.stringify(id)}: ${JSON.stringify(e)}`).join(',\n') + '\n}\n');
+  console.log(`${namesNew} neue Namen und Familien vom Client → tools/eigene/namen.json (${Object.keys(sortedNames).length} Tiere)`);
+}
 
 // ---- Herkunft fremder Kürzel (Core/Comm.lua, #15) → tools/eigene/melder-wege.json ----
 // { melder: [absender, …] }, aus ForeverHunterPetsDB.via (je Melder „abs1abs2…“), nur Kürzel. Über alle Dateien

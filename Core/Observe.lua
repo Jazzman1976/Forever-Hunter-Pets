@@ -410,6 +410,120 @@ local function announceDiscovery(npc, map, before)
   end
 end
 
+-- ---- Name zur NPC-ID vom Client (#231) ----
+-- In einer Instanz ist der Name des Ziels geheim; ein dort gezähmtes Tier, das nicht in den Daten steht, hätte keinen.
+-- Draußen nennt der Client den Namen zur NPC-ID, sobald er das Tier kennt (Probe vom 10.12.2026, api-befunde.md):
+-- C_TooltipInfo.GetHyperlink("unit:Creature-0-0-0-0-<NPC-ID>-0000000000"), erste Zeile. Gefragt wird nur für eigene
+-- Zähmungen ohne Namen in der Sprache des Clients, außerhalb von Kampf und Instanz (dort geheim). Gespeichert kontoweit
+-- in ForeverHunterPetsDB.names[npc][Sprache]; der Import nimmt ihn in die Stammdaten (tools/eigene/namen.json).
+local NAME_LINK = "unit:Creature-0-0-0-0-%d-0000000000"
+local function clientName(npc)
+  if not (C_TooltipInfo and C_TooltipInfo.GetHyperlink) then return nil end
+  local ok, d = pcall(C_TooltipInfo.GetHyperlink, NAME_LINK:format(npc))
+  d = ok and ns.clean(d)
+  local lines = type(d) == "table" and ns.clean(d.lines)
+  local line = type(lines) == "table" and ns.clean(lines[1])
+  local name = type(line) == "table" and ns.clean(line.leftText)
+  if type(name) == "string" and name ~= "" then return name end
+  return nil
+end
+
+-- Fragt für alle eigenen Zähmungen ohne Namen; liefert, wie viele noch fehlen
+local function resolveNames()
+  if not ns.db or ns.Quiet() then return 0 end
+  local lang = GetLocale and GetLocale() or "enUS"
+  local added, missing = 0, 0
+  for npc, list in pairs(index()) do
+    local own = false
+    for _, o in ipairs(list) do if o.own then own = true break end end
+    if own and not ns.HasOwnName(npc) then
+      local name = clientName(npc)
+      if name then
+        ns.db.names = ns.db.names or {}
+        ns.db.names[npc] = ns.db.names[npc] or {}
+        ns.db.names[npc][lang] = name
+        added = added + 1
+      else
+        missing = missing + 1
+      end
+    end
+  end
+  -- Familie nachtragen für Tiere, die schon gezähmt sind (vor #231 nicht gemerkt): aus der Liste der eigenen Pets,
+  -- Familien-ID oder Familienname in der Sprache des Clients
+  local SI = C_StableInfo
+  local okP, pets = false, nil
+  if SI and SI.GetActivePetList then okP, pets = pcall(SI.GetActivePetList) end
+  pets = okP and ns.clean(pets)
+  for _, info in ipairs(type(pets) == "table" and pets or {}) do
+    info = ns.clean(info)
+    local npc = type(info) == "table" and tonumber(ns.clean(info.creatureID))
+    if npc and not ns.BeastFamily(npc) then
+      local own = false
+      for _, o in ipairs(index()[npc] or {}) do if o.own then own = true break end end
+      local fam = own and tonumber(ns.clean(info.familyID))
+      local famName = own and not fam and ns.clean(info.familyName)
+      if type(famName) == "string" and famName ~= "" then
+        for id in pairs(ns.FamilyIds()) do
+          if ns.FamilyName(id) == famName then fam = id break end
+        end
+      end
+      if fam then
+        ns.db.tameFams = ns.db.tameFams or {}
+        ns.db.tameFams[npc] = fam
+        added = added + 1
+      end
+    end
+  end
+  if added > 0 then ns.ObservationsChanged() end
+  return missing
+end
+ns.ResolveNames = resolveNames
+
+-- Nach dem Laden (auch beim Verlassen einer Instanz) und nach einer Zähmung; kennt der Client ein Tier noch nicht,
+-- lädt ihn die erste Frage nach, deshalb ein zweiter Versuch
+local function resolveSoon(delay)
+  ns.After(delay, function()
+    local missing = 0
+    ns.SafeCall("names", function() missing = resolveNames() end)
+    if missing > 0 then ns.After(10, function() ns.SafeCall("names", resolveNames) end) end
+  end)
+end
+ns.On("PLAYER_ENTERING_WORLD", function() resolveSoon(5) end)
+
+-- ---- NPC-ID vom eigenen Pet (#231) ----
+-- In einer Instanz ist die GUID des Ziels in der Gruppe geheim (api-befunde.md). Die NPC-ID des gezähmten Tiers
+-- nennt dann das neue Pet: C_StableInfo.GetActivePetList() → creatureID (Gegenprobe vom 10.12.2026: bei 7 Zähmungen
+-- gleich der NPC-ID vom Ziel). Das neue Pet ist das, dessen petNumber beim Zauberbeginn noch nicht da war.
+-- Liefert { [petNumber] = creatureID | false } oder nil, wenn der Client die Liste nicht nennt.
+local function activePets()
+  local SI = C_StableInfo
+  if not (SI and SI.GetActivePetList) then return nil end
+  local ok, list = pcall(SI.GetActivePetList)
+  list = ok and ns.clean(list)
+  if type(list) ~= "table" then return nil end
+  local out = {}
+  for _, info in ipairs(list) do
+    info = ns.clean(info)
+    local num = type(info) == "table" and tonumber(ns.clean(info.petNumber))
+    if num then out[num] = tonumber(ns.clean(info.creatureID)) or false end
+  end
+  return out
+end
+
+-- creatureID des Pets, das seit before neu ist; nil, solange es keins gibt, und wenn es mehr als eins ist
+local function newPetCreature(before)
+  local now = activePets()
+  if not (now and before) then return nil end
+  local found
+  for num, cid in pairs(now) do
+    if before[num] == nil then
+      if found ~= nil or not cid then return nil end
+      found = cid
+    end
+  end
+  return found
+end
+
 local function record()
   if not pending then return end
   local now = GetTime()
@@ -422,6 +536,11 @@ local function record()
   if not (ok and ns.clean(exists)) then return end
   local ids = petSpells()
   if not ids then return end
+  -- in einer Instanz ohne lesbare NPC-ID am Ziel: vom neuen Pet (#231); bis es in der Liste steht, später noch einmal
+  if not pending.npc then
+    pending.npc = newPetCreature(pending.petsBefore)
+    if not pending.npc then return end
+  end
   local okL, level = pcall(UnitLevel, "pet")
   level = okL and tonumber(ns.clean(level)) or pending.level
   local okS, speed = pcall(UnitAttackSpeed, "pet")
@@ -447,6 +566,15 @@ local function record()
   end
   p.time = time and time() or 0
   table.insert(ns.db.obs, entry(speed))
+  -- Familie vom neuen Pet, falls das Tier keine hat (#231: in der Instanz ist sie am Ziel geheim, das Tier fehlt den Daten)
+  if ns.PetFamily and not ns.BeastFamily(p.npc) then
+    local fam = ns.PetFamily()
+    if type(fam) == "number" then
+      ns.db.tameFams = ns.db.tameFams or {}
+      ns.db.tameFams[p.npc] = fam
+    end
+  end
+  resolveSoon(2)   -- Name vom Client, falls das Tier keinen hat (#231); in der Instanz erst beim Verlassen
   -- Das Tempo ist beim ersten Lesen oft noch geheim (Zähm-Probe): kurz danach nachtragen
   if not speed then
     local slot = #ns.db.obs
@@ -506,10 +634,20 @@ end
 ns.On("UNIT_SPELLCAST_CHANNEL_START", function(unit, _, spellID)
   if ns.clean(unit) ~= "player" or ns.clean(spellID) ~= TAME_BEAST then return end
   local okG, guid = pcall(UnitGUID, "target")
-  local npc = okG and npcFromGuid(guid)
-  if not npc then pending = nil; return end
+  local npc = okG and npcFromGuid(guid) or nil
+  -- In einer Instanz (#231) kommt der Ort immer aus der Instanz, allein wie in der Gruppe; ist die NPC-ID am Ziel
+  -- geheim, nennt sie nach dem Zähmen das neue Pet (record). Lesbar geht sie vor.
+  local instZone, instCell
+  if ns.InstanceHere then instZone, instCell = ns.InstanceHere() end
+  if not npc and not instZone then pending = nil; return end
   local okL, level = pcall(UnitLevel, "target")
   pending = { npc = npc, level = okL and tonumber(ns.clean(level)) or nil, started = GetTime() }
+  if instZone then
+    pending.map, pending.cell, pending.seenMap = instZone, instCell, instZone
+    pending.petsBefore = activePets()
+    if not (npc or pending.petsBefore) then pending = nil end   -- ohne Pet-Liste ließe sich das Tier nicht bestimmen
+    return
+  end
   -- Fundort beim Zauberbeginn, solange das Tier noch steht; gespeichert wird er erst, wenn das Zähmen gelingt.
   -- Immer, nicht erst aus 10 m (Core/Places.lua): „Wildtier zähmen“ reicht nur etwa 30 m, die Zelle des
   -- Spielers (60–100 m) zeigt also die Gegend des Tiers. Vorher fehlte Tieren, die man aus der Ferne zähmte,

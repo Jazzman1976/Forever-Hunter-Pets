@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-06T22:02:23.121Z",
+ "generatedAt": "2026-12-10T19:05:23.581Z",
  "families": {
   "1": {
    "de": "Wolf",
@@ -14226,5 +14226,6 @@
    ],
    "stufen": null
   }
- ]
+ ],
+ "instances": {}
 }

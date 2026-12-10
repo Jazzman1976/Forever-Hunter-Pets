@@ -96,6 +96,7 @@ ns.Locales.deDE = {
   ["Rare"] = "Rar",
   ["Spawn point unknown"] = "Fundort unbekannt",
   ["Map %d"] = "Karte %d",
+  ["Instance %d"] = "Instanz %d",   -- Instanz ohne Namen vom Client (#231)
   ["Effort: %s"] = "Aufwand: %s",
   ["easy"] = "leicht",
   ["medium"] = "mittel",
@@ -133,6 +134,9 @@ ns.Locales.deDE = {
   ["%s: %d spawn points"] = "%s: %d Fundorte",
   ["%d of them drawn"] = "%d davon eingezeichnet",
   ["The client has no map for this zone."] = "Für dieses Gebiet hat der Client keine Karte.",
+  -- Instanzen als eigene Gebiete (#231)
+  ["No map and no spawn points: the game does not reveal them in instances."] = "Keine Karte und keine Fundorte: Das Spiel gibt sie in Instanzen nicht frei.",
+  ["In instances, beasts only become known by taming them."] = "In Instanzen wird ein Tier nur durch Zähmen bekannt.",
   ["Spawn points as players have seen them; they show the area, not the exact spot."] = "Fundorte, wie Spieler sie gesehen haben; sie zeigen die Gegend, nicht den genauen Punkt.",
   -- Tooltip eines Tiers
   ["Beast tooltips"] = "Tier-Tooltips",
