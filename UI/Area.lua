@@ -22,10 +22,13 @@ local ICON_UNKNOWN = "Interface\\Icons\\INV_Misc_QuestionMark"
 local ICON_DONE = "Interface\\RAIDFRAME\\ReadyCheck-Ready"   -- Zone, in der alles gefunden ist (#180)
 local STATUS = { known = { order = 1 }, found = { order = 2 }, track = { order = 3 } }   -- Entdeckermodus
 
+local WORLD_MAP = 947        -- Azeroth: zeigt das Spiel in einer Instanz (#231, api-befunde.md)
 local CURRENT = "current"   -- Wert der Auswahl „Aktuelle Zone“ (#22), wie in „Fähigkeiten“
 
--- uiMapID der Zone, in der der Spieler steht, sonst nil
+-- uiMapID der Zone, in der der Spieler steht, sonst nil; in einem Dungeon oder Schlachtzug die Instanz-Zone (#231)
 local function hereZone()
+  local inst = ns.InstanceHere and ns.InstanceHere()
+  if inst then return inst end
   if not (C_Map and C_Map.GetBestMapForUnit) then return nil end
   local ok, map = pcall(C_Map.GetBestMapForUnit, "player")
   return ok and tonumber(ns.clean(map)) or nil
@@ -48,7 +51,7 @@ end
 -- Fährte nichts. st: Status in der Zone (nil bei den Kacheln, dort stehen nur studierte Tiere).
 -- Darunter in Gold der Hinweis, was als Nächstes zu tun ist (#175, ns.StatusHint). Ein verborgenes Tier (Noch nie
 -- gesehen) trägt als Titel „verborgenes Tier“ und nur den Hinweis: Name und Lehre verrieten, was die Liste verbirgt.
-local function teachTooltip(owner, npc, st)
+local function teachTooltip(owner, npc, st, zone)
   GameTooltip:SetOwner(owner, "ANCHOR_RIGHT")
   local hidden = st == "unknown"
   GameTooltip:SetText(hidden and L["hidden beast"] or ns.BeastName(npc))
@@ -67,7 +70,7 @@ local function teachTooltip(owner, npc, st)
         .. (rank ~= "" and (" · " .. rank) or "") .. ns.ConfMark(e.conf), 1, 1, 1)
     end
   end
-  local hint = st and ns.StatusHint(st)
+  local hint = st and ns.StatusHint(st, zone)
   if hint then GameTooltip:AddLine(hint, 1, 0.82, 0, true) end   -- gold wie die Hinweise im Tier-Tooltip (#23)
   GameTooltip:AddLine(L["Click: show on the map"], 0.4, 0.8, 1)
   GameTooltip:Show()
@@ -178,7 +181,7 @@ function ns.BuildArea(parent)
     b.sub:SetPoint("TOPLEFT", 68, -22)
     b.sub:SetPoint("TOPRIGHT", -4, -22)
     b:SetScript("OnEnter", function(self)
-      if self.npc then teachTooltip(self, self.npc, self.st) end
+      if self.npc then teachTooltip(self, self.npc, self.st, self.zone) end
     end)
     b:SetScript("OnLeave", function() GameTooltip:Hide() end)
     b:SetScript("OnClick", function(self)
@@ -500,7 +503,7 @@ function ns.BuildArea(parent)
       r.box:SetShown(not discover or e.st ~= "unknown")
       r.box.dot:SetShown(e.st == "found")
       r.box.check:SetShown(e.st == "known")
-      r.npc, r.st = e.npc, discover and e.st or nil
+      r.npc, r.st, r.zone = e.npc, discover and e.st or nil, zone
       if not e.hidden then
         r.icon:SetTexture((ns.FamilyIcon(fam)))
         r.name:SetText(e.name)
@@ -533,6 +536,15 @@ function ns.BuildArea(parent)
     else
       -- nichts anklickbar: leere Karte, in beiden Modi gleich
       mapTitle:SetText(L["No beast found yet"])
+    end
+    -- Instanz (#231): Das Spiel hat keine Karte und das Addon keine Fundorte darin. Wie das Spiel drinnen zeigt die
+    -- Karte die Welt (Azeroth), ohne Pins, mit dem Namen der Instanz und einem kurzen Satz darauf.
+    if ns.IsInstanceZone(zone) then
+      local okW = canvas:Show_(WORLD_MAP, {}, false)
+      if not okW then canvas.msg:Hide() end
+      canvas:SetHint(ns.ZoneName(zone) .. "\n" .. L["No map and no spawn points: the game does not reveal them in instances."])
+      mapInfo:SetText("")
+      return
     end
     local shown = ns.Sample(pts, MAX_PINS)
     local ok = canvas:Show_(ns.MapForZone(zone), shown, false)

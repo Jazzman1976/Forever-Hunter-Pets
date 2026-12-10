@@ -137,8 +137,19 @@ function ns.FamilyIds()
   return out
 end
 
--- Zonen sind uiMapIDs (die Karte, auf der ein Fundort erfasst wurde); den Namen nennt der Client
+-- Zonen sind uiMapIDs (die Karte, auf der ein Fundort erfasst wurde); den Namen nennt der Client. Instanzen (#231,
+-- Core/Places.lua) haben keine Karte; ihren Namen nennt GetRealZoneText(Instanz-ID), auch von draußen und für
+-- Instanzen, in denen man nie war (api-befunde.md), sonst „Instanz 43“.
 function ns.ZoneName(id)
+  if ns.IsInstanceZone and ns.IsInstanceZone(id) then
+    local inst = id - ns.INSTANCE_BASE
+    if GetRealZoneText then
+      local ok, name = pcall(GetRealZoneText, inst)
+      name = ok and ns.clean(name)
+      if type(name) == "string" and name ~= "" then return name end
+    end
+    return (L["Instance %d"]):format(inst)
+  end
   if C_Map and C_Map.GetMapInfo then
     local ok, info = pcall(C_Map.GetMapInfo, id)
     info = ok and ns.clean(info)

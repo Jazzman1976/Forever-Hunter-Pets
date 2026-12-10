@@ -142,7 +142,9 @@ local function zoneOptions()
       for _, z in ipairs(ns.BeastZonesAll(npc)) do
         if not seen[z] then
           seen[z] = true
-          local name, inst = ns.ZoneName(z), (D.zones[z] and D.zones[z].inst) and true or false
+          -- eine Instanz erkennt man an ihrer Kennung (#231); der Typ in den Daten ist freiwillig
+          local name = ns.ZoneName(z)
+          local inst = (ns.IsInstanceZone(z) or (D.zones[z] and D.zones[z].inst)) and true or false
           local key = name .. (inst and "#i" or "")
           local option = byKey[key]
           if not option then
@@ -172,6 +174,18 @@ end
 -- Die Auswahl, die zur Zone passt, in der der Spieler steht, und deren Name. Erst über die Karte
 -- des Clients, sonst über den Zonennamen (Instanzen haben keine Karte in den Daten).
 local function currentZone(options)
+  -- in einem Dungeon oder Schlachtzug über die Kennung der Instanz-Zone (#231)
+  local instZone = ns.InstanceHere and ns.InstanceHere()
+  if instZone then
+    for _, o in ipairs(options) do
+      if o.ids then
+        for _, z in ipairs(o.ids) do
+          if z == instZone then return o, o.name end
+        end
+      end
+    end
+    return nil, ns.ZoneName(instZone)
+  end
   local mapID
   if C_Map and C_Map.GetBestMapForUnit then
     local ok, id = pcall(C_Map.GetBestMapForUnit, "player")

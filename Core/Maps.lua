@@ -75,7 +75,7 @@ function ns.ZoneReport()
       viaName and mapID and " (über den Namen)" or "", (mapID and not hasArt) and " (ohne Kartenbild)" or "")
     report[#report + 1] = line
     if not (mapID and hasArt) then
-      missing[#missing + 1] = ns.ZoneName(id) .. (D.zones[id].inst and "*" or "")
+      missing[#missing + 1] = ns.ZoneName(id) .. ((ns.IsInstanceZone(id) or D.zones[id].inst) and "*" or "")
     elseif viaName then
       found[#found + 1] = ns.ZoneName(id) .. "=" .. mapID
     end
