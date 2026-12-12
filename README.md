@@ -23,7 +23,7 @@ Both modes rest on the same data and collect and share the same way. Switch any 
 - **Zone** – a progress book per zone: which beasts live here, what they teach, and how many you know – in explorer mode with your progress per zone in the zone list.
 - **Training** – what your active pet can learn right now, like the classic training window.
 - **Beast tooltips** – what a beast teaches and whether you know it already, as you hover over it.
-- **Collects as you play** – targeting, hovering, nameplates, *Track Beasts*, taming and *Beast Training* all feed the catalogue, and players of the addon share with each other in the game.
+- **Collects as you play** – targeting, hovering, nameplates, taming and *Beast Training* all feed the catalogue, and players of the addon share with each other in the game.
 
 The addon is available in English and German and follows the language of your client.
 

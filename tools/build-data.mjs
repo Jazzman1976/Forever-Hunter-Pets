@@ -56,6 +56,15 @@ const ways = fs.existsSync(path.join(OWN, 'melder-wege.json')) ? read('melder-we
 // Begleiter von NPCs und andere Tiere, die sich nicht zähmen lassen. Ein Eintrag gilt, wenn alle Felder, die er hat,
 // zutreffen; ohne karten überall, ohne stufen auf jeder Stufe.
 const blockList = fs.existsSync(path.join(OWN, 'nicht-zaehmbar.json')) ? read('nicht-zaehmbar.json') : [];
+// instanzen.json: { Instanz-ID: { typ: "party" | "raid", quelle, datum } } (tools/import-observations.mjs, #231). Instanzen
+// sind Zonen mit der Kennung INSTANCE_BASE + Instanz-ID (Core/Places.lua). Der Eintrag ist freiwillig: Fehlt er, warnt
+// der Generator nur; die Zone kommt trotzdem, ohne Typ (dann ohne Aufschlag beim Aufwand). Den Namen nennt der Client.
+const INSTANCE_BASE = 1000000;
+const instancesIn = fs.existsSync(path.join(OWN, 'instanzen.json')) ? read('instanzen.json') : {};
+// namen.json: { NPC-ID: { name: { Sprache: Name }, familie?, quelle, datum } }, Name vom eigenen Client zur NPC-ID und
+// Familie des eigenen Pets eines selbst gezähmten Tiers (tools/import-observations.mjs, #231). Sie füllen nur, was
+// Stammdaten und Sichtungen offen lassen.
+const clientNamesIn = fs.existsSync(path.join(OWN, 'namen.json')) ? read('namen.json') : {};
 
 // Fremde Melder zählen nur, wenn sie zusammen über mindestens zwei verschiedene Absender kamen – ein einzelner
 // Absender genügt nie (#15, wie ns.ViaDistinct in Core/Comm.lua). Ein Melder ohne Angabe trägt nichts bei, und
@@ -561,6 +570,21 @@ for (const [key, set] of shipCells) {
 }
 if (foreignShipped) console.log(`${foreignShipped} fremde Fundort-Zellen belegt (ab ${FOREIGN_SURE} Meldern)`);
 
+// ---- Instanzen (#231) ----
+const instances = {};
+for (const [id, e] of Object.entries(instancesIn)) {
+  need(e && e.quelle && e.datum, `Instanz ${id} ohne Quelle oder Datum`);
+  need(['party', 'raid'].includes(e?.typ), `Instanz ${id}: Typ „${e?.typ}“ unbekannt`);
+  instances[id] = { typ: e.typ };
+}
+const instanceZones = new Set();
+for (const maps of Object.values(coords)) {
+  for (const z of Object.keys(maps)) if (+z > INSTANCE_BASE) instanceZones.add(+z - INSTANCE_BASE);
+}
+for (const id of [...instanceZones].sort((a, b) => a - b)) {
+  if (!instances[id]) warnings.push(`Instanz ${id} (Zone ${INSTANCE_BASE + id}) ohne Eintrag in instanzen.json – ohne Typ übernommen`);
+}
+
 if (problems.length) {
   console.error(`Abbruch – ${problems.length} Angaben ohne Beleg oder fehlerhaft:\n  ` + problems.join('\n  '));
   process.exit(1);
@@ -655,11 +679,15 @@ for (const id of [...beastIds].sort((x, y) => x - y)) {
   const b = beastsIn[id] || {};
   const s = sighted.get(id) || {};
   const n = sightedNames.get(id) || {};
+  const cn = clientNamesIn[id];
+  if (cn && !(cn.quelle && cn.datum)) warnings.push(`Name vom Client zu ${id} ohne Quelle oder Datum – nicht übernommen`);
+  const cName = (cn && cn.quelle && cn.datum && cn.name) || {};
   const lv = [level.get(id), s.min != null ? [s.min, s.max] : null].filter(Boolean);
   const min = lv.length ? Math.min(...lv.map((x) => x[0])) : null;
   const max = lv.length ? Math.max(...lv.map((x) => x[1])) : null;
   beasts[id] = {
-    de: b.de || n.de || null, en: b.en || n.en || null, fam: b.fam ?? s.fam ?? null,
+    de: b.de || n.de || cName.deDE || null, en: b.en || n.en || cName.enUS || cName.enGB || null,
+    fam: b.fam ?? s.fam ?? (cn && cn.quelle && cn.datum ? cn.familie : null) ?? null,
     min: b.min ?? min, max: b.max ?? max, cls: b.cls ?? s.cls ?? 0,
   };
 }
@@ -675,7 +703,7 @@ const nichtZaehmbar = blockList.map((e) => ({
 })).sort((x, y) => x.npc - y.npc);
 if (blockedOut) console.log(`${blockedOut} gesperrte Einträge (Sichtungen, Fundorte, Zellen je Karte) nicht übernommen (Sperrliste)`);
 
-const data = { generatedAt: new Date().toISOString(), families, beasts, coords, abilities, nichtZaehmbar };
+const data = { generatedAt: new Date().toISOString(), families, beasts, coords, abilities, nichtZaehmbar, instances };
 
 // Feste Regel (#213): Ein höherer Rang derselben Fähigkeit kostet nicht weniger TP und kommt nicht bei einer niedrigeren
 // Pet-Stufe. Ein festes Muster über die Fähigkeiten hinweg gibt es nach den eigenen Daten nicht (gleichmäßige Schritte

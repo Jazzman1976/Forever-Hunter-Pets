@@ -17,7 +17,7 @@ Wer etwas ändert, prüft hier zuerst, ob es einer Entscheidung widerspricht. En
 - **Lücken sind Aufgaben, keine Schwäche.** Was niemand kennt, kann man entdecken. Daraus sollen später Erfolge werden (eigenes Konzept in #184, siehe §7).
 - **Was man nicht kennt, sucht man nicht.** Das Addon verrät deshalb im Entdeckermodus, *dass* und *wie viel* es zu finden gibt, aber nicht *was*.
 - **Ziel des Spiels ist „Tier studiert“** (17.10.2026, bis #171 „Fähigkeiten bekannt“): Nur das deckt Lehrtiere und Ränge auf. Fährte und Fund sind Schritte dorthin; der Fund lässt seit #176 schon den Zähler „Tiere“ wachsen, damit auch dieser Schritt sichtbar belohnt wird.
-- **Nebenbei werden alte Jäger-Fähigkeiten sinnvoll:** „Wildtiere aufspüren“, „Adlerauge“ und „Augen des Wildtiers“ bringen Fährten – in WoW eher Nebensache, hier Werkzeuge der Suche.
+- **Nebenbei werden alte Jäger-Fähigkeiten sinnvoll:** „Augen des Wildtiers“ und „Adlerauge“ bringen Fährten aus großer Entfernung, „Wildtiere aufspüren“ zeigt, wo Tiere sind – in WoW eher Nebensache, hier Werkzeuge der Suche.
 - **Das Classic-Gefühl zurückholen,** wo der Forever-Client es schlechter macht (Beispiel: Ansicht „Ausbildung“).
 
 **Warum nur eigene Daten:** In frühen Entwicklungsständen stammten Daten aus fremden Quellen, deren Bedingungen das Weiterverbreiten nicht erlaubten oder deren Rechte sich nicht zweifelsfrei klären ließen. Dieser Bestand wurde vollständig verworfen. Seit 15.10.2026 enthält das Addon nur, was im Spiel selbst erhoben wurde, und was der Client zur Laufzeit liefert. Aus der Not wurde das Spielprinzip: Die Lücken füllen die Spieler.
@@ -59,7 +59,6 @@ Wer etwas ändert, prüft hier zuerst, ob es einer Entscheidung widerspricht. En
 | --- | --- | --- |
 | **Erhebung** | Wildtierausbildung öffnen, Tierausbilder besuchen, Pet rufen | Fähigkeiten, Ränge (Zauber-ID), Pet-Stufe, Kosten, Familien; Familien-Icon (`GetPetIcon`) |
 | **Sichtung** | Ziel, Maus, Namensplakette; außerhalb Kampf und Instanz | Fährte (jede Entfernung), Stammdaten (28 m), Fundort (10 m) |
-| **Witterung** | Maus über einem Punkt von „Wildtiere aufspüren“ auf der Minikarte | Fährte (über den Namen zugeordnet) |
 | **Zähmen** | „Wildtier zähmen“ gelingt | Zauber-IDs, Stufe, Tempo, Fundort (immer), Fährte |
 | **Fremde Ränge** | eine fremde Zähmung zeigt einen unbekannten Zauber (#103) | Name und Rang vom eigenen Client |
 | **Lernmeldung, Ausbildungsfenster** | „Ihr habt einen neuen Zauber erlernt“, Wildtierausbildung | Lernstand des Jägers |
@@ -170,6 +169,7 @@ Nur im Entdeckermodus. Im Komplettmodus gibt es keinen Status.
 - **Der Client nennt nur die Position des Spielers.** Deshalb zählt ein Fundort nur, wenn das Tier in etwa **10 m** steht (`CheckInteractDistance` 3, sonst 2), gerundet auf ein Raster von 2 % der Karte (50 × 50 Zellen, 60–100 m).
 - **Genauigkeit vor Menge** (16.10.2026): Eine Anhebung auf 28 m wurde verworfen. Die Karte soll „hier ungefähr“ zeigen, nicht daneben.
 - **Zähmen gibt immer einen Fundort**, vom Beginn des Zauberns: „Wildtier zähmen“ reicht nur etwa 30 m, das liegt in derselben oder der Nachbarzelle. Ältere Zähmungen ohne Zelle zählen nur dafür, wo ein Tier lebt (`ns.TamedZones`, `ns.LivesIn`), nicht als eigener Fund: Eine Zähmung speichert ihre Zone nicht, und sonst stand ein anderswo gezähmtes Tier in jeder Zone, in der man es nur von Weitem sah, als „Tier studiert“ da (#170, 13.11.2026).
+- **Instanzen** (Maintainer, 09. und 10.12.2026, #231): Eine Instanz ist eine eigene Zone mit einer einzigen Zelle, „irgendwo in dieser Instanz“; das Spiel hat für Dungeons und Schlachtzüge keine Karte. Fundorte entstehen dort nur beim Zähmen, allein wie in der Gruppe; die NPC-ID nennt notfalls das neue Pet. Den Namen nennt der Client. Statt einer Karte zeigt der Reiter *Gebiet* wie das Spiel die Weltkarte mit einem kurzen Satz. Im Entdeckermodus zählen Instanzen wie jede Zone. Sichtung und Tooltip bleiben in Instanzen aus (geheime Werte).
 - **Kampf:** Während des Kampfs ruht das Addon (geheime Werte). Fundorte entstehen trotzdem – beim Heranlaufen und danach neben dem toten Tier. Eine eigene Behandlung brachte in der Probe nichts.
 - **Fernsicht:** Während „Augen des Wildtiers“ (1002) und „Adlerauge“ (6197) entstehen keine Zellen (`ns.Possessing`), weil der Jäger woanders steht als das, was er sieht. `CheckInteractDistance` misst dabei vom Jäger aus; die Sperre ist die zweite Sicherung.
 - **Je Tier und Zelle einmal.** Wandernde Tiere ergeben eine Kette – für die Suche nützlicher als ein Punkt.
@@ -177,10 +177,10 @@ Nur im Entdeckermodus. Im Komplettmodus gibt es keinen Status.
 
 ## 9 Fährten
 
-- **Aus jeder Entfernung** (E7): Maus, Ziel, Plakette, „Adlerauge“, „Augen des Wildtiers“ und die Witterung an der Minikarte. Vorher erst ab 28 m – deshalb gab es kaum Fährten, vieles war sofort „gefunden“.
+- **Aus jeder Entfernung** (E7): Maus, Ziel, Plakette, „Augen des Wildtiers“ (mit Plaketten) und „Adlerauge“ (ohne Plaketten, nur Maus und Ziel). Vorher erst ab 28 m – deshalb gab es kaum Fährten, vieles war sofort „gefunden“.
 - **Auch ohne Fundort** (Nutzer: „Tiere ohne Fundorte sollen Fährten haben. Das ist ja gerade der Sinn von Fährte“). Hat ein Tier nirgends einen Fundort, zählt seine Fährte in der Zone, in der man es sah. Sobald es irgendwo einen hat, zählt es nur noch dort – eine Fährte über eine Zonengrenze hinweg verschwindet dann.
 - **Name aus der Ferne:** Die Sichtung speichert erst ab 28 m. Damit ein Tier nicht „Unbekanntes Tier (#833)“ heißt, merkt sich die Fährte Name und Familie lokal (`trackNames`), **ohne zu teilen** (Verkehr). Mit der ersten Sichtung fällt der Eintrag weg.
-- **Witterung** (`UI/Scent.lua`): Die Spur-Punkte auf der Minikarte zeigt der Client im GameTooltip (Besitzer `UIParent`), alle Namen in Zeile 1. Das Addon liest sie, solange der Tooltip offen und die Maus über der Minikarte ist, und gibt passenden Tieren der Zone still eine Fährte. **Angezeigt wird dort nichts** (Nutzer: zu überladen, der Tier-Tooltip reicht).
+- **Keine Witterung mehr** (Maintainer, 08.12.2026, #261): Bis 1.6.0 gaben die Namen unter den Pins von „Wildtiere aufspüren“ auf der Minikarte still eine Fährte. Der Client liefert diesen Text inzwischen als geheimen Wert (#257), deshalb ist die Witterung entfernt. „Wildtiere aufspüren“ zeigt nur noch, wo Tiere sind; ob der Text wieder lesbar wird, beobachtet das Addon selbst (#260).
 - **Fährten stehen nicht auf der Karte**, nur Fundorte.
 
 ## 10 Belegung: was gilt als wahr
@@ -271,12 +271,15 @@ Nur im Entdeckermodus. Im Komplettmodus gibt es keinen Status.
 | Karte, die sich mit eigenen Funden aufdeckt (E6) | entfallen | Die Karte deckt sich durch normales Erkunden auf |
 | Fundort ab 28 m | verworfen | Genauigkeit vor Menge |
 | Zeilen im Minikarten-Kasten der Spur | verworfen | zu überladen |
+| Witterung an der Minikarte (E7c) | entfernt (#261) | Der Client liefert den Text der Spur-Pins geheim (#257) |
 | Pfoten-Icon vor „Fährte“ | entfernt | einziges Status-Wort mit Icon, zu viel |
 | Fährtenbuch für Namen ohne Tier der Zone | nicht gebaut | Die Spur zeigt auch Unzähmbares – Rauschen |
 | Wahrscheinlichkeiten im Tooltip | verworfen | Fähigkeiten hängen an der NPC-ID |
 | Familien-Icons fest im Code | verworfen | nicht selbst erhoben; Icons kommen über `GetPetIcon` |
 | Kampf eigens auswerten | verworfen | Probe ergab nichts Zusätzliches |
 | Erfolge (E8, #184), Design wie Original-Fenster (M3) | zurückgestellt | erst, wenn es viel mehr eigene Daten gibt; Erfolge seit dem Epic #186 als Folgethema mit eigenem Konzept |
+| Eingang einer Instanz als Fundort (#231) | verworfen | Wegfindung, keine Pet-Frage |
+| Instanzkarten aus Kacheln des Clients (#231) | verworfen | nicht für alle Instanzen, unklar, welche Ebene passt, laufendes Nachtragen |
 | Lehrtiere schätzen („!“) | offen | nimmt etwas vom Entdecken, kann falsch liegen |
 
 ## 15 Arbeitsweise
@@ -300,7 +303,7 @@ Nur im Entdeckermodus. Im Komplettmodus gibt es keinen Status.
 | M4 Veröffentlichung | Release, neues öffentliches Repo, CurseForge; vorher Screenshots neu | abgeschlossen (17.10.2026): öffentliches Repo, Beta 0.8.0 auf CurseForge, automatischer Upload |
 | M5 Beta-Test | Teilen mit mehreren Spielern, Schwellen, Leistung, andere Sprachen | abgeschlossen mit Release 1.3.0 (17.10.–14.11.2026; seit 1.0.0 passte „Beta-Test“ nicht mehr, offene Issues wie #111 laufen ohne Meilenstein weiter); Release 0.9.0-beta mit #1–#5 (18.10.2026), Release 0.10.0-beta mit #12–#32 (18.10.2026), Release 0.11.0-beta mit #37–#80 (20.10.2026), Release 0.12.0-beta mit #49–#90 (22.10.2026), Release 0.13.0-beta mit #55–#114 (29.10.2026, vor dem Start von WoW Forever ohne Test im Spiel; Test am Starttag 5.11.2026 bestanden), Release 1.0.0 mit #124 (05.11.2026, erstes Release ohne Beta), Release 1.1.0-beta.1 mit #62–#139 (07.11.2026, erste nummerierte Beta), Release 1.1.0 mit #144 (08.11.2026, Stand von 1.1.0-beta.1 als echtes Release), Release 1.2.0 mit #154–#160 (11.11.2026, Teilen ohne Kanal, ohne Beta), Release 1.3.0 mit dem Epic #186 und #152–#193 (14.11.2026, Entdeckermodus verständlich und lohnend, ohne Beta) |
 
-Seit 1.3.0 laufen Issues ohne Meilenstein: Release 1.4.0 mit den Bündeln #212 (Import zuverlässig) und #217 (Befunde aus dem Audit) sowie #166 und #111 (18.11.2026, Lesungen der Wildtierausbildung teilen, ohne Beta), Release 1.5.0 mit den Bündeln #232 (Gespräche und Auswahl beim Teilen) und #237 (Kanal als Treffpunkt) sowie #225, #227 und #229 (05.12.2026, ohne Beta, #246), Hotfix 1.5.1 mit #249 (05.12.2026, Grüßen im vollen Kanal über die Mitgliederliste, #251), Release 1.6.0 mit #254 und neuen Stammdaten (06.12.2026, mehr Platz für geteilte Lesungen, ohne Beta, #255).
+Seit 1.3.0 laufen Issues ohne Meilenstein: Release 1.4.0 mit den Bündeln #212 (Import zuverlässig) und #217 (Befunde aus dem Audit) sowie #166 und #111 (18.11.2026, Lesungen der Wildtierausbildung teilen, ohne Beta), Release 1.5.0 mit den Bündeln #232 (Gespräche und Auswahl beim Teilen) und #237 (Kanal als Treffpunkt) sowie #225, #227 und #229 (05.12.2026, ohne Beta, #246), Hotfix 1.5.1 mit #249 (05.12.2026, Grüßen im vollen Kanal über die Mitgliederliste, #251), Release 1.6.0 mit #254 und neuen Stammdaten (06.12.2026, mehr Platz für geteilte Lesungen, ohne Beta, #255), Release 1.7.0 mit #231 (Instanzen als eigene Gebiete), #261 (Witterung entfernt) und neuen Stammdaten (12.12.2026, ohne Beta, #264).
 
 Mit dem Release 1.0.0 ist der Beta-Hinweis aus dem Startdialog entfernt (`UI/ModeDialog.lua`, Texte in `Locales/deDE.lua`, Anleitung; #42, #115).
 

@@ -19,6 +19,11 @@ local W = ns.W
 
 -- neueste zuerst
 local NEWS = {
+  { v = "1.7.0", items = {
+    "Beasts you tame in dungeons and raids are now recorded and shared. The instance is a zone of its own, without a map or spawn points: the game does not reveal them.",
+    "Hovering over “Track Beasts” dots on the minimap no longer picks up a trail, because the game now hides their names. Target the beast, hover over it or see its nameplate instead.",
+    "Over 100 new beasts and more than 2000 new spawn points, shared by hunters like you through the addon.",
+  } },
   { v = "1.6.0", items = {
     "Many new beasts, spawn points and ranks, shared by hunters like you through the addon.",
     "The addon now keeps more of what other hunters share, so less gets lost before the next update.",

@@ -32,7 +32,13 @@ lines.push('  },');
 const zones = new Set();
 for (const id of Object.keys(D.coords)) for (const z of Object.keys(D.coords[id])) zones.add(+z);
 lines.push('  zones = {');
-for (const z of [...zones].sort((a, b) => a - b)) lines.push(`    [${z}] = { map = ${z} },`);
+// Instanzen (#231) sind Zonen ab 1000000 + Instanz-ID; ihr Typ (2 Dungeon, 3 Schlachtzug) zählt beim Aufwand.
+const INSTANCE_BASE = 1000000;
+const INST = { party: 2, raid: 3 };
+for (const z of [...zones].sort((a, b) => a - b)) {
+  const typ = z > INSTANCE_BASE ? (D.instances || {})[z - INSTANCE_BASE]?.typ : null;
+  lines.push(`    [${z}] = { map = ${z}${INST[typ] ? `, inst = ${INST[typ]}` : ''} },`);
+}
 lines.push('  },');
 
 lines.push('  beasts = {');

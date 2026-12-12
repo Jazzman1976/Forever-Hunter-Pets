@@ -6,6 +6,7 @@ local W = ns.W
 local D = ns.Data
 
 local MAX_PINS = 150
+local WORLD_MAP = 947   -- Azeroth: zeigt das Spiel in einer Instanz (#231, api-befunde.md)
 local DISK = W.DISK   -- weiße Kreisscheibe, wird eingefärbt (auch der Punkt im Kästchen, #174)
 
 -- ---- die Karte selbst ----
@@ -114,6 +115,7 @@ function ns.CreateMapCanvas(parent, width, height)
 
   -- Zeigt die Karte mit den Punkten { {x, y}, … } in Prozent. Liefert false, wenn der Client kein Kartenbild hat.
   function c:Show_(mapID, pts, rare)
+    hint:Hide()   -- ein Hinweis gehört zur vorigen Karte; wer einen braucht, setzt ihn danach (SetHint)
     for _, t in ipairs(self.tiles) do t:Hide() end
     explored:Reset()
     pins:Reset()
@@ -149,6 +151,14 @@ function ns.CreateMapCanvas(parent, width, height)
       p:SetPoint("CENTER", self, "TOPLEFT", ox + a.w * scale * pt[1] / 100, -(oy + a.h * scale * pt[2] / 100))
     end
     return true
+  end
+
+  -- Instanz (#231): Das Spiel hat keine Karte und das Addon keine Fundorte darin. Wie das Spiel drinnen zeigt die
+  -- Fläche die Welt (Azeroth), ohne Pins, mit dem Namen der Instanz und einem kurzen Satz darauf. Gleich in beiden
+  -- Reitern (Gebiet, Tierseite unter Fähigkeiten).
+  function c:ShowInstance(zone)
+    if not self:Show_(WORLD_MAP, {}, false) then self.msg:Hide() end
+    self:SetHint(ns.ZoneName(zone) .. "\n" .. L["No map and no spawn points: the game does not reveal them in instances."])
   end
 
   return c
@@ -317,6 +327,11 @@ function ns.BuildBeastPage(parent, width, height)
       local on = b.zone == zoneId
       if on then b.bg:SetColorTexture(0.62, 0.83, 0.37, 0.45) else b.bg:SetColorTexture(1, 1, 1, 0.08) end
       if on then b.label:SetTextColor(1, 1, 1) else b.label:SetTextColor(0.7, 0.7, 0.7) end
+    end
+    if ns.IsInstanceZone(zoneId) then   -- Weltkarte mit Kasten wie im Reiter „Gebiet“ (#231)
+      canvas:ShowInstance(zoneId)
+      info:SetText(ns.ZoneName(zoneId))
+      return
     end
     local pts = ns.Coords(self.teacher.id, zoneId)
     local shown = ns.Sample(pts, MAX_PINS)

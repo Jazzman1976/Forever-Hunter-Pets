@@ -20,6 +20,13 @@ local never = NS.StatusHint("unknown")
 ok(never and never:find("Zauber 1494", 1, true) and never:find("Zauber 6197", 1, true)
   and never:find("Zauber 1002", 1, true), "noch nie gesehen: drei Jägerzauber vom Client: " .. tostring(never))
 ok(never:find("Fährte", 1, true) ~= nil, "deutsch: " .. never)
+-- #261: was eine Fährte bringt; die Fernsichten aus der Ferne, „Wildtiere aufspüren“ zeigt nur, wo Tiere sind
+ok(never:find("Ziel", 1, true) and never:find("Maus", 1, true) and never:find("Namensplakette", 1, true),
+  "Ziel, Maus und Namensplakette genannt: " .. never)
+local pEyes, pEagle, pTrack = never:find("Zauber 1002", 1, true), never:find("Zauber 6197", 1, true),
+  never:find("Zauber 1494", 1, true)
+ok(pEyes < pEagle and pEagle < pTrack and never:find("Minikarte", pTrack, true),
+  "Reihenfolge: Augen des Wildtiers, Adlerauge, dann Wildtiere aufspüren mit der Minikarte")
 ok(NS.StatusHint("track") == L["You need to get closer to find it. Then you can tell whether it might teach you something."],
   "Fährte: näher ran")
 ok(NS.StatusHint("found") == L["Tame it to find out its abilities."], "gefunden: zähmen")
