@@ -25,13 +25,19 @@ local function printed(pattern)
   for _, p in ipairs(PRINTED) do if p:find(pattern) then return p end end
 end
 
+-- Die Lücke, an der das Szenario hängt, wird hier gesetzt (#264): Große Ausdauer R9 ohne TP. Vorher stammte sie aus den
+-- echten Daten, und jeder Import, der sie füllte, ließ das Szenario scheitern.
+for _, a in ipairs(NS.Data.abilities) do
+  for _, r in ipairs(a.ranks) do if r.id == 5041 then r.tp = nil end end
+end
+
 Login({ ui = { share = true } })
 run()
 SENT = {}
 local T = NOW - 100
 
 -- Sender: eine bestätigte Lesung des Wolfs (Familie 1). Beißen ist vollständig bekannt (keine Lücke), Große Ausdauer
--- R9 hat keine TP (Lücke; bis 1.6.0 war es R7), Klaue lernen Wölfe laut Daten nicht (fremde Familie).
+-- R9 hat keine TP (Lücke, oben gesetzt), Klaue lernen Wölfe laut Daten nicht (fremde Familie).
 NS.ReadingConfirmed(1, { at = T, rows = {
   [17253] = { status = "used", cost = 0, level = 1 }, [17255] = { status = "available", cost = 3, level = 8 },
   [4187] = { status = "used", cost = 5, level = 1 }, [4188] = { status = "used", cost = 10, level = 12 },
