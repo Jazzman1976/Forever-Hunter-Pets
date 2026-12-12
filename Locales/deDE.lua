@@ -385,6 +385,9 @@ ns.Locales.deDE = {
   ["Answers start with what is new for the other player and skip what they already got from you."] = "Antworten beginnen mit dem, was für den anderen neu ist, und lassen aus, was er schon von dir hat.",
   ["The command /fhp search is gone: the channel now finds other hunters for you."] = "Der Befehl /fhp suchen fällt weg: Andere Jäger findet jetzt der Kanal.",
   ["This window shows what's new after an update. Type /fhp news to see it again."] = "Dieses Fenster zeigt nach einem Update, was neu ist. Mit /fhp neu siehst du es noch einmal.",
+  ["Beasts you tame in dungeons and raids are now recorded and shared. The instance is a zone of its own, without a map or spawn points: the game does not reveal them."] = "Tiere, die du in Dungeons und Schlachtzügen zähmst, werden jetzt aufgezeichnet und geteilt. Die Instanz ist ein eigenes Gebiet, ohne Karte und Fundorte: Das Spiel gibt sie nicht frei.",
+  ["Hovering over “Track Beasts” dots on the minimap no longer picks up a trail, because the game now hides their names. Target the beast, hover over it or see its nameplate instead."] = "Die Punkte von „Wildtiere aufspüren“ auf der Minikarte geben keine Fährte mehr, weil das Spiel ihre Namen jetzt geheim hält. Nimm das Tier ins Ziel, fahre mit der Maus darüber oder sieh seine Namensplakette.",
+  ["Over 100 new beasts and more than 2000 new spawn points, shared by hunters like you through the addon."] = "Über 100 neue Tiere und mehr als 2000 neue Fundorte, geteilt von Jägern wie dir über das Addon.",
   ["Many new beasts, spawn points and ranks, shared by hunters like you through the addon."] = "Viele neue Tiere, Fundorte und Ränge, geteilt von Jägern wie dir über das Addon.",
   ["The addon now keeps more of what other hunters share, so less gets lost before the next update."] = "Das Addon behält jetzt mehr von dem, was andere Jäger teilen, und bis zum nächsten Update geht weniger verloren.",
   -- Kanal als Treffpunkt (#239, #241)

@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.7.0 – 2026-12-12
+
+Beasts you tame in dungeons and raids now count – and a lot of new data that you shared. A full release, straight without a beta.
+
+- **Dungeons and raids as zones of their own:** a beast you tame inside an instance is now recorded and shared like any other. The instance shows up as a zone in both tabs, with the name the game gives it. There is no map and there are no spawn points inside, because the game does not reveal them – you see the world map with a short note instead. Beasts in instances only become known by taming them. Players on older versions don't receive these places until they update.
+- **Names and families for beasts you tamed:** if the addon's data doesn't know a beast you tamed yet, the addon asks the game for its name and takes the family from your pet.
+- **Hovering over *Track Beasts* dots on the minimap no longer picks up a trail:** the game now hides that text from addons, so this had stopped working. *Track Beasts* still shows you where beasts are; target them, hover over them or see their nameplate to pick up their trail. The hint in the *Zone* tab now says so.
+- **More data from the game:** 559 beasts (1.6.0: 435), 5532 spawn points (1.6.0: 3291) and five new ranks of abilities that are new in WoW Forever. Wailing Caverns is the first dungeon in the data, with Kresh and two raptors. Turtles learn Cower. 23 gaps in training points and pet levels are filled, among them Great Stamina 9 and 10, Natural Armor 10, Claw 8, Bite 7, Dash 1 and Dive 1, and there are new teaching beasts. A beast in Orgrimmar that can't be tamed no longer shows up.
+
 ## 1.6.0 – 2026-12-06
 
 Mostly new data that you shared – and more room to keep it. A full release, straight without a beta.
