@@ -106,6 +106,12 @@ Geprüft am Wolf der Grimmhauer (NPC 3939, Begleiter des Jägers der Grimmhauer)
   - Behoben über die Sperrliste, ohne Codeänderung (Entscheidung des Maintainers). Eine Erkennung am Text der Vorlagen `UNITNAME_SUMMON_TITLE*` ist zurückgestellt, bis sich solche Fälle häufen.
 - **Nicht angreifbare Tiere** (29.11.2026, #229): Reittiere beim Reitlehrer (NPC 267304, 267305, 267306, Karte 2521) haben eine Familie und kamen als wilde Tiere in die Daten; ihre Namen sind grün (freundlich). Ihr Wert von `UnitCanAttack` ist nicht ausgelesen; mit der Prüfung darauf und der Sperrliste bekommen sie im Spiel keine Zeilen mehr. Gemessen ist `UnitCanAttack` = `false` bei Raylann. Der Schattenwindkreischer (NPC 256108, #227) ist feindlich und ließ sich im Spiel ebenfalls nicht angreifen, ein Wert fehlt. Ein freundliches Tier, das sich zähmen lässt, ist nicht bekannt.
 
+## Wildtierkunde (Probe des Maintainers per Makro, 16.12.2026, #183)
+
+- **Keine Fähigkeiten, auch nicht verborgen:** Nach Wildtierkunde (1462) zeigt der Tooltip des Tiers „Zähmbar“, „Spezialisierung: …“ und „Ernährung: …“ (Zeilentyp 0), mehr nicht. `C_TooltipInfo.GetUnit("target")` liefert genau diese Zeilen, jede nur mit `leftColor`, `type` und `leftText` (die erste dazu `unitToken`), oben nur `dataInstanceID`, `type`, `guid` und `healthGUID`; keine `args`. Draußen ist alles lesbar. Als Datenquelle für Lehrtiere taugt Wildtierkunde damit nicht, auch nicht in Instanzen (dort sind Tooltip-Zeilen und NPC-ID ohnehin geheim, siehe [Instanzen](#instanzen-instanz-probe-25-und-30112026-addon-140-223)).
+- **Aura am Ziel:** Wildtierkunde legt eine Aura auf das Tier: `C_UnitAuras.GetAuraDataByIndex("target", i, "HARMFUL")` mit `spellId` 1462, Name „Wildtierkunde“, `sourceUnit` „player“, draußen lesbar. Sie belegt, auf welches Tier man sie gewirkt hat.
+- **„Zähmbar“** steht nur hier; der Tooltip zur NPC-ID nennt es nicht (siehe Instanzen, Tooltip zur NPC-ID).
+
 ## Addon-Nachrichten (Selbsttest `/fhp teilen test`, 14.10.2026 in der Beta, 10.11.2026 live)
 
 - **Senden geht:** `C_ChatInfo.SendAddonMessage` liefert über Gilde, den eigenen Kanal (`JoinTemporaryChannel`) und Flüstern an sich selbst `0` (Erfolg). `RegisterAddonMessagePrefix` wirkt, und `IsAddonMessagePrefixRegistered` meldet `true`.
