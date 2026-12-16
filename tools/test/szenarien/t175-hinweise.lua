@@ -29,7 +29,8 @@ ok(pEyes < pEagle and pEagle < pTrack and never:find("Minikarte", pTrack, true),
   "Reihenfolge: Augen des Wildtiers, Adlerauge, dann Wildtiere aufspüren mit der Minikarte")
 ok(NS.StatusHint("track") == L["You need to get closer to find it. Then you can tell whether it might teach you something."],
   "Fährte: näher ran")
-ok(NS.StatusHint("found") == L["Tame it to find out its abilities."], "gefunden: zähmen")
+ok(NS.StatusHint("found") == L["Tame it or look at it with “%s” to find out what it teaches you."]:format("Zauber 1462"),
+  "gefunden: zähmen oder Wildtierkunde (#183)")
 ok(NS.StatusHint("known") == nil, "studiert: kein Hinweis")
 
 -- Karte

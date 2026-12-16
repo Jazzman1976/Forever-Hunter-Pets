@@ -18,7 +18,7 @@ ns.Locales.deDE = {
   ["Your pet takes over the attack speed of the beast you tame. These beasts attack every %s s, the normal speed is %s s:"] = "Dein Pet übernimmt das Angriffstempo des Tiers, das du zähmst. Diese Tiere greifen alle %s s an, normal sind %s s:",
   ["Learned from the pet trainer."] = "Lernst du beim Tierausbilder.",
   ["No source says how this ability is learned."] = "Keine Quelle sagt, wie man diese Fähigkeit lernt.",
-  ["Not studied yet – find and tame a beast that teaches it."] = "Noch nicht studiert – finde und zähme ein Tier, das es beibringt.",
+  ["Not studied yet – find a beast that teaches it and tame it or look at it with “%s”."] = "Noch nicht studiert – finde ein Tier, das es beibringt, und zähme es oder betrachte es mit „%s“.",
   ["%d rank entries from %d abilities"] = "%d Rang-Einträge aus %d Fähigkeiten",
   ["%d abilities, %d ranks, %d families, %d beasts (%d with coordinates), %d zones"] = "%d Fähigkeiten, %d Ränge, %d Familien, %d Tiere (%d mit Fundort), %d Gebiete",
   ["Rank %d"] = "Rang %d",
@@ -204,7 +204,7 @@ ns.Locales.deDE = {
   ["The data is still being collected and grows more complete over time. So don't be surprised if something is still missing."] = "Die Daten werden noch gesammelt und mit der Zeit vollständiger. Wundere dich also nicht, wenn noch etwas fehlt.",
   -- Tour beim ersten Öffnen im Entdeckermodus (#178)
   ["In explorer mode you go hunting yourself. The addon reveals bit by bit what you find out about the beasts. This short tour shows you where to find what."] = "Im Entdeckermodus gehst du selbst auf die Jagd. Das Addon verrät dir nach und nach, was du über die Tiere herausfindest. Diese kurze Tour zeigt dir, wo was steht.",
-  ["Here are the beasts of the zone you are in. A beast you have never seen is a hidden beast. When you see it, you pick up its tracks. When you get close to it, you have found it. When you tame it, you have studied it."] = "Hier stehen die Tiere des Gebiets, in dem du gerade bist. Ein Tier, das du noch nie gesehen hast, ist ein verborgenes Tier. Siehst du es, nimmst du seine Fährte auf. Gehst du nah heran, hast du es gefunden. Zähmst du es, hast du es studiert.",
+  ["Here are the beasts of the zone you are in. A beast you have never seen is a hidden beast. When you see it, you pick up its tracks. When you get close to it, you have found it. When you tame it or look at it with Beast Lore, you have studied it."] = "Hier stehen die Tiere des Gebiets, in dem du gerade bist. Ein Tier, das du noch nie gesehen hast, ist ein verborgenes Tier. Siehst du es, nimmst du seine Fährte auf. Gehst du nah heran, hast du es gefunden. Zähmst du es oder betrachtest es mit Wildtierkunde, hast du es studiert.",
   ["The checkbox shows how far you are: empty for tracks, a dot once you have found the beast, a tick once you have studied it. Hover over a beast to read what to do next."] = "Das Kästchen zeigt, wie weit du bist: leer bei der Fährte, ein Punkt, wenn du es gefunden hast, ein Haken, wenn du es studiert hast. Fahr mit der Maus über ein Tier, dann steht dort, was als Nächstes zu tun ist.",
   ["The map shows where you have found the selected beast. Once you have studied it, it shows all known spawn points. If you don't know a spawn point yet, it tells you how to find one."] = "Die Karte zeigt, wo du das gewählte Tier gefunden hast. Hast du es studiert, zeigt sie alle bekannten Fundorte. Kennst du noch keinen Fundort, sagt sie dir, wie du ihn findest.",
   ["Here you see your progress in this zone: how many beasts you have found and how many teaching beasts you have studied, and how many ranks you have discovered doing so."] = "Hier siehst du deinen Fortschritt in diesem Gebiet: wie viele Tiere du gefunden und wie viele Lehrtiere du studiert hast, und wie viele Ränge du dabei entdeckt hast.",
@@ -287,12 +287,18 @@ ns.Locales.deDE = {
   ["Target it, hover over it or see its nameplate to pick up its trail. “%s” and “%s” help from far away, and “%s” shows you on the minimap where beasts are."] = "Nimm es ins Ziel, fahre mit der Maus darüber oder sieh seine Namensplakette, dann hast du seine Fährte. „%s“ und „%s“ helfen dabei aus großer Entfernung, „%s“ zeigt dir auf der Minikarte, wo Tiere sind.",
   ["You need to get closer to find it. Then you can tell whether it might teach you something."] = "Du musst näher ran, um es zu finden. Dann kannst du einschätzen, ob es etwas beibringen könnte.",
   ["Tame it to find out its abilities."] = "Durch Zähmen findest du seine Fähigkeiten heraus.",
+  ["Tame it or look at it with “%s” to find out what it teaches you."] = "Zähme es oder betrachte es mit „%s“, dann weißt du, was es dir beibringt.",
   ["Somewhere in this zone this beast is hiding. You have just never seen it."] = "Irgendwo in diesem Gebiet versteckt sich dieses Tier. Du hast es nur noch nie gesehen.",
   ["You have already picked up the trail of %s, but you can only tell where exactly it lives once you get closer."] = "Du hast bereits die Fährte von %s aufgenommen, kannst aber erst sagen, wo genau es lebt, wenn du näher herangehst.",
   -- Rückfall, wenn der Client den Namen des Jägerzaubers nicht liefert (#175)
   ["Track Beasts"] = "Wildtiere aufspüren",
   ["Eagle Eye"] = "Adlerauge",
   ["Eyes of the Beast"] = "Augen des Wildtiers",
+  ["Beast Lore"] = "Wildtierkunde",
+  -- Rückmeldung nach Wildtierkunde (#183)
+  ["%s: %s studied – now you know what it teaches you."] = "%s: %s studiert – jetzt weißt du, was es dir beibringt.",
+  ["%s: %s studied – but hunters need more proof of what it teaches. Tame it!"] = "%s: %s studiert – aber die Jäger brauchen noch mehr Belege, was es lehrt. Zähme es!",
+  ["%s: %s studied – but no hunter knows yet what it teaches. Tame it!"] = "%s: %s studiert – aber kein Jäger weiß noch, was es lehrt. Zähme es!",
   -- Tooltip im Komplettmodus: niemand weiß, was das Tier lehrt (#23)
   ["No hunter knows yet what this beast teaches. Tame it and help!"] = "Was dieses Tier lehrt, weiß noch kein Jäger. Zähme es und hilf mit!",
   ["Hunters need more proof of what this beast teaches. Tame it!"] = "Die Jäger brauchen noch mehr Belege, was dieses Tier lehrt. Zähme es!",
