@@ -95,13 +95,16 @@ local function addLines(tooltip, guid)
   local proof = hints and unsure and not missing and wildBeastUnderMouse(guid)
   -- „Tier gefunden“: dazu grau, ob es etwas lehrt (#173). „lehrt nichts“ folgt wie oben der Einstellung „Auch Ränge
   -- zeigen, die du hast“, „lehrt etwas“ steht immer. Weiß niemand etwas, sagt es eine der goldenen Zeilen; nur wenn
-  -- keine passt (etwa eine fremde Zähmung mit unbekanntem Zauber), steht „Keine Daten“.
+  -- keine passt (etwa nur fremde Zähmungen mit unbekanntem Zauber, #114), steht „Keine Daten“. Im Komplettmodus
+  -- ebenso, an derselben Stelle (#269): Sonst schwieg der Tooltip ganz, während der Reiter „Gebiet“ „Keine Daten“ sagt.
   local summary
   if found then
     local kind
     summary, kind = ns.TeachSummary(id)
     if kind == "nothing" and ns.db.ui.tooltipShowKnown == false then summary = nil end
     if kind == "none" and (missing or proof) then summary = nil end
+  elseif id and not ns.Discovering() and info == nil and not missing and not proof and wildBeastUnderMouse(guid) then
+    summary = ns.NoData()
   end
   if #list == 0 and not status and not nothing and not missing and not proof and not summary then return end
 
