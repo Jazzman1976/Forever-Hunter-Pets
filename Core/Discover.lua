@@ -321,7 +321,8 @@ end
 
 -- Satz für den Tooltip der Zeile; nil im Komplettmodus und bei „Tier studiert“ (dort steht die Lehre).
 -- „Tier gefunden“ nennt neben dem Zähmen Wildtierkunde (#183), außer wenn noch niemand weiß, was das Tier lehrt:
--- Wildtierkunde zeigt nur Bekanntes, dann bleibt es beim Zähmen.
+-- Wildtierkunde zeigt nur Bekanntes, dann bleibt es beim Zähmen. Ebenso bei „Tier studiert“ ohne bekannte Lehre: Das
+-- geht seit Wildtierkunde ohne Zähmung, und dann hilft nur noch das Zähmen.
 function ns.StatusHint(st, zone, npc)
   if not ns.Discovering() then return nil end
   local L = ns.L
@@ -338,6 +339,8 @@ function ns.StatusHint(st, zone, npc)
   elseif st == "found" then
     if npc and not ns.TeachInfo(npc, false) then return L["Tame it to find out its abilities."] end
     return (L["Tame it or look at it with “%s” to find out what it teaches you."]):format(ns.BeastLoreName())
+  elseif st == "known" and npc and not ns.TeachInfo(npc, false) then
+    return L["Tame it to find out its abilities."]
   end
   return nil
 end

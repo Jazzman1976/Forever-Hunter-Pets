@@ -105,3 +105,23 @@ ok(NS.Discovering(), "Entdeckermodus")
 ok(NS.BeastStatus(UNKNOWN, MAP) == "found", "Tier gefunden (" .. tostring(NS.BeastStatus(UNKNOWN, MAP)) .. ")")
 t = hover(UNKNOWN)
 ok(count(t, NODATA_LINE) == 1, "Entdeckermodus: Keine Daten genau einmal (" .. count(t, NODATA_LINE) .. ")")
+
+-- 7. #183: mit Wildtierkunde studiert, ohne Zähmung. Weiß niemand, was es lehrt, gelten dieselben Zeilen wie bei
+-- „Tier gefunden“: goldene Zeile, sonst „Keine Daten“ (vorher stand nur „Tier studiert“ da)
+NS.db.lore, NS.char.lore = {}, {}
+for _, id in ipairs({ NODATA, PROOF, UNKNOWN, TEACHES }) do
+  NS.db.loc[id] = { [MAP] = "MN" }
+  NS.char.loc[id] = { [MAP] = "MN" }
+  NS.db.lore[id], NS.char.lore[id] = true, true
+end
+ok(NS.BeastStatus(NODATA, MAP) == "known", "Wildtierkunde: Tier studiert")
+t = hover(NODATA)
+ok(count(t, MISSING) == 1 and count(t, NODATA_LINE) == 0, "studiert, nichts bekannt: goldene Zeile #23")
+t = hover(PROOF)
+ok(count(t, MORE) == 1 and count(t, NODATA_LINE) == 0, "studiert, unter der Schwelle: goldene Zeile #40")
+t = hover(UNKNOWN)
+ok(count(t, NODATA_LINE) == 1 and count(t, MISSING) == 0, "studiert, nur unbekannter Zauber: Keine Daten")
+t = hover(TEACHES)
+ok(count(t, MISSING) == 0 and count(t, MORE) == 0 and count(t, NODATA_LINE) == 0, "studiert, Lehre bekannt: keine Lückenzeile")
+ok(NS.StatusHint("known", MAP, NODATA) == L["Tame it to find out its abilities."], "Reiter Gebiet: studiert ohne Lehre → zähmen")
+ok(NS.StatusHint("known", MAP, TEACHES) == nil, "Reiter Gebiet: studiert mit Lehre → kein Hinweis")
