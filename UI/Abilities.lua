@@ -255,7 +255,7 @@ local function hintText(e)
   if a.source == "trainer" then return L["Learned from the pet trainer."] end
   if a.source == "unknown" then return L["No source says how this ability is learned."] end
   if #e.teachers == 0 and (e.teachers.undiscovered or 0) > 0 then
-    return L["Not studied yet – find and tame a beast that teaches it."]
+    return (L["Not studied yet – find a beast that teaches it and tame it or look at it with “%s”."]):format(ns.BeastLoreName())
   end
   if #e.teachers == 0 then
     local hidden = e.teachers.hidden or 0

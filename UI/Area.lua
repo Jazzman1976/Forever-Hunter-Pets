@@ -69,7 +69,7 @@ local function teachTooltip(owner, npc, st, zone)
         .. (rank ~= "" and (" · " .. rank) or "") .. ns.ConfMark(e.conf), 1, 1, 1)
     end
   end
-  local hint = st and ns.StatusHint(st, zone)
+  local hint = st and ns.StatusHint(st, zone, npc)
   if hint then GameTooltip:AddLine(hint, 1, 0.82, 0, true) end   -- gold wie die Hinweise im Tier-Tooltip (#23)
   GameTooltip:AddLine(L["Click: show on the map"], 0.4, 0.8, 1)
   GameTooltip:Show()

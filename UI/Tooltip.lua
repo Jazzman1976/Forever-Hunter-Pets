@@ -83,7 +83,10 @@ local function addLines(tooltip, guid)
   -- Aufforderung zum Zähmen am wertvollsten). Belege unter der Schwelle aus den kompletten Daten.
   local found = id and ns.Discovering() and st == "found" and not ns.Studied(id)
   if found then unsure = select(2, ns.TeachInfo(id, false)) end
-  local hints = id and (not ns.Discovering() or found)
+  -- Studiert, aber niemand weiß, was es lehrt (#183): Seit Wildtierkunde geht das ohne Zähmung. Dann gelten dieselben
+  -- goldenen Zeilen wie bei „Tier gefunden“; nach einer eigenen Zähmung ist die Lehre nie unbekannt.
+  local blank = id and ns.Discovering() and ns.Studied(id) and info == nil
+  local hints = id and (not ns.Discovering() or found or blank)
   -- Weiß noch niemand, was ein wildes Tier lehrt, sagt der Tooltip das, statt zu schweigen (#23, sonst wirkt es, als
   -- könne das Tier nichts). Geprüft wird roh, nicht nach den Einstellungen: ausgeblendete unsichere Angaben sind
   -- keine fehlenden Daten.
@@ -103,7 +106,7 @@ local function addLines(tooltip, guid)
     summary, kind = ns.TeachSummary(id)
     if kind == "nothing" and ns.db.ui.tooltipShowKnown == false then summary = nil end
     if kind == "none" and (missing or proof) then summary = nil end
-  elseif id and not ns.Discovering() and info == nil and not missing and not proof and wildBeastUnderMouse(guid) then
+  elseif id and (not ns.Discovering() or blank) and info == nil and not missing and not proof and wildBeastUnderMouse(guid) then
     summary = ns.NoData()
   end
   if #list == 0 and not status and not nothing and not missing and not proof and not summary then return end

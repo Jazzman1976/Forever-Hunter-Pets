@@ -17,7 +17,7 @@ local function area(key) return function() return ns.frame.area.tour and ns.fram
 local function tab(key) return function() return ns.frame.tabs and ns.frame.tabs[key] end end
 local STEPS = {
   { view = "area", text = "In explorer mode you go hunting yourself. The addon reveals bit by bit what you find out about the beasts. This short tour shows you where to find what." },
-  { view = "area", target = area("list"), side = "RIGHT", text = "Here are the beasts of the zone you are in. A beast you have never seen is a hidden beast. When you see it, you pick up its tracks. When you get close to it, you have found it. When you tame it, you have studied it." },
+  { view = "area", target = area("list"), side = "RIGHT", text = "Here are the beasts of the zone you are in. A beast you have never seen is a hidden beast. When you see it, you pick up its tracks. When you get close to it, you have found it. When you tame it or look at it with Beast Lore, you have studied it." },
   { view = "area", target = area("box"), side = "RIGHT", text = "The checkbox shows how far you are: empty for tracks, a dot once you have found the beast, a tick once you have studied it. Hover over a beast to read what to do next." },
   { view = "area", target = area("map"), side = "LEFT", text = "The map shows where you have found the selected beast. Once you have studied it, it shows all known spawn points. If you don't know a spawn point yet, it tells you how to find one." },
   { view = "area", target = area("counters"), side = "LEFT", text = "Here you see your progress in this zone: how many beasts you have found and how many teaching beasts you have studied, and how many ranks you have discovered doing so." },
