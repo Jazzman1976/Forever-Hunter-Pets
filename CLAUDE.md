@@ -35,7 +35,7 @@ node tools/package.mjs               # Addon-Paket (ZIP) nach .ignore/dist/  (Ve
 node tools/test/run.mjs [t<Nr> …]    # Prüfung ohne Spiel: Syntax aller Lua-Dateien, Szenarien aus tools/test/szenarien/ (docs/technik/entwicklung.md)
 ```
 
-Es gibt keinen Build, keinen Linter und noch keine CI im Repo.
+Es gibt keinen Build und keinen Linter. Die Action `.github/workflows/test.yml` führt die Prüfung ohne Spiel bei jedem Push auf `feature/**` und `release/**` und bei jedem PR nach `develop` und `main` aus und prüft, ob `Data/Data.lua` zu `tools/eigene/` passt (#268); ein roter Lauf sperrt den Merge nicht.
 
 ## Regeln
 

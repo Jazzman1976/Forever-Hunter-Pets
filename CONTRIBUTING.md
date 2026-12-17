@@ -25,7 +25,7 @@ Please do not edit `Data/Data.lua` or `tools/data.json` by hand – both are gen
 1. The project follows [GitFlow](https://www.atlassian.com/git/tutorials/comparing-workflows/gitflow-workflow). Every change has an issue – open one if there is none. Branch from `develop` as `feature/<issue number>-<issue-title-as-slug>` (for example `feature/3-tiernamen-in-der-sprache-des-clients`) and open your pull request against `develop`. Commit messages follow `#<issue number> <issue title> => <what the commit does>`. The pull request explains what changed, why, and what the consequences are. `main` only receives releases. Both branches are protected: changes go in by pull request and need one approval from the maintainer.
 2. Read [docs/technik/entwicklung.md](docs/technik/entwicklung.md) for setup and testing, [docs/technik/addon-technik.md](docs/technik/addon-technik.md) for how the addon is built, and [docs/konzept/konzept.md](docs/konzept/konzept.md) for the concept and the decisions behind it.
 3. Keep a change small enough to be tested in game in one go.
-4. Say in the pull request what you tested and how – in game, or only with the offline checks.
+4. Say in the pull request what you tested and how – in game, or only with the offline checks. The offline checks also run automatically on every pull request (GitHub Action "Prüfung").
 
 ## Rules that are not negotiable
 
