@@ -181,7 +181,7 @@ Nur im Entdeckermodus. Im Komplettmodus gibt es keinen Status.
 - **Aus jeder Entfernung** (E7): Maus, Ziel, Plakette, „Augen des Wildtiers“ (mit Plaketten) und „Adlerauge“ (ohne Plaketten, nur Maus und Ziel). Vorher erst ab 28 m – deshalb gab es kaum Fährten, vieles war sofort „gefunden“.
 - **Auch ohne Fundort** (Nutzer: „Tiere ohne Fundorte sollen Fährten haben. Das ist ja gerade der Sinn von Fährte“). Hat ein Tier nirgends einen Fundort, zählt seine Fährte in der Zone, in der man es sah. Sobald es irgendwo einen hat, zählt es nur noch dort – eine Fährte über eine Zonengrenze hinweg verschwindet dann.
 - **Name aus der Ferne:** Die Sichtung speichert erst ab 28 m. Damit ein Tier nicht „Unbekanntes Tier (#833)“ heißt, merkt sich die Fährte Name und Familie lokal (`trackNames`), **ohne zu teilen** (Verkehr). Mit der ersten Sichtung fällt der Eintrag weg.
-- **Keine Witterung mehr** (Maintainer, 08.12.2026, #261): Bis 1.6.0 gaben die Namen unter den Pins von „Wildtiere aufspüren“ auf der Minikarte still eine Fährte. Der Client liefert diesen Text inzwischen als geheimen Wert (#257), deshalb ist die Witterung entfernt. „Wildtiere aufspüren“ zeigt nur noch, wo Tiere sind; ob der Text wieder lesbar wird, beobachtet das Addon selbst (#260).
+- **Keine Witterung mehr** (Maintainer, 08.12.2026, #261): Bis 1.6.0 gaben die Namen unter den Pins von „Wildtiere aufspüren“ auf der Minikarte still eine Fährte. Der Client liefert diesen Text inzwischen als geheimen Wert (#257), deshalb ist die Witterung entfernt. „Wildtiere aufspüren“ zeigt nur noch, wo Tiere sind; eine eigene Beobachtung durch das Addon (#260) ist am 17.12.2026 verworfen.
 - **Fährten stehen nicht auf der Karte**, nur Fundorte.
 
 ## 10 Belegung: was gilt als wahr
