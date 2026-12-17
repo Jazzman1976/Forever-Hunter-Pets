@@ -605,18 +605,24 @@ local function record()
       ns.After(RETRY, function() ns.SafeCall("observe", announce) end)
       return
     end
-    local idx, parts = spellIndex(), {}
+    -- Das Angriffstempo (#189) steht vorn wie im Tier-Tooltip: „Schnellerer Angriff VI (1,2 s)“ (#270)
+    local idx, traits, parts, speeds = spellIndex(), traitIndex(), {}, {}
     for _, id in ipairs(ids) do
       local x = idx[id]
+      local t = not x and traits[id]
       if x then
         local rank = ns.RankLabel(x.a, x.r)
         parts[#parts + 1] = ns.AbilityName(x.a) .. (rank ~= "" and (" " .. rank) or "")
+      elseif t then
+        speeds[#speeds + 1] = ns.AbilityName(t.a) .. " (" .. ns.Decimal(t.a.speed) .. " s)"
       elseif late and not knownSpell(id) then
         local e = ns.db.survey and ns.db.survey.spells and ns.db.survey.spells[id]
         if e and e.name and not e.passive then parts[#parts + 1] = e.name end
       end
     end
     table.sort(parts)
+    table.sort(speeds)
+    for i, s in ipairs(speeds) do table.insert(parts, i, s) end
     ns.Print((L["Observed: %s (level %d) brought %s"]):format(ns.BeastName(p.npc),
       level, #parts > 0 and table.concat(parts, ", ") or L["no ability"]))
     ns.ObservationsChanged()
