@@ -208,7 +208,7 @@ Gemessen wurde mit einem Entwicklerbefehl, den es nur im Branch von #223 gab (ni
   mit der Zauber-ID aus `GetPetActionInfo` (7. Wert) wirkt; die ID ist die des Pet-Rangs. Welchen Weg der Client genau
   nimmt, ist nicht gemessen (die Makros dazu stehen im Plan in #278).
 - **Menü des Pets:** `Menu.ModifyMenu("MENU_UNIT_PET", …)` gibt es, das Element „Freilassen“ findet sich über seinen
-  Text (`PET_ABANDON`), und `SetTooltip` am Element wirkt. Den Text des Elements zu ändern (`MenuUtil.SetElementText`
+  Text (`PET_ABANDON` oder `ABANDON_PET`, welcher von beiden, ist nicht gemessen), und `SetTooltip` am Element wirkt. Den Text des Elements zu ändern (`MenuUtil.SetElementText`
   bzw. `text`) zeigt dagegen nichts; erst ein `AddInitializer`, der die Schrift der Zeile setzt, bringt das „!“.
 
 ## Pet-Rahmen (Test von #120, 07.11.2026)
