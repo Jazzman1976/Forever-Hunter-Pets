@@ -1,5 +1,21 @@
 # Changelog
 
+## 1.8.0 – 2026-12-18
+
+Beast Lore now reveals what a beast teaches – before you tame it. On top of that: a warning before you release a pet that knows more than you, a key to open the addon, several fixes and a lot of new data that you shared. A full release, straight without a beta.
+
+**Please restart the game** after updating – this version brings new files, and `/reload` is not enough.
+
+- **Beast Lore reveals what a beast teaches:** in explorer mode, cast *Beast Lore* on a wild beast, and the addon shows you which abilities and ranks it teaches – no need to tame it and give up your current pet. The beast then counts as *Beast studied*, just as if you had tamed it: its tick, tooltip, map and your progress follow. *Beast Lore* in WoW Forever doesn't list any abilities itself; the addon takes them from its data. If nobody knows yet what a beast teaches, the addon tells you so – then taming it is still the way to find out, and to share it with everyone. *Beast Lore* records and shares nothing new, and it doesn't count in dungeons and raids.
+- **A warning before you release your pet:** if your active pet knows a rank you haven't learned yet, an orange **!** says so wherever you need it – in the *Abilities* list and on a beast's page, in the *Zone* tab, in the tooltip of the pet's spell on the pet bar and in the spellbook (*You lack it – don't release your pet*), and in front of the release entry in the pet's menu. The game's own confirmation stays as it is.
+- **Open the window with a key:** set a key under *Options → Gameplay → Key Bindings → Forever Hunter Pets → Open the window*. No key is set by default.
+- **Fixes:**
+  - Every spawn point counts once. Spawn points that were in the data and also collected in game counted twice or more – under the map, on a beast's page and in how hard a beast is to reach.
+  - In complete mode, the beast tooltip shows *No data* for a beast nobody knows anything about, instead of nothing.
+  - The chat line after taming now names the attack speed, like the tooltip does: "Observed: … brought Faster Attack VI (1.2 s)".
+  - The star next to the recommended teaching beast is gone. The beasts are sorted from easy to hard anyway.
+- **More data from the game:** 586 beasts (1.7.0: 559), 8225 spawn points (1.7.0: 5532) and three new attack speeds: *Faster Attack VI* (1.2 s), *Faster Attack VII* (1.0 s) and *Slower Attack I* (2.4 s). New ranks Cower 5 and rank 4 of an ability that is new in WoW Forever, 14 gaps in training points and pet levels filled, and new teaching beasts for Charge, Bite, Web, Lightning Breath and more.
+
 ## 1.7.0 – 2026-12-12
 
 Beasts you tame in dungeons and raids now count – and a lot of new data that you shared. A full release, straight without a beta.
