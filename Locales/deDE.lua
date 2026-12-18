@@ -88,9 +88,8 @@ ns.Locales.deDE = {
   ["you have it"] = "hast du",
   ["you lack it"] = "fehlt dir",
   ["Your pet already knows this rank, you do not yet. Let it use the ability in combat until the game reports that you learned it. Don't release the pet before."] = "Dein Pet kann diesen Rang schon, du noch nicht. Lass es die Fähigkeit im Kampf einsetzen, bis das Spiel meldet, dass du sie gelernt hast. Lass das Tier vorher nicht frei.",
-  -- Warnung vor dem Freilassen (#278): Tooltip des Zaubers und Menü des Pets
+  -- Warnung vor dem Freilassen (#278): Tooltip des Zaubers
   ["You lack it – don't release your pet"] = "Fehlt dir – Pet nicht freilassen",
-  ["Your pet knows something you can still learn"] = "Dein Pet kann etwas, das du noch lernen kannst",
   ["1 rank added to your learned list: %s"] = "1 Rang neu im Lernstand: %s",
   ["%d ranks added to your learned list: %s"] = "%d Ränge neu im Lernstand: %s",
   -- Lehrtiere

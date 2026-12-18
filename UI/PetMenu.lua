@@ -40,16 +40,29 @@ local function findRelease(root, words)
   return nil
 end
 
--- Tooltip: Überschrift und je Rang eine Zeile mit Icon
+-- Tooltip: „! Fehlt dir“ und je Rang eine Zeile mit Icon – kurz, wie vom Maintainer gewünscht (Test #278)
 local function tooltipFor(list)
   return function(tooltip)
-    tooltip:SetText(ns.PetAheadMark(L["Your pet knows something you can still learn"]))
+    tooltip:SetText(ns.PetAheadMark(L["You lack it"]))
     for _, x in ipairs(list) do
       local rank = ns.RankLabel(x.a, x.r)
       tooltip:AddLine("|T" .. ns.AbilityIcon(x.a) .. ":14:14|t " .. ns.AbilityName(x.a) .. (rank ~= "" and (" " .. rank) or ""),
         1, 1, 1)
     end
   end
+end
+
+-- Schrift einer Menüzeile: das Feld fontString der Vorlage, sonst die Schrift mit dem alten Text
+local function markButton(button, text, marked)
+  local fs = button.fontString
+  if not (fs and fs.SetText) and button.GetRegions then
+    for _, region in ipairs({ button:GetRegions() }) do
+      if region.GetObjectType and region:GetObjectType() == "FontString" and ns.clean(region:GetText()) == text then
+        fs = region
+      end
+    end
+  end
+  if fs and fs.SetText then fs:SetText(marked) end
 end
 
 local function modify(_, root)
@@ -63,13 +76,16 @@ local function modify(_, root)
     else
       desc.text = marked
     end
+    -- Den Text zu ändern, zeigte im Test kein „!“ (die Zeile hatte ihren Text schon): deshalb auch beim Aufbau der
+    -- Zeile direkt in ihre Schrift
+    if desc.AddInitializer then desc:AddInitializer(function(button) markButton(button, text, marked) end) end
     if desc.SetTooltip then desc:SetTooltip(tooltipFor(list)) end
     return
   end
   -- Rückfallebene: eigene Zeile am Ende, ein Klick schließt nur das Menü
   if root.CreateDivider then root:CreateDivider() end
   if root.CreateButton then
-    local line = root:CreateButton(ns.PetAheadMark(L["Your pet knows something you can still learn"]), function() end)
+    local line = root:CreateButton(ns.PetAheadMark(L["Your pet has it"]), function() end)
     if line and line.SetTooltip then line:SetTooltip(tooltipFor(list)) end
   end
 end

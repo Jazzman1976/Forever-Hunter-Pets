@@ -41,7 +41,18 @@ MenuUtil = {
   SetElementText = function(d, t) d.text = t end,
 }
 local function element(text)
-  return { text = text, SetTooltip = function(self, fn) self.tooltip = fn end }
+  return { text = text, inits = {},
+    SetTooltip = function(self, fn) self.tooltip = fn end,
+    AddInitializer = function(self, fn) self.inits[#self.inits + 1] = fn end }
+end
+-- Zeile des Menüs aufbauen wie das Spiel: Schrift mit dem Text, den es vorher übernommen hat, dann die Initialisierer
+local function build(e, text, withField)
+  local fs = { text = text, SetText = function(self, t) self.text = t end, GetText = function(self) return self.text end,
+    GetObjectType = function() return "FontString" end }
+  local button = { GetRegions = function() return { GetObjectType = function() return "Texture" end }, fs end }
+  if withField then button.fontString = fs end
+  for _, fn in ipairs(e.inits) do fn(button) end
+  return fs.text
 end
 local function menu(...)
   local root = { items = {} }
@@ -138,16 +149,19 @@ ok(rel.text:find("!", 1, true) ~= nil and rel.text:find("Freilassen", 1, true) ~
 ok(root.items[2].text == "Freigeben", "andere Einträge unverändert")
 ok(#root.items == 3, "keine eigene Zeile")
 ok(rel.tooltip ~= nil, "Tooltip an „Freilassen“")
+-- im Test (18.12.2026) blieb die Zeile ohne „!“: Die Schrift hatte den Text schon. Der Initialisierer setzt ihn nach
+ok(build(rel, "Freilassen", true) == rel.text, "Schrift der Zeile (Feld fontString): mit „!“")
+ok(build(rel, "Freilassen", false) == rel.text, "Schrift der Zeile (ohne Feld, über die Regionen): mit „!“")
 lines = {}
 rel.tooltip(GameTooltip)
-ok(lines[1] == NS.PetAheadMark(L["Your pet knows something you can still learn"]), "Tooltip: Überschrift")
+ok(lines[1] == NS.PetAheadMark(L["You lack it"]), "Tooltip: Überschrift „! Fehlt dir“")
 ok(#lines == 2 and lines[2]:find(NS.AbilityName(tame), 1, true) ~= nil, "Tooltip: der Rang mit Namen")
 
 -- „Freilassen“ nicht zu finden: eigene Zeile am Ende
 root = open("Umbenennen", "Release Pet")
 ok(root.items[2].text == "Release Pet", "unbekanntes Wort: Eintrag unverändert")
 ok(#root.items == 4 and root.items[3].divider, "Rückfallebene: Trenner")
-ok(root.items[4].text == NS.PetAheadMark(L["Your pet knows something you can still learn"]) and root.items[4].tooltip,
+ok(root.items[4].text == NS.PetAheadMark(L["Your pet has it"]) and root.items[4].tooltip,
   "Rückfallebene: eigene Zeile mit Tooltip")
 
 -- nichts zu warnen: Menü unverändert
