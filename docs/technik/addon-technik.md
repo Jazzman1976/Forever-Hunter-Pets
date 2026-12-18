@@ -72,8 +72,9 @@ ein (Herkunft `p`) – zu früh: Wer sich darauf verließ, ließ das Tier frei, 
 Seit 0.2.1 dient `IsSpellKnown` nur noch der Anzeige (`ns.PetKnows`, `ns.PetRanks`): Die Ansicht
 „Fähigkeiten“ markiert solche Ränge mit „! hat dein Pet“ (Liste, erste Zeile) und „! fehlt dir“ (Detail). Seit #278
 warnen auch der Tooltip des Pet-Zaubers (`UI/Tooltip.lua`, Typen *Spell* und *PetAction* des `TooltipDataProcessor`,
-dazu Haken an `GameTooltip:SetPetAction` mit der ID aus `GetPetActionInfo` und an `SetSpellBookItem`, weil die
-Pet-Leiste in Forever nicht über die Rückmeldung läuft (Test am 18.12.2026); die IDs sind die der Pet-Ränge) und das Menü des Pets (`UI/PetMenu.lua`, `Menu.ModifyMenu("MENU_UNIT_PET")`: „!“ vor
+dazu Haken an `GameTooltip:SetPetAction` mit der ID aus `GetPetActionInfo`, an `SetSpellBookItem` mit der ID aus
+`C_SpellBook.GetSpellBookItemInfo` und an `SetSpellByID`, weil Pet-Leiste und Zauberbuch in Forever nicht über die
+Rückmeldung laufen (Test am 18.12.2026); die IDs sind die der Pet-Ränge) und das Menü des Pets (`UI/PetMenu.lua`, `Menu.ModifyMenu("MENU_UNIT_PET")`: „!“ vor
 dem Element mit dem Text `PET_ABANDON`, Tooltip „! Fehlt dir“ mit den Rängen; findet es sich nicht, eine eigene Zeile am
 Ende). Den Text des Elements zu ändern reichte im Test nicht (18.12.2026): Die Zeile zeigte ihn ohne „!“. Deshalb setzt
 ein Initialisierer (`AddInitializer`) das „!“ beim Aufbau direkt in die Schrift der Zeile. Im Reiter „Gebiet“ tragen
