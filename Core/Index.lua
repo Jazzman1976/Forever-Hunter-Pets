@@ -333,13 +333,12 @@ function ns.ZoneCounts(npcId, full)
   return out
 end
 
--- Zonen eines Tiers, wie sie gezeigt werden: aus den Daten, dazu die, in denen Zellen liegen oder in denen man es
--- selbst gezähmt hat (ns.TamedZones, Core/Discover.lua). Im Entdeckermodus nur eigene Zellen und Zähmungen.
+-- Zonen eines Tiers, wie sie gezeigt werden: aus den Daten, dazu die, in denen Zellen liegen. Im Entdeckermodus nur
+-- eigene Zellen; eine eigene Zähmung bringt ihre Zelle mit (#285).
 function ns.BeastZones(npcId)
   if ns.Discovering and ns.Discovering() then
     local set = {}
     for z in pairs(ns.CellMaps and ns.CellMaps(npcId, true) or {}) do set[z] = true end
-    for z in pairs(ns.TamedZones and ns.TamedZones(npcId) or {}) do set[z] = true end
     local out = {}
     for z in pairs(set) do out[#out + 1] = z end
     table.sort(out)
@@ -354,7 +353,6 @@ function ns.BeastZonesAll(npcId)
   local b = D.beasts[npcId]
   local cells = {}
   for z in pairs(ns.CellMaps and ns.CellMaps(npcId) or {}) do cells[z] = true end
-  for z in pairs(ns.TamedZones and ns.TamedZones(npcId) or {}) do cells[z] = true end
   if not next(cells) then return (b and b.zones) or {} end
   local out, have = {}, {}
   for _, z in ipairs((b and b.zones) or {}) do out[#out + 1] = z; have[z] = true end
