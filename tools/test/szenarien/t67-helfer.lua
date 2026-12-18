@@ -43,3 +43,16 @@ local made = 0
 local f = CreateFrame()
 f.CreateTexture = function() made = made + 1; return CreateFrame() end
 ok(pcall(NS.W.Border, f) and made == 4, "W.Border legt vier Linien an")
+-- #284: Dialoge mit goldenem Rand von 2 Pixeln
+local calls = {}
+local g = CreateFrame()
+g.CreateTexture = function()
+  local t = CreateFrame()
+  t.SetColorTexture = function(_, r, gg, b) calls[#calls + 1] = { r, gg, b } end
+  t.SetHeight = function(_, h) calls[#calls].h = h end
+  t.SetWidth = function(_, w) calls[#calls].w = w end
+  return t
+end
+ok(pcall(NS.W.Border, g, NS.W.GOLD, 2) and #calls == 4, "W.Border mit Farbe legt vier Linien an")
+ok(calls[1][1] == 1 and calls[1][2] == 0.82 and calls[1][3] == 0, "W.Border nimmt die Farbe Gold")
+ok(calls[1].h == 2 and calls[3].w == 2, "W.Border nimmt die Stärke 2")

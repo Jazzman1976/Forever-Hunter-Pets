@@ -93,7 +93,7 @@ local function create()
   f:Hide()
   table.insert(UISpecialFrames, "ForeverHunterPetsNewsDialog")
   W.Fill(f, 0.06, 0.07, 0.09, 1, "BACKGROUND")
-  W.Border(f)
+  W.Border(f, W.GOLD, 2)
 
   local logo = f:CreateTexture(nil, "ARTWORK")
   logo:SetSize(64, 64)
