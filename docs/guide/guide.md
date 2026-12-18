@@ -40,7 +40,7 @@ The folder in `AddOns` must be named `Forever-Hunter-Pets`, like the `.toc` file
 
 ### First start
 
-Type `/fhp` or click the button at the minimap. The first time a character opens the addon, it asks **how you want to play**:
+Type `/fhp` or click the button at the minimap. You can also open and close the window with a key of your choice: set it under *Options → Gameplay → Key Bindings → Addons → Forever Hunter Pets* (no key is set by default). The first time a character opens the addon, it asks **how you want to play**:
 
 - **Explorer mode** – the hunt is yours: the world is full of beasts and their secrets. The more you discover, the more you unlock – from the first glimpse to what a beast teaches. Your hunter rank grows as you go.
 - **Complete mode** – here the addon merely serves as a reference book: what you could find out yourself in explorer mode, you can look up here. In return you may get spoiled, and there is no collecting game, no progress per zone and no hunter rank.
@@ -301,7 +301,7 @@ Game options → **AddOns → Forever Hunter Pets**, or the gear in the window.
 | `/fhp tour` | show the explorer mode tour again |
 | `/fhp news` | show the *What's new* window for this version again |
 
-Any other word after `/fhp` lists these commands in the chat.
+Any other word after `/fhp` lists these commands in the chat. Instead of `/fhp` you can use a key: see [First start](#first-start).
 
 ## Questions and answers
 
