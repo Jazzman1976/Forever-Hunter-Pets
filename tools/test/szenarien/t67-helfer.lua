@@ -43,7 +43,7 @@ local made = 0
 local f = CreateFrame()
 f.CreateTexture = function() made = made + 1; return CreateFrame() end
 ok(pcall(NS.W.Border, f) and made == 4, "W.Border legt vier Linien an")
--- #284: Dialoge mit goldenem Rand von 2 Pixeln
+-- #284: „Neue Version“ mit goldenem Rand von 2 Pixeln
 local calls = {}
 local g = CreateFrame()
 g.CreateTexture = function()

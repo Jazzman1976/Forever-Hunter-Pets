@@ -14,9 +14,9 @@ function W.Fill(frame, r, g, b, a, layer)
   return t
 end
 
--- Rand innen am Rahmen (#67): ohne Angabe schwarz mit 1 Pixel (Hauptfenster). Die Dialoge über dem Hauptfenster
--- (Startansicht, „Neue Version“) nehmen W.GOLD mit 2 Pixeln, damit sie sich vom gleich dunklen Fenster dahinter abheben
--- (#284). Die Leiste am Pet-Rahmen (UI/PetXP.lua) hat einen eigenen mit Abstand und Farbe.
+-- Rand innen am Rahmen (#67): ohne Angabe schwarz mit 1 Pixel (Hauptfenster, Startansicht). Das Fenster „Neue Version“
+-- liegt immer über dem Hauptfenster und nimmt W.GOLD mit 2 Pixeln, damit es sich vom gleich dunklen Fenster dahinter
+-- abhebt (#284). Die Startansicht liegt normalerweise allein und bleibt schwarz. Die Leiste am Pet-Rahmen (UI/PetXP.lua) hat einen eigenen mit Abstand und Farbe.
 W.GOLD = { 1, 0.82, 0 }   -- Farbe von GameFontNormal, wie die Überschriften
 
 function W.Border(frame, color, size)
