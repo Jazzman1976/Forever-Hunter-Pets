@@ -1,0 +1,8 @@
+<Bindings>
+  <!-- Fenster per Taste öffnen oder schließen (#280): keine Taste vorbelegt, der Spieler wählt sie im Menü
+       „Tastaturbelegung“ in der eigenen Gruppe „Forever Hunter Pets“ (die Kategorie ist zugleich ihr Name).
+       Name der Belegung „Fenster öffnen“: BINDING_NAME_… in Core/Init.lua -->
+  <Binding name="FOREVERHUNTERPETS_TOGGLE" category="Forever Hunter Pets">
+    ForeverHunterPets_Toggle()
+  </Binding>
+</Bindings>
