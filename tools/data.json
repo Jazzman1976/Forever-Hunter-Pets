@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-18T10:16:54.497Z",
+ "generatedAt": "2026-12-18T18:28:26.240Z",
  "families": {
   "1": {
    "de": "Wolf",
@@ -26306,6 +26306,13 @@
   }
  ],
  "nichtZaehmbar": [
+  {
+   "npc": 199,
+   "karten": [
+    1429
+   ],
+   "stufen": null
+  },
   {
    "npc": 416,
    "karten": [

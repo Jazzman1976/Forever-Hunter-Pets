@@ -1,4 +1,5 @@
 [
+  {"npc":199,"name":"Junger Fleischreißer","karten":[1429],"grund":"befund","quelle":"Lebt nicht in Elwynn: lebt in Westfall und bleibt beim Ziehen an der Grenze stehen, die Zelle in Elwynn entstand von dort aus (Pull-Test, Maintainer, #285)","datum":"2026-12-18"},
   {"npc":416,"name":"Rupqua","karten":[1426],"grund":"besitzer","quelle":"Tooltip nennt einen Besitzer (Begleiter eines NPCs), eigener Treffer im Spiel","datum":"2026-11-05"},
   {"npc":1860,"name":"Bardok","karten":[1453],"grund":"besitzer","quelle":"Tooltip nennt einen Besitzer (Begleiter eines NPCs), eigener Treffer im Spiel","datum":"2026-10-22"},
   {"npc":3573,"name":"Totem der Manaquelle","karten":[1426],"grund":"besitzer","quelle":"Tooltip nennt einen Besitzer (Begleiter eines NPCs), eigener Treffer im Spiel","datum":"2026-10-22"},
