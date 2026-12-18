@@ -227,8 +227,9 @@ The addon keeps track of which ranks **you, the hunter,** have learned – per c
 What your pet knows does not count – you only have the rank once the game says so. Until then the addon warns you with an orange **!** and a word, so you don't release the pet too early:
 
 - in *Abilities*: *! your pet has it* after the rank in the list, *! you lack it* in the details;
+- in *Zone*: *! your pet has it* in the tooltips of ranks and beasts;
 - in the tooltip of the pet's spell (pet action bar, pet spellbook): *! You lack it – don't release your pet*;
-- in your pet's menu (right-click its portrait): a **!** before the entry that releases your pet; hover over it to see which ranks your pet knows that you can still learn.
+- in your pet's menu (right-click its portrait): a **!** before the entry that releases your pet; hover over it for *! You lack it* and the ranks your pet knows that you can still learn.
 
 Every state names whose it is: *you have it* and *you lack it* are about you, the hunter; *your pet has it* is about your pet; *beast studied* is about a beast (you tamed it or looked at it with *Beast Lore* and know what it teaches). To tick or untick ranks by hand, switch on **Manual editing** in the settings.
 

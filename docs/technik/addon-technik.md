@@ -74,7 +74,10 @@ Seit 0.2.1 dient `IsSpellKnown` nur noch der Anzeige (`ns.PetKnows`, `ns.PetRank
 warnen auch der Tooltip des Pet-Zaubers (`UI/Tooltip.lua`, Typen *Spell* und *PetAction* des `TooltipDataProcessor`,
 dazu Haken an `GameTooltip:SetPetAction` mit der ID aus `GetPetActionInfo` und an `SetSpellBookItem`, weil die
 Pet-Leiste in Forever nicht über die Rückmeldung läuft (Test am 18.12.2026); die IDs sind die der Pet-Ränge) und das Menü des Pets (`UI/PetMenu.lua`, `Menu.ModifyMenu("MENU_UNIT_PET")`: „!“ vor
-dem Element mit dem Text `PET_ABANDON`, Tooltip mit den Rängen; findet es sich nicht, eine eigene Zeile am Ende).
+dem Element mit dem Text `PET_ABANDON`, Tooltip „! Fehlt dir“ mit den Rängen; findet es sich nicht, eine eigene Zeile am
+Ende). Den Text des Elements zu ändern reichte im Test nicht (18.12.2026): Die Zeile zeigte ihn ohne „!“. Deshalb setzt
+ein Initialisierer (`AddInitializer`) das „!“ beim Aufbau direkt in die Schrift der Zeile. Im Reiter „Gebiet“ tragen
+die Tooltips von Rang und Tier „! hat dein Pet“ (`UI/Area.lua`).
 Grundlage ist `ns.PetAhead` / `ns.PetAheadList` (nur Ränge zum Abschauen), das Kennzeichen `ns.PetAheadMark`. Alte `p`-Einträge
 werden beim Einloggen entfernt; was wirklich gelernt ist, steht beim nächsten Öffnen der
 Wildtierausbildung wieder da.
