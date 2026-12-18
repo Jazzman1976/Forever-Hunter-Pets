@@ -149,17 +149,34 @@ end
 -- Tooltip eines Pet-Zaubers (Pet-Leiste, Zauberbuch des Pets, #278): Kann das aktive Pet den Rang, der Jäger aber
 -- noch nicht, eine Zeile als Warnung, sonst nichts. Die Zauber-IDs dort sind die der Pet-Ränge aus den Daten. Gilt
 -- unabhängig von der Einstellung für den Tier-Tooltip: Es warnt vor dem Freilassen. Geheime Werte: keine Zeile.
-local function spellLine(tooltip, data)
-  local id = ns.clean(data and data.id)
-  if type(id) ~= "number" and tooltip.GetSpell then
-    local ok, _, sid = pcall(tooltip.GetSpell, tooltip)
-    id = ok and ns.clean(sid) or nil
-  end
-  if type(id) ~= "number" then return end
+-- Zwei Wege führen hierher (Rückmeldung des Tooltips und die Haken an SetPetAction/SetSpellBookItem, siehe hook);
+-- steht die Zeile schon als letzte da, kommt sie nicht noch einmal.
+local function warnText() return ns.PetAheadMark(L["You lack it – don't release your pet"]) end
+
+local function lastLine(tooltip)
+  local n = tooltip.NumLines and tooltip:NumLines()
+  local fs = type(n) == "number" and n > 0 and _G[(tooltip.GetName and tooltip:GetName() or "GameTooltip") .. "TextLeft" .. n]
+  return fs and fs.GetText and ns.clean(fs:GetText()) or nil
+end
+
+-- Zauber-ID, die der Tooltip selbst nennt
+local function tooltipSpell(tooltip)
+  if not tooltip.GetSpell then return nil end
+  local ok, _, sid = pcall(tooltip.GetSpell, tooltip)
+  return ok and ns.clean(sid) or nil
+end
+
+-- true, wenn eine Zeile dazukam
+local function spellLine(tooltip, id)
+  id = ns.clean(id)
+  if type(id) ~= "number" then id = tooltipSpell(tooltip) end
+  if type(id) ~= "number" then return false end
   local hit = ns.RankById(id)
-  if hit and ns.PetAhead(hit.a, hit.r) then
-    tooltip:AddLine(ns.PetAheadMark(L["You lack it – don't release your pet"]))
-  end
+  if not (hit and ns.PetAhead(hit.a, hit.r)) then return false end
+  local text = warnText()
+  if lastLine(tooltip) == text then return false end
+  tooltip:AddLine(text)
+  return true
 end
 
 local function hook()
@@ -180,7 +197,7 @@ local function hook()
         seen[t] = true
         TooltipDataProcessor.AddTooltipPostCall(t, function(tooltip, data)
           if tooltip ~= GameTooltip then return end
-          local ok, err = pcall(spellLine, tooltip, data)
+          local ok, err = pcall(spellLine, tooltip, data and data.id)
           if not ok then ns.ReportError("tooltip", err) end
         end)
       end
@@ -191,6 +208,28 @@ local function hook()
       unit = ns.clean(unit)
       if unit then run(self, UnitGUID(unit)) end
     end)
+  end
+  -- Die Pet-Leiste in Forever geht nicht über die Rückmeldung oben (Test am 18.12.2026): deshalb auch direkt an den
+  -- Methoden, die Pet-Leiste und Zauberbuch aufrufen. Die ID der Pet-Leiste kommt aus GetPetActionInfo (7. Wert),
+  -- sonst aus dem Tooltip. Nach einer neuen Zeile Show, damit der Tooltip seine Größe anpasst.
+  if hooksecurefunc and GameTooltip then
+    local function after(self, id)
+      local ok, added = pcall(spellLine, self, id)
+      if not ok then ns.ReportError("tooltip", added) elseif added then self:Show() end
+    end
+    if GameTooltip.SetPetAction then
+      hooksecurefunc(GameTooltip, "SetPetAction", function(self, slot)
+        local id
+        if GetPetActionInfo then
+          local ok, _, _, _, _, _, _, sid = pcall(GetPetActionInfo, slot)
+          id = ok and sid or nil
+        end
+        after(self, id)
+      end)
+    end
+    if GameTooltip.SetSpellBookItem then
+      hooksecurefunc(GameTooltip, "SetSpellBookItem", function(self) after(self, nil) end)
+    end
   end
 end
 

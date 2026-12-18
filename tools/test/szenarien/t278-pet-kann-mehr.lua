@@ -2,6 +2,8 @@
 -- #278: Kann das aktive Pet einen Rang, den der Jäger noch nicht hat, warnen der Tooltip des Zaubers (eine Zeile) und
 -- das Menü des Pets („!“ vor „Freilassen“, Tooltip mit den Rängen). Ohne Pet, bei gelerntem Rang und bei Rängen vom
 -- Tierausbilder nichts. Findet sich „Freilassen“ nicht, kommt die Warnung als eigene Zeile ans Ende des Menüs.
+-- Nachbesserung nach dem Test: Die Pet-Leiste in Forever geht nicht über TooltipDataProcessor; deshalb auch Haken an
+-- GameTooltip:SetPetAction (ID aus GetPetActionInfo) und SetSpellBookItem, ohne doppelte Zeile.
 local L = NS.L
 local D = NS.Data
 
@@ -15,11 +17,20 @@ local posts = {}
 TooltipDataProcessor = { AddTooltipPostCall = function(t, fn) posts[t] = posts[t] or {}; table.insert(posts[t], fn) end }
 Enum = Enum or {}
 Enum.TooltipDataType = { Spell = 1, Unit = 2, PetAction = 11 }
-local lines = {}
+local lines, shown = {}, 0
+local function setLine(i, t) lines[i] = t; _G["GameTooltipTextLeft" .. i] = { GetText = function() return t end } end
 GameTooltip = setmetatable({
-  AddLine = function(_, t) lines[#lines + 1] = t end,
-  SetText = function(_, t) lines = { t } end,
+  AddLine = function(_, t) setLine(#lines + 1, t) end,
+  SetText = function(_, t) lines = {}; setLine(1, t) end,
+  NumLines = function() return #lines end,
+  GetName = function() return "GameTooltip" end,
+  Show = function() shown = shown + 1 end,
+  -- Pet-Leiste und Zauberbuch des Spiels: Sie setzen den Text des Zaubers (ohne Rückmeldung an TooltipDataProcessor)
+  SetPetAction = function() lines = {}; setLine(1, "Zauber") end,
+  SetSpellBookItem = function() lines = {}; setLine(1, "Zauber") end,
 }, { __index = function() return function() end end })
+local PETBAR = {}   -- Platz der Pet-Leiste → Zauber-ID
+function GetPetActionInfo(slot) return "Zauber", 132278, false, false, true, false, PETBAR[slot] end
 
 -- Menüsystem: ModifyMenu merkt sich die Änderung; ein Menü ist eine Liste von Elementen mit Text
 PET_ABANDON = "Freilassen"
@@ -87,6 +98,29 @@ ok(#hover(1, 999999) == 0, "fremder Zauber: keine Zeile")
 GameTooltip.GetSpell = function() return "Zauber", R.id end
 ok(#hover(11, nil) == 1, "ohne ID: über GetSpell")
 GameTooltip.GetSpell = nil
+-- Pet-Leiste über SetPetAction: ID aus GetPetActionInfo, eine Zeile, Tooltip neu gezeigt
+PETBAR[4] = R.id
+shown = 0
+GameTooltip:SetPetAction(4)
+ok(#lines == 2 and lines[2] == WARN and shown == 1, "SetPetAction: eine Warnzeile, Tooltip neu gezeigt")
+-- und wenn die Rückmeldung danach doch noch kommt: keine zweite Zeile
+for _, fn in ipairs(posts[11]) do fn(GameTooltip, { id = R.id }) end
+ok(#lines == 2, "Rückmeldung nach dem Haken: keine doppelte Zeile")
+-- Platz ohne ID: über GetSpell
+PETBAR[5] = nil
+GameTooltip.GetSpell = function() return "Zauber", R.id end
+GameTooltip:SetPetAction(5)
+ok(#lines == 2 and lines[2] == WARN, "SetPetAction ohne ID: über GetSpell")
+-- Zauberbuch über SetSpellBookItem
+GameTooltip:SetSpellBookItem(3, "pet")
+ok(#lines == 2 and lines[2] == WARN, "SetSpellBookItem: eine Warnzeile")
+GameTooltip.GetSpell = nil
+-- Rang vom Tierausbilder auf der Pet-Leiste: nichts
+PETBAR[6] = T.id
+shown = 0
+GameTooltip:SetPetAction(6)
+ok(#lines == 1 and shown == 0, "SetPetAction, Rang vom Tierausbilder: keine Zeile")
+
 -- geheimer Wert: keine Zeile, kein Fehler
 SECRETS[R.id] = true
 ok(#hover(1, R.id) == 0, "geheime ID: keine Zeile")

@@ -136,6 +136,17 @@ function Login(db)
   FireEvent("PLAYER_LOGIN")
 end
 
+-- Haken an Funktionen und Methoden (#278): erst das Original, dann der Haken, Ergebnis des Originals
+function hooksecurefunc(t, name, fn)
+  if type(t) == "string" then t, name, fn = _G, t, name end
+  local orig = t[name]
+  t[name] = function(...)
+    local r = table.pack(orig(...))
+    fn(...)
+    return table.unpack(r, 1, r.n)
+  end
+end
+
 -- Rückfragen des Spiels (#179): StaticPopup_Show merkt sich den Namen, das Szenario klickt selbst
 StaticPopupDialogs = {}
 POPUPS = {}
