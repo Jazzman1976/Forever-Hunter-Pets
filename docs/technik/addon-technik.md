@@ -24,7 +24,7 @@ tools/eigene/*.json  ──tools/build-data.mjs──>  tools/data.json  ──t
 | `Core/Probe.lua` | `/fhp api`, `/fhp karte`, `/fhp zaehmen`, `/fhp besitzer`: Entwicklerwerkzeuge, schreiben ein Protokoll in die SavedVariables |
 | `Core/Survey.lua` | Erhebung der Fähigkeiten aus Wildtierausbildung, Tierausbilder und Zauberbuch; `/fhp erhebung` |
 | `Core/ForeignRanks.lua` | Fremde Ränge (#103): unbekannte Zauber aus fremden Zähmungen über den eigenen Client in Name und Rang auflösen |
-| `UI/Widgets.lua` | Scrollbereich, Auswahlliste, Pool, Markierung der gewählten Zeile (`W.Selection`), Rand von Hauptfenster (schwarz, 1 Pixel) und den Dialogen Startansicht und „Neue Version“ (Gold, 2 Pixel; `W.Border`, #67, #284) |
+| `UI/Widgets.lua` | Scrollbereich, Auswahlliste, Pool, Markierung der gewählten Zeile (`W.Selection`), Rand von Hauptfenster und Startansicht (schwarz, 1 Pixel) und dem Fenster „Neue Version“, das immer über dem Hauptfenster liegt (Gold, 2 Pixel; `W.Border`, #67, #284) |
 | `UI/Abilities.lua` | Rang-Liste, Detailspalte, die beiden Filter |
 | `UI/MapCanvas.lua` | Karte mit Fundorten und Hinweisfläche (`SetHint`, #175), 3D-Modell und die Kartenseite eines Tiers |
 | `UI/Training.lua` | Ansicht „Ausbildung“: Zustände je Rang, Mehrfachauswahl „Anzeigen“, Knopf „Wildtierausbildung öffnen“ |
