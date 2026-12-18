@@ -209,7 +209,7 @@ Gemessen wurde mit einem Entwicklerbefehl, den es nur im Branch von #223 gab (ni
   nimmt, ist nicht gemessen (die Makros dazu stehen im Plan in #278).
 - **Zauberbuch des Pets ebenso:** Auch dort kam keine Zeile an, weder über die Rückmeldung noch über einen Haken an
   `SetSpellBookItem`, der die ID aus dem Tooltip (`GetSpell`) holt. Nachgebessert mit der ID aus dem Platz
-  (`C_SpellBook.GetSpellBookItemInfo(slot, bank).spellID`) und einem Haken an `SetSpellByID`; Ergebnis im Nachtest 3 zu #278.
+  (`C_SpellBook.GetSpellBookItemInfo(slot, bank).spellID`) und einem Haken an `SetSpellByID` – so wirkt es (Nachtest 3).
 - **Menü des Pets:** `Menu.ModifyMenu("MENU_UNIT_PET", …)` gibt es, das Element „Freilassen“ findet sich über seinen
   Text (`PET_ABANDON` oder `ABANDON_PET`, welcher von beiden, ist nicht gemessen), und `SetTooltip` am Element wirkt. Den Text des Elements zu ändern (`MenuUtil.SetElementText`
   bzw. `text`) zeigt dagegen nichts; erst ein `AddInitializer`, der die Schrift der Zeile setzt, bringt das „!“.
