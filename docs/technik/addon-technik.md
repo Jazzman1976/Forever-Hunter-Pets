@@ -116,7 +116,7 @@ Farbe. Abschaltbar in den Einstellungen (`ns.db.ui.tooltip`); darunter zwei Unte
 - `ns.ShowConf(conf)` liest die Schalter `ns.db.ui.showUncertain` und `showUnproven` (Standard aus); widerlegt ist nie sichtbar. Den Schalter für unbelegt gibt es nur, wenn die Daten Schätzungen enthalten (`ns.HasUnproven`).
 - `ns.Teachers` und `ns.BeastTeaches` liefern nur, was gezeigt wird. Sortiert wird zuerst nach Belegung, dann nach Aufwand. `list.hidden` zählt, was ausgeblendet ist.
 - `ns.AllBeastTeaches` liefert alles.
-- In „Fähigkeiten“ stehen Unsicheres und Unbelegtes unter eigenen Überschriften, mit „?“ (unsicher) bzw. „!“ (unbelegt) hinter dem Namen (`ns.ConfMark`) und ohne Stern. Ein Rang ohne Lehrtier zeigt „unentdeckt“.
+- In „Fähigkeiten“ stehen Unsicheres und Unbelegtes unter eigenen Überschriften, mit „?“ (unsicher) bzw. „!“ (unbelegt) hinter dem Namen (`ns.ConfMark`). Hervorgehoben wird kein Tier (#282). Ein Rang ohne Lehrtier zeigt „unentdeckt“.
 - Im Tooltip steht das Zeichen hinter dem Rang: „Beißen (Rang 4)? – fehlt dir“.
 - Ändert sich ein Schalter, ruft `ns.ShowConfChanged()` die Ansicht neu auf. Der Tooltip liest die Schalter bei jedem Aufruf.
 
