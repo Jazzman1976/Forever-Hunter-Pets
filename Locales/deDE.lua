@@ -103,7 +103,6 @@ ns.Locales.deDE = {
   ["easy"] = "leicht",
   ["medium"] = "mittel",
   ["hard"] = "schwer",
-  ["Recommended for this rank"] = "Empfehlung für diesen Rang",
   -- Aufwand beim Zähmen
   ["Rare elite (rare and strong)"] = "Rar-Elite (selten und stark)",
   ["Rare (long respawn)"] = "Rar (lange Wiederkehrzeit)",

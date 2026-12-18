@@ -371,13 +371,11 @@ function ns.BuildAbilities(parent)
     b.dot = b:CreateTexture(nil, "ARTWORK")
     b.dot:SetSize(8, 8)
     b.dot:SetPoint("TOPLEFT", 2, -6)
-    b.star = b:CreateTexture(nil, "ARTWORK")
-    b.star:SetSize(14, 14)
-    b.star:SetPoint("TOPLEFT", 16, -2)
-    b.star:SetTexture("Interface\\TargetingFrame\\UI-RaidTargetingIcon_1")
     b.level = W.Text(b, "GameFontHighlightSmall")
     b.level:SetPoint("TOPRIGHT", -4, -4)
     b.name = W.Text(b, "GameFontHighlight")
+    b.name:SetPoint("TOPLEFT", 16, -3)
+    b.name:SetPoint("TOPRIGHT", b.level, "TOPLEFT", -8, 1)
     b.where = W.Text(b, "GameFontDisableSmall")
     b.where:SetPoint("BOTTOMLEFT", 16, 4)
     b.where:SetPoint("BOTTOMRIGHT", -4, 4)
@@ -394,7 +392,6 @@ function ns.BuildAbilities(parent)
       GameTooltip:AddLine(" ")
       GameTooltip:AddLine((L["Effort: %s"]):format(L[t.effort.level]), c[1], c[2], c[3])
       GameTooltip:AddLine(table.concat(t.effort.why, " · "), 0.8, 0.8, 0.8, true)
-      if self.star:IsShown() then GameTooltip:AddLine(L["Recommended for this rank"], 1, 0.82, 0) end
       GameTooltip:AddLine(L["Click: show on the map"], 0.4, 0.8, 1)
       GameTooltip:Show()
     end)
@@ -451,8 +448,8 @@ function ns.BuildAbilities(parent)
     -- Lehrtiere dieses Rangs in zwei Bereichen: oben, was der Jäger mit seiner Stufe schon zähmen kann,
     -- darunter durch eine Linie getrennt der Rest. In jedem Bereich bleibt die Reihenfolge von
     -- ns.Teachers (belegte zuerst, dann das leichteste); unsichere und unbelegte (nur wenn eingeschaltet)
-    -- stehen unter eigener Zwischenüberschrift und tragen ein „?“ bzw. „!“ (ns.ConfMark). Den Stern bekommt das erste belegte
-    -- Tier, das man schon zähmen kann.
+    -- stehen unter eigener Zwischenüberschrift und tragen ein „?“ bzw. „!“ (ns.ConfMark). Hervorgehoben wird kein Tier,
+    -- die Reihenfolge reicht (#282: der Stern am ersten belegten Tier verwirrte nur).
     beastRows:Reset()
     groupHeads:Reset()
     sectionHeads:Reset()
@@ -463,7 +460,6 @@ function ns.BuildAbilities(parent)
       local now = not level or (t.beast.min or 0) <= level
       table.insert(sections[now and 1 or 2], t)
     end
-    local starGiven = false
     for s, list in ipairs(sections) do
       if #list > 0 then
         if s == 2 and #sections[1] > 0 then
@@ -496,12 +492,6 @@ function ns.BuildAbilities(parent)
           row:SetPoint("TOPLEFT", dc, "TOPLEFT", 0, -y)
           local c = EFFORT_COLOR[t.effort.level]
           row.dot:SetColorTexture(c[1], c[2], c[3], 1)
-          local star = not starGiven and s == 1 and t.conf == ns.CONF_SURE
-          if star then starGiven = true end
-          row.star:SetShown(star)
-          row.name:ClearAllPoints()
-          row.name:SetPoint("TOPLEFT", star and 34 or 16, -3)
-          row.name:SetPoint("TOPRIGHT", row.level, "TOPLEFT", -8, 1)
           local cls = CLS_LABEL[t.beast.cls]
           row.name:SetText(ns.BeastName(t.id) .. ns.ConfMark(t.conf) .. (cls and ("  |cffffa633" .. L[cls] .. "|r") or ""))
           row.level:SetText((L["Level %s"]):format(ns.LevelText(t.beast)))
