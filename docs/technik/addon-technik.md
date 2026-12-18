@@ -10,8 +10,8 @@ tools/eigene/*.json  ──tools/build-data.mjs──>  tools/data.json  ──t
 
 | Datei | Aufgabe |
 | --- | --- |
-| `Bindings.xml` | Taste zum Öffnen und Schließen (#280): eine Belegung `FOREVERHUNTERPETS_TOGGLE` in der Gruppe „Addons“ des Menüs „Tastaturbelegung“, ohne vorbelegte Taste; ruft `ForeverHunterPets_Toggle()`. Der Client liest die Datei aus der Wurzel des Addon-Ordners selbst, sie steht nicht in der TOC |
-| `Core/Init.lua` | Sprache (`L[]`, Schlüssel ist der englische Text), Ereignisse, gespeicherte Daten, `/fhp`, `ForeverHunterPets_Toggle` (für `/fhp`, Addon-Menü und Taste) mit den Texten `BINDING_HEADER_…`/`BINDING_NAME_…` (#280); Helfer für alle Dateien: `ns.clean`, `ns.SafeCall`, `ns.After` (#69), `ns.InCombat` (#71), `ns.Quiet` (Kampf oder Instanz, #67) |
+| `Bindings.xml` | Taste zum Öffnen und Schließen (#280): eine Belegung `FOREVERHUNTERPETS_TOGGLE` in der Gruppe „Addons“ des Menüs „Tastaturbelegung“ (`category="ADDONS"`: Den Namen der Gruppe liefert der Client, die Gruppe teilen sich alle Addons, die sie nennen; ohne Kategorie landet eine Belegung nicht dort), ohne Überschrift und ohne vorbelegte Taste; ruft `ForeverHunterPets_Toggle()`. Der Client liest die Datei aus der Wurzel des Addon-Ordners selbst, sie steht nicht in der TOC |
+| `Core/Init.lua` | Sprache (`L[]`, Schlüssel ist der englische Text), Ereignisse, gespeicherte Daten, `/fhp`, `ForeverHunterPets_Toggle` (für `/fhp`, Addon-Menü und Taste) mit dem Namen der Belegung `BINDING_NAME_…` (#280); Helfer für alle Dateien: `ns.clean`, `ns.SafeCall`, `ns.After` (#69), `ns.InCombat` (#71), `ns.Quiet` (Kampf oder Instanz, #67) |
 | `Core/Index.lua` | Namen in Client-Sprache, Aufwand (`ns.Effort`), Lehrtiere je Rang, Fundorte und Zonen eines Tiers (Daten und gesammelte Zellen), Belegung |
 | `Core/Maps.lua` | Zone → uiMapID, Kartenkacheln, erkundete Gebiete, `/fhp zonen` |
 | `Core/Known.lua` | Lernstand: Ausbildungsfenster, Lernmeldung, Häkchen; was das aktive Pet kann (nur Anzeige); reicht beide Trainer-Listen an die Erhebung weiter |
