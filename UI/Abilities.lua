@@ -209,12 +209,14 @@ local function currentZone(options)
   return byName, name
 end
 
--- Das aktive Pet beherrscht den Rang, der Jäger hat ihn aber noch nicht gelernt. Nur für Ränge, die
--- man von Tieren abschaut: was der Tierausbilder lehrt, kann ein Pet nur vom Jäger haben.
-local function petAhead(e)
-  return e.a.source == "tame" and ns.Learnable(e.a) and not ns.IsKnown(e.r) and ns.PetKnows(e.r)
+-- Das aktive Pet beherrscht den Rang, der Jäger hat ihn aber noch nicht gelernt (ns.PetAhead, #278)
+local function petAhead(e) return ns.PetAhead(e.a, e.r) end
+-- Kennzeichen in der Liste: in der ersten Zeile hinter dem Rang, die zweite wäre dafür zu kurz (#278)
+local function rankText(e)
+  local rank = ns.RankLabel(e.a, e.r)
+  if not petAhead(e) then return rank end
+  return rank .. "  " .. ns.PetAheadMark(L["your pet has it"])
 end
-local PET_AHEAD = "|cffffa633%s|r"
 -- Lernstand in der Kopfzeile nur als Ganzes umbrechen, nicht „hast | du“ (#87): geschützte Leerzeichen (U+00A0)
 local function nobreak(s) return (s:gsub(" ", "\194\160")) end
 
@@ -433,7 +435,7 @@ function ns.BuildAbilities(parent)
       parts[#parts + 1] = "|cff9fd45f" .. nobreak(L["you have it"]) .. "|r"
     elseif petAhead(e) then
       -- kurz halten: der Hinweis darunter erklärt den Rest
-      table.insert(parts, rank ~= "" and 2 or 1, PET_AHEAD:format(nobreak(L["you lack it"])))
+      table.insert(parts, rank ~= "" and 2 or 1, ns.PetAheadMark(nobreak(L["you lack it"])))
     end
     sub:SetWidth(DW - 44 - 10)
     sub:SetText(table.concat(parts, " · "))
@@ -593,8 +595,8 @@ function ns.BuildAbilities(parent)
       row:SetPoint("TOPRIGHT", 0, -(i - 1) * ROW_H)
       row.icon:SetTexture(ns.AbilityIcon(e.a))
       row.name:SetText(e.name)
-      row.rank:SetText(ns.RankLabel(e.a, e.r))
-      row.meta:SetText(metaText(e) .. (petAhead(e) and ("  " .. PET_AHEAD:format(L["your pet has it"])) or ""))
+      row.rank:SetText(rankText(e))
+      row.meta:SetText(metaText(e))
       row.sel:SetShown(e == self.selected)
       row.box:SetShown(ns.Learnable(e.a))
       row.box.check:SetShown(ns.IsKnown(e.r))
@@ -621,7 +623,7 @@ function ns.BuildAbilities(parent)
       local row = v.rows.items[i]
       local e = row.entry
       row.box.check:SetShown(ns.IsKnown(e.r))
-      row.meta:SetText(metaText(e) .. (petAhead(e) and ("  " .. PET_AHEAD:format(L["your pet has it"])) or ""))
+      row.rank:SetText(rankText(e))
     end
     if v.selected and detail:IsShown() then v:RenderDetail() end
   end) end)

@@ -3,6 +3,7 @@
 -- sie noch niemand, sagt das im Komplettmodus eine eigene Zeile (#23); fehlen noch Belege, eine andere (#40).
 -- Gelernt / neu unterscheiden Farbe und Wort – nie die Farbe allein. Was nicht belegt ist, erscheint nur
 -- nach den Einstellungen und trägt ein „?“ bzw. „!“; erklärt wird das dort, nicht hier.
+-- Dazu warnt der Tooltip eines Pet-Zaubers, wenn das Pet den Rang kann und der Jäger noch nicht (#278, spellLine).
 local _, ns = ...
 local L = ns.L
 local D = ns.Data
@@ -145,6 +146,22 @@ local function addLines(tooltip, guid)
   if ns.db.ui.tooltipGapAfter then tooltip:AddLine(" ") end
 end
 
+-- Tooltip eines Pet-Zaubers (Pet-Leiste, Zauberbuch des Pets, #278): Kann das aktive Pet den Rang, der Jäger aber
+-- noch nicht, eine Zeile als Warnung, sonst nichts. Die Zauber-IDs dort sind die der Pet-Ränge aus den Daten. Gilt
+-- unabhängig von der Einstellung für den Tier-Tooltip: Es warnt vor dem Freilassen. Geheime Werte: keine Zeile.
+local function spellLine(tooltip, data)
+  local id = ns.clean(data and data.id)
+  if type(id) ~= "number" and tooltip.GetSpell then
+    local ok, _, sid = pcall(tooltip.GetSpell, tooltip)
+    id = ok and ns.clean(sid) or nil
+  end
+  if type(id) ~= "number" then return end
+  local hit = ns.RankById(id)
+  if hit and ns.PetAhead(hit.a, hit.r) then
+    tooltip:AddLine(ns.PetAheadMark(L["You lack it – don't release your pet"]))
+  end
+end
+
 local function hook()
   local function run(tooltip, guid)
     local ok, err = pcall(addLines, tooltip, guid)
@@ -155,6 +172,19 @@ local function hook()
       -- nur der gewöhnliche Tooltip, nicht Vergleichs- oder Addon-eigene
       if tooltip == GameTooltip then run(tooltip, data and data.guid) end
     end)
+    -- Zauberbuch und Aktionsleiste liefern „Zauber“, die Pet-Leiste womöglich „Pet-Aktion“: beide, je einmal
+    local seen = {}
+    for _, kind in ipairs({ "Spell", "PetAction" }) do
+      local t = Enum.TooltipDataType[kind]
+      if t and not seen[t] then
+        seen[t] = true
+        TooltipDataProcessor.AddTooltipPostCall(t, function(tooltip, data)
+          if tooltip ~= GameTooltip then return end
+          local ok, err = pcall(spellLine, tooltip, data)
+          if not ok then ns.ReportError("tooltip", err) end
+        end)
+      end
+    end
   elseif GameTooltip and GameTooltip.HookScript then
     GameTooltip:HookScript("OnTooltipSetUnit", function(self)
       local _, unit = self:GetUnit()

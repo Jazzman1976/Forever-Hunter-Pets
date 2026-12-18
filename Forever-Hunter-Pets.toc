@@ -41,4 +41,5 @@ UI\WhatsNew.lua
 UI\Settings.xml
 UI\Settings.lua
 UI\Tooltip.lua
+UI\PetMenu.lua
 UI\PetXP.lua

@@ -94,6 +94,33 @@ function ns.PetRanks()
   return ranks
 end
 
+-- Das aktive Pet kann den Rang, der Jäger aber noch nicht (#278). Nur Ränge, die man von Tieren abschaut: Was der
+-- Tierausbilder lehrt, kann ein Pet nur vom Jäger haben. Davor warnen die Liste „Fähigkeiten“, der Tooltip des
+-- Zaubers und das Menü des Pets vor „Freilassen“ – überall mit demselben Kennzeichen (ns.PetAheadMark).
+function ns.PetAhead(a, r)
+  return a.source == "tame" and ns.Learnable(a) and not ns.IsKnown(r) and ns.PetKnows(r)
+end
+
+-- Alle solchen Ränge des aktiven Pets: { { a = Fähigkeit, r = Rang } … }, leer ohne Pet
+function ns.PetAheadList()
+  local out = {}
+  if not UnitExists then return out end
+  local ok, exists = pcall(UnitExists, "pet")
+  if not (ok and ns.clean(exists)) then return out end
+  for _, a in ipairs(D.abilities) do
+    for _, r in ipairs(a.ranks) do
+      if ns.PetAhead(a, r) then out[#out + 1] = { a = a, r = r } end
+    end
+  end
+  return out
+end
+
+-- Kennzeichen dafür: „!“ (steht für jede Warnung) und ein Wort, in Orange – nie die Farbe allein. Zwischen „!“ und
+-- Wort ein geschütztes Leerzeichen (U+00A0), damit kein Umbruch das Zeichen allein stehen lässt
+function ns.PetAheadMark(text)
+  return "|cffffa633!\194\160" .. text .. "|r"
+end
+
 -- ---- Quelle 1: das Fenster „Wildtierausbildung“ ----
 -- Forever zeigt es als Trainer-Fenster ohne NPC. Jede Zeile nennt Name, Status, Icon, Pet-Stufe und
 -- Rang („Beißen | used | 132278 | 16 | Rang 3“), aber keine Zauber-ID – zugeordnet wird über den Namen.
