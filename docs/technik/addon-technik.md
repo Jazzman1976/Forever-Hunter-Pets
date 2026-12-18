@@ -10,7 +10,7 @@ tools/eigene/*.json  ──tools/build-data.mjs──>  tools/data.json  ──t
 
 | Datei | Aufgabe |
 | --- | --- |
-| `Bindings.xml` | Taste zum Öffnen und Schließen (#280): eine Belegung `FOREVERHUNTERPETS_TOGGLE` in der Gruppe „Addons“ des Menüs „Tastaturbelegung“ (`category="ADDONS"`: Den Namen der Gruppe liefert der Client, die Gruppe teilen sich alle Addons, die sie nennen; ohne Kategorie landet eine Belegung nicht dort), ohne Überschrift und ohne vorbelegte Taste; ruft `ForeverHunterPets_Toggle()`. Der Client liest die Datei aus der Wurzel des Addon-Ordners selbst, sie steht nicht in der TOC |
+| `Bindings.xml` | Taste zum Öffnen und Schließen (#280): eine Belegung `FOREVERHUNTERPETS_TOGGLE` in einer eigenen Gruppe „Forever Hunter Pets“ des Menüs „Tastaturbelegung“ (`category="Forever Hunter Pets"`, die Kategorie ist zugleich der Name der Gruppe; die gemeinsame Gruppe „Addons“ über `category="ADDONS"` wurde im Test verworfen), Name „Fenster öffnen“, ohne vorbelegte Taste; ruft `ForeverHunterPets_Toggle()`. Der Client liest die Datei aus der Wurzel des Addon-Ordners selbst, sie steht nicht in der TOC |
 | `Core/Init.lua` | Sprache (`L[]`, Schlüssel ist der englische Text), Ereignisse, gespeicherte Daten, `/fhp`, `ForeverHunterPets_Toggle` (für `/fhp`, Addon-Menü und Taste) mit dem Namen der Belegung `BINDING_NAME_…` (#280); Helfer für alle Dateien: `ns.clean`, `ns.SafeCall`, `ns.After` (#69), `ns.InCombat` (#71), `ns.Quiet` (Kampf oder Instanz, #67) |
 | `Core/Index.lua` | Namen in Client-Sprache, Aufwand (`ns.Effort`), Lehrtiere je Rang, Fundorte und Zonen eines Tiers (Daten und gesammelte Zellen), Belegung |
 | `Core/Maps.lua` | Zone → uiMapID, Kartenkacheln, erkundete Gebiete, `/fhp zonen` |
