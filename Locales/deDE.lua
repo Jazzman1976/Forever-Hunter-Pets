@@ -126,6 +126,7 @@ ns.Locales.deDE = {
   ["Keeps the filters of the Abilities and Training views (ticks, zone and family) for your next session, separately for each character. Switched off, every session starts with everything shown. Takes effect the next time you log in or reload."] = "Behält die Filter der Ansichten „Fähigkeiten“ und „Ausbildung“ (Häkchen, Gebiet und Familie) für die nächste Sitzung, je Charakter getrennt. Ausgeschaltet beginnt jede Sitzung wieder mit allem. Wirkt ab dem nächsten Einloggen oder Neuladen.",
   ["Click"] = "Klick",
   ["Open or close"] = "Öffnen oder schließen",
+  ["Open or close the window"] = "Fenster öffnen oder schließen",
   ["Ctrl + drag"] = "Strg + ziehen",
   ["Move"] = "Verschieben",
   ["Settings"] = "Einstellungen",

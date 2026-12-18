@@ -1,0 +1,7 @@
+<Bindings>
+  <!-- Fenster per Taste öffnen oder schließen (#280): keine Taste vorbelegt, der Spieler wählt sie im Menü
+       „Tastaturbelegung“ unter „Addons“. Texte: BINDING_HEADER_… und BINDING_NAME_… in Core/Init.lua -->
+  <Binding name="FOREVERHUNTERPETS_TOGGLE" header="FOREVERHUNTERPETS" category="ADDONS">
+    ForeverHunterPets_Toggle()
+  </Binding>
+</Bindings>
