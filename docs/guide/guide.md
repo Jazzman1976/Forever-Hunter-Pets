@@ -102,7 +102,7 @@ Every pet ability, rank by rank, and the beasts that teach it.
 
 ![Abilities tab in explorer mode: ranks with pet level, training points, teaching beasts and how many are not studied yet on the left; the selected rank on the right with the beasts you have studied, the easiest one starred, and the hidden beasts still to find (German client)](../images/abilities.jpg)
 
-**The list (left).** One row per rank: name, rank, from which pet level, training point cost, and how many beasts teach it (*3 beasts*). In explorer mode, beasts you have not studied yet are counted instead (*2 not studied yet*). A red ✖ with *No data* means nobody has found a beast for this rank yet. The checkbox shows whether **you, the hunter,** have learned the rank (see [learning progress](#your-learning-progress)); its tooltip says *You have it* or *You lack it*. *your pet has it* marks ranks your current pet has, but you don't have yet – don't release that pet too early.
+**The list (left).** One row per rank: name, rank, from which pet level, training point cost, and how many beasts teach it (*3 beasts*). In explorer mode, beasts you have not studied yet are counted instead (*2 not studied yet*). A red ✖ with *No data* means nobody has found a beast for this rank yet. The checkbox shows whether **you, the hunter,** have learned the rank (see [learning progress](#your-learning-progress)); its tooltip says *You have it* or *You lack it*. An orange **! your pet has it** after the rank marks ranks your current pet has, but you don't have yet – don't release that pet too early.
 
 **Filters (top).**
 - **Show** (left) – a multi-select. By status, from the hunter's point of view: **you lack it, in reach** (a beast up to your level or the pet trainer teaches it), **you lack it, out of reach** (every known teaching beast is above your level, or none is known), **you have it**. In explorer mode, beasts you have not studied yet count as well: *in reach* then tells you there is something to find at your level, not which beast it is. By source: **innate** (what a beast brings along and can never be taught, like its attack speed) and **Pet trainer** (learned from the trainer, no taming needed). A tick means "is shown".
@@ -224,7 +224,11 @@ The addon keeps track of which ranks **you, the hunter,** have learned – per c
 - from the *Beast Training* window, each time you open it,
 - from the message *You have learned a new spell*.
 
-What your pet knows does not count – you only have the rank once the game says so. Until then the addon shows *your pet has it* / *you lack it*.
+What your pet knows does not count – you only have the rank once the game says so. Until then the addon warns you with an orange **!** and a word, so you don't release the pet too early:
+
+- in *Abilities*: *! your pet has it* after the rank in the list, *! you lack it* in the details;
+- in the tooltip of the pet's spell (pet action bar, pet spellbook): *! You lack it – don't release your pet*;
+- in your pet's menu (right-click its portrait): a **!** before the entry that releases your pet; hover over it to see which ranks your pet knows that you can still learn.
 
 Every state names whose it is: *you have it* and *you lack it* are about you, the hunter; *your pet has it* is about your pet; *beast studied* is about a beast (you tamed it or looked at it with *Beast Lore* and know what it teaches). To tick or untick ranks by hand, switch on **Manual editing** in the settings.
 
