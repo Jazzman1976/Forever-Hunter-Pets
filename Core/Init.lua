@@ -227,6 +227,6 @@ function ForeverHunterPets_OnCompartmentClick()
   ForeverHunterPets_Toggle()
 end
 
--- Texte im Menü „Tastaturbelegung“ (Gruppe „Addons“) für die Belegung aus Bindings.xml (#280)
-BINDING_HEADER_FOREVERHUNTERPETS = "Forever Hunter Pets"
-BINDING_NAME_FOREVERHUNTERPETS_TOGGLE = L["Open or close the window"]
+-- Name im Menü „Tastaturbelegung“ (Gruppe „Addons“) für die Belegung aus Bindings.xml (#280); er nennt das Addon
+-- selbst, weil die Gruppe allen Addons gehört
+BINDING_NAME_FOREVERHUNTERPETS_TOGGLE = L["Forever Hunter Pets - open"]
