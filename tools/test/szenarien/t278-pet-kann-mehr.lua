@@ -28,6 +28,7 @@ GameTooltip = setmetatable({
   -- Pet-Leiste und Zauberbuch des Spiels: Sie setzen den Text des Zaubers (ohne Rückmeldung an TooltipDataProcessor)
   SetPetAction = function() lines = {}; setLine(1, "Zauber") end,
   SetSpellBookItem = function() lines = {}; setLine(1, "Zauber") end,
+  SetSpellByID = function() lines = {}; setLine(1, "Zauber") end,
 }, { __index = function() return function() end end })
 local PETBAR = {}   -- Platz der Pet-Leiste → Zauber-ID
 function GetPetActionInfo(slot) return "Zauber", 132278, false, false, true, false, PETBAR[slot] end
@@ -126,6 +127,17 @@ ok(#lines == 2 and lines[2] == WARN, "SetPetAction ohne ID: über GetSpell")
 GameTooltip:SetSpellBookItem(3, "pet")
 ok(#lines == 2 and lines[2] == WARN, "SetSpellBookItem: eine Warnzeile")
 GameTooltip.GetSpell = nil
+-- Nachtest 2: Der Tooltip des Zauberbuchs nennt seine ID nicht; sie kommt aus dem Platz (C_SpellBook)
+local BOOK = { [7] = R.id }
+local savedSB = C_SpellBook
+C_SpellBook = { GetSpellBookItemInfo = function(slot) return BOOK[slot] and { spellID = BOOK[slot] } or { actionID = 2 } end }
+GameTooltip:SetSpellBookItem(7, 1)
+ok(#lines == 2 and lines[2] == WARN, "SetSpellBookItem ohne GetSpell: ID aus C_SpellBook")
+GameTooltip:SetSpellBookItem(8, 1)
+ok(#lines == 1, "Begleiterbefehl im Zauberbuch (keine Zauber-ID): keine Zeile")
+C_SpellBook = savedSB
+GameTooltip:SetSpellByID(R.id)
+ok(#lines == 2 and lines[2] == WARN, "SetSpellByID: eine Warnzeile")
 -- Rang vom Tierausbilder auf der Pet-Leiste: nichts
 PETBAR[6] = T.id
 shown = 0

@@ -166,6 +166,22 @@ local function tooltipSpell(tooltip)
   return ok and ns.clean(sid) or nil
 end
 
+-- Zauber-ID eines Platzes im Zauberbuch: neue API (Tabelle mit spellID), sonst die alte (Typ, ID). Der Tooltip des
+-- Zauberbuchs nennt seine ID nicht selbst (Test am 18.12.2026)
+local function bookSpell(slot, bank)
+  local SB = C_SpellBook
+  if SB and SB.GetSpellBookItemInfo then
+    local ok, info = pcall(SB.GetSpellBookItemInfo, slot, bank)
+    info = ok and ns.clean(info)
+    if type(info) == "table" then return ns.clean(info.spellID) end
+  end
+  if GetSpellBookItemInfo then
+    local ok, _, id = pcall(GetSpellBookItemInfo, slot, bank)
+    return ok and ns.clean(id) or nil
+  end
+  return nil
+end
+
 -- true, wenn eine Zeile dazukam
 local function spellLine(tooltip, id)
   id = ns.clean(id)
@@ -209,8 +225,8 @@ local function hook()
       if unit then run(self, UnitGUID(unit)) end
     end)
   end
-  -- Die Pet-Leiste in Forever geht nicht über die Rückmeldung oben (Test am 18.12.2026): deshalb auch direkt an den
-  -- Methoden, die Pet-Leiste und Zauberbuch aufrufen. Die ID der Pet-Leiste kommt aus GetPetActionInfo (7. Wert),
+  -- Pet-Leiste und Zauberbuch in Forever gehen nicht über die Rückmeldung oben (Test am 18.12.2026): deshalb auch
+  -- direkt an den Methoden, die sie aufrufen. Die ID der Pet-Leiste kommt aus GetPetActionInfo (7. Wert),
   -- sonst aus dem Tooltip. Nach einer neuen Zeile Show, damit der Tooltip seine Größe anpasst.
   if hooksecurefunc and GameTooltip then
     local function after(self, id)
@@ -227,8 +243,12 @@ local function hook()
         after(self, id)
       end)
     end
+    -- Zauberbuch: ID über den Platz (bookSpell); manche Fenster zeigen den Zauber auch über seine ID
     if GameTooltip.SetSpellBookItem then
-      hooksecurefunc(GameTooltip, "SetSpellBookItem", function(self) after(self, nil) end)
+      hooksecurefunc(GameTooltip, "SetSpellBookItem", function(self, slot, bank) after(self, bookSpell(slot, bank)) end)
+    end
+    if GameTooltip.SetSpellByID then
+      hooksecurefunc(GameTooltip, "SetSpellByID", function(self, id) after(self, id) end)
     end
   end
 end
