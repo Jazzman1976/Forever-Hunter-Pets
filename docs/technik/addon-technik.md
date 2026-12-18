@@ -71,8 +71,9 @@ Bis 0.2.0 trug das Addon alles, was `IsSpellKnown(id, true)` für das aktive Pet
 ein (Herkunft `p`) – zu früh: Wer sich darauf verließ, ließ das Tier frei, bevor er den Rang hatte.
 Seit 0.2.1 dient `IsSpellKnown` nur noch der Anzeige (`ns.PetKnows`, `ns.PetRanks`): Die Ansicht
 „Fähigkeiten“ markiert solche Ränge mit „! hat dein Pet“ (Liste, erste Zeile) und „! fehlt dir“ (Detail). Seit #278
-warnen auch der Tooltip des Pet-Zaubers (`UI/Tooltip.lua`, Typen *Spell* und *PetAction* des `TooltipDataProcessor`;
-die IDs sind die der Pet-Ränge) und das Menü des Pets (`UI/PetMenu.lua`, `Menu.ModifyMenu("MENU_UNIT_PET")`: „!“ vor
+warnen auch der Tooltip des Pet-Zaubers (`UI/Tooltip.lua`, Typen *Spell* und *PetAction* des `TooltipDataProcessor`,
+dazu Haken an `GameTooltip:SetPetAction` mit der ID aus `GetPetActionInfo` und an `SetSpellBookItem`, weil die
+Pet-Leiste in Forever nicht über die Rückmeldung läuft (Test am 18.12.2026); die IDs sind die der Pet-Ränge) und das Menü des Pets (`UI/PetMenu.lua`, `Menu.ModifyMenu("MENU_UNIT_PET")`: „!“ vor
 dem Element mit dem Text `PET_ABANDON`, Tooltip mit den Rängen; findet es sich nicht, eine eigene Zeile am Ende).
 Grundlage ist `ns.PetAhead` / `ns.PetAheadList` (nur Ränge zum Abschauen), das Kennzeichen `ns.PetAheadMark`. Alte `p`-Einträge
 werden beim Einloggen entfernt; was wirklich gelernt ist, steht beim nächsten Öffnen der
