@@ -350,36 +350,57 @@ function ns.OwnCellBundles(n)
 end
 
 -- ---- Für die Anzeige ----
--- Mittelpunkte der Zellen eines Tiers auf einer Karte, in Prozent: { {x, y}, … }
 -- ownOnly: nur eigene Zellen (Entdeckermodus), und zwar die, die nach ns.Finds zählen
 local function ownStore(ownOnly)
   if ownOnly and ns.Finds then return (ns.Finds() or {}).loc end
   return store(false)
 end
 
-function ns.CellPoints(npc, map, ownOnly)
-  local pts = {}
-  local function add(cells)
-    for i = 1, #(cells or "") - 1, 2 do
-      local cx = ALPHA:find(cells:sub(i, i), 1, true) - 1
-      local cy = ALPHA:find(cells:sub(i + 1, i + 1), 1, true) - 1
-      pts[#pts + 1] = { (cx + 0.5) * 100 / GRID, (cy + 0.5) * 100 / GRID }
+-- Zellen eines Tiers auf einer Karte, die neben den mitgelieferten Daten gezeigt werden (#266): eigene und fremde
+-- zusammen, jede einmal, ohne die, die die Daten schon haben – sonst zählt derselbe Fundort doppelt oder dreifach.
+-- Mit ownOnly nur die eigenen, jede einmal; der Entdeckermodus zeigt dann keine Daten. Liefert die Liste der Zellen
+-- und, ob es auf der Karte überhaupt Zellen gibt (auch wenn alle schon in den Daten stehen).
+local function shownCells(npc, map, ownOnly)
+  local out, set = {}, {}
+  local own = ((ownStore(ownOnly) or {})[npc] or {})[map]
+  local foreign = not ownOnly and foreignCells(npc, map) or ""
+  for _, cells in ipairs({ own or "", foreign }) do
+    for i = 1, #cells - 1, 2 do
+      local cell = cells:sub(i, i + 1)
+      if not set[cell] then
+        set[cell] = true
+        if ownOnly or not inData(npc, map, cell) then out[#out + 1] = cell end
+      end
     end
   end
-  add(((ownStore(ownOnly) or {})[npc] or {})[map])
-  if not ownOnly then add(foreignCells(npc, map)) end
+  return out, own ~= nil or foreign ~= ""
+end
+
+-- Mittelpunkte der Zellen eines Tiers auf einer Karte, in Prozent: { {x, y}, … }; ohne ownOnly nur die, die die
+-- Daten nicht haben (ns.Coords hängt sie an die Punkte der Daten)
+function ns.CellPoints(npc, map, ownOnly)
+  local pts = {}
+  for _, cell in ipairs((shownCells(npc, map, ownOnly))) do
+    local cx = ALPHA:find(cell:sub(1, 1), 1, true) - 1
+    local cy = ALPHA:find(cell:sub(2, 2), 1, true) - 1
+    pts[#pts + 1] = { (cx + 0.5) * 100 / GRID, (cy + 0.5) * 100 / GRID }
+  end
   return pts
 end
 
--- Karten, auf denen Zellen eines Tiers liegen: { [uiMapID] = Zahl }
+-- Karten, auf denen Zellen eines Tiers liegen: { [uiMapID] = Zahl }, gezählt wie ns.CellPoints (ns.ZoneCounts
+-- addiert sie zu den Daten). Eine Karte bleibt mit 0, wenn alle ihre Zellen schon in den Daten stehen: Die Zone
+-- gehört dem Tier weiter (ns.BeastZonesAll).
 function ns.CellMaps(npc, ownOnly)
-  local out = {}
-  for map, cells in pairs(((ownStore(ownOnly) or {})[npc]) or {}) do out[map] = #cells / 2 end
+  local maps = {}
+  for map in pairs(((ownStore(ownOnly) or {})[npc]) or {}) do maps[map] = true end
   if not ownOnly then
-    for map in pairs(((store(true) or {})[npc]) or {}) do
-      local n = #foreignCells(npc, map) / 2
-      if n > 0 then out[map] = (out[map] or 0) + n end
-    end
+    for map in pairs(((store(true) or {})[npc]) or {}) do maps[map] = true end
+  end
+  local out = {}
+  for map in pairs(maps) do
+    local cells, any = shownCells(npc, map, ownOnly)
+    if any then out[map] = #cells end
   end
   return out
 end

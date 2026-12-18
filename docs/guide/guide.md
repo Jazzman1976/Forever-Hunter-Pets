@@ -40,7 +40,7 @@ The folder in `AddOns` must be named `Forever-Hunter-Pets`, like the `.toc` file
 
 ### First start
 
-Type `/fhp` or click the button at the minimap. The first time a character opens the addon, it asks **how you want to play**:
+Type `/fhp` or click the button at the minimap. You can also open and close the window with a key of your choice: set it under *Options → Gameplay → Key Bindings → Forever Hunter Pets → Open the window* (no key is set by default). The first time a character opens the addon, it asks **how you want to play**:
 
 - **Explorer mode** – the hunt is yours: the world is full of beasts and their secrets. The more you discover, the more you unlock – from the first glimpse to what a beast teaches. Your hunter rank grows as you go.
 - **Complete mode** – here the addon merely serves as a reference book: what you could find out yourself in explorer mode, you can look up here. In return you may get spoiled, and there is no collecting game, no progress per zone and no hunter rank.
@@ -102,14 +102,14 @@ Every pet ability, rank by rank, and the beasts that teach it.
 
 ![Abilities tab in explorer mode: ranks with pet level, training points, teaching beasts and how many are not studied yet on the left; the selected rank on the right with the beasts you have studied, the easiest one starred, and the hidden beasts still to find (German client)](../images/abilities.jpg)
 
-**The list (left).** One row per rank: name, rank, from which pet level, training point cost, and how many beasts teach it (*3 beasts*). In explorer mode, beasts you have not studied yet are counted instead (*2 not studied yet*). A red ✖ with *No data* means nobody has found a beast for this rank yet. The checkbox shows whether **you, the hunter,** have learned the rank (see [learning progress](#your-learning-progress)); its tooltip says *You have it* or *You lack it*. *your pet has it* marks ranks your current pet has, but you don't have yet – don't release that pet too early.
+**The list (left).** One row per rank: name, rank, from which pet level, training point cost, and how many beasts teach it (*3 beasts*). In explorer mode, beasts you have not studied yet are counted instead (*2 not studied yet*). A red ✖ with *No data* means nobody has found a beast for this rank yet. The checkbox shows whether **you, the hunter,** have learned the rank (see [learning progress](#your-learning-progress)); its tooltip says *You have it* or *You lack it*. An orange **! your pet has it** after the rank marks ranks your current pet has, but you don't have yet – don't release that pet too early.
 
 **Filters (top).**
 - **Show** (left) – a multi-select. By status, from the hunter's point of view: **you lack it, in reach** (a beast up to your level or the pet trainer teaches it), **you lack it, out of reach** (every known teaching beast is above your level, or none is known), **you have it**. In explorer mode, beasts you have not studied yet count as well: *in reach* then tells you there is something to find at your level, not which beast it is. By source: **innate** (what a beast brings along and can never be taught, like its attack speed) and **Pet trainer** (learned from the trainer, no taming needed). A tick means "is shown".
 - **Zone** and **family** (right). *Current zone* follows where you stand, *Current family* your active pet. With a zone selected, *in reach* means in reach in this zone. In explorer mode, the zone list and the ranks per zone are the same as in complete mode: you learn that a rank can be found in a zone, but beasts you have not studied stay hidden.
 - The addon remembers your filters per character (setting *Remember filters*).
 
-**Details (right).** Icon, name, rank, description, which families can learn it, and the teaching beasts – the easiest first, split into *Tameable at your level* and *Above your level*. The recommended beast has a star. Hover over a beast for its level, classification, family, zones and an **effort** rating (easy, medium, hard – based on level, elite or rare, dungeon or raid, number of known spawn points, enemy faction territory). Uncertain beasts are listed under their own heading and marked **?** (see [trustworthy data](#trustworthy-data)). In explorer mode, teaching beasts you have not studied yourself appear as *hidden beast*.
+**Details (right).** Icon, name, rank, description, which families can learn it, and the teaching beasts – the easiest first, split into *Tameable at your level* and *Above your level*. Hover over a beast for its level, classification, family, zones and an **effort** rating (easy, medium, hard – based on level, elite or rare, dungeon or raid, number of known spawn points, enemy faction territory). Uncertain beasts are listed under their own heading and marked **?** (see [trustworthy data](#trustworthy-data)). In explorer mode, teaching beasts you have not studied yourself appear as *hidden beast*.
 
 **Beast page.** Click a beast: its 3D model (drag to rotate) and the zone map with its spawn points (in explorer mode: all known ones in the zones where you found and tamed it). The map is revealed as far as your character has explored the zone, like the world map. Spawn points show the area, not the exact spot (see [spawn points](#spawn-points)).
 
@@ -134,18 +134,18 @@ A progress book for one zone at a time. At the top, *Current zone* is selected: 
   | **never seen** – listed as *hidden beast* | you haven't come across it in this zone yet – name hidden. The beast is known, you just have to find it: *Go on the prowl and find it.* | none |
   | **tracked** | you have seen it in this zone, but were never close to it | empty |
   | **beast found** | you were close to it in this zone, so its spawn point is on your map | dot |
-  | **beast studied** | found, and you have tamed it – you know what it teaches (also when it teaches nothing) | ticked |
+  | **beast studied** | found, and you have tamed it or looked at it with *Beast Lore* – you know what it teaches (also when it teaches nothing) | ticked |
 
   What it teaches shows step by step: nothing while you only tracked it; once you found it, whether it teaches anything – *teaches something*, *teaches nothing*, or a red ✖ with *No data* when nobody knows yet (attack speed counts as something); once you studied it, *teaches* with the ability icons. A beast you have studied in another zone shows its icons as soon as you track it, because what a beast teaches is the same everywhere.
 
   Sorted by status: studied first, never seen last. Every row can be selected, hidden beasts too – their name stays hidden in the map title and in the tooltip.
 
-  **What to do next.** Hover over a row: below what it teaches, a gold line tells you how to get to the next step – for a hidden beast, that targeting it, hovering over it or seeing its nameplate picks up its trail, that *Eyes of the Beast* and *Eagle Eye* help from far away, and that *Track Beasts* shows you on the minimap where beasts are; for a tracked beast, that you need to get closer to find it; for a found beast, that taming it tells you its abilities. While the map shows no spawn point for the selected beast, it says the same in its middle: that a hidden beast is hiding somewhere in this zone, or that you have picked up the trail of a tracked beast but need to get closer to see where it lives.
+  **What to do next.** Hover over a row: below what it teaches, a gold line tells you how to get to the next step – for a hidden beast, that targeting it, hovering over it or seeing its nameplate picks up its trail, that *Eyes of the Beast* and *Eagle Eye* help from far away, and that *Track Beasts* shows you on the minimap where beasts are; for a tracked beast, that you need to get closer to find it; for a found beast, that taming it or looking at it with *Beast Lore* tells you what it teaches (only taming, if nobody knows yet); for a beast you studied with *Beast Lore* while nobody knows what it teaches, that taming it tells you. While the map shows no spawn point for the selected beast, it says the same in its middle: that a hidden beast is hiding somewhere in this zone, or that you have picked up the trail of a tracked beast but need to get closer to see where it lives.
 
   When other hunters have discovered beasts in a zone since you last looked at it, a line above the beasts says so: *+ Since you last looked here, other hunters have discovered 1 new beast – the hunt goes on.* That is why a zone can grow from *8 of 8* to *8 of 9*: there is something new to find, nothing was lost. Beasts you found yourself never count here. The line stays until you pick another zone or close the window.
 - **Complete mode:** every beast with its name, no status. The checkbox is ticked when it is known what the beast teaches. Beasts with known abilities come first.
 
-**The map (right).** Shows the spawn points of the selected beast – one beast is always selected, otherwise the map would be covered in pins. In explorer mode only your own spawn points – until you have tamed the beast and found it in this zone: then all known spawn points of the zone. Click another beast to switch. In explorer mode, a beast without spawn points on the map gets a hint in the middle of the map instead (see *What to do next* above).
+**The map (right).** Shows the spawn points of the selected beast – one beast is always selected, otherwise the map would be covered in pins. In explorer mode only your own spawn points – until you have studied the beast and found it in this zone: then all known spawn points of the zone. Click another beast to switch. In explorer mode, a beast without spawn points on the map gets a hint in the middle of the map instead (see *What to do next* above).
 
 **The counters (below the map).**
 Each counter is a full sentence next to its short title; a long sentence wraps.
@@ -175,11 +175,11 @@ When you hover over a beast, the addon adds its lines below **Forever Hunter Pet
 1. **Status** (explorer mode only): *tracked*, *beast found* or *beast studied*; none while you have never seen it.
 2. **Attack speed** if it differs from normal (for example *Faster Attack III (1.5 s)*) – your pet takes it over.
 3. **Every rank it teaches**, with the ability icon: *– you have it* (grey) if you have the rank, *– you lack it* (green) if not.
-4. *teaches nothing* (grey) when it is known that the beast teaches nothing. In explorer mode, for a beast you have found but not studied yet: *teaches something* or *teaches nothing* (grey) – *what* it teaches you find out by taming it. If nobody knows yet, you see lines 5 and 6 as in complete mode.
-5. *No hunter knows yet what this beast teaches. Tame it and help!* (complete mode, and in explorer mode for a beast you have found) when neither the data nor anybody's taming says what the beast teaches. Tame it, and the addon learns what it teaches – and so does everybody you share with.
-6. *Hunters need more proof of what this beast teaches. Tame it!* (complete mode, and in explorer mode for a beast you have found) when something about the beast is known from fewer than 3 characters and the addon's data doesn't confirm it yet – even if uncertain beasts are switched off. Tame it yourself, and it counts as confirmed.
+4. *teaches nothing* (grey) when it is known that the beast teaches nothing. In explorer mode, for a beast you have found but not studied yet: *teaches something* or *teaches nothing* (grey) – *what* it teaches you find out by taming it or with *Beast Lore*. If nobody knows yet, you see lines 5 and 6 as in complete mode. In both modes, a red ✖ with *No data* appears if nobody knows what the beast teaches and neither line 5 nor line 6 applies – for example, if the tames so far only show a spell the addon doesn't know yet.
+5. *No hunter knows yet what this beast teaches. Tame it and help!* (complete mode, and in explorer mode for a beast you have found, or studied with *Beast Lore*) when neither the data nor anybody's taming says what the beast teaches. Tame it, and the addon learns what it teaches – and so does everybody you share with.
+6. *Hunters need more proof of what this beast teaches. Tame it!* (complete mode, and in explorer mode for a beast you have found, or studied with *Beast Lore*) when something about the beast is known from fewer than 3 characters and the addon's data doesn't confirm it yet – even if uncertain beasts are switched off. Tame it yourself, and it counts as confirmed.
 
-In explorer mode the ranks are listed once you have studied (tamed) the beast, then from all data, as in complete mode. Uncertain ranks carry a **?** (only if you switched them on). Settings: switch the tooltip off, add an empty line before or after (to separate it from other addons), and hide ranks you already have (*Also show ranks you have* – this also hides *teaches nothing*).
+In explorer mode the ranks are listed once you have studied the beast (tamed it or looked at it with *Beast Lore*), then from all data, as in complete mode. Uncertain ranks carry a **?** (only if you switched them on). Settings: switch the tooltip off, add an empty line before or after (to separate it from other addons), and hide ranks you already have (*Also show ranks you have* – this also hides *teaches nothing*).
 
 ## How the addon learns
 
@@ -205,7 +205,11 @@ The game only tells the addon where **you** are, not where the beast is. So a sp
 
 ### Taming
 
-When you tame a beast, the addon notes what it actually brought along: its abilities and ranks, its level and its attack speed, and the spot where you started taming (always – *Tame Beast* only reaches about 30 m). The chat says *Observed: … brought …*. A tamed beast is *beast studied* in its zone. In explorer mode a second line follows when the taming uncovers something in the [Zone](#zone) tab: *Discovered: Bite Rank 3 – Duskwood: 5 of 12 ranks* for new rank tiles, otherwise *Discovered: … studied – Duskwood: 4 of 9 beasts studied* when the beast becomes *beast studied* there. Finding a beast stays quiet in the chat. Taming a beast you already knew stays quiet.
+When you tame a beast, the addon notes what it actually brought along: its abilities and ranks, its level and its attack speed, and the spot where you started taming (always – *Tame Beast* only reaches about 30 m). The chat says *Observed: … brought …*, attack speed first: *brought Faster Attack III (1.5 s), Bite Rank 3*. A tamed beast is *beast studied* in its zone. In explorer mode a second line follows when the taming uncovers something in the [Zone](#zone) tab: *Discovered: Bite Rank 3 – Duskwood: 5 of 12 ranks* for new rank tiles, otherwise *Discovered: … studied – Duskwood: 4 of 9 beasts studied* when the beast becomes *beast studied* there. Finding a beast stays quiet in the chat. Taming a beast you already knew stays quiet.
+
+### Beast Lore
+
+*Beast Lore* is the second way to *beast studied*, as good as taming. In Forever it shows no abilities, only whether the beast is tameable, its specialization and its diet – what the beast teaches comes from what the addon knows, as for a tamed beast. Cast it on a wild beast out of combat: the beast becomes *beast studied*, and the spot where you stand counts as its spawn point (*Beast Lore* reaches 40 m, *Tame Beast* 30 m – about the same cell). In explorer mode the chat says once, for example *Beast Lore: Forest Strider studied – now you know what it teaches you.* If nobody knows yet what the beast teaches, it says so and asks you to tame it: *Beast Lore* can only show what is already known, and it records nothing new and shares nothing. In dungeons and raids it doesn't count – the game hides there which beast it is.
 
 **Taming in a dungeon or raid.** The game has no maps for instances and hides most information about beasts there, even out of combat. A beast you tame inside is still recorded: the instance becomes a zone of its own in both tabs, named by the game, with a single spot meaning "somewhere in this instance". Instead of a map, the *Zone* tab shows the world map with the instance's name and a short note, as the game does inside. In instances, beasts become known only by taming them – targeting and hovering don't work there.
 
@@ -220,9 +224,14 @@ The addon keeps track of which ranks **you, the hunter,** have learned – per c
 - from the *Beast Training* window, each time you open it,
 - from the message *You have learned a new spell*.
 
-What your pet knows does not count – you only have the rank once the game says so. Until then the addon shows *your pet has it* / *you lack it*.
+What your pet knows does not count – you only have the rank once the game says so. Until then the addon warns you with an orange **!** and a word, so you don't release the pet too early:
 
-Every state names whose it is: *you have it* and *you lack it* are about you, the hunter; *your pet has it* is about your pet; *beast studied* is about a beast (you tamed it and know what it teaches). To tick or untick ranks by hand, switch on **Manual editing** in the settings.
+- in *Abilities*: *! your pet has it* after the rank in the list and on a beast's map page, *! you lack it* in the details;
+- in *Zone*: *! your pet has it* in the tooltips of ranks and beasts;
+- in the tooltip of the pet's spell (pet action bar, pet spellbook): *! You lack it – don't release your pet*;
+- in your pet's menu (right-click its portrait): a **!** before the entry that releases your pet; hover over it for *! You lack it* and the ranks your pet knows that you can still learn.
+
+Every state names whose it is: *you have it* and *you lack it* are about you, the hunter; *your pet has it* is about your pet; *beast studied* is about a beast (you tamed it or looked at it with *Beast Lore* and know what it teaches). To tick or untick ranks by hand, switch on **Manual editing** in the settings.
 
 ## Sharing with other players
 
@@ -292,7 +301,7 @@ Game options → **AddOns → Forever Hunter Pets**, or the gear in the window.
 | `/fhp tour` | show the explorer mode tour again |
 | `/fhp news` | show the *What's new* window for this version again |
 
-Any other word after `/fhp` lists these commands in the chat.
+Any other word after `/fhp` lists these commands in the chat. Instead of `/fhp` you can use a key: see [First start](#first-start).
 
 ## Questions and answers
 

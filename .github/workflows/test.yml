@@ -1,0 +1,40 @@
+# Prüfung ohne Spiel (#268): bei jedem Push auf feature/** und release/** und bei jedem PR nach develop und main.
+# Zwei Schritte: Syntax und Szenarien (tools/test/run.mjs), dann ob Data/Data.lua und tools/data.json zu den Daten
+# in tools/eigene/ passen (Neubau darf nur den Zeitstempel generatedAt ändern). Ein roter Lauf wird nur angezeigt,
+# er sperrt den Merge nicht (Stand 17.12.2026).
+# Nur lesende Rechte, keine Secrets. actions/checkout ist wie in release.yml auf den Commit-SHA gepinnt (#70);
+# beide zusammen erneuern, siehe docs/technik/entwicklung.md. Node ist auf dem Runner vorhanden.
+name: Prüfung
+
+on:
+  push:
+    branches: ['feature/**', 'release/**']
+  pull_request:
+    branches: [develop, main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  pruefung:
+    name: Prüfung ohne Spiel
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Syntax und Szenarien
+        run: |
+          (cd tools/test && npm ci --ignore-scripts)
+          node tools/test/run.mjs
+
+      - name: Daten passen zum Stand
+        # läuft auch, wenn die Szenarien rot sind, damit beide Ergebnisse sichtbar sind
+        if: ${{ !cancelled() }}
+        run: |
+          node tools/build-data.mjs
+          node tools/build-addon.mjs
+          if ! git diff --exit-code -I generatedAt -- tools/data.json Data/Data.lua; then
+            echo "::error::tools/data.json oder Data/Data.lua passen nicht zu tools/eigene/ – neu bauen (build-data.mjs, build-addon.mjs) und committen, nie von Hand ändern."
+            exit 1
+          fi

@@ -605,18 +605,24 @@ local function record()
       ns.After(RETRY, function() ns.SafeCall("observe", announce) end)
       return
     end
-    local idx, parts = spellIndex(), {}
+    -- Das Angriffstempo (#189) steht vorn wie im Tier-Tooltip: „Schnellerer Angriff VI (1,2 s)“ (#270)
+    local idx, traits, parts, speeds = spellIndex(), traitIndex(), {}, {}
     for _, id in ipairs(ids) do
       local x = idx[id]
+      local t = not x and traits[id]
       if x then
         local rank = ns.RankLabel(x.a, x.r)
         parts[#parts + 1] = ns.AbilityName(x.a) .. (rank ~= "" and (" " .. rank) or "")
+      elseif t then
+        speeds[#speeds + 1] = ns.AbilityName(t.a) .. " (" .. ns.Decimal(t.a.speed) .. " s)"
       elseif late and not knownSpell(id) then
         local e = ns.db.survey and ns.db.survey.spells and ns.db.survey.spells[id]
         if e and e.name and not e.passive then parts[#parts + 1] = e.name end
       end
     end
     table.sort(parts)
+    table.sort(speeds)
+    for i, s in ipairs(speeds) do table.insert(parts, i, s) end
     ns.Print((L["Observed: %s (level %d) brought %s"]):format(ns.BeastName(p.npc),
       level, #parts > 0 and table.concat(parts, ", ") or L["no ability"]))
     ns.ObservationsChanged()
@@ -675,4 +681,92 @@ ns.On("UNIT_PET", function(unit)
 end)
 ns.On("SPELLS_CHANGED", function()
   if pending then ns.SafeCall("observe", record) end
+end)
+
+-- ---- Wildtierkunde (#183) ----
+-- Der zweite Weg zu „Tier studiert“, gleichwertig mit dem Zähmen. Wildtierkunde zeigt in Forever keine Fähigkeiten,
+-- auch nicht verborgen (Probe vom 16.12.2026, api-befunde.md); was das Tier lehrt, kommt aus den kompletten Daten (#169).
+-- Erkannt am erfolgreichen Zauber; Beleg ist die Aura 1462 vom Spieler auf dem Ziel, damit nur das Tier zählt, auf das
+-- sie wirklich gewirkt wurde. Steht sie nicht sofort da, wird kurz danach noch einmal nachgesehen. Nur draußen und ohne
+-- Kampf (ns.Quiet): In Instanzen ist die NPC-ID am Ziel geheim, und anders als beim Zähmen nennt sie kein neues Pet.
+-- Nur wilde Tiere wie bei der Sichtung (ns.WildBeast, ns.Excluded). Gespeichert wird lore[npc] = true, lokal, nicht
+-- geteilt, wie die eigenen Zellen je Charakter (ForeverHunterPetsCharDB) und fürs Konto (ForeverHunterPetsDB);
+-- gelesen über ns.Finds() in ns.Studied. Dazu wie beim Zähmen die Zelle des Spielers und seenIn: Wildtierkunde reicht
+-- 40 m, das Zähmen 30 m, bei Zellen von 60–100 m macht das wenig aus, und ohne Zelle hieße das Tier nicht „gefunden“.
+local LORE_RETRY = { 0.3, 1 }   -- Sekunden nach dem Zauber, wenn die Aura noch fehlt
+
+local function loreName()
+  if C_Spell and C_Spell.GetSpellName then
+    local ok, v = pcall(C_Spell.GetSpellName, ns.BEAST_LORE)
+    v = ok and ns.clean(v) or nil
+    if type(v) == "string" and v ~= "" then return v end
+  end
+  return L["Beast Lore"]
+end
+ns.BeastLoreName = loreName
+
+-- Trägt das Ziel Wildtierkunde vom Spieler? Geheimes gilt als nein.
+local function loreAura(unit)
+  local UA = C_UnitAuras
+  if not (UA and UA.GetAuraDataByIndex) then return false end
+  for i = 1, 40 do
+    local ok, a = pcall(UA.GetAuraDataByIndex, unit, i, "HARMFUL")
+    a = ok and ns.clean(a)
+    if type(a) ~= "table" then return false end
+    if ns.clean(a.spellId) == ns.BEAST_LORE and ns.clean(a.sourceUnit) == "player" then return true end
+  end
+  return false
+end
+
+-- Studiert über Wildtierkunde: speichern, Zelle, Rückmeldung (einmal je Tier und Charakter, nur im Entdeckermodus)
+function ns.StudyByLore(npc, map, cell)
+  if not (ns.db and npc) then return end
+  local before = discoverState(npc, map)
+  local was = ns.Studied(npc)
+  if map and cell and ns.AddCells then ns.AddCells(npc, map, cell) end
+  if map and ns.NoteSeenIn then ns.NoteSeenIn(npc, map) end
+  ns.db.lore = ns.db.lore or {}
+  ns.db.lore[npc] = true
+  if ns.char then
+    ns.char.lore = ns.char.lore or {}
+    ns.char.lore[npc] = true
+  end
+  ns.ObservationsChanged()
+  if was or not ns.Discovering() then return end
+  local info, unsure = ns.TeachInfo(npc, true)
+  local text
+  if info then
+    text = L["%s: %s studied – now you know what it teaches you."]
+  elseif unsure then
+    text = L["%s: %s studied – but hunters need more proof of what it teaches. Tame it!"]
+  else
+    text = L["%s: %s studied – but no hunter knows yet what it teaches. Tame it!"]
+  end
+  ns.Print(text:format(loreName(), ns.BeastName(npc)))
+  if map then announceDiscovery(npc, map, before) end
+end
+
+ns.On("UNIT_SPELLCAST_SUCCEEDED", function(unit, _, spellID)
+  if ns.clean(unit) ~= "player" or ns.clean(spellID) ~= ns.BEAST_LORE then return end
+  if ns.Quiet() or (ns.Possessing and ns.Possessing()) then return end
+  if not ns.WildBeast("target") then return end
+  local okG, guid = pcall(UnitGUID, "target")
+  guid = okG and ns.clean(guid)
+  local npc = guid and npcFromGuid(guid)
+  if not npc or ns.Excluded("target", npc, guid) then return end
+  local map, cell
+  if ns.CellHere then map, cell = ns.CellHere() end
+  local tries = 0
+  local function check()
+    tries = tries + 1
+    if ns.Quiet() then return end
+    local okT, now = pcall(UnitGUID, "target")
+    if not okT or ns.clean(now) ~= guid then return end   -- anderes Ziel: lieber nichts
+    if loreAura("target") then
+      ns.StudyByLore(npc, map, cell)
+    elseif LORE_RETRY[tries] then
+      ns.After(LORE_RETRY[tries], function() ns.SafeCall("lore", check) end)
+    end
+  end
+  check()
 end)

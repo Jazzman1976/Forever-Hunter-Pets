@@ -218,6 +218,14 @@ SlashCmdList.FOREVERHUNTERPETS = function(msg)
   end
 end
 
-function ForeverHunterPets_OnCompartmentClick()
+-- Öffnen oder schließen wie /fhp: Knopf im Addon-Menü und Taste aus Bindings.xml (#280)
+function ForeverHunterPets_Toggle()
   ns.SafeCall("window", ns.Toggle)
 end
+
+function ForeverHunterPets_OnCompartmentClick()
+  ForeverHunterPets_Toggle()
+end
+
+-- Name im Menü „Tastaturbelegung“ (eigene Gruppe „Forever Hunter Pets“) für die Belegung aus Bindings.xml (#280)
+BINDING_NAME_FOREVERHUNTERPETS_TOGGLE = L["Open the window"]

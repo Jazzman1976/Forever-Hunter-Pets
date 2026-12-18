@@ -50,7 +50,7 @@ Der Client meldet `## Interface: 16001` und `WOW_PROJECT_ID == WOW_PROJECT_CAMEL
 - `UnitPosition` liefert für fremde Einheiten und das Pet nichts.
 - **Minikarte** (zweite Probe, 16.10.2026): Die Namen der Spur stehen im **GameTooltip mit dem Besitzer `UIParent`** (nicht `Minimap`), alle in Zeile 1, durch Zeilenumbrüche getrennt, gleiche Tiere auch doppelt („Großer Fleischreißer
 Großer Fleischreißer“). Lesbar, kein geheimer Wert. Der Client tauscht den Text aus, ohne den Tooltip neu zu zeigen – `OnShow` reicht also nicht, man muss nachsehen, solange die Maus über der Minikarte ist. Dazwischen stehen auch Spieler, Pets und Knöpfe („Vergrößern“).
-- **Minikarte, Nachtrag (Probe des Maintainers, 08.12.2026, #257):** Der Text ist inzwischen ein **geheimer Wert**, auch außerhalb des Kampfs und auch ohne Pfeil: `GameTooltipTextLeft1:GetText()` zeigt mit `print` den Namen („Sturzflieger“ in Mulgore), `issecretvalue` sagt `true`, jede Bearbeitung (`gsub`, `#`, `byte`) bricht still ab. Seit wann, ist unbekannt. Ein Pfeil vor dem Namen (▲ höher, ▼ tiefer, keiner: gleiche Ebene) zeigt wie sonst in WoW eine andere Ebene. Folge: Die Witterung ist entfernt (#261); ob der Text wieder lesbar wird, soll das Addon selbst beobachten (#260).
+- **Minikarte, Nachtrag (Probe des Maintainers, 08.12.2026, #257):** Der Text ist inzwischen ein **geheimer Wert**, auch außerhalb des Kampfs und auch ohne Pfeil: `GameTooltipTextLeft1:GetText()` zeigt mit `print` den Namen („Sturzflieger“ in Mulgore), `issecretvalue` sagt `true`, jede Bearbeitung (`gsub`, `#`, `byte`) bricht still ab. Seit wann, ist unbekannt. Ein Pfeil vor dem Namen (▲ höher, ▼ tiefer, keiner: gleiche Ebene) zeigt wie sonst in WoW eine andere Ebene. Folge: Die Witterung ist entfernt (#261); eine eigene Beobachtung durch das Addon (#260) ist am 17.12.2026 verworfen; prüfen lässt es sich mit der Probe oben.
 - **Namensplaketten aus der Ferne** (Maintainer, 08.12.2026): Während „Augen des Wildtiers“ zeigt der Client Namensplaketten, während „Adlerauge“ nicht – dort gibt es Fährten nur über Maus und Ziel.
 
 ## Ausbilden (Lehrprobe)
@@ -105,6 +105,12 @@ Geprüft am Wolf der Grimmhauer (NPC 3939, Begleiter des Jägers der Grimmhauer)
   - Zähmen scheitert mit `UI_ERROR_MESSAGE` 57 „Ungültiges Ziel“, wie beim Pet eines Spielers.
   - Behoben über die Sperrliste, ohne Codeänderung (Entscheidung des Maintainers). Eine Erkennung am Text der Vorlagen `UNITNAME_SUMMON_TITLE*` ist zurückgestellt, bis sich solche Fälle häufen.
 - **Nicht angreifbare Tiere** (29.11.2026, #229): Reittiere beim Reitlehrer (NPC 267304, 267305, 267306, Karte 2521) haben eine Familie und kamen als wilde Tiere in die Daten; ihre Namen sind grün (freundlich). Ihr Wert von `UnitCanAttack` ist nicht ausgelesen; mit der Prüfung darauf und der Sperrliste bekommen sie im Spiel keine Zeilen mehr. Gemessen ist `UnitCanAttack` = `false` bei Raylann. Der Schattenwindkreischer (NPC 256108, #227) ist feindlich und ließ sich im Spiel ebenfalls nicht angreifen, ein Wert fehlt. Ein freundliches Tier, das sich zähmen lässt, ist nicht bekannt.
+
+## Wildtierkunde (Probe des Maintainers per Makro, 16.12.2026, #183)
+
+- **Keine Fähigkeiten, auch nicht verborgen:** Nach Wildtierkunde (1462) zeigt der Tooltip des Tiers „Zähmbar“, „Spezialisierung: …“ und „Ernährung: …“ (Zeilentyp 0), mehr nicht. `C_TooltipInfo.GetUnit("target")` liefert genau diese Zeilen, jede nur mit `leftColor`, `type` und `leftText` (die erste dazu `unitToken`), oben nur `dataInstanceID`, `type`, `guid` und `healthGUID`; keine `args`. Draußen ist alles lesbar. Als Datenquelle für Lehrtiere taugt Wildtierkunde damit nicht, auch nicht in Instanzen (dort sind Tooltip-Zeilen und NPC-ID ohnehin geheim, siehe [Instanzen](#instanzen-instanz-probe-25-und-30112026-addon-140-223)).
+- **Aura am Ziel:** Wildtierkunde legt eine Aura auf das Tier: `C_UnitAuras.GetAuraDataByIndex("target", i, "HARMFUL")` mit `spellId` 1462, Name „Wildtierkunde“, `sourceUnit` „player“, draußen lesbar. Sie belegt, auf welches Tier man sie gewirkt hat.
+- **„Zähmbar“** steht nur hier; der Tooltip zur NPC-ID nennt es nicht (siehe Instanzen, Tooltip zur NPC-ID).
 
 ## Addon-Nachrichten (Selbsttest `/fhp teilen test`, 14.10.2026 in der Beta, 10.11.2026 live)
 
@@ -194,6 +200,19 @@ Gemessen wurde mit einem Entwicklerbefehl, den es nur im Branch von #223 gab (ni
 - **Beute in der Instanz (Probe des Maintainers, 10.12.2026, #231):** `GetLootSourceInfo(slot)` liefert im Beutefenster einer besiegten Kreatur in den Höhlen des Wehklagens die GUID der Leiche **lesbar**, mit NPC-ID (`Creature-0-…-43-…-3636-…`; die 43 ist die Instanz-ID). Ohne Beuteplatz gibt es keine GUID. Ob die Leiche ein Tier war, sagt sie nicht.
 - **Tooltip zur NPC-ID draußen (Probe des Maintainers, 10.12.2026, #231):** `C_TooltipInfo.GetHyperlink("unit:Creature-0-0-0-0-3636-0000000000")` nennt in drei Zeilen Name („Deviatverheerer“), Stufe und Einstufung („Stufe ?? (Elite)“) und die Kreaturart („Wildtier“, in der Sprache des Clients). Eine Familie steht nicht darin; ob das Tier zähmbar ist, sagt der Tooltip also nicht.
 - **Bild einer Instanz:** `C_LoadingScreen` und `GetLoadingScreenInfo` gibt es nicht. Den Instanzführer gibt es nur als leere Hülle: `EJ_GetNumTiers`, `EJ_GetInstanceByIndex` und `C_EncounterJournal` sind vorhanden, `EJ_GetNumTiers()` nennt aber 0 (10.12.2026, #231). Bilder aus dem Instanzführer gibt es also nicht. **Zone der Instanz:** Im Ragefireabgrund zeigt die Weltkarte nur Azeroth: `WorldMapFrame:GetMapID()` 947, `C_Map.GetBestMapForUnit("player")` nil, `C_Map.GetFallbackWorldMapID()` 947 (10.12.2026). Die Zone, in der eine Instanz liegt, nennt der Client drinnen nicht. **Dungeonkarten als Texturen:** Eine Karten-API für Dungeons gibt es nicht (`C_Map.GetMapInfo` und `GetMapArtLayers` für 213, 226, 279: nil), die alten Kartenkacheln liegen aber im Client: `Interface/WorldMap/Ragefire/Ragefire1_1` bis `_12` (4 × 3 Kacheln zu 256 Pixeln) zeigen die Karte des Flammenschlunds mit deutschem Titel „Der Flammenschlund“ (10.12.2026, #231). Ordnername und Zahl der Ebenen je Instanz nennt der Client nicht; sie müssen je Instanz im Spiel geprüft werden. Dafür taugt `GetFileIDFromPath(<Pfad>)`: Es nennt für `Interface/WorldMap/Ragefire/Ragefire1_1` die Datei-ID 449736 und für einen erfundenen Pfad nil, ohne etwas anzuzeigen (10.12.2026). So geprüft fanden sich 24 Kartenordner klassischer Dungeons und Schlachtzüge (Ordner und Ebenen in #231); keine fanden sich für Zul'Farrak, Zul'Gurub und die Ruinen von Ahn'Qiraj.
+
+## Tooltip der Pet-Leiste und Menü des Pets (Test von #278, 18.12.2026)
+
+- **Pet-Leiste ohne Tooltip-Rückmeldung:** Eine Zeile über `TooltipDataProcessor.AddTooltipPostCall` für die Typen
+  *Spell* und *PetAction* kam im Tooltip eines Zaubers auf der Pet-Leiste nicht an. Ein Haken an `GameTooltip:SetPetAction`
+  mit der Zauber-ID aus `GetPetActionInfo` (7. Wert) wirkt; die ID ist die des Pet-Rangs. Welchen Weg der Client genau
+  nimmt, ist nicht gemessen (die Makros dazu stehen im Plan in #278).
+- **Zauberbuch des Pets ebenso:** Auch dort kam keine Zeile an, weder über die Rückmeldung noch über einen Haken an
+  `SetSpellBookItem`, der die ID aus dem Tooltip (`GetSpell`) holt. Nachgebessert mit der ID aus dem Platz
+  (`C_SpellBook.GetSpellBookItemInfo(slot, bank).spellID`) und einem Haken an `SetSpellByID` – so wirkt es (Nachtest 3).
+- **Menü des Pets:** `Menu.ModifyMenu("MENU_UNIT_PET", …)` gibt es, das Element „Freilassen“ findet sich über seinen
+  Text (`PET_ABANDON` oder `ABANDON_PET`, welcher von beiden, ist nicht gemessen), und `SetTooltip` am Element wirkt. Den Text des Elements zu ändern (`MenuUtil.SetElementText`
+  bzw. `text`) zeigt dagegen nichts; erst ein `AddInitializer`, der die Schrift der Zeile setzt, bringt das „!“.
 
 ## Pet-Rahmen (Test von #120, 07.11.2026)
 

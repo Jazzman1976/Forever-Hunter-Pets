@@ -14,18 +14,24 @@ function W.Fill(frame, r, g, b, a, layer)
   return t
 end
 
--- schwarzer Rand von 1 Pixel innen am Rahmen: Hauptfenster und Startansicht (#67). Die Leiste am Pet-Rahmen
--- (UI/PetXP.lua) hat einen eigenen mit Abstand und Farbe.
-function W.Border(frame)
+-- Rand innen am Rahmen (#67): ohne Angabe schwarz mit 1 Pixel (Hauptfenster, Startansicht). Das Fenster „Neue Version“
+-- liegt immer über dem Hauptfenster und nimmt W.GOLD mit 2 Pixeln, damit es sich vom gleich dunklen Fenster dahinter
+-- abhebt (#284). Die Startansicht liegt normalerweise allein und bleibt schwarz. Die Leiste am Pet-Rahmen (UI/PetXP.lua) hat einen eigenen mit Abstand und Farbe.
+W.GOLD = { 1, 0.82, 0 }   -- Farbe von GameFontNormal, wie die Überschriften
+
+function W.Border(frame, color, size)
+  local r, g, b = 0, 0, 0
+  if color then r, g, b = color[1], color[2], color[3] end
+  size = size or 1
   for _, side in ipairs({ "TOP", "BOTTOM", "LEFT", "RIGHT" }) do
     local t = frame:CreateTexture(nil, "BORDER")
-    t:SetColorTexture(0, 0, 0, 1)
+    t:SetColorTexture(r, g, b, 1)
     if side == "TOP" or side == "BOTTOM" then
-      t:SetHeight(1)
+      t:SetHeight(size)
       t:SetPoint(side .. "LEFT")
       t:SetPoint(side .. "RIGHT")
     else
-      t:SetWidth(1)
+      t:SetWidth(size)
       t:SetPoint("TOP" .. side)
       t:SetPoint("BOTTOM" .. side)
     end

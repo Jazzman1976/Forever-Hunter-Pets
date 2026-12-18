@@ -279,7 +279,8 @@ end
 function ns.IsRare(b) return b.cls == 2 or b.cls == 4 end
 
 -- ---- Fundorte: in den Daten sechs Ziffern je Punkt, hier { {x, y}, … } in Prozent ----
--- Dazu die im Spiel gesammelten Zellen (Core/Places.lua), als Mittelpunkt der Zelle.
+-- Dazu die im Spiel gesammelten Zellen (Core/Places.lua), als Mittelpunkt der Zelle, jede einmal und nur, wenn die
+-- Daten sie nicht schon haben (#266): So zählt jeder Fundort einmal, und Karte und Zahl passen zusammen.
 local unpacked = {}
 local function dataCoords(npcId, zoneId)
   local key = npcId .. ":" .. zoneId

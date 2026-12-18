@@ -5,7 +5,8 @@
 --   „unknown“  noch nie gesehen
 --   „track“    Fährte aufgenommen: in dieser Zone gesichtet (Ziel, Maus, Plakette)
 --   „found“    gefunden: in dieser Zone aus etwa 10 m gesehen (eigene Fundort-Zelle)
---   „known“    studiert: in dieser Zone gefunden und selbst gezähmt (ns.Studied), auch wenn es nichts lehrt
+--   „known“    studiert: in dieser Zone gefunden und selbst gezähmt oder mit Wildtierkunde betrachtet (ns.Studied,
+--              #183), auch wenn es nichts lehrt
 -- Was ein Tier lehrt, ist Wissen über die NPC-ID und gilt in allen Zonen. Ein Tier gehört nur zu Zonen, in
 -- denen es einen echten Fundort hat (Daten oder Zelle) – eine Sichtung über eine Zonengrenze hinweg zählt dort
 -- nicht. Gezählt wird bei Bedarf, nichts im Hintergrund.
@@ -13,7 +14,7 @@
 -- Funde zählen je Charakter, auf Wunsch die des ganzen Kontos (#43); gesammelt und geteilt wird weiter
 -- kontoweit. Neu gespeichert wird nur seenIn: je eigener Sichtung und Zähmung die Karte, auf der der Spieler
 -- stand, ForeverHunterPetsDB.seenIn[npc] = "1431,1429" – lokal, nicht geteilt – und dasselbe je Charakter in
--- ForeverHunterPetsCharDB.seenIn.
+-- ForeverHunterPetsCharDB.seenIn. Ebenso lore[npc] = true für Tiere, die man mit Wildtierkunde betrachtet hat (#183).
 local _, ns = ...
 local D = ns.Data
 
@@ -168,11 +169,13 @@ local function ownCells(npc, map)
   return cells and #cells / 2 or 0
 end
 
--- Hat der Charakter das Tier studiert? Heute heißt das: selbst gezähmt (je nach „Funde anderer Charaktere“ auch
--- ein anderer Charakter des Kontos, ns.OwnTame); später auch mit Wildtierkunde betrachtet (#183). Hängt an der
--- NPC-ID, nicht an der Zone: Was ein Tier lehrt, gilt überall (#169). Der Status je Zone („known“) braucht dazu
+-- Hat der Charakter das Tier studiert? Selbst gezähmt (je nach „Funde anderer Charaktere“ auch ein anderer Charakter
+-- des Kontos, ns.OwnTame) oder mit Wildtierkunde betrachtet (#183, lore in ns.Finds(), Core/Observe.lua). Hängt an
+-- der NPC-ID, nicht an der Zone: Was ein Tier lehrt, gilt überall (#169). Der Status je Zone („known“) braucht dazu
 -- noch den eigenen Fund in dieser Zone.
 function ns.Studied(npc)
+  local finds = ns.Finds()
+  if finds and finds.lore and finds.lore[npc] then return true end
   for _, o in ipairs(ns.ObservationsOf(npc)) do
     if ns.OwnTame(o) then return true end
   end
@@ -316,8 +319,11 @@ local function hunterSpell(i)
   return ns.L[name]
 end
 
--- Satz für den Tooltip der Zeile; nil im Komplettmodus und bei „Tier studiert“ (dort steht die Lehre)
-function ns.StatusHint(st, zone)
+-- Satz für den Tooltip der Zeile; nil im Komplettmodus und bei „Tier studiert“ (dort steht die Lehre).
+-- „Tier gefunden“ nennt neben dem Zähmen Wildtierkunde (#183), außer wenn noch niemand weiß, was das Tier lehrt:
+-- Wildtierkunde zeigt nur Bekanntes, dann bleibt es beim Zähmen. Ebenso bei „Tier studiert“ ohne bekannte Lehre: Das
+-- geht seit Wildtierkunde ohne Zähmung, und dann hilft nur noch das Zähmen.
+function ns.StatusHint(st, zone, npc)
   if not ns.Discovering() then return nil end
   local L = ns.L
   -- in einer Instanz sind Name und NPC-ID am Ziel geheim: kein Anvisieren, keine Fährte, nur Zähmen (#231)
@@ -331,6 +337,9 @@ function ns.StatusHint(st, zone)
     -- derselbe Satz, auch wenn die Lehre aus einer anderen Zone schon bekannt ist
     return L["You need to get closer to find it. Then you can tell whether it might teach you something."]
   elseif st == "found" then
+    if npc and not ns.TeachInfo(npc, false) then return L["Tame it to find out its abilities."] end
+    return (L["Tame it or look at it with “%s” to find out what it teaches you."]):format(ns.BeastLoreName())
+  elseif st == "known" and npc and not ns.TeachInfo(npc, false) then
     return L["Tame it to find out its abilities."]
   end
   return nil

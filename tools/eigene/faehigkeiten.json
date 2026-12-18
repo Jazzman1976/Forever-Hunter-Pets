@@ -16,5 +16,32 @@
     "families": [],
     "ranks": [{ "id": 1263100, "rank": 1 }],
     "beleg": "Zauberbuch des gezähmten Todesschinders (5823) und Zauberbeschreibung im Spiel: passiv, „Erhöht das Angriffstempo um 25%.“ → 2,0 s ÷ 1,25 = 1,6 s; die Zähmung selbst maß unter einem Buff 1,4 s (Maintainer, 13.11.2026, #189)"
+  },
+  {
+    "de": "Schnellerer Angriff VI",
+    "kind": "trait",
+    "source": "tame",
+    "speed": 1.2,
+    "families": [],
+    "ranks": [{ "id": 1263109, "rank": 1 }],
+    "beleg": "Zauberbuch des gezähmten Nadelpumas (4124) und Zauberbeschreibung im Spiel: passiv, „Erhöht das Angriffstempo um 67%.“ → 2,0 s ÷ 1,67 = 1,2 s (Maintainer, 16.12.2026, #269); Zähmungen maßen teils unter Buffs 1,0 s"
+  },
+  {
+    "de": "Schnellerer Angriff VII",
+    "kind": "trait",
+    "source": "tame",
+    "speed": 1.0,
+    "families": [],
+    "ranks": [{ "id": 1263110, "rank": 1 }],
+    "beleg": "Name (C_Spell.GetSpellInfo) und Zauberbeschreibung im Spiel, nur aus fremden Zähmungen bekannt: passiv, „Erhöht das Angriffstempo um 100%.“ → 2,0 s ÷ 2,0 = 1,0 s (Maintainer, 16.12.2026, #269)"
+  },
+  {
+    "de": "Langsamerer Angriff I",
+    "kind": "trait",
+    "source": "tame",
+    "speed": 2.4,
+    "families": [],
+    "ranks": [{ "id": 1263111, "rank": 1 }],
+    "beleg": "Name (C_Spell.GetSpellInfo) und Zauberbeschreibung im Spiel, nur aus fremden Zähmungen bekannt: passiv, „Verringert das Angriffstempo um 17%.“ → 2,0 s ÷ (1 − 0,17) ≈ 2,4 s wie ns.TraitSpeed; Zähmungen maßen meist 2,4 s (Maintainer, 16.12.2026, #269)"
   }
 ]

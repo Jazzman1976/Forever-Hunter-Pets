@@ -209,12 +209,14 @@ local function currentZone(options)
   return byName, name
 end
 
--- Das aktive Pet beherrscht den Rang, der Jäger hat ihn aber noch nicht gelernt. Nur für Ränge, die
--- man von Tieren abschaut: was der Tierausbilder lehrt, kann ein Pet nur vom Jäger haben.
-local function petAhead(e)
-  return e.a.source == "tame" and ns.Learnable(e.a) and not ns.IsKnown(e.r) and ns.PetKnows(e.r)
+-- Das aktive Pet beherrscht den Rang, der Jäger hat ihn aber noch nicht gelernt (ns.PetAhead, #278)
+local function petAhead(e) return ns.PetAhead(e.a, e.r) end
+-- Kennzeichen in der Liste: in der ersten Zeile hinter dem Rang, die zweite wäre dafür zu kurz (#278)
+local function rankText(e)
+  local rank = ns.RankLabel(e.a, e.r)
+  if not petAhead(e) then return rank end
+  return rank .. "  " .. ns.PetAheadMark(L["your pet has it"])
 end
-local PET_AHEAD = "|cffffa633%s|r"
 -- Lernstand in der Kopfzeile nur als Ganzes umbrechen, nicht „hast | du“ (#87): geschützte Leerzeichen (U+00A0)
 local function nobreak(s) return (s:gsub(" ", "\194\160")) end
 
@@ -255,7 +257,7 @@ local function hintText(e)
   if a.source == "trainer" then return L["Learned from the pet trainer."] end
   if a.source == "unknown" then return L["No source says how this ability is learned."] end
   if #e.teachers == 0 and (e.teachers.undiscovered or 0) > 0 then
-    return L["Not studied yet – find and tame a beast that teaches it."]
+    return (L["Not studied yet – find a beast that teaches it and tame it or look at it with “%s”."]):format(ns.BeastLoreName())
   end
   if #e.teachers == 0 then
     local hidden = e.teachers.hidden or 0
@@ -369,13 +371,11 @@ function ns.BuildAbilities(parent)
     b.dot = b:CreateTexture(nil, "ARTWORK")
     b.dot:SetSize(8, 8)
     b.dot:SetPoint("TOPLEFT", 2, -6)
-    b.star = b:CreateTexture(nil, "ARTWORK")
-    b.star:SetSize(14, 14)
-    b.star:SetPoint("TOPLEFT", 16, -2)
-    b.star:SetTexture("Interface\\TargetingFrame\\UI-RaidTargetingIcon_1")
     b.level = W.Text(b, "GameFontHighlightSmall")
     b.level:SetPoint("TOPRIGHT", -4, -4)
     b.name = W.Text(b, "GameFontHighlight")
+    b.name:SetPoint("TOPLEFT", 16, -3)
+    b.name:SetPoint("TOPRIGHT", b.level, "TOPLEFT", -8, 1)
     b.where = W.Text(b, "GameFontDisableSmall")
     b.where:SetPoint("BOTTOMLEFT", 16, 4)
     b.where:SetPoint("BOTTOMRIGHT", -4, 4)
@@ -392,7 +392,6 @@ function ns.BuildAbilities(parent)
       GameTooltip:AddLine(" ")
       GameTooltip:AddLine((L["Effort: %s"]):format(L[t.effort.level]), c[1], c[2], c[3])
       GameTooltip:AddLine(table.concat(t.effort.why, " · "), 0.8, 0.8, 0.8, true)
-      if self.star:IsShown() then GameTooltip:AddLine(L["Recommended for this rank"], 1, 0.82, 0) end
       GameTooltip:AddLine(L["Click: show on the map"], 0.4, 0.8, 1)
       GameTooltip:Show()
     end)
@@ -402,7 +401,9 @@ function ns.BuildAbilities(parent)
       local rank = ns.RankLabel(e.a, e.r)
       GameTooltip:Hide()
       detail:Hide()
-      beastPage:Open(self.teacher, e.name .. (rank ~= "" and (" · " .. rank) or ""))
+      -- „! hat dein Pet“ wie in der Liste, auch auf der Kartenseite des Tiers (#278)
+      beastPage:Open(self.teacher, e.name .. (rank ~= "" and (" · " .. rank) or "")
+        .. (petAhead(e) and ("  " .. ns.PetAheadMark(L["your pet has it"])) or ""))
     end)
     return b
   end)
@@ -433,7 +434,7 @@ function ns.BuildAbilities(parent)
       parts[#parts + 1] = "|cff9fd45f" .. nobreak(L["you have it"]) .. "|r"
     elseif petAhead(e) then
       -- kurz halten: der Hinweis darunter erklärt den Rest
-      table.insert(parts, rank ~= "" and 2 or 1, PET_AHEAD:format(nobreak(L["you lack it"])))
+      table.insert(parts, rank ~= "" and 2 or 1, ns.PetAheadMark(nobreak(L["you lack it"])))
     end
     sub:SetWidth(DW - 44 - 10)
     sub:SetText(table.concat(parts, " · "))
@@ -447,8 +448,8 @@ function ns.BuildAbilities(parent)
     -- Lehrtiere dieses Rangs in zwei Bereichen: oben, was der Jäger mit seiner Stufe schon zähmen kann,
     -- darunter durch eine Linie getrennt der Rest. In jedem Bereich bleibt die Reihenfolge von
     -- ns.Teachers (belegte zuerst, dann das leichteste); unsichere und unbelegte (nur wenn eingeschaltet)
-    -- stehen unter eigener Zwischenüberschrift und tragen ein „?“ bzw. „!“ (ns.ConfMark). Den Stern bekommt das erste belegte
-    -- Tier, das man schon zähmen kann.
+    -- stehen unter eigener Zwischenüberschrift und tragen ein „?“ bzw. „!“ (ns.ConfMark). Hervorgehoben wird kein Tier,
+    -- die Reihenfolge reicht (#282: der Stern am ersten belegten Tier verwirrte nur).
     beastRows:Reset()
     groupHeads:Reset()
     sectionHeads:Reset()
@@ -459,7 +460,6 @@ function ns.BuildAbilities(parent)
       local now = not level or (t.beast.min or 0) <= level
       table.insert(sections[now and 1 or 2], t)
     end
-    local starGiven = false
     for s, list in ipairs(sections) do
       if #list > 0 then
         if s == 2 and #sections[1] > 0 then
@@ -492,12 +492,6 @@ function ns.BuildAbilities(parent)
           row:SetPoint("TOPLEFT", dc, "TOPLEFT", 0, -y)
           local c = EFFORT_COLOR[t.effort.level]
           row.dot:SetColorTexture(c[1], c[2], c[3], 1)
-          local star = not starGiven and s == 1 and t.conf == ns.CONF_SURE
-          if star then starGiven = true end
-          row.star:SetShown(star)
-          row.name:ClearAllPoints()
-          row.name:SetPoint("TOPLEFT", star and 34 or 16, -3)
-          row.name:SetPoint("TOPRIGHT", row.level, "TOPLEFT", -8, 1)
           local cls = CLS_LABEL[t.beast.cls]
           row.name:SetText(ns.BeastName(t.id) .. ns.ConfMark(t.conf) .. (cls and ("  |cffffa633" .. L[cls] .. "|r") or ""))
           row.level:SetText((L["Level %s"]):format(ns.LevelText(t.beast)))
@@ -593,8 +587,8 @@ function ns.BuildAbilities(parent)
       row:SetPoint("TOPRIGHT", 0, -(i - 1) * ROW_H)
       row.icon:SetTexture(ns.AbilityIcon(e.a))
       row.name:SetText(e.name)
-      row.rank:SetText(ns.RankLabel(e.a, e.r))
-      row.meta:SetText(metaText(e) .. (petAhead(e) and ("  " .. PET_AHEAD:format(L["your pet has it"])) or ""))
+      row.rank:SetText(rankText(e))
+      row.meta:SetText(metaText(e))
       row.sel:SetShown(e == self.selected)
       row.box:SetShown(ns.Learnable(e.a))
       row.box.check:SetShown(ns.IsKnown(e.r))
@@ -621,7 +615,7 @@ function ns.BuildAbilities(parent)
       local row = v.rows.items[i]
       local e = row.entry
       row.box.check:SetShown(ns.IsKnown(e.r))
-      row.meta:SetText(metaText(e) .. (petAhead(e) and ("  " .. PET_AHEAD:format(L["your pet has it"])) or ""))
+      row.rank:SetText(rankText(e))
     end
     if v.selected and detail:IsShown() then v:RenderDetail() end
   end) end)
