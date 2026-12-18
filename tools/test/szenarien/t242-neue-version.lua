@@ -106,6 +106,14 @@ db = login({ newsSeen = "1.5.1" }, { modeChosen = true }, "1.7.0")
 ok(NS.MaybeNews() == true and shown() == "1.7.0,1.6.0", "1.5.1 → 1.7.0: 1.7.0 und 1.6.0: " .. tostring(shown()))
 close()
 
+-- #284: Update von 1.7.0 auf 1.8.0 zeigt nur 1.8.0, ein Sprung von 1.6.0 beide, neueste zuerst
+db = login({ newsSeen = "1.7.0" }, { modeChosen = true }, "1.8.0")
+ok(NS.MaybeNews() == true and shown() == "1.8.0" and db.newsSeen == "1.8.0", "1.7.0 → 1.8.0: Punkte von 1.8.0")
+close()
+db = login({ newsSeen = "1.6.0" }, { modeChosen = true }, "1.8.0")
+ok(NS.MaybeNews() == true and shown() == "1.8.0,1.7.0", "1.6.0 → 1.8.0: 1.8.0 und 1.7.0: " .. tostring(shown()))
+close()
+
 -- ältere Version ohne Punkte: Chatzeile
 login({}, { modeChosen = true }, "1.4.0")
 PRINTED = {}

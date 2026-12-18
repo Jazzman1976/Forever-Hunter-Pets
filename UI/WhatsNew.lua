@@ -19,6 +19,12 @@ local W = ns.W
 
 -- neueste zuerst
 local NEWS = {
+  { v = "1.8.0", items = {
+    "In explorer mode, Beast Lore now shows you what a beast teaches: cast it on a wild beast and see its abilities, without taming it and giving up your pet.",
+    "An orange “!” warns you when your pet knows a rank you lack – in the lists, on its spells and next to releasing it in the pet's menu.",
+    "Open the addon with a key of your choice: Options → Gameplay → Key Bindings → Forever Hunter Pets.",
+    "More than 2500 new spawn points and three new attack speeds, shared by hunters like you through the addon.",
+  } },
   { v = "1.7.0", items = {
     "Beasts you tame in dungeons and raids are now recorded and shared. The instance is a zone of its own, without a map or spawn points: the game does not reveal them.",
     "Hovering over “Track Beasts” dots on the minimap no longer picks up a trail, because the game now hides their names. Target the beast, hover over it or see its nameplate instead.",
