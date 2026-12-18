@@ -1,5 +1,5 @@
 // Baut aus den selbst erhobenen Daten in tools/eigene/ das Datenmodell tools/data.json.
-// Aufruf: node tools/build-data.mjs [--neue-faehigkeiten]   (danach node tools/build-addon.mjs)
+// Aufruf: node tools/build-data.mjs [--neue-faehigkeiten] [--neue-zonen]   (danach node tools/build-addon.mjs)
 //
 // Grundsatz (docs/konzept/entscheidungen.md): In die Daten kommt nur, was im Spiel selbst erhoben wurde
 // – im Ausbildungsfenster, beim Anvisieren, beim Zähmen – oder ein Befund aus dem Spiel. Fremde Quellen
@@ -795,6 +795,43 @@ if (old) {
       process.exit(1);
     }
     console.log(`Bestätigt (--neue-faehigkeiten) – ${text}`);
+  }
+
+  // ---- Grenzfälle bei den Fundorten (#285) ----
+  // Eine Zelle ist die Position des Spielers (ns.CellHere): Wer an einer Zonengrenze steht, trägt ein Tier aus der
+  // Nachbarzone in seiner eigenen Zone ein. Verdächtig ist deshalb eine Zone mit wenigen Fundorten, wenn dasselbe Tier
+  // in einer anderen Zone viele hat. Abgebrochen wird nur bei Zonen, die gegenüber HEAD neu sind: Ist die Zone falsch,
+  // kommt sie mit `karten` in die Sperrliste (nicht-zaehmbar.json), ist sie richtig, bestätigt man mit --neue-zonen.
+  // Es gibt richtige Fälle (Krokilisk zwischen Durotar und Brachland), deshalb sperrt die Prüfung nie selbst. Ob die
+  // Punkte am Rand liegen, sieht man auf der Karte; die Umrisse der Zonen kennt das Skript nicht.
+  const BORDER_FEW = 3, BORDER_RATIO = 3, BORDER_MIN = 6;
+  const CONTINENTS = new Set([1414, 1415]);   // Kalimdor, Östliche Königreiche: Zellen ohne Zonenkarte (bekannt)
+  const borderCases = [];
+  for (const [npc, zones] of Object.entries(data.coords)) {
+    const list = Object.entries(zones)
+      .filter(([z]) => !CONTINENTS.has(+z) && +z < INSTANCE_BASE)
+      .map(([z, pts]) => ({ z: +z, pts, n: pts.length / 2 }));
+    if (list.length < 2) continue;
+    const top = list.reduce((a, b) => (b.n > a.n ? b : a));
+    for (const e of list) {
+      if (e === top || e.n > BORDER_FEW || top.n < BORDER_RATIO * e.n || top.n < BORDER_MIN) continue;
+      if (old.coords[npc] && old.coords[npc][e.z]) continue;   // stand schon in Git: geprüft
+      const where = [];
+      for (let i = 0; i < e.pts.length; i += 2) where.push(`${e.pts[i] / 10}/${e.pts[i + 1] / 10}`);
+      const b = beasts[npc] || {};
+      borderCases.push(`${b.de || b.en || '?'} (${npc}) in Zone ${e.z}: ${e.n} ${e.n === 1 ? 'Fundort' : 'Fundorte'} `
+        + `(${where.join(', ')} %), in Zone ${top.z} ${top.n}`);
+    }
+  }
+  if (borderCases.length) {
+    const text = `${borderCases.length} neue ${borderCases.length === 1 ? 'Zone' : 'Zonen'} mit wenigen Fundorten neben `
+      + `einer Zone mit vielen (Grenzfall?):\n  ` + borderCases.join('\n  ');
+    if (!process.argv.includes('--neue-zonen')) {
+      console.error(`Abbruch – ${text}\nAuf der Karte prüfen: falsch → Eintrag mit karten in nicht-zaehmbar.json, `
+        + `richtig → mit --neue-zonen bestätigen.`);
+      process.exit(1);
+    }
+    console.log(`Bestätigt (--neue-zonen) – ${text}`);
   }
 }
 
