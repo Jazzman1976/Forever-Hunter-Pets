@@ -34,7 +34,8 @@ tools/eigene/*.json  ──tools/build-data.mjs──>  tools/data.json  ──t
 | `UI/Main.lua` | Fenster, Reiter, Zahnrad zu den Einstellungen (`ns.OpenSettings` öffnet per `Settings.OpenToCategory` die eigene Kategorie und schließt das Fenster) |
 | `UI/Settings.lua` | Seite im Addon-Menü, Knopf an der Minikarte; oben das Logo als eigenes Element (`Settings.CreateElementInitializer` mit der Vorlage aus `UI/Settings.xml`, #5) |
 | `UI/Settings.xml` | Vorlage `ForeverHunterPetsLogoTemplate` für das Logo (aus `media/logo.tga`): erbt von der Überschrift des Clients (`SettingsListSectionHeaderTemplate`) und damit deren `Init`, bringt Höhe und Bild mit. Eigene Vorlage heißt eigener Pool in der Einstellungsliste – die Rahmen erscheinen nie auf fremden Seiten, und beim Aufbau der Liste läuft kein Code des Addons |
-| `UI/Tooltip.lua` | Tier-Tooltip: Status des Tiers in der Zone („Fährte aufgenommen“, Fährte, gefunden, bekannt; nimmt Fährte und Fundort notfalls selbst auf), Angriffstempo, Ränge mit Lernstand |
+| `UI/Tooltip.lua` | Tier-Tooltip: Status des Tiers in der Zone („Fährte aufgenommen“, Fährte, gefunden, bekannt; nimmt Fährte und Fundort notfalls selbst auf), Angriffstempo, Ränge mit Lernstand; dazu die Warnzeile im Tooltip eines Pet-Zaubers (#278) |
+| `UI/PetMenu.lua` | Menü des eigenen Pets (#278): „!“ vor „Freilassen“ und Tooltip mit den Rängen, die das Pet kann und der Jäger noch nicht; über `Menu.ModifyMenu`, ohne es bleibt das Menü unverändert |
 | `UI/PetXP.lua` | Stufe und EP-Leiste am Pet-Rahmen des Clients (#120): eigene Rahmen, an `PetFrame` gehängt (Leiste unter `PetFrameManaBar`, Kreis unten links), am `PetFrame` selbst wird nichts verändert. Werte aus `GetPetExperience()` und `UnitLevel("pet")` durch `ns.clean`; Höchststufe, wenn keine EP mehr nötig sind oder das Pet die Stufe des Jägers hat. Nur über Ereignisse (`UNIT_PET_EXPERIENCE`, `UNIT_LEVEL`, `UNIT_PET`, `PET_UI_UPDATE`, `PLAYER_ENTERING_WORLD`, `PLAYER_LEVEL_UP`), erzeugt einmal außerhalb des Kampfs. Fehlt `PetFrame` oder `GetPetExperience`, passiert nichts. Einstellungen `petFrame`, `petFrameLevel`, `petFrameXP` in `ns.db.ui` |
 
 **Gebaut wird nur, was zu sehen ist** (#50). Alle drei Reiter bauen ihre Liste nur neu, wenn sie zu sehen sind. *Ausbildung* und *Gebiet* zeichnen beim Öffnen ohnehin neu; *Fähigkeiten* merkt sich im Hintergrund nur, dass sie veraltet ist (`v.stale`: Lernstand, fremde Zähmungen, Erhebung, Einstellungen, Stufe, Zone, Pet), und baut beim nächsten Öffnen des Fensters oder Reiters einmal neu (`rebuild`, über `OnShow`).
@@ -69,7 +70,16 @@ kennt ihn aber erst, wenn das Tier ihn im Kampf oft genug eingesetzt hat und die
 Bis 0.2.0 trug das Addon alles, was `IsSpellKnown(id, true)` für das aktive Pet meldet, als gelernt
 ein (Herkunft `p`) – zu früh: Wer sich darauf verließ, ließ das Tier frei, bevor er den Rang hatte.
 Seit 0.2.1 dient `IsSpellKnown` nur noch der Anzeige (`ns.PetKnows`, `ns.PetRanks`): Die Ansicht
-„Fähigkeiten“ markiert solche Ränge mit „hat dein Pet“ (Liste) und „fehlt dir“ (Detail). Alte `p`-Einträge
+„Fähigkeiten“ markiert solche Ränge mit „! hat dein Pet“ (Liste, erste Zeile) und „! fehlt dir“ (Detail). Seit #278
+warnen auch der Tooltip des Pet-Zaubers (`UI/Tooltip.lua`, Typen *Spell* und *PetAction* des `TooltipDataProcessor`,
+dazu Haken an `GameTooltip:SetPetAction` mit der ID aus `GetPetActionInfo`, an `SetSpellBookItem` mit der ID aus
+`C_SpellBook.GetSpellBookItemInfo` und an `SetSpellByID`, weil Pet-Leiste und Zauberbuch in Forever nicht über die
+Rückmeldung laufen (Test am 18.12.2026); die IDs sind die der Pet-Ränge) und das Menü des Pets (`UI/PetMenu.lua`, `Menu.ModifyMenu("MENU_UNIT_PET")`: „!“ vor
+dem Element mit dem Text `PET_ABANDON`, Tooltip „! Fehlt dir“ mit den Rängen; findet es sich nicht, eine eigene Zeile am
+Ende). Den Text des Elements zu ändern reichte im Test nicht (18.12.2026): Die Zeile zeigte ihn ohne „!“. Deshalb setzt
+ein Initialisierer (`AddInitializer`) das „!“ beim Aufbau direkt in die Schrift der Zeile. Im Reiter „Gebiet“ tragen
+die Tooltips von Rang und Tier „! hat dein Pet“ (`UI/Area.lua`).
+Grundlage ist `ns.PetAhead` / `ns.PetAheadList` (nur Ränge zum Abschauen), das Kennzeichen `ns.PetAheadMark`. Alte `p`-Einträge
 werden beim Einloggen entfernt; was wirklich gelernt ist, steht beim nächsten Öffnen der
 Wildtierausbildung wieder da.
 

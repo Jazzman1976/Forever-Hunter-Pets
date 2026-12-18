@@ -201,6 +201,19 @@ Gemessen wurde mit einem Entwicklerbefehl, den es nur im Branch von #223 gab (ni
 - **Tooltip zur NPC-ID draußen (Probe des Maintainers, 10.12.2026, #231):** `C_TooltipInfo.GetHyperlink("unit:Creature-0-0-0-0-3636-0000000000")` nennt in drei Zeilen Name („Deviatverheerer“), Stufe und Einstufung („Stufe ?? (Elite)“) und die Kreaturart („Wildtier“, in der Sprache des Clients). Eine Familie steht nicht darin; ob das Tier zähmbar ist, sagt der Tooltip also nicht.
 - **Bild einer Instanz:** `C_LoadingScreen` und `GetLoadingScreenInfo` gibt es nicht. Den Instanzführer gibt es nur als leere Hülle: `EJ_GetNumTiers`, `EJ_GetInstanceByIndex` und `C_EncounterJournal` sind vorhanden, `EJ_GetNumTiers()` nennt aber 0 (10.12.2026, #231). Bilder aus dem Instanzführer gibt es also nicht. **Zone der Instanz:** Im Ragefireabgrund zeigt die Weltkarte nur Azeroth: `WorldMapFrame:GetMapID()` 947, `C_Map.GetBestMapForUnit("player")` nil, `C_Map.GetFallbackWorldMapID()` 947 (10.12.2026). Die Zone, in der eine Instanz liegt, nennt der Client drinnen nicht. **Dungeonkarten als Texturen:** Eine Karten-API für Dungeons gibt es nicht (`C_Map.GetMapInfo` und `GetMapArtLayers` für 213, 226, 279: nil), die alten Kartenkacheln liegen aber im Client: `Interface/WorldMap/Ragefire/Ragefire1_1` bis `_12` (4 × 3 Kacheln zu 256 Pixeln) zeigen die Karte des Flammenschlunds mit deutschem Titel „Der Flammenschlund“ (10.12.2026, #231). Ordnername und Zahl der Ebenen je Instanz nennt der Client nicht; sie müssen je Instanz im Spiel geprüft werden. Dafür taugt `GetFileIDFromPath(<Pfad>)`: Es nennt für `Interface/WorldMap/Ragefire/Ragefire1_1` die Datei-ID 449736 und für einen erfundenen Pfad nil, ohne etwas anzuzeigen (10.12.2026). So geprüft fanden sich 24 Kartenordner klassischer Dungeons und Schlachtzüge (Ordner und Ebenen in #231); keine fanden sich für Zul'Farrak, Zul'Gurub und die Ruinen von Ahn'Qiraj.
 
+## Tooltip der Pet-Leiste und Menü des Pets (Test von #278, 18.12.2026)
+
+- **Pet-Leiste ohne Tooltip-Rückmeldung:** Eine Zeile über `TooltipDataProcessor.AddTooltipPostCall` für die Typen
+  *Spell* und *PetAction* kam im Tooltip eines Zaubers auf der Pet-Leiste nicht an. Ein Haken an `GameTooltip:SetPetAction`
+  mit der Zauber-ID aus `GetPetActionInfo` (7. Wert) wirkt; die ID ist die des Pet-Rangs. Welchen Weg der Client genau
+  nimmt, ist nicht gemessen (die Makros dazu stehen im Plan in #278).
+- **Zauberbuch des Pets ebenso:** Auch dort kam keine Zeile an, weder über die Rückmeldung noch über einen Haken an
+  `SetSpellBookItem`, der die ID aus dem Tooltip (`GetSpell`) holt. Nachgebessert mit der ID aus dem Platz
+  (`C_SpellBook.GetSpellBookItemInfo(slot, bank).spellID`) und einem Haken an `SetSpellByID` – so wirkt es (Nachtest 3).
+- **Menü des Pets:** `Menu.ModifyMenu("MENU_UNIT_PET", …)` gibt es, das Element „Freilassen“ findet sich über seinen
+  Text (`PET_ABANDON` oder `ABANDON_PET`, welcher von beiden, ist nicht gemessen), und `SetTooltip` am Element wirkt. Den Text des Elements zu ändern (`MenuUtil.SetElementText`
+  bzw. `text`) zeigt dagegen nichts; erst ein `AddInitializer`, der die Schrift der Zeile setzt, bringt das „!“.
+
 ## Pet-Rahmen (Test von #120, 07.11.2026)
 
 - **`GetPetExperience()`** liefert in Forever aktuelle und nötige EP des Pets; `UnitLevel("pet")` die Stufe. Leiste und Stufe folgen im Spiel ohne `/reload` (EP beim Töten, Stufenaufstieg, Pet wegschicken und rufen) über `UNIT_PET_EXPERIENCE`, `UNIT_LEVEL`, `UNIT_PET` und `PET_UI_UPDATE`.
