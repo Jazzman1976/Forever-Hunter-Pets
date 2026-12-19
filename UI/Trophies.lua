@@ -105,6 +105,7 @@ function ns.BuildTrophies(parent)
     b.sub:SetPoint("TOPRIGHT", -6, -22)
     b:SetScript("OnClick", function(self)
       ns.db.ui.trophyFam = self.fam
+      if v.closePage then v.closePage() end   -- eine offene Tierseite schließt, die Wand der Familie erscheint
       v:Render()
     end)
     return b
@@ -149,6 +150,8 @@ function ns.BuildTrophies(parent)
     title:Hide()   -- die Tierseite hat ihren eigenen Kopf
     page:Open(npc, { disp = disp })
   end
+  -- Klick auf eine Familie links schließt die Tierseite (Change Request des Maintainers, 19.12.2026)
+  v.closePage = function() if page:IsShown() then page.onBack() end end
   -- Moduswechsel: Die Tierseite zeigte sonst ein Tier, das der Entdeckermodus noch nicht kennt (wie in „Fähigkeiten“)
   ns.OnModeChanged(function() if page:IsShown() then page.onBack() end end)
 
@@ -387,7 +390,7 @@ function ns.BuildTrophies(parent)
   ns.On("ZONE_CHANGED_NEW_AREA", refresh)   -- „Aktuelles Gebiet“ folgt dem Spieler
   ns.On("PLAYER_ENTERING_WORLD", refresh)
   parent:HookScript("OnShow", function() if v.stale then ns.SafeCall("trophies", v.Render, v) end end)
-  v.title, v.count, v.dd, v.none = title, count, dd, none   -- für die Prüfung ohne Spiel
+  v.title, v.count, v.dd, v.none, v.page = title, count, dd, none, page   -- für die Prüfung ohne Spiel
   v.stale = true
   return v
 end

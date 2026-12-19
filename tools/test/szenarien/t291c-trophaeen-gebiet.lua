@@ -103,3 +103,18 @@ view:Render()
 ok(row(7).count.text == "" and row(7).sub.text == "2 verschiedene Trophäen aus 2 bekannten Tieren", "Komplettmodus: nur die zweite Zeile")
 local st = NS.TrophyStats(7, nil)
 ok(st.total == 3 and st.skins == 2 and st.studied == 1, "TrophyStats ohne Gebiet")
+
+-- Klick auf eine Familie schließt eine offene Tierseite, die Wand der Familie erscheint (Change Request, 19.12.2026)
+local function beastRow()
+  for _, f in ipairs(FRAMES) do
+    if f.open and f.npc and f.shown ~= false and f.scripts.OnClick then return f end
+  end
+end
+GameTooltip = GameTooltip or CreateFrame()
+local br = beastRow()
+ok(br ~= nil, "eine offene Tierzeile")
+br.scripts.OnClick(br)
+ok(view.page:IsShown() and view.title.shown == false, "Klick aufs Tier: Tierseite offen")
+local r = row(4)
+r.scripts.OnClick(r)
+ok(not view.page:IsShown() and view.title.shown ~= false and NS.db.ui.trophyFam == 4, "Klick auf eine Familie: Tierseite zu, Wand der Familie")
