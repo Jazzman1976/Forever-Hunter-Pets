@@ -24,6 +24,7 @@ tools/eigene/*.json  ──>  tools/build-data.mjs  ──>  tools/data.json  �
 | `namen.json` | `{ NPC-ID: { name: { Sprache: Name }, familie?, quelle, datum } }`, Namen, die der eigene Client zur NPC-ID eines selbst gezähmten Tiers nannte (#231, `C_TooltipInfo.GetHyperlink`), und die Familie des eigenen Pets nach dem Zähmen; `build-data.mjs` füllt damit nur Namen und Familien, die Stammdaten und Sichtungen offen lassen | Import aus `ForeverHunterPetsDB.names` und `ForeverHunterPetsDB.tameFams`; vorhandene Namen bleiben, neue Sprachen kommen dazu; die Datei entsteht erst mit dem ersten Namen |
 | `melder-wege.json` | `{ melder: [absender, …] }`, über welche Absender ein fremdes Kürzel ankam, nur Kürzel (#15); über alle importierten Dateien vereinigt. Fremde Melder zählen nur, wenn sie zusammen über mindestens zwei Absender kamen; ein Melder ohne Eintrag trägt nichts bei. Fehlt die Datei, zählt kein fremder Melder (#60) | Import aus `ForeverHunterPetsDB.via` (je Melder `"abs1abs2…"`, höchstens 4 Absender, höchstens 5000 Melder); die Datei entsteht erst, wenn es etwas zu vermerken gibt |
 | `aussehen.json` | `{ NPC-ID: { disp: [Skin-Nummern], quelle, datum } }`, die Skin-Nummern (`displayID`) eines Tiers aus `/fhp skins` (#289); neue Nummern kommen dazu, vorhandene bleiben. Freiwillig: Ein Tier ohne Eintrag steht in der Trophäenwand unter „Trophäe unbekannt“ | Import aus `ForeverHunterPetsDB.skins`; die Datei entsteht erst mit dem ersten Skin |
+| `aussehen-gleich.json` | `{ Skin-Nummer: { wie: Haupt-Nummer, quelle, datum } }`, Skin-Nummern mit gleichem Aussehen (#185): Mehrere Nummern zeigen oft dasselbe Modell mit derselben Textur und unterscheiden sich nur in Größe oder Geräuschen; die API nennt die Textur nicht. Befund des Maintainers in der Trophäenwand (`/fhp skins gleich`). `build-data.mjs` löst Ketten auf und lässt Schleifen und Nummern ohne Tier weg | Import aus `ForeverHunterPetsDB.skinSame` (Zahl: zusammenlegen, `false`: Eintrag entfernen); die Datei entsteht erst mit dem ersten Eintrag |
 | `korrekturen.json` | `[{ npc, name, ability, rank, zauber?, befund: bestätigt\|widerlegt, quelle, datum }]`; `zauber` ist die ID des Rangs und geht vor dem Namen | von Hand |
 | `fundorte.json` | `[{ npc, name, map, punkte: [[x, y], …] in Prozent, quelle, datum }]` | von Hand |
 | `nicht-zaehmbar.json` | `[{ npc, name?, karten?: [uiMapID], stufen?: { min, max }, grund, quelle, datum }]`, Sperrliste (#90): Tiere, die sich nicht zähmen lassen, etwa Begleiter von NPCs. Ein Eintrag gilt, wenn alle Felder, die er hat, zutreffen; ohne `karten` überall, ohne `stufen` auf jeder Stufe. `grund`: `besitzer` (Tooltip nennt einen Besitzer), `zähmen-scheitert` (Meldung beim Zähmen), `befund` (von Hand) oder `grenze` (lebt auf dieser Karte nicht, die Fundorte kamen über eine Zonengrenze; nur mit `karten`, #285) | von Hand und Import aus `ForeverHunterPetsDB.owned` (je Tier und Karte ein Beleg, Grund `besitzer`) |
@@ -42,7 +43,7 @@ Ein Melder ist ein Kürzel aus acht Hexziffern, der djb2-Hash des vollen Charakt
 ## `tools/data.json`
 
 ```js
-{ generatedAt, families, beasts, coords, abilities, nichtZaehmbar, instances }
+{ generatedAt, families, beasts, coords, abilities, nichtZaehmbar, instances, sameSkin }
 ```
 
 `build-data.mjs` vergleicht jeden neuen Stand mit dem in Git und bricht bei neuen, weggefallenen oder umgezogenen Fähigkeiten ab, bis man sie mit `--neue-faehigkeiten` bestätigt (#37, [entwicklung.md](entwicklung.md#daten-bauen)). Ebenso bei einer neuen Zone mit wenigen Fundorten neben einer Zone mit vielen, bis sie mit `--neue-zonen` bestätigt oder gesperrt ist (#285).
@@ -53,6 +54,7 @@ Ein Melder ist ein Kürzel aus acht Hexziffern, der djb2-Hash des vollen Charakt
 | `beasts` | `{ NPC-ID: { de, en, fam, min, max, cls, disp? } }`; `disp` die Skin-Nummern aus `aussehen.json`, sortiert (#289); `cls` ist die Einstufung: 0 normal, 1 Elite, 2 Rar-Elite, 3 Boss, 4 Rar |
 | `coords` | `{ NPC-ID: { uiMapID: [x, y, x, y, …] } }` in Promille der Karte |
 | `instances` | `{ Instanz-ID: { typ } }` aus `instanzen.json` (#231) |
+| `sameSkin` | `{ Skin-Nummer: Haupt-Nummer }` aus `aussehen-gleich.json`, Ketten aufgelöst (#185) |
 | `nichtZaehmbar[]` | `{ npc, karten, stufen }` aus `nicht-zaehmbar.json`, ohne Name und Beleg; `null`, wo ein Feld fehlt |
 | `abilities[]` | `{ en, de, icon, kind, source, speed, families, ranks: [{ id, rank, level, tp }], teach: [{ id, rank, conf }] }`; `tp` ist leer (`null`), solange kein Preis belegt ist – eine 0 nur aus einer einzigen Familie reicht nicht (#4) |
 
@@ -67,6 +69,7 @@ Dieselben Daten als Lua-Tabelle `ns.Data`, kompakt:
 
 - `zones = { [uiMapID] = { map = uiMapID } }`: jede Karte, auf der ein Fundort liegt. Den Namen nennt der Client. Instanzen (#231) stehen als `[1000000 + Instanz-ID] = { map = …, inst = 2 }` darin, `inst` 2 Dungeon, 3 Schlachtzug, nur mit Eintrag in `instanzen.json`.
 - `beasts[npc]` trägt zusätzlich `zones = { uiMapID, … }`; Felder ohne Wert fehlen. `disp` ist eine Zahl bei einem Skin, sonst eine Liste (`ns.BeastSkins` liefert immer eine Liste, ergänzt um `ForeverHunterPetsDB.skins`).
+- `sameSkin = { [Skin-Nummer] = Haupt-Nummer }`: gleiches Aussehen (#185). `ns.SkinMain` nimmt zuerst `ForeverHunterPetsDB.skinSame` (Zahl oder `false`), dann diese Tabelle.
 - `coords[npc][uiMapID]` ist eine Zeichenkette mit sechs Ziffern je Punkt (x und y in Promille); das Addon packt sie erst aus, wenn eine Karte aufgeht.
 - `teach = { { NPC-ID, Rang }, { NPC-ID, Rang, 2 } }`: das dritte Feld nur bei unsicher (2) oder unbelegt (3).
 - `notTameable[npc]`: `true` (überall gesperrt) oder eine Liste von Bedingungen `{ maps = { [uiMapID] = true }, min, max }`, etwa `[3939] = { { maps = { [1413] = true } } }` (#90, `ns.Blocked` in `Core/Sightings.lua`).

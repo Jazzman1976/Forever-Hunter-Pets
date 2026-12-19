@@ -61,7 +61,7 @@ Bis 0.5.0 hieß der Ordner `ForeverHunterPets`. Wer von dort kommt, benennt die 
 | Befehl | Wirkung |
 | --- | --- |
 | `/fhp erhebung` · `survey` | Stand der Erhebung: Wildtierausbildung, Tierausbilder, Zauberbuch der Pets; Familien, die auf ein zweites gleiches Öffnen warten |
-| `/fhp skins` | Skin-Nummern aller Tiere aus den Daten erheben, die noch keine haben (#289), nach `ForeverHunterPetsDB.skins`; `/fhp skins stop` bricht ab. Vor dem Import eines Releases einmal laufen lassen, danach `/reload` |
+| `/fhp skins` | Skin-Nummern aller Tiere aus den Daten erheben, die noch keine haben (#289), nach `ForeverHunterPetsDB.skins`; `/fhp skins stop` bricht ab. Vor dem Import eines Releases einmal laufen lassen, danach `/reload`. `/fhp skins gleich` schaltet das Zusammenlegen gleich aussehender Trophäen an und aus (#185): im Reiter „Trophäen“, am besten im Komplettmodus, erst die Trophäe anklicken, die bleibt, dann jede gleich aussehende; Umschalt-Klick trennt wieder. Nach `/reload` steht es in `ForeverHunterPetsDB.skinSame`, der Import bringt es nach `tools/eigene/aussehen-gleich.json` |
 | `/fhp zonen` · `zones` | Gebiete, für die das Addon keine Karte hat |
 | `/fhp teilen test` · `share test` | Selbsttest des Teilens, Protokoll nach `ForeverHunterPetsDB.probe` |
 | `/fhp api` | API-Probe, Protokoll nach `ForeverHunterPetsDB.probe` |

@@ -93,7 +93,15 @@ lines.push('  notTameable = {');
 for (const [npc, l] of [...blocks].sort(([a], [b]) => a - b)) {
   lines.push(`    [${npc}] = ${l.includes(true) ? 'true' : `{ ${l.join(', ')} }`},`);
 }
-lines.push('  },', '}', '');
+lines.push('  },');
+// gleiches Aussehen (#185): Skin-Nummer → Haupt-Nummer, ns.SkinMain in Core/Index.lua
+const same = Object.entries(D.sameSkin || {}).sort(([a], [b]) => a - b);
+lines.push(`  sameSkin = {${same.length ? '' : ' }'}`);
+for (let i = 0; i < same.length; i += 8) {
+  lines.push('    ' + same.slice(i, i + 8).map(([d, m]) => `[${d}] = ${m},`).join(' '));
+}
+if (same.length) lines.push('  },');
+lines.push('}', '');
 
 fs.mkdirSync(path.dirname(OUT), { recursive: true });
 fs.writeFileSync(OUT, lines.join('\n'));

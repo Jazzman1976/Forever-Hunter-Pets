@@ -6,7 +6,7 @@
 // Erhebung der Fähigkeiten aus Wildtierausbildung, Tierausbilder und Zauberbuch (Core/Survey.lua)
 // nach tools/eigene/erhebung.json und Name und Rang unbekannter Zauber aus fremden Zähmungen (Core/ForeignRanks.lua,
 // #103) nach tools/eigene/fremde-raenge.json, die Skin-Nummern aus /fhp skins (Core/Skins.lua, #289) nach
-// tools/eigene/aussehen.json und Spezialisierung und Ernährung der Familien (Core/Trophies.lua, #292) nach
+// tools/eigene/aussehen.json, gleiches Aussehen (/fhp skins gleich) nach tools/eigene/aussehen-gleich.json und Spezialisierung und Ernährung der Familien (Core/Trophies.lua, #292) nach
 // tools/eigene/familien.json.
 // Eingelesen werden nur die eigenen SavedVariables (#104): Darin steht, was man selbst gesehen hat, und alles, was
 // andere im Spiel geteilt haben. Fremde Daten kommen über die Kanäle im Addon herein, nicht als fremde Datei.
@@ -36,6 +36,7 @@ const WAYS_OUT = path.join(HERE, 'eigene', 'melder-wege.json');
 const INSTANCES_OUT = path.join(HERE, 'eigene', 'instanzen.json');
 const NAMES_OUT = path.join(HERE, 'eigene', 'namen.json');
 const SKINS_OUT = path.join(HERE, 'eigene', 'aussehen.json');
+const SAME_OUT = path.join(HERE, 'eigene', 'aussehen-gleich.json');
 const FAMILIES_OUT = path.join(HERE, 'eigene', 'familien.json');
 // Namen der eigenen Kontoordner (#104, #62): privat wie das Salz, weil ein Hash des Namens sich zurückrechnen ließe
 const ACCOUNTS_FILE = path.join(HERE, '..', '.ignore', 'eigene-konten.json');
@@ -443,6 +444,35 @@ if (Object.keys(skinsOut).length) {
   const sortedSkins = Object.fromEntries(Object.entries(skinsOut).sort(([a], [b]) => a - b));
   fs.writeFileSync(SKINS_OUT, '{\n' + Object.entries(sortedSkins).map(([id, e]) => `  ${JSON.stringify(id)}: ${JSON.stringify(e)}`).join(',\n') + '\n}\n');
   console.log(`${skinsNew} neue Skin-Nummern → tools/eigene/aussehen.json (${Object.keys(sortedSkins).length} Tiere)`);
+}
+
+// ---- Gleiches Aussehen (/fhp skins gleich, Core/Trophies.lua, #185) → tools/eigene/aussehen-gleich.json ----
+// { Nummer: { wie: Haupt-Nummer, quelle, datum } }, aus ForeverHunterPetsDB.skinSame: eine Zahl legt die Nummer unter die
+// Haupt-Nummer, false hebt einen Eintrag wieder auf. Die eigene Angabe geht vor (sie ist der neuere Befund); die Datei
+// entsteht erst mit dem ersten Eintrag.
+const sameOut = fs.existsSync(SAME_OUT) ? JSON.parse(fs.readFileSync(SAME_OUT, 'utf8')) : {};
+let sameSet = 0, sameDropped = 0;
+for (const f of files) {
+  let same;
+  try {
+    same = parseSavedVariables(fs.readFileSync(f, 'utf8')).ForeverHunterPetsDB?.skinSame;
+  } catch { continue; }
+  for (const [d, wie] of Object.entries(same || {})) {
+    if (!/^\d{1,7}$/.test(d)) continue;
+    if (wie === false) {
+      if (sameOut[d]) { delete sameOut[d]; sameDropped++; }
+      continue;
+    }
+    if (!Number.isInteger(wie) || wie < 1 || wie > 9999999 || String(wie) === d) continue;
+    if (sameOut[d]?.wie === wie) continue;
+    sameOut[d] = { wie, quelle: 'Befund im Spiel, Trophäenwand, /fhp skins gleich (SavedVariables)', datum: new Date().toISOString().slice(0, 10) };
+    sameSet++;
+  }
+}
+if (Object.keys(sameOut).length || fs.existsSync(SAME_OUT)) {
+  const sorted = Object.fromEntries(Object.entries(sameOut).sort(([a], [b]) => a - b));
+  fs.writeFileSync(SAME_OUT, '{\n' + Object.entries(sorted).map(([id, e]) => `  ${JSON.stringify(id)}: ${JSON.stringify(e)}`).join(',\n') + (Object.keys(sorted).length ? '\n' : '') + '}\n');
+  console.log(`${sameSet} Skin-Nummern zusammengelegt, ${sameDropped} getrennt → tools/eigene/aussehen-gleich.json (${Object.keys(sorted).length} Einträge)`);
 }
 
 // ---- Spezialisierung und Ernährung der Familien (Core/Trophies.lua, #292) → tools/eigene/familien.json ----
