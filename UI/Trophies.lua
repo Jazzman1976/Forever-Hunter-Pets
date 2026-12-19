@@ -116,9 +116,10 @@ function ns.BuildTrophies(parent)
   local wc, WW = wall.content, wall.contentWidth
   local TILE_W = math.floor((WW - (COLS - 1) * TILE_GAP) / COLS)
 
-  -- Name der Familie in der Kopfzeile neben der Gebietsauswahl, wie der Kartentitel im Reiter „Gebiet“
-  local title = W.Text(parent, "GameFontNormalLarge")
-  title:SetPoint("LEFT", parent, "TOPLEFT", FAM_W + GAP, -FILTER_H / 2)
+  -- Name der Familie in der Kopfzeile neben der Gebietsauswahl, in Schrift und Lage wie der Kartentitel im Reiter
+  -- „Gebiet“ und die Überschrift in „Ausbildung“ (Change Request des Maintainers, 19.12.2026)
+  local title = W.Text(parent, "GameFontNormal")
+  title:SetPoint("LEFT", parent, "TOPLEFT", FAM_W + GAP, -12)
   local count = W.Text(wc, "GameFontHighlight", true)
   count:SetPoint("TOPLEFT", 0, 0)
   count:SetWidth(WW)
