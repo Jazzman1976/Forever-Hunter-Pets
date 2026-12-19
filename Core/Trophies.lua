@@ -249,6 +249,14 @@ local SPEC_LABEL = { ["spezialisierung"] = true, ["specialization"] = true }
 
 local function trim(s) return (s:gsub("^%s+", ""):gsub("%s+$", "")) end
 
+-- Farb- und Bildcodes aus einer Tooltip-Zeile entfernen: Das Spiel färbt „Spezialisierung:“ und „Ernährung:“ gelb
+-- (|cffffd100…|r), dann passte das Muster nicht, und es wurde nie etwas gespeichert (Befund des Maintainers,
+-- 20.12.2026). Andere Zeilen (Quests, andere Addons) stören nicht: Gelesen werden nur die zwei Zeilen mit Bezeichnung.
+local function plain(s)
+  return (s:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|cn[^:]*:", ""):gsub("|r", "")
+    :gsub("|T.-|t", ""):gsub("|A.-|a", ""):gsub("|H.-|h(.-)|h", "%1"):gsub("\194\160", " "))
+end
+
 -- „Fleisch, Fisch und Obst“ → { "Meat", "Fish", "Fruit" }; unbekannte Wörter bleiben, wie sie sind
 function ns.ParseDiet(text)
   local out = {}
@@ -270,6 +278,7 @@ function ns.NoteFamilyLore(unit, fam)
   for _, line in ipairs(data.lines) do
     local text = type(line) == "table" and ns.clean(line.leftText)
     if type(text) == "string" then
+      text = plain(text)
       local label, value = text:match("^%s*(.-)%s*:%s*(.-)%s*$")
       if label and value ~= "" and #value <= 120 then
         label = label:lower()

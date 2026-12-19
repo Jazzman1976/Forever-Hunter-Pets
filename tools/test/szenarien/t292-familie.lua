@@ -54,6 +54,31 @@ local info = NS.FamilyInfo(12)
 ok(info.diet == de["Meat"] .. ", " .. de["Fruit"] and info.spec == "Standard", "angezeigt in der Sprache des Spielers: " .. tostring(info.diet))
 ok(NS.FamilyInfo(4).diet == nil and NS.FamilyInfo(nil).spec == nil, "ohne Lesung: nichts (die Ansicht zeigt „unbekannt“)")
 
+-- wie im Spiel: Bezeichnungen gelb gefärbt, dazu Quest-Zeilen und Zeilen anderer Addons (Befund des Maintainers,
+-- 20.12.2026: mit Farbcodes wurde nie etwas gespeichert)
+NS.db.famInfo = nil
+tip("Egelpirscher", "Stufe 21", "Wildtier", "|cff00ff00Zähmbar|r", "|cffffd100Spezialisierung:|r Standard",
+  "|cffffd100Ernährung:|r Fleisch", "|cffffd100Alchimistische Gefahren|r", "|TInterface\\RaidFrame\\ReadyCheck-Ready:0|t Intakte Pirscherdrüse: 1/1",
+  "Forever Hunter Pets", "Tier studiert")
+ok(NS.NoteFamilyLore("target", 12) and famInfo().diet == "Meat" and famInfo().spec.deDE == "Standard",
+  "gefärbte Bezeichnungen, Quest- und Addon-Zeilen: gelesen")
+
+-- die Zeilen kommen erst nach der Aura: kurz danach noch einmal lesen und neu zeichnen
+NS.db.famInfo = nil
+tip("Riesiger Waldschreiter", "Zähmbar")
+local redraws = 0
+NS.OnShowConfChanged(function() redraws = redraws + 1 end)
+guid = "Creature-0-0-0-0-2323-0000000002"
+FireEvent("UNIT_SPELLCAST_SUCCEEDED", "player", "cast", 1462)
+ok(famInfo() == nil, "sofort: noch keine Zeilen")
+local r0 = redraws
+tip("Riesiger Waldschreiter", "Zähmbar", "Spezialisierung: Standard", "Ernährung: Fisch")
+RunTimers()
+ok(famInfo() and famInfo().diet == "Fish", "kurz danach gelesen")
+ok(redraws == r0 + 1, "und einmal neu gezeichnet")
+RunTimers()
+ok(redraws == r0 + 1, "danach nicht noch einmal")
+
 -- englische Zeilen, geheimer Wert, Kampf
 NS.db.famInfo = nil
 tip("Diet: Meat", "Specialization: Standard")
