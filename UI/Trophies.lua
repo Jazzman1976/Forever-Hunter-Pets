@@ -29,7 +29,9 @@ local MARK_OPEN = "|TInterface\\RAIDFRAME\\ReadyCheck-Ready:12:12|t "
 local MARK_HIDDEN = "|TInterface\\Icons\\INV_Misc_QuestionMark:12:12|t "
 
 -- Kameraabstand des ruhenden Modells je Familie (Familien-ID → Abstand), von Hand nach Augenmaß; sonst 1.6
-local CAM_DIST = {}
+local CAM_DIST = {
+  [11] = 1.0,   -- Raptor: schlank und lang, bei 1,6 zu klein, um gleiches Aussehen zu erkennen (Maintainer, 19.12.2026)
+}
 local CAM_DEFAULT = 1.6
 
 local function hint(text) GameTooltip:AddLine(text, 1, 0.82, 0, true) end   -- gold wie im Reiter „Gebiet“ (#175)
