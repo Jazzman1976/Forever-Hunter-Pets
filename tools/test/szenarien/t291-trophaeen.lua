@@ -63,12 +63,25 @@ ok(holder.icon.shown ~= false, "bis dahin das Familien-Icon")
 LoadModels()
 ok(m.alpha == 1 and m.facing == 0.87 and m.cam == 2.0 and m.frozen and m.paused, "geladen: 50 Grad, Abstand, angehalten, sichtbar")
 ok(holder.icon.shown == false, "Icon weg")
+-- ein Rahmen je Kachel (Absturz mit OutOfMemory am 19.12.2026): ein anderer Skin wechselt im selben Rahmen
 holder:SetSkin(830, 4)
-ok(#MODELS == before + 2 and m.shown == false, "anderer Skin: eigener Rahmen, der alte verborgen")
-holder:SetSkin(820, 4, 2.0)
-ok(#MODELS == before + 2 and m.shown and m.alpha == 1 and holder.icon.shown == false, "zurück: derselbe Rahmen, sofort fertig")
+ok(#MODELS == before + 1, "anderer Skin: kein neuer Rahmen")
+ok(m.alpha == 0 and holder.icon.shown ~= false, "bis der neue Skin geladen ist: unsichtbar, Icon")
+LoadModels()
+ok(m.alpha == 1 and m.disp == 830 and holder.icon.shown == false, "neuer Skin geladen: sichtbar")
+-- ein verspätetes Laden des vorigen Skins blendet nichts ein
+holder:SetSkin(840, 4)
+m.disp = 830
+m.scripts.OnModelLoaded(m)
+ok(m.alpha == 0, "Laden des alten Skins zählt nicht")
+LoadModels()
+ok(m.alpha == 1 and m.disp == 840, "erst der gewünschte Skin wird gezeigt")
+holder:SetSkin(840, 4)
+ok(m.alpha == 1 and holder.icon.shown == false, "derselbe Skin noch einmal: sofort da")
 holder:SetSkin(nil)
 ok(m.shown == false and holder.icon.shown == false, "ohne Skin: leer")
+holder:SetSkin(840, 4)
+ok(m.shown ~= false and m.alpha == 1 and #MODELS == before + 1, "wieder derselbe Skin: derselbe Rahmen, sofort da")
 
 -- Probelauf der Ansicht im Entdeckermodus: zwei aufgedeckte Trophäen, zwei Modellrahmen
 NS.char.discover = true
@@ -76,4 +89,16 @@ local view = NS.BuildTrophies(CreateFrame())
 before = #MODELS
 view:Render()
 ok(#MODELS == before + 2, "Ansicht: je aufgedeckter Trophäe ein Modell, verborgene ohne")
+-- viele Neuzeichnungen und Wechsel: die Zahl der Rahmen wächst nicht (nur so viele wie Kacheln)
+NS.char.discover = false
+for _ = 1, 5 do
+  view:Render()
+  NS.db.ui.trophyFam = 11
+  view:Render()
+  NS.db.ui.trophyFam = 4
+end
+LoadModels()
+ok(#MODELS <= before + 3, "nach vielen Wechseln höchstens ein Rahmen je Kachel: " .. (#MODELS - before))
+NS.db.ui.trophyFam = nil
+NS.char.discover = true
 ok(NS.db.ui.trophyFam == nil, "nichts gewählt: nichts gespeichert, erste Familie gezeigt")

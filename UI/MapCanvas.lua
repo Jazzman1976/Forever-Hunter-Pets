@@ -283,14 +283,26 @@ ns.CreateBeastModel = createModel   -- für die Prüfung ohne Spiel (tools/test/
 -- Das ganze Tier als angehaltenes Modell (Probe E, api-befunde.md): SetDisplayInfo mit der Skin-Nummer (braucht keinen
 -- Kreaturen-Cache), unsichtbar (Alpha 0), bis der Client es geladen hat (OnModelLoaded); dann 50 Grad gedreht, Kamera
 -- auf den Abstand der Familie, angehalten und erst danach eingeblendet. So erscheint es gleich fertig; bis dahin steht
--- das Familien-Icon. Nicht drehbar. Je Kachel und Skin ein eigener Rahmen (#131: nie einen Rahmen für ein anderes
--- Modell wiederverwenden); er bleibt bis zum /reload, versteckt kostet er nichts.
+-- das Familien-Icon. Nicht drehbar.
+-- Ein Rahmen je Kachel, der den Skin wechselt (Befund vom 19.12.2026): Jeder PlayerModel-Rahmen hält eine eigene
+-- Render-Fläche im Grafikspeicher, auch versteckt, und WoW gibt Rahmen nie frei. Mit einem Rahmen je Kachel und Skin
+-- liefen beim Zusammenlegen über alle Familien rund 2400 Flächen mit 1,5 GB auf, bis der Client mit „OutOfMemory“
+-- abstürzte (gx.log). Die Regel aus #131 (nie einen Rahmen für ein anderes Modell) gilt für SetCreature, das bei einem
+-- unbekannten Tier nichts lädt und das alte Modell stehen lässt. Hier schützt Alpha 0: Eingeblendet wird erst, wenn
+-- der Rahmen die gewünschte Nummer geladen hat (GetDisplayInfo), sonst bleibt das Icon.
 local STILL_FACING, STILL_DIST = 0.87, 1.6
 local function pose(m)
   pcall(m.SetFacing, m, STILL_FACING)
   pcall(m.SetCamDistanceScale, m, m.dist or STILL_DIST)
   pcall(m.FreezeAnimation, m, 0, 0, 0)
   pcall(m.SetPaused, m, true)
+end
+
+-- hat der Rahmen die gewünschte Nummer geladen? Ohne GetDisplayInfo zählt das Laden selbst
+local function hasSkin(m, disp)
+  if not m.GetDisplayInfo then return true end
+  local ok, d = pcall(m.GetDisplayInfo, m)
+  return ok and ns.clean(d) == disp
 end
 
 function ns.CreateStillModel(parent, width, height)
@@ -300,44 +312,47 @@ function ns.CreateStillModel(parent, width, height)
   holder.icon = W.Icon(holder, math.floor(math.min(width, height) * 0.4))
   holder.icon:SetPoint("CENTER")
   holder.icon:SetAlpha(0.6)
-  holder.models = {}   -- Skin-Nummer -> eigener PlayerModel-Rahmen
-  local current
+  local m   -- der eine Rahmen dieser Kachel, erst beim ersten Skin angelegt
+
+  local function show()
+    pose(m)
+    m:SetAlpha(1)
+    holder.icon:Hide()
+  end
 
   -- disp: Skin-Nummer oder nil (dann bleibt die Fläche leer); fam: Familie fürs Icon; dist: Kameraabstand
   function holder:SetSkin(disp, fam, dist)
-    if current then current:Hide() end
-    current = nil
     local icon = ns.FamilyIcon(fam)
     self.icon:SetTexture(icon)
     self.icon:SetShown(disp ~= nil)
-    if not disp then return end
-    local m = self.models[disp]
+    if not disp then
+      if m then m:Hide() end
+      return
+    end
     if not m then
       local ok, f = pcall(CreateFrame, "PlayerModel", nil, self)
       if not (ok and f) then return end
       m = f
       m:SetAllPoints()
       if m.EnableMouse then m:EnableMouse(false) end
-      m:SetAlpha(0)
       m:SetScript("OnModelLoaded", function(s)
-        s.ready = true
-        pose(s)
-        s:SetAlpha(1)
-        if current == s then holder.icon:Hide() end
+        if s.want and hasSkin(s, s.want) then show() end   -- ein verspätetes Laden des vorigen Skins zählt nicht
       end)
-      self.models[disp] = m
     end
-    current = m
     m.dist = dist
     m:Show()
-    if m.ready then
-      pose(m)
-      m:SetAlpha(1)
-      self.icon:Hide()
-    else
-      pcall(m.SetDisplayInfo, m, disp)   -- auch erneut: derselbe Skin, der Rahmen zeigte nie etwas anderes
+    if m.want == disp and hasSkin(m, disp) then show() return end   -- derselbe Skin, schon geladen
+    m.want = disp
+    m:SetAlpha(0)
+    pcall(m.SetDisplayInfo, m, disp)
+    -- falls OnModelLoaded ausbleibt (das Modell war schon im Speicher): kurz danach selbst nachsehen
+    if ns.After then
+      ns.After(0.5, function()
+        if m.want == disp and m:GetAlpha() == 0 and hasSkin(m, disp) then show() end
+      end)
     end
   end
+  holder.Model = function() return m end   -- für die Prüfung ohne Spiel
 
   return holder
 end
