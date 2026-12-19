@@ -52,14 +52,14 @@ NS.ZoneName = function(z) return "Zone " .. z end
 local view = NS.BuildTrophies(CreateFrame())
 view:Render()
 local function count() return view.count.shown ~= false and view.count.text or "" end
-ok(count() == "Zone 1413: 1 von 2 Tieren studiert · 1 von 1 Trophäen", "Kopf mit Gebiet und Zählern der Zone: " .. count())
+ok(count() == "Zone 1413: 1 von 1 Trophäen aufgedeckt", "Kopf mit Gebiet und Trophäen der Zone, keine Tiere: " .. count())
 ok(view.dd.label.text:find("^Aktuelles Gebiet: |T.-ReadyCheck%-Ready:14:14|t Zone 1413 1/1$") ~= nil,
   "Auswahl zeigt „Aktuelles Gebiet: …“ mit Stand, alles offen mit Haken: " .. tostring(view.dd.label.text))
 ok(view.title.text == NS.FamilyName(7), "Titel der Familie in der Kopfzeile: " .. tostring(view.title.text))
 
 here = 1440
 view:Render()
-ok(count():find("Zone 1440: 1 von 2 Tieren studiert", 1, true) ~= nil, "Zonenwechsel: folgt dem Spieler")
+ok(count():find("Zone 1440: 1 von 2 Trophäen aufgedeckt", 1, true) ~= nil, "Zonenwechsel: folgt dem Spieler")
 
 -- „Alle Gebiete“ über die Auswahl
 NS.db.ui.trophyFam = 4
@@ -69,7 +69,7 @@ ok(view.title.text == NS.FamilyName(4), "gemerkte Familie gewählt, wenn das Geb
 for _, f in ipairs(FRAMES) do
   if f.option and f.option.value == "all" then f.scripts.OnClick(f) end
 end
-ok(count() == "0 von 1 Tieren studiert · 0 von 1 Trophäen", "Alle Gebiete: Bär ohne Gebiet im Kopf: " .. count())
+ok(count() == "0 von 1 Trophäen aufgedeckt", "Alle Gebiete: Bär ohne Gebiet im Kopf: " .. count())
 here = 1453
 view:Render()
 ok(count():find("Zone", 1, true) == nil, "Alle Gebiete folgt dem Spieler nicht")

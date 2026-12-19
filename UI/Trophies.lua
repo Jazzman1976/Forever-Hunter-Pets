@@ -351,11 +351,12 @@ function ns.BuildTrophies(parent)
     count:SetShown(selected ~= nil)
     spec:SetShown(selected ~= nil)
     diet:SetShown(selected ~= nil)
+    -- nur Trophäen, keine Tiere: Die zählt der Reiter „Gebiet“ (Change Request des Maintainers, 19.12.2026)
     local text
     if view.discover then
-      text = (L["%d of %d beasts studied · %d of %d skins"]):format(view.studied, view.total, view.skinsOpen, view.skins)
+      text = (L["%d of %d skins revealed"]):format(view.skinsOpen, view.skins)
     else
-      text = (L["%d beasts · %d skins"]):format(view.total, view.skins)
+      text = view.skins == 1 and L["1 skin"] or (L["%d skins"]):format(view.skins)
     end
     count:SetText((set and zone) and (ns.ZoneName(zone) .. ": " .. text) or text)
     local info = ns.FamilyInfo and ns.FamilyInfo(selected) or {}
