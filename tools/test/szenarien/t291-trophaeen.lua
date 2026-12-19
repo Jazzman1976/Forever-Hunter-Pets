@@ -78,6 +78,14 @@ LoadModels()
 ok(m.alpha == 1 and m.disp == 840, "erst der gewünschte Skin wird gezeigt")
 holder:SetSkin(840, 4)
 ok(m.alpha == 1 and holder.icon.shown == false, "derselbe Skin noch einmal: sofort da")
+-- Der Client setzt die Kamera beim Einblenden manchmal zurück (Befund 20.12.2026): OnShow setzt die Pose neu
+m.cam, m.facing = nil, nil
+m.scripts.OnShow(m)
+ok(m.cam == 1.6 and m.facing == 0.87, "Einblenden setzt Abstand und Drehung neu: " .. tostring(m.cam))
+m.alpha, m.cam = 0, nil
+m.scripts.OnShow(m)
+ok(m.cam == nil, "noch nicht geladen: Einblenden lässt die Pose")
+m.alpha = 1
 holder:SetSkin(nil)
 ok(m.shown == false and holder.icon.shown == false, "ohne Skin: leer")
 holder:SetSkin(840, 4)

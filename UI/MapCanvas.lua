@@ -338,6 +338,14 @@ function ns.CreateStillModel(parent, width, height)
       m:SetScript("OnModelLoaded", function(s)
         if s.want and hasSkin(s, s.want) then show() end   -- ein verspätetes Laden des vorigen Skins zählt nicht
       end)
+      -- Der Client setzt die Kamera eines Modellrahmens beim Einblenden manchmal zurück: Das Tier erscheint dann viel zu
+      -- nah, bis das Fenster neu geöffnet wird (Befund des Maintainers, 20.12.2026). Deshalb die Pose bei jedem
+      -- Einblenden neu setzen, sofort und noch einmal kurz danach, falls der Client erst nach OnShow zurücksetzt.
+      m:SetScript("OnShow", function(s)
+        if s:GetAlpha() == 0 then return end
+        pose(s)
+        if ns.After then ns.After(0.05, function() if s:IsVisible() and s:GetAlpha() > 0 then pose(s) end end) end
+      end)
     end
     m.dist = dist
     m:Show()
