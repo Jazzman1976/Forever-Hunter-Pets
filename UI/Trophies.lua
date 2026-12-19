@@ -1,6 +1,6 @@
 -- Forever Hunter Pets · Reiter „Trophäen“ (#291, Epic #185): alle Tiere nach Familie und Skin, wie ein Pokédex.
 -- Links die Familien nach Namen mit dem Zähler der studierten Tiere („3 / 12“, im Komplettmodus nur die Gesamtzahl).
--- Rechts der Kopf der Familie und die Trophäen als Kacheln, drei je Reihe, jede Reihe so hoch wie ihre höchste Kachel.
+-- Rechts der Kopf der Familie und die Trophäen als Kacheln, zwei je Reihe, jede Reihe so hoch wie ihre höchste Kachel.
 -- Kachel: das ganze Tier als ruhendes Modell (ns.CreateStillModel), darunter die Tiere mit Haken bzw. rotem
 -- Fragezeichen, die Stufe nur bei studierten. Verborgenes zeigt beim Überfahren einen Tooltip mit goldenem Hinweis ohne
 -- Namen; ein Klick darauf tut nichts. Ein Klick auf ein studiertes Tier öffnet die Tierseite (#290) mit dem Skin der
@@ -13,13 +13,14 @@ local _, ns = ...
 local L = ns.L
 local W = ns.W
 
-local FAM_W, GAP, FAM_ROW = 220, 12, 26
-local COLS, TILE_GAP, IMG_H, LINE_H, PAD = 3, 8, 120, 16, 6
+-- linke Spalte so breit wie die Listen in „Fähigkeiten“ und „Gebiet“ (Maintainer, 19.12.2026: Gleiches gleich);
+-- rechts passen dann zwei Kacheln je Reihe
+local FAM_W, GAP, FAM_ROW = 400, 12, 26
+local COLS, TILE_GAP, IMG_H, LINE_H, PAD = 2, 8, 120, 16, 6
 local MAX_HIDDEN = 2   -- Zeilen „verborgenes Tier“ je Kachel höchstens, die letzte dann „und n weitere“
 local ICON_UNKNOWN = "Interface\\Icons\\INV_Misc_QuestionMark"
 local MARK_OPEN = "|TInterface\\RAIDFRAME\\ReadyCheck-Ready:12:12|t "
 local MARK_HIDDEN = "|TInterface\\Icons\\INV_Misc_QuestionMark:12:12|t "
-local ABILITIES_LIST_W = 400   -- Liste im Reiter „Fähigkeiten“: die Tierseite ist hier gleich breit wie dort
 
 -- Kameraabstand des ruhenden Modells je Familie (Familien-ID → Abstand), von Hand nach Augenmaß; sonst 1.6
 local CAM_DIST = {}
@@ -30,9 +31,8 @@ local function hint(text) GameTooltip:AddLine(text, 1, 0.82, 0, true) end   -- g
 function ns.BuildTrophies(parent)
   local v = {}
   local H = ns.CONTENT_H
+  -- rechts so breit wie die Detailspalte in „Fähigkeiten“; die Tierseite füllt sie wie dort
   local RIGHT_W = ns.CONTENT_W - FAM_W - GAP
-  -- Breite der Tierseite wie im Reiter „Fähigkeiten“: Gleiches gleich, und die Karte passt in die Höhe
-  local PAGE_W = ns.CONTENT_W - ABILITIES_LIST_W - GAP
 
   -- ---- links: die Familien ----
   local famList = W.Scroll(parent, FAM_W, H)
@@ -86,7 +86,7 @@ function ns.BuildTrophies(parent)
   empty:SetText(L["No beasts known in this family yet."])
 
   -- Tierseite an derselben Stelle wie die Wand; „Zurück“ zeigt wieder die Wand
-  local page = ns.BuildBeastPage(parent, PAGE_W, H)
+  local page = ns.BuildBeastPage(parent, RIGHT_W, H)
   page:SetPoint("TOPLEFT", FAM_W + GAP, 0)
   page.onBack = function()
     page:Hide()
@@ -280,7 +280,7 @@ function ns.BuildTrophies(parent)
     spec:SetText(L["Specialization"] .. ": " .. (info.spec or L["unknown"]))
     diet:SetText(L["Diet"] .. ": " .. (info.diet or L["unknown"]))
     empty:SetShown(#view.tiles == 0)
-    -- drei je Reihe; eine Reihe so hoch wie ihre höchste Kachel
+    -- COLS je Reihe; eine Reihe so hoch wie ihre höchste Kachel
     local top, row = HEAD_H, {}
     local function closeRow()
       local h = 0
