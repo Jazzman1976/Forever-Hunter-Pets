@@ -84,3 +84,22 @@ here = 1453
 view:Render()
 ok(view.none.shown ~= false and view.none.text == "Noch kein Tier in diesem Gebiet bekannt.", "Hauptstadt: kein Tier bekannt")
 ok(view.count.shown == false, "rechts kein Zähler")
+
+-- Familienzeilen wie im Reiter „Gebiet“: zweite Zeile mit Trophäen und Tieren des Gebiets, Zähler rechts nur im
+-- Entdeckermodus (Change Request vom 19.12.2026)
+here = 1440
+view:Render()
+local function row(fam)
+  for _, f in ipairs(FRAMES) do
+    if f.fam == fam and f.sub and f.shown ~= false then return f end
+  end
+end
+local r7, r4 = row(7), row(4)
+ok(r7 and r7.sub.text == "2 verschiedene Trophäen aus 2 bekannten Tieren", "Mehrzahl: " .. tostring(r7 and r7.sub.text))
+ok(r4 and r4.sub.text == "1 Trophäe aus 1 bekannten Tier", "Einzahl: " .. tostring(r4 and r4.sub.text))
+ok(r7.count.text == "1 / 2" and r4.count.text == "0 / 1", "Entdeckermodus: studierte rechts")
+NS.char.discover = false
+view:Render()
+ok(row(7).count.text == "" and row(7).sub.text == "2 verschiedene Trophäen aus 2 bekannten Tieren", "Komplettmodus: nur die zweite Zeile")
+local st = NS.TrophyStats(7, nil)
+ok(st.total == 3 and st.skins == 2 and st.studied == 1, "TrophyStats ohne Gebiet")

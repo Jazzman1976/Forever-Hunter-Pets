@@ -2,7 +2,9 @@
 -- Oben links die Gebietsauswahl wie im Reiter „Gebiet“ (Change Request des Maintainers, 19.12.2026): „Aktuelles
 -- Gebiet“ (vorgewählt, folgt dem Spieler), „Alle Gebiete“, jede Zone; gemerkt wird sie wie dort nicht. Mit einem Gebiet
 -- zeigen Liste, Zähler und Kacheln nur dessen Tiere, Familien und Kacheln ohne Tier dort fallen weg.
--- Links die Familien nach Namen mit dem Zähler der studierten Tiere („3 / 12“, im Komplettmodus nur die Gesamtzahl).
+-- Links die Familien nach Namen, Zeilen wie im Reiter „Gebiet“ (40 hoch, Icon 28, Change Request vom 19.12.2026):
+-- oben der Name, im Entdeckermodus rechts daneben der Zähler der studierten Tiere („3 / 12“), darunter klein
+-- „15 verschiedene Trophäen aus 21 bekannten Tieren“ (mit Gebiet nur dessen).
 -- Rechts der Kopf der Familie und die Trophäen als Kacheln, zwei je Reihe, jede Reihe so hoch wie ihre höchste Kachel.
 -- Kachel: das ganze Tier als ruhendes Modell (ns.CreateStillModel), darunter die Tiere mit Haken bzw. rotem
 -- Fragezeichen, die Stufe nur bei studierten. Verborgenes zeigt beim Überfahren einen Tooltip mit goldenem Hinweis ohne
@@ -18,7 +20,7 @@ local W = ns.W
 
 -- linke Spalte so breit wie die Listen in „Fähigkeiten“ und „Gebiet“ (Maintainer, 19.12.2026: Gleiches gleich);
 -- rechts passen dann zwei Kacheln je Reihe
-local FAM_W, GAP, FAM_ROW, FILTER_H = 400, 12, 26, 32
+local FAM_W, GAP, FAM_ROW, FILTER_H = 400, 12, 40, 32   -- FAM_ROW wie ROW_H im Reiter „Gebiet“
 local CURRENT, ALL = "current", "all"   -- Werte der Gebietsauswahl
 local COLS, TILE_GAP, IMG_H, LINE_H, PAD = 2, 8, 120, 16, 6
 local MAX_HIDDEN = 2   -- Zeilen „verborgenes Tier“ je Kachel höchstens, die letzte dann „und n weitere“
@@ -88,13 +90,16 @@ function ns.BuildTrophies(parent)
     b.hl = b:CreateTexture(nil, "HIGHLIGHT")
     b.hl:SetAllPoints()
     b.hl:SetColorTexture(1, 1, 1, 0.06)
-    b.icon = W.Icon(b, 20)
+    b.icon = W.Icon(b, 28)
     b.icon:SetPoint("LEFT", 8, 0)
     b.count = W.Text(b, "GameFontHighlightSmall")
-    b.count:SetPoint("RIGHT", -6, 0)
+    b.count:SetPoint("TOPRIGHT", -6, -5)
     b.name = W.Text(b, "GameFontHighlight")
-    b.name:SetPoint("LEFT", 34, 0)
-    b.name:SetPoint("RIGHT", b.count, "LEFT", -6, 0)
+    b.name:SetPoint("TOPLEFT", 44, -4)
+    b.name:SetPoint("TOPRIGHT", b.count, "TOPLEFT", -6, 1)
+    b.sub = W.Text(b, "GameFontHighlightSmall")
+    b.sub:SetPoint("TOPLEFT", 44, -22)
+    b.sub:SetPoint("TOPRIGHT", -6, -22)
     b:SetScript("OnClick", function(self)
       ns.db.ui.trophyFam = self.fam
       v:Render()
@@ -302,7 +307,11 @@ function ns.BuildTrophies(parent)
       b:SetPoint("TOPLEFT", 0, -y)
       b.icon:SetTexture((ns.FamilyIcon(fam)))
       b.name:SetText(ns.FamilyName(fam))
-      b.count:SetText(ns.TrophyCount(fam, set))
+      local st = ns.TrophyStats(fam, set)
+      -- im Komplettmodus steht die Zahl der Tiere schon in der zweiten Zeile
+      b.count:SetText(ns.Discovering() and ns.TrophyCount(fam, set) or "")
+      b.sub:SetText((st.skins == 1 and L["1 skin"] or (L["%d different skins"]):format(st.skins)) .. " "
+        .. (st.total == 1 and L["from 1 known beast"] or (L["from %d known beasts"]):format(st.total)))
       b.sel:SetShown(fam == selected)
       y = y + FAM_ROW
     end

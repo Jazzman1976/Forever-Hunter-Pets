@@ -154,19 +154,32 @@ function ns.TrophyView(fam, set)
   return view
 end
 
--- Zähler der Familienliste: „3 / 12“ (studierte von allen), im Komplettmodus nur die Gesamtzahl; mit set nur das Gebiet
-function ns.TrophyCount(fam, set)
+-- Stand einer Familie für die Familienliste, ohne Kacheln zu bauen: { total, studied, skins } – Tiere, studierte Tiere
+-- und Trophäen (Aussehen mit mindestens einem Tier), mit set nur im Gebiet
+function ns.TrophyStats(fam, set)
   local f = ns.TrophyIndex().fams[fam]
-  if not f then return "" end
-  local n, total = 0, 0
+  local st = { total = 0, studied = 0, skins = 0 }
+  if not f then return st end
   for _, npc in ipairs(f.beasts) do
     if inSet(set, npc) then
-      total = total + 1
-      if ns.Studied(npc) then n = n + 1 end
+      st.total = st.total + 1
+      if ns.Studied(npc) then st.studied = st.studied + 1 end
     end
   end
-  if not ns.Discovering() then return tostring(total) end
-  return n .. " / " .. total
+  for _, d in ipairs(f.skinList) do
+    for _, npc in ipairs(f.skins[d]) do
+      if inSet(set, npc) then st.skins = st.skins + 1 break end
+    end
+  end
+  return st
+end
+
+-- Zähler der Familienliste: „3 / 12“ (studierte von allen), im Komplettmodus nur die Gesamtzahl; mit set nur das Gebiet
+function ns.TrophyCount(fam, set)
+  if not ns.TrophyIndex().fams[fam] then return "" end
+  local st = ns.TrophyStats(fam, set)
+  if not ns.Discovering() then return tostring(st.total) end
+  return st.studied .. " / " .. st.total
 end
 
 -- ---- Steckbrief der Familie: Spezialisierung und Ernährung (#292) ----
