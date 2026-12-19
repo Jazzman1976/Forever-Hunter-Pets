@@ -5,7 +5,8 @@
 // fremder Melder nach tools/eigene/melder-wege.json, die
 // Erhebung der Fähigkeiten aus Wildtierausbildung, Tierausbilder und Zauberbuch (Core/Survey.lua)
 // nach tools/eigene/erhebung.json und Name und Rang unbekannter Zauber aus fremden Zähmungen (Core/ForeignRanks.lua,
-// #103) nach tools/eigene/fremde-raenge.json.
+// #103) nach tools/eigene/fremde-raenge.json, die Skin-Nummern aus /fhp skins (Core/Skins.lua, #289) nach
+// tools/eigene/aussehen.json.
 // Eingelesen werden nur die eigenen SavedVariables (#104): Darin steht, was man selbst gesehen hat, und alles, was
 // andere im Spiel geteilt haben. Fremde Daten kommen über die Kanäle im Addon herein, nicht als fremde Datei.
 // Aufruf: node tools/import-observations.mjs [Schalter] <Pfad> [<Pfad> …]
@@ -33,6 +34,7 @@ const FOREIGN_CELLS_OUT = path.join(HERE, 'eigene', 'zellen-fremd.json');
 const WAYS_OUT = path.join(HERE, 'eigene', 'melder-wege.json');
 const INSTANCES_OUT = path.join(HERE, 'eigene', 'instanzen.json');
 const NAMES_OUT = path.join(HERE, 'eigene', 'namen.json');
+const SKINS_OUT = path.join(HERE, 'eigene', 'aussehen.json');
 // Namen der eigenen Kontoordner (#104, #62): privat wie das Salz, weil ein Hash des Namens sich zurückrechnen ließe
 const ACCOUNTS_FILE = path.join(HERE, '..', '.ignore', 'eigene-konten.json');
 const BLOCK_OUT = path.join(HERE, 'eigene', 'nicht-zaehmbar.json');
@@ -414,6 +416,31 @@ if (Object.keys(namesOut).length) {
   const sortedNames = Object.fromEntries(Object.entries(namesOut).sort(([a], [b]) => a - b));
   fs.writeFileSync(NAMES_OUT, '{\n' + Object.entries(sortedNames).map(([id, e]) => `  ${JSON.stringify(id)}: ${JSON.stringify(e)}`).join(',\n') + '\n}\n');
   console.log(`${namesNew} neue Namen und Familien vom Client → tools/eigene/namen.json (${Object.keys(sortedNames).length} Tiere)`);
+}
+
+// ---- Skin-Nummern (Core/Skins.lua, #289) → tools/eigene/aussehen.json ----
+// { NPC-ID: { disp: [Nummern], quelle, datum } }, aus ForeverHunterPetsDB.skins (je NPC-ID die Nummer, die der eigene
+// Client mit /fhp skins nannte). Eine NPC-ID kann mehrere Skins haben: Neue Nummern kommen in die Liste, Vorhandenes
+// bleibt; die Datei entsteht erst mit dem ersten Eintrag.
+const skinsOut = fs.existsSync(SKINS_OUT) ? JSON.parse(fs.readFileSync(SKINS_OUT, 'utf8')) : {};
+let skinsNew = 0;
+for (const f of files) {
+  let skins;
+  try {
+    skins = parseSavedVariables(fs.readFileSync(f, 'utf8')).ForeverHunterPetsDB?.skins;
+  } catch { continue; }
+  for (const [npc, disp] of Object.entries(skins || {})) {
+    if (!/^\d{1,7}$/.test(npc) || !Number.isInteger(disp) || disp < 1 || disp > 9999999) continue;
+    const e = (skinsOut[npc] ??= { disp: [], quelle: 'SetCreature und GetDisplayInfo im Spiel, /fhp skins (SavedVariables)', datum: new Date().toISOString().slice(0, 10) });
+    if (e.disp.includes(disp)) continue;
+    e.disp = [...e.disp, disp].sort((a, b) => a - b);
+    skinsNew++;
+  }
+}
+if (Object.keys(skinsOut).length) {
+  const sortedSkins = Object.fromEntries(Object.entries(skinsOut).sort(([a], [b]) => a - b));
+  fs.writeFileSync(SKINS_OUT, '{\n' + Object.entries(sortedSkins).map(([id, e]) => `  ${JSON.stringify(id)}: ${JSON.stringify(e)}`).join(',\n') + '\n}\n');
+  console.log(`${skinsNew} neue Skin-Nummern → tools/eigene/aussehen.json (${Object.keys(sortedSkins).length} Tiere)`);
 }
 
 // ---- Herkunft fremder Kürzel (Core/Comm.lua, #15) → tools/eigene/melder-wege.json ----

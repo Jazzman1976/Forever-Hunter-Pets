@@ -65,6 +65,9 @@ const instancesIn = fs.existsSync(path.join(OWN, 'instanzen.json')) ? read('inst
 // Familie des eigenen Pets eines selbst gezähmten Tiers (tools/import-observations.mjs, #231). Sie füllen nur, was
 // Stammdaten und Sichtungen offen lassen.
 const clientNamesIn = fs.existsSync(path.join(OWN, 'namen.json')) ? read('namen.json') : {};
+// aussehen.json: { NPC-ID: { disp: [Skin-Nummern], quelle, datum } }, Skin-Nummern (displayID) vom eigenen Client
+// (tools/import-observations.mjs aus /fhp skins, #289). Sie gruppieren die Tiere auf der Trophäenwand (#185).
+const skinsIn = fs.existsSync(path.join(OWN, 'aussehen.json')) ? read('aussehen.json') : {};
 
 // Fremde Melder zählen nur, wenn sie zusammen über mindestens zwei verschiedene Absender kamen – ein einzelner
 // Absender genügt nie (#15, wie ns.ViaDistinct in Core/Comm.lua). Ein Melder ohne Angabe trägt nichts bei, und
@@ -692,6 +695,11 @@ for (const id of [...beastIds].sort((x, y) => x - y)) {
     fam: b.fam ?? s.fam ?? (cn && cn.quelle && cn.datum ? cn.familie : null) ?? null,
     min: b.min ?? min, max: b.max ?? max, cls: b.cls ?? s.cls ?? 0,
   };
+  const sk = skinsIn[id];
+  if (sk && !(sk.quelle && sk.datum)) warnings.push(`Skin-Nummern zu ${id} ohne Quelle oder Datum – nicht übernommen`);
+  const disp = sk && sk.quelle && sk.datum && Array.isArray(sk.disp)
+    ? [...new Set(sk.disp.filter((d) => Number.isInteger(d) && d > 0))].sort((x, y) => x - y) : [];
+  if (disp.length) beasts[id].disp = disp;
 }
 
 const families = {};

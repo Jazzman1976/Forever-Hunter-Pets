@@ -275,6 +275,22 @@ function ns.LevelText(b)
   return b.min .. "-" .. b.max .. mark
 end
 
+-- Skin-Nummern (displayID) eines Tiers, aufsteigend, immer eine Liste, leer, solange keine erfasst ist (#289). In den
+-- Daten steht disp als Zahl (ein Skin) oder Liste (mehrere, tools/build-addon.mjs); dazu kommt, was der Maintainer mit
+-- /fhp skins selbst erhoben hat (ForeverHunterPetsDB.skins, Core/Skins.lua), bis es über den Import in den Daten steht.
+function ns.BeastSkins(id)
+  local b = D.beasts[id]
+  local d = b and b.disp
+  local out, have = {}, {}
+  local function add(x)
+    if type(x) == "number" and x > 0 and not have[x] then have[x] = true; out[#out + 1] = x end
+  end
+  if type(d) == "table" then for _, x in ipairs(d) do add(x) end else add(d) end
+  add(ns.db and type(ns.db.skins) == "table" and ns.db.skins[id] or nil)
+  table.sort(out)
+  return out
+end
+
 -- Einstufung: 1 Elite, 2 Rar-Elite, 3 Boss, 4 Rar
 function ns.IsRare(b) return b.cls == 2 or b.cls == 4 end
 

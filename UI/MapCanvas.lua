@@ -234,7 +234,8 @@ local function createModel(parent, size)
     pcall(m.SetFacing, m, facing)
     if fileId() then return end   -- schon geladen: sofort da
     self.tries = {}
-    if beast.disp then self.tries[#self.tries + 1] = { "SetDisplayInfo", beast.disp } end
+    local skin = ns.BeastSkins(npcId)[1]   -- disp ist seit #289 auch eine Liste
+    if skin then self.tries[#self.tries + 1] = { "SetDisplayInfo", skin } end
     self.tries[#self.tries + 1] = { "SetCreature", npcId }
     self.step, self.retryUntil = 0, now() + RETRY_FOR
     self:Next()
