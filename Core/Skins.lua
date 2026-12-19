@@ -53,6 +53,7 @@ local function settle(j, e, disp)
   if disp then
     store()[e.npc] = disp
     j.got = j.got + 1
+    if ns.ResetTrophies then ns.ResetTrophies() end   -- die Trophäenwand ordnet beim nächsten Zeichnen neu
   else
     j.failed = j.failed + 1
   end

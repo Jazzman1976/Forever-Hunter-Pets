@@ -279,6 +279,69 @@ local function createModel(parent, size)
 end
 ns.CreateBeastModel = createModel   -- für die Prüfung ohne Spiel (tools/test/szenarien/t131-modell.lua)
 
+-- ---- Ruhendes Modell für die Kacheln der Trophäenwand (#291) ----
+-- Das ganze Tier als angehaltenes Modell (Probe E, api-befunde.md): SetDisplayInfo mit der Skin-Nummer (braucht keinen
+-- Kreaturen-Cache), unsichtbar (Alpha 0), bis der Client es geladen hat (OnModelLoaded); dann 50 Grad gedreht, Kamera
+-- auf den Abstand der Familie, angehalten und erst danach eingeblendet. So erscheint es gleich fertig; bis dahin steht
+-- das Familien-Icon. Nicht drehbar. Je Kachel und Skin ein eigener Rahmen (#131: nie einen Rahmen für ein anderes
+-- Modell wiederverwenden); er bleibt bis zum /reload, versteckt kostet er nichts.
+local STILL_FACING, STILL_DIST = 0.87, 1.6
+local function pose(m)
+  pcall(m.SetFacing, m, STILL_FACING)
+  pcall(m.SetCamDistanceScale, m, m.dist or STILL_DIST)
+  pcall(m.FreezeAnimation, m, 0, 0, 0)
+  pcall(m.SetPaused, m, true)
+end
+
+function ns.CreateStillModel(parent, width, height)
+  local holder = CreateFrame("Frame", nil, parent)
+  holder:SetSize(width, height)
+  W.Fill(holder, 0, 0, 0, 0.25)
+  holder.icon = W.Icon(holder, math.floor(math.min(width, height) * 0.4))
+  holder.icon:SetPoint("CENTER")
+  holder.icon:SetAlpha(0.6)
+  holder.models = {}   -- Skin-Nummer -> eigener PlayerModel-Rahmen
+  local current
+
+  -- disp: Skin-Nummer oder nil (dann bleibt die Fläche leer); fam: Familie fürs Icon; dist: Kameraabstand
+  function holder:SetSkin(disp, fam, dist)
+    if current then current:Hide() end
+    current = nil
+    local icon = ns.FamilyIcon(fam)
+    self.icon:SetTexture(icon)
+    self.icon:SetShown(disp ~= nil)
+    if not disp then return end
+    local m = self.models[disp]
+    if not m then
+      local ok, f = pcall(CreateFrame, "PlayerModel", nil, self)
+      if not (ok and f) then return end
+      m = f
+      m:SetAllPoints()
+      if m.EnableMouse then m:EnableMouse(false) end
+      m:SetAlpha(0)
+      m:SetScript("OnModelLoaded", function(s)
+        s.ready = true
+        pose(s)
+        s:SetAlpha(1)
+        if current == s then holder.icon:Hide() end
+      end)
+      self.models[disp] = m
+    end
+    current = m
+    m.dist = dist
+    m:Show()
+    if m.ready then
+      pose(m)
+      m:SetAlpha(1)
+      self.icon:Hide()
+    else
+      pcall(m.SetDisplayInfo, m, disp)   -- auch erneut: derselbe Skin, der Rahmen zeigte nie etwas anderes
+    end
+  end
+
+  return holder
+end
+
 -- ---- Tierseite: Zurück, Name, Modell, Steckbrief, Zonen-Umschalter, Karte, Fundortzeile ----
 -- Eine Seite für die Reiter „Fähigkeiten“ und „Trophäen“ (#290), für jedes Tier, auch eines, das nichts lehrt. Links
 -- neben dem Modell der Name, darunter „Stufe · Familie · Status“ und der Steckbrief: Spezialisierung und Ernährung der

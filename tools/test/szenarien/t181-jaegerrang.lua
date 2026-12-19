@@ -42,6 +42,7 @@ GameTooltip = setmetatable({
 local renders = 0
 NS.BuildAbilities = function() return { Render = function() end } end
 NS.BuildTraining = function() return { Render = function() end } end
+NS.BuildTrophies = function() return { Render = function() end } end
 NS.BuildArea = function() return { Render = function() renders = renders + 1 end } end
 
 ForeverHunterPetsCharDB = { discover = true, modeChosen = true, loc = {}, seenIn = {} }
