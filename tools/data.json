@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-18T18:35:14.809Z",
+ "generatedAt": "2026-12-19T18:00:11.383Z",
  "families": {
   "1": {
    "de": "Wolf",
@@ -99,7 +99,10 @@
    "fam": 3,
    "min": 5,
    "max": 6,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    382
+   ]
   },
   "43": {
    "de": "Minenspinne",
@@ -107,7 +110,10 @@
    "fam": 3,
    "min": 7,
    "max": 7,
-   "cls": 1
+   "cls": 1,
+   "disp": [
+    368
+   ]
   },
   "69": {
    "de": "Wilder Waldwolf",
@@ -115,7 +121,10 @@
    "fam": 1,
    "min": 2,
    "max": 2,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    604
+   ]
   },
   "113": {
    "de": "Steinhauereber",
@@ -123,7 +132,10 @@
    "fam": 5,
    "min": 5,
    "max": 6,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    138616
+   ]
   },
   "118": {
    "de": "Streuner",
@@ -131,7 +143,10 @@
    "fam": 1,
    "min": 9,
    "max": 10,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    11415
+   ]
   },
   "119": {
    "de": "Langschnauze",
@@ -139,7 +154,10 @@
    "fam": 5,
    "min": 10,
    "max": 11,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    381
+   ]
   },
   "154": {
    "de": "Großer Fleischreißer",
@@ -147,7 +165,10 @@
    "fam": 7,
    "min": 16,
    "max": 17,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    1105
+   ]
   },
   "157": {
    "de": "Geiferzahn",
@@ -155,7 +176,10 @@
    "fam": 5,
    "min": 14,
    "max": 15,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    3027
+   ]
   },
   "199": {
    "de": "Junger Fleischreißer",
@@ -163,7 +187,10 @@
    "fam": 7,
    "min": 10,
    "max": 11,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    410
+   ]
   },
   "213": {
    "de": "Ausgehungerter Terrorwolf",
@@ -171,7 +198,10 @@
    "fam": 1,
    "min": 19,
    "max": 20,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    801
+   ]
   },
   "217": {
    "de": "Giftweberspinne",
@@ -179,7 +209,10 @@
    "fam": 3,
    "min": 19,
    "max": 20,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    955
+   ]
   },
   "299": {
    "de": "Junger Wolf",
@@ -187,7 +220,10 @@
    "fam": 1,
    "min": 1,
    "max": 1,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    447
+   ]
   },
   "330": {
    "de": "Prinzessin",
@@ -195,7 +231,10 @@
    "fam": 5,
    "min": 9,
    "max": 9,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    8871
+   ]
   },
   "345": {
    "de": "Stopfwanst",
@@ -203,7 +242,10 @@
    "fam": 5,
    "min": 24,
    "max": 24,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    703
+   ]
   },
   "390": {
    "de": "Gefolgsschwein",
@@ -211,7 +253,10 @@
    "fam": 5,
    "min": 7,
    "max": 7,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    377
+   ]
   },
   "428": {
    "de": "Terrorkondor",
@@ -219,7 +264,10 @@
    "fam": 7,
    "min": 18,
    "max": 19,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    490
+   ]
   },
   "442": {
    "de": "Tarantel",
@@ -227,7 +275,10 @@
    "fam": 3,
    "min": 15,
    "max": 16,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    366
+   ]
   },
   "454": {
    "de": "Junger Geiferzahn",
@@ -235,7 +286,10 @@
    "fam": 5,
    "min": 12,
    "max": 13,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    8871
+   ]
   },
   "471": {
    "de": "Giftzahnbrutmutter",
@@ -243,7 +297,10 @@
    "fam": 3,
    "min": 7,
    "max": 7,
-   "cls": 1
+   "cls": 1,
+   "disp": [
+    2541
+   ]
   },
   "505": {
    "de": "Große Tarantel",
@@ -251,7 +308,10 @@
    "fam": 3,
    "min": 19,
    "max": 20,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    520
+   ]
   },
   "521": {
    "de": "Lupos",
@@ -259,7 +319,10 @@
    "fam": 1,
    "min": 23,
    "max": 23,
-   "cls": 4
+   "cls": 4,
+   "disp": [
+    11412
+   ]
   },
   "524": {
    "de": "Steinhauteber",
@@ -267,7 +330,10 @@
    "fam": 5,
    "min": 7,
    "max": 8,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    389
+   ]
   },
   "525": {
    "de": "Räudiger Wolf",
@@ -275,7 +341,10 @@
    "fam": 1,
    "min": 5,
    "max": 6,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    903
+   ]
   },
   "539": {
    "de": "Zwerggiftweberspinne",
@@ -283,7 +352,10 @@
    "fam": 3,
    "min": 18,
    "max": 19,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    958
+   ]
   },
   "547": {
    "de": "Großer Geiferzahn",
@@ -291,7 +363,10 @@
    "fam": 5,
    "min": 16,
    "max": 17,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    3035
+   ]
   },
   "565": {
    "de": "Tollwütiger Terrorwolf",
@@ -299,7 +374,10 @@
    "fam": 1,
    "min": 20,
    "max": 21,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    802
+   ]
   },
   "569": {
    "de": "Grüner Eremit",
@@ -307,7 +385,10 @@
    "fam": 3,
    "min": 21,
    "max": 22,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    2541
+   ]
   },
   "574": {
    "de": "Naraxis",
@@ -315,7 +396,10 @@
    "fam": 3,
    "min": 27,
    "max": 27,
-   "cls": 4
+   "cls": 4,
+   "disp": [
+    963
+   ]
   },
   "616": {
    "de": "Chatter",
@@ -323,7 +407,10 @@
    "fam": 3,
    "min": 23,
    "max": 23,
-   "cls": 4
+   "cls": 4,
+   "disp": [
+    821
+   ]
   },
   "628": {
    "de": "Schwarzer Verheerer",
@@ -331,7 +418,10 @@
    "fam": 1,
    "min": 24,
    "max": 25,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    741
+   ]
   },
   "681": {
    "de": "Junger Schlingendorntiger",
@@ -339,7 +429,10 @@
    "fam": 2,
    "min": 30,
    "max": 31,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    138617
+   ]
   },
   "682": {
    "de": "Schlingendorntiger",
@@ -347,7 +440,10 @@
    "fam": 2,
    "min": 32,
    "max": 33,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    320
+   ]
   },
   "683": {
    "de": "Junger Panther",
@@ -355,7 +451,10 @@
    "fam": 2,
    "min": 30,
    "max": 31,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    2437
+   ]
   },
   "684": {
    "de": "Schattentatzenpanther",
@@ -363,7 +462,10 @@
    "fam": 2,
    "min": 37,
    "max": 38,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    633
+   ]
   },
   "685": {
    "de": "Schlingendornraptor",
@@ -371,7 +473,10 @@
    "fam": 11,
    "min": 33,
    "max": 34,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    788
+   ]
   },
   "686": {
    "de": "Schmetterschwanz",
@@ -379,7 +484,10 @@
    "fam": 11,
    "min": 35,
    "max": 36,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    788
+   ]
   },
   "687": {
    "de": "Dschungelpirscher",
@@ -387,7 +495,10 @@
    "fam": 11,
    "min": 40,
    "max": 41,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    11317
+   ]
   },
   "704": {
    "de": "Struppiger Waldwolf",
@@ -395,7 +506,10 @@
    "fam": 1,
    "min": 2,
    "max": 2,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    11416
+   ]
   },
   "705": {
    "de": "Struppiger junger Wolf",
@@ -403,7 +517,10 @@
    "fam": 1,
    "min": 1,
    "max": 1,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    138618
+   ]
   },
   "708": {
    "de": "Kleiner Klippeneber",
@@ -411,7 +528,10 @@
    "fam": 5,
    "min": 3,
    "max": 3,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    607
+   ]
   },
   "728": {
    "de": "Bhag'thera",
@@ -419,7 +539,10 @@
    "fam": 2,
    "min": 40,
    "max": 40,
-   "cls": 1
+   "cls": 1,
+   "disp": [
+    613
+   ]
   },
   "729": {
    "de": "Sin'Dall",
@@ -427,7 +550,10 @@
    "fam": 2,
    "min": 37,
    "max": 37,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    471
+   ]
   },
   "730": {
    "de": "Tethis",
@@ -435,7 +561,10 @@
    "fam": 11,
    "min": 43,
    "max": 43,
-   "cls": 1
+   "cls": 1,
+   "disp": [
+    8472
+   ]
   },
   "731": {
    "de": "König Bangalash",
@@ -443,7 +572,10 @@
    "fam": 2,
    "min": 43,
    "max": 43,
-   "cls": 1
+   "cls": 1,
+   "disp": [
+    616
+   ]
   },
   "736": {
    "de": "Panther",
@@ -451,7 +583,10 @@
    "fam": 2,
    "min": 32,
    "max": 33,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    599
+   ]
   },
   "767": {
    "de": "Sumpfjaguar",
@@ -459,7 +594,10 @@
    "fam": 2,
    "min": 36,
    "max": 37,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    632
+   ]
   },
   "768": {
    "de": "Schattenpanther",
@@ -467,7 +605,10 @@
    "fam": 2,
    "min": 39,
    "max": 40,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    633
+   ]
   },
   "769": {
    "de": "Todesstoßtarantel",
@@ -475,7 +616,10 @@
    "fam": 3,
    "min": 40,
    "max": 41,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    336
+   ]
   },
   "772": {
    "de": "Schlingendorntigerin",
@@ -483,7 +627,10 @@
    "fam": 2,
    "min": 37,
    "max": 38,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    614
+   ]
   },
   "822": {
    "de": "Junger Waldbär",
@@ -491,7 +638,10 @@
    "fam": 4,
    "min": 8,
    "max": 9,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    1006
+   ]
   },
   "830": {
    "de": "Sandkriecher",
@@ -499,7 +649,10 @@
    "fam": 8,
    "min": 13,
    "max": 14,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    342
+   ]
   },
   "831": {
    "de": "Meereskriecher",
@@ -507,7 +660,10 @@
    "fam": 8,
    "min": 15,
    "max": 16,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    979
+   ]
   },
   "833": {
    "de": "Kojotenrudelanführer",
@@ -515,7 +671,10 @@
    "fam": 1,
    "min": 11,
    "max": 12,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    161
+   ]
   },
   "834": {
    "de": "Kojote",
@@ -523,7 +682,10 @@
    "fam": 1,
    "min": 10,
    "max": 11,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    643
+   ]
   },
   "854": {
    "de": "Junger Dschungelpirscher",
@@ -531,7 +693,10 @@
    "fam": 11,
    "min": 36,
    "max": 37,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    615
+   ]
   },
   "855": {
    "de": "Junger Schlingendornraptor",
@@ -539,7 +704,10 @@
    "fam": 11,
    "min": 30,
    "max": 31,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    138619
+   ]
   },
   "856": {
    "de": "Junger Schmetterschwanz",
@@ -547,7 +715,10 @@
    "fam": 11,
    "min": 33,
    "max": 34,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    2571
+   ]
   },
   "858": {
    "de": "Trauerspinner",
@@ -555,7 +726,10 @@
    "fam": 3,
    "min": 36,
    "max": 37,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    2543
+   ]
   },
   "922": {
    "de": "Schlickkriecher",
@@ -563,7 +737,10 @@
    "fam": 8,
    "min": 40,
    "max": 41,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    9571
+   ]
   },
   "923": {
    "de": "Junger schwarzer Verheerer",
@@ -571,7 +748,10 @@
    "fam": 1,
    "min": 23,
    "max": 24,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    246
+   ]
   },
   "930": {
    "de": "Junges einer Schwarzen Witwe",
@@ -579,7 +759,10 @@
    "fam": 3,
    "min": 24,
    "max": 25,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    368
+   ]
   },
   "949": {
    "de": "Aaskrabbler",
@@ -587,7 +770,10 @@
    "fam": 3,
    "min": 25,
    "max": 26,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    545
+   ]
   },
   "976": {
    "de": "Kurzens Kriegstiger",
@@ -595,7 +781,10 @@
    "fam": 2,
    "min": 32,
    "max": 33,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    320
+   ]
   },
   "977": {
    "de": "Kurzens Kriegspanther",
@@ -603,7 +792,10 @@
    "fam": 2,
    "min": 32,
    "max": 33,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    599
+   ]
   },
   "1015": {
    "de": "Hochlandraptor",
@@ -611,7 +803,10 @@
    "fam": 11,
    "min": 24,
    "max": 24,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    138620
+   ]
   },
   "1016": {
    "de": "Hochlandschmetterschwanz",
@@ -619,7 +814,10 @@
    "fam": 11,
    "min": 24,
    "max": 25,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    673
+   ]
   },
   "1017": {
    "de": "Hochlandsensenklaue",
@@ -627,7 +825,10 @@
    "fam": 11,
    "min": 26,
    "max": 26,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    649
+   ]
   },
   "1018": {
    "de": "Hochlandscharfzahn",
@@ -635,7 +836,10 @@
    "fam": 11,
    "min": 27,
    "max": 28,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    138621
+   ]
   },
   "1019": {
    "de": "Alter Scharfzahn",
@@ -643,7 +847,10 @@
    "fam": 11,
    "min": 28,
    "max": 29,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    788
+   ]
   },
   "1020": {
    "de": "Scheckiger Raptor",
@@ -651,7 +858,10 @@
    "fam": 11,
    "min": 22,
    "max": 23,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    960
+   ]
   },
   "1021": {
    "de": "Scheckiger Kreischer",
@@ -659,7 +869,10 @@
    "fam": 11,
    "min": 24,
    "max": 25,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    677
+   ]
   },
   "1022": {
    "de": "Scheckige Sensenklaue",
@@ -667,7 +880,10 @@
    "fam": 11,
    "min": 25,
    "max": 25,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    648
+   ]
   },
   "1023": {
    "de": "Scheckiger Scharfzahn",
@@ -675,7 +891,10 @@
    "fam": 11,
    "min": 26,
    "max": 27,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    949
+   ]
   },
   "1082": {
    "de": "Sägezahnkrokilisk",
@@ -683,7 +902,10 @@
    "fam": 6,
    "min": 38,
    "max": 39,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    807
+   ]
   },
   "1084": {
    "de": "Junger Sägezahnkrokilisk",
@@ -691,7 +913,10 @@
    "fam": 6,
    "min": 35,
    "max": 36,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    814
+   ]
   },
   "1085": {
    "de": "Alter Schlingendorntiger",
@@ -699,7 +924,10 @@
    "fam": 2,
    "min": 34,
    "max": 35,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    698
+   ]
   },
   "1087": {
    "de": "Sägezahnschnapper",
@@ -707,7 +935,10 @@
    "fam": 6,
    "min": 41,
    "max": 42,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    815
+   ]
   },
   "1088": {
    "de": "Monströser Kriecher",
@@ -715,7 +946,10 @@
    "fam": 8,
    "min": 43,
    "max": 44,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    699
+   ]
   },
   "1108": {
    "de": "Nebeltalgorilla",
@@ -723,7 +957,10 @@
    "fam": 9,
    "min": 32,
    "max": 33,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    843
+   ]
   },
   "1109": {
    "de": "Fleischreißer",
@@ -731,7 +968,10 @@
    "fam": 7,
    "min": 13,
    "max": 14,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    2305
+   ]
   },
   "1111": {
    "de": "Egelpirscher",
@@ -739,7 +979,10 @@
    "fam": 3,
    "min": 21,
    "max": 22,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    711
+   ]
   },
   "1114": {
    "de": "Dschungeldonnerer",
@@ -747,7 +990,10 @@
    "fam": 9,
    "min": 37,
    "max": 38,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    138622
+   ]
   },
   "1125": {
    "de": "Klippeneber",
@@ -755,7 +1001,10 @@
    "fam": 5,
    "min": 5,
    "max": 6,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    138623
+   ]
   },
   "1126": {
    "de": "Großer Klippeneber",
@@ -763,7 +1012,10 @@
    "fam": 5,
    "min": 6,
    "max": 7,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    381
+   ]
   },
   "1127": {
    "de": "Alter Klippeneber",
@@ -771,7 +1023,10 @@
    "fam": 5,
    "min": 7,
    "max": 8,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    744
+   ]
   },
   "1128": {
    "de": "Junger Schwarzbär",
@@ -779,7 +1034,10 @@
    "fam": 4,
    "min": 5,
    "max": 6,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    8843
+   ]
   },
   "1130": {
    "de": "Bjarn",
@@ -787,7 +1045,10 @@
    "fam": 4,
    "min": 12,
    "max": 12,
-   "cls": 4
+   "cls": 4,
+   "disp": [
+    913
+   ]
   },
   "1131": {
    "de": "Winterwolf",
@@ -795,7 +1056,10 @@
    "fam": 1,
    "min": 7,
    "max": 8,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    785
+   ]
   },
   "1132": {
    "de": "Holzplanke",
@@ -803,7 +1067,10 @@
    "fam": 1,
    "min": 10,
    "max": 10,
-   "cls": 4
+   "cls": 4,
+   "disp": [
+    11422
+   ]
   },
   "1133": {
    "de": "Verhungernder Winterwolf",
@@ -811,7 +1078,10 @@
    "fam": 1,
    "min": 8,
    "max": 9,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    138624
+   ]
   },
   "1138": {
    "de": "Schneefährtenleserwolf",
@@ -819,7 +1089,10 @@
    "fam": 1,
    "min": 6,
    "max": 7,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    138625
+   ]
   },
   "1140": {
    "de": "Scharfzahnmatriarchin",
@@ -827,7 +1100,10 @@
    "fam": 11,
    "min": 31,
    "max": 31,
-   "cls": 4
+   "cls": 4,
+   "disp": [
+    11316
+   ]
   },
   "1150": {
    "de": "Flusskrokilisk",
@@ -835,7 +1111,10 @@
    "fam": 6,
    "min": 30,
    "max": 31,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    1039
+   ]
   },
   "1151": {
    "de": "Salzwasserkrokilisk",
@@ -843,7 +1122,10 @@
    "fam": 6,
    "min": 35,
    "max": 36,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    2548
+   ]
   },
   "1152": {
    "de": "Schnappkieferkrokilisk",
@@ -851,7 +1133,10 @@
    "fam": 6,
    "min": 35,
    "max": 36,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    833
+   ]
   },
   "1184": {
    "de": "Klippenlauerer",
@@ -859,7 +1144,10 @@
    "fam": 3,
    "min": 13,
    "max": 14,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    827
+   ]
   },
   "1185": {
    "de": "Holzlauerer",
@@ -867,7 +1155,10 @@
    "fam": 3,
    "min": 17,
    "max": 18,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    520
+   ]
   },
   "1186": {
    "de": "Alter Schwarzbär",
@@ -875,7 +1166,10 @@
    "fam": 4,
    "min": 11,
    "max": 12,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    707
+   ]
   },
   "1188": {
    "de": "Ergrauter Schwarzbär",
@@ -883,7 +1177,10 @@
    "fam": 4,
    "min": 13,
    "max": 14,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    762
+   ]
   },
   "1189": {
    "de": "Schwarzbärenpatriarch",
@@ -891,7 +1188,10 @@
    "fam": 4,
    "min": 16,
    "max": 17,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    762
+   ]
   },
   "1190": {
    "de": "Bergeber",
@@ -899,7 +1199,10 @@
    "fam": 5,
    "min": 10,
    "max": 11,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    704
+   ]
   },
   "1191": {
    "de": "Räudiger Bergeber",
@@ -907,7 +1210,10 @@
    "fam": 5,
    "min": 14,
    "max": 15,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    3027
+   ]
   },
   "1192": {
    "de": "Alter Bergeber",
@@ -915,7 +1221,10 @@
    "fam": 5,
    "min": 16,
    "max": 17,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    1208
+   ]
   },
   "1194": {
    "de": "Bergbussard",
@@ -923,7 +1232,10 @@
    "fam": 7,
    "min": 15,
    "max": 16,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    410
+   ]
   },
   "1195": {
    "de": "Waldlauerer",
@@ -931,7 +1243,10 @@
    "fam": 3,
    "min": 10,
    "max": 11,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    827
+   ]
   },
   "1196": {
    "de": "Eisklauenbär",
@@ -939,7 +1254,10 @@
    "fam": 4,
    "min": 7,
    "max": 8,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    8840
+   ]
   },
   "1199": {
    "de": "Halbwüchsiger Schneeleopard",
@@ -947,7 +1265,10 @@
    "fam": 2,
    "min": 5,
    "max": 6,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    748
+   ]
   },
   "1201": {
    "de": "Schneeleopard",
@@ -955,7 +1276,10 @@
    "fam": 2,
    "min": 7,
    "max": 8,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    954
+   ]
   },
   "1216": {
    "de": "Küstenkriecher",
@@ -963,7 +1287,10 @@
    "fam": 8,
    "min": 17,
    "max": 18,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    9570
+   ]
   },
   "1225": {
    "de": "Old Sooty",
@@ -971,7 +1298,10 @@
    "fam": 4,
    "min": 20,
    "max": 20,
-   "cls": 1
+   "cls": 1,
+   "disp": [
+    706
+   ]
   },
   "1258": {
    "de": "Schwarzer Verheerermastiff",
@@ -979,7 +1309,10 @@
    "fam": 1,
    "min": 25,
    "max": 26,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    9562
+   ]
   },
   "1353": {
    "de": "Sarlatan",
@@ -987,7 +1320,10 @@
    "fam": 11,
    "min": 29,
    "max": 29,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    755
+   ]
   },
   "1400": {
    "de": "Sumpflandkrokilisk",
@@ -995,7 +1331,10 @@
    "fam": 6,
    "min": 23,
    "max": 24,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    1036
+   ]
   },
   "1417": {
    "de": "Junger Sumpflandkrokilisk",
@@ -1003,7 +1342,10 @@
    "fam": 6,
    "min": 21,
    "max": 22,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    1035
+   ]
   },
   "1504": {
    "de": "Junger Nachtweber",
@@ -1011,7 +1353,10 @@
    "fam": 3,
    "min": 2,
    "max": 3,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    513
+   ]
   },
   "1505": {
    "de": "Nachtweber",
@@ -1019,7 +1364,10 @@
    "fam": 3,
    "min": 3,
    "max": 4,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    30
+   ]
   },
   "1508": {
    "de": "Junger Aasfresser",
@@ -1027,7 +1375,10 @@
    "fam": 1,
    "min": 1,
    "max": 1,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    447
+   ]
   },
   "1509": {
    "de": "Struppiger Aasfresser",
@@ -1035,7 +1386,10 @@
    "fam": 1,
    "min": 2,
    "max": 3,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    604
+   ]
   },
   "1511": {
    "de": "Wütender Silberrücken",
@@ -1043,7 +1397,10 @@
    "fam": 9,
    "min": 41,
    "max": 42,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    837
+   ]
   },
   "1512": {
    "de": "Nachtsauger",
@@ -1051,7 +1408,10 @@
    "fam": 24,
    "min": 1,
    "max": 2,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    4732
+   ]
   },
   "1513": {
    "de": "Räudiger Nachtsauger",
@@ -1059,7 +1419,10 @@
    "fam": 24,
    "min": 3,
    "max": 4,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    9535
+   ]
   },
   "1516": {
    "de": "Konda",
@@ -1067,7 +1430,10 @@
    "fam": 9,
    "min": 43,
    "max": 43,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    839
+   ]
   },
   "1553": {
    "de": "Großer Nachtsauger",
@@ -1075,7 +1441,10 @@
    "fam": 24,
    "min": 7,
    "max": 7,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    4734
+   ]
   },
   "1554": {
    "de": "Vampirnachtsauger",
@@ -1083,7 +1452,10 @@
    "fam": 24,
    "min": 8,
    "max": 9,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    8808
+   ]
   },
   "1555": {
    "de": "Heimtückischer Nachtweber",
@@ -1091,7 +1463,10 @@
    "fam": 3,
    "min": 9,
    "max": 10,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    368
+   ]
   },
   "1557": {
    "de": "Alter Nebeltalgorilla",
@@ -1099,7 +1474,10 @@
    "fam": 9,
    "min": 40,
    "max": 41,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    838
+   ]
   },
   "1558": {
    "de": "Silberrückenpatriarch",
@@ -1107,7 +1485,10 @@
    "fam": 9,
    "min": 42,
    "max": 43,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    844
+   ]
   },
   "1689": {
    "de": "Vernarbter Klippeneber",
@@ -1115,7 +1496,10 @@
    "fam": 5,
    "min": 9,
    "max": 10,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    193
+   ]
   },
   "1693": {
    "de": "Lochkrokilisk",
@@ -1123,7 +1507,10 @@
    "fam": 6,
    "min": 14,
    "max": 15,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    1034
+   ]
   },
   "1713": {
    "de": "Alter Schattentatzenpanther",
@@ -1131,7 +1518,10 @@
    "fam": 2,
    "min": 42,
    "max": 43,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    11452
+   ]
   },
   "1765": {
    "de": "Worg",
@@ -1139,7 +1529,10 @@
    "fam": 1,
    "min": 10,
    "max": 11,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    11421
+   ]
   },
   "1766": {
    "de": "Scheckiger Worg",
@@ -1147,7 +1540,10 @@
    "fam": 1,
    "min": 11,
    "max": 12,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    246
+   ]
   },
   "1778": {
    "de": "Wilder ergrauter Bär",
@@ -1155,7 +1551,10 @@
    "fam": 4,
    "min": 11,
    "max": 12,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    902
+   ]
   },
   "1780": {
    "de": "Moospirscher",
@@ -1163,7 +1562,10 @@
    "fam": 3,
    "min": 12,
    "max": 13,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    827
+   ]
   },
   "1781": {
    "de": "Nebelkrabbler",
@@ -1171,7 +1573,10 @@
    "fam": 3,
    "min": 13,
    "max": 14,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    760
+   ]
   },
   "1797": {
    "de": "Ergrauter Riesenbär",
@@ -1179,7 +1584,10 @@
    "fam": 4,
    "min": 12,
    "max": 13,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    820
+   ]
   },
   "1809": {
    "de": "Aasgeier",
@@ -1187,7 +1595,10 @@
    "fam": 7,
    "min": 50,
    "max": 52,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    1105
+   ]
   },
   "1811": {
    "de": "Pestschwingengeier",
@@ -1195,7 +1606,10 @@
    "fam": 7,
    "min": 56,
    "max": 58,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    388
+   ]
   },
   "1815": {
    "de": "Kranker Schwarzbär",
@@ -1203,7 +1617,10 @@
    "fam": 4,
    "min": 51,
    "max": 52,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    1082
+   ]
   },
   "1816": {
    "de": "Kranker Grizzly",
@@ -1211,7 +1628,10 @@
    "fam": 4,
    "min": 55,
    "max": 56,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    1083
+   ]
   },
   "1817": {
    "de": "Kranker Wolf",
@@ -1219,7 +1639,10 @@
    "fam": 1,
    "min": 53,
    "max": 54,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    4124
+   ]
   },
   "1821": {
    "de": "Aaslauerer",
@@ -1227,7 +1650,10 @@
    "fam": 3,
    "min": 52,
    "max": 53,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    1091
+   ]
   },
   "1822": {
    "de": "Giftnebellauerer",
@@ -1235,7 +1661,10 @@
    "fam": 3,
    "min": 50,
    "max": 51,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    1087
+   ]
   },
   "1824": {
    "de": "Seuchenlauerer",
@@ -1243,7 +1672,10 @@
    "fam": 3,
    "min": 54,
    "max": 55,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    1088
+   ]
   },
   "1922": {
    "de": "Grauer Forstwolf",
@@ -1251,7 +1683,10 @@
    "fam": 1,
    "min": 7,
    "max": 8,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    380
+   ]
   },
   "1923": {
    "de": "Blutschnauzenworg",
@@ -1259,7 +1694,10 @@
    "fam": 1,
    "min": 16,
    "max": 17,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    741
+   ]
   },
   "1961": {
    "de": "Marterklaue",
@@ -1267,7 +1705,10 @@
    "fam": 4,
    "min": 11,
    "max": 11,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    913
+   ]
   },
   "1984": {
    "de": "Junger Disteleber",
@@ -1275,7 +1716,10 @@
    "fam": 5,
    "min": 1,
    "max": 2,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    8869
+   ]
   },
   "1985": {
    "de": "Disteleber",
@@ -1283,7 +1727,10 @@
    "fam": 5,
    "min": 2,
    "max": 3,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    6807
+   ]
   },
   "1986": {
    "de": "Waldweberspinne",
@@ -1291,7 +1738,10 @@
    "fam": 3,
    "min": 3,
    "max": 4,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    709
+   ]
   },
   "1994": {
    "de": "Githyiss die Üble",
@@ -1299,7 +1749,10 @@
    "fam": 3,
    "min": 5,
    "max": 5,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    759
+   ]
   },
   "1995": {
    "de": "Strigideule",
@@ -1307,7 +1760,10 @@
    "fam": 26,
    "min": 5,
    "max": 6,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    10832
+   ]
   },
   "1996": {
    "de": "Strigidkreischer",
@@ -1315,7 +1771,10 @@
    "fam": 26,
    "min": 7,
    "max": 8,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    4877
+   ]
   },
   "1997": {
    "de": "Strigidjäger",
@@ -1323,7 +1782,10 @@
    "fam": 26,
    "min": 8,
    "max": 9,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    10830
+   ]
   },
   "1998": {
    "de": "Waldweberlauerer",
@@ -1331,7 +1793,10 @@
    "fam": 3,
    "min": 5,
    "max": 6,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    760
+   ]
   },
   "1999": {
    "de": "Waldwebergiftzahn",
@@ -1339,7 +1804,10 @@
    "fam": 3,
    "min": 7,
    "max": 8,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    759
+   ]
   },
   "2000": {
    "de": "Waldweberseidenspinner",
@@ -1347,7 +1815,10 @@
    "fam": 3,
    "min": 8,
    "max": 9,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    1989
+   ]
   },
   "2001": {
    "de": "Riesige Waldweberspinne",
@@ -1355,7 +1826,10 @@
    "fam": 3,
    "min": 10,
    "max": 11,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    6808
+   ]
   },
   "2031": {
    "de": "Junger Nachtsäbler",
@@ -1363,7 +1837,10 @@
    "fam": 2,
    "min": 1,
    "max": 1,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    11454
+   ]
   },
   "2032": {
    "de": "Räudiger Nachtsäbler",
@@ -1371,7 +1848,10 @@
    "fam": 2,
    "min": 2,
    "max": 2,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    11448
+   ]
   },
   "2033": {
    "de": "Alter Nachtsäbler",
@@ -1379,7 +1859,10 @@
    "fam": 2,
    "min": 8,
    "max": 9,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    3030
+   ]
   },
   "2034": {
    "de": "Wilder Nachtsäbler",
@@ -1387,7 +1870,10 @@
    "fam": 2,
    "min": 10,
    "max": 11,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    3030
+   ]
   },
   "2042": {
    "de": "Nachtsäbler",
@@ -1395,7 +1881,10 @@
    "fam": 2,
    "min": 5,
    "max": 6,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    6805
+   ]
   },
   "2043": {
    "de": "Pirschender Nachtsäbler",
@@ -1403,7 +1892,10 @@
    "fam": 2,
    "min": 7,
    "max": 8,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    14318
+   ]
   },
   "2069": {
    "de": "Mondpirscher",
@@ -1411,7 +1903,10 @@
    "fam": 2,
    "min": 14,
    "max": 15,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    321
+   ]
   },
   "2070": {
    "de": "Mondpirscherwicht",
@@ -1419,7 +1914,10 @@
    "fam": 2,
    "min": 10,
    "max": 17,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    11449
+   ]
   },
   "2071": {
    "de": "Mondpirschermatriarchin",
@@ -1427,7 +1925,10 @@
    "fam": 2,
    "min": 19,
    "max": 20,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    3031
+   ]
   },
   "2089": {
    "de": "Riesiger Sumpflandkrokilisk",
@@ -1435,7 +1936,10 @@
    "fam": 6,
    "min": 25,
    "max": 26,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    925
+   ]
   },
   "2163": {
    "de": "Distelbär",
@@ -1443,7 +1947,10 @@
    "fam": 4,
    "min": 11,
    "max": 12,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    1006
+   ]
   },
   "2165": {
    "de": "Ergrauter Distelbär",
@@ -1451,7 +1958,10 @@
    "fam": 4,
    "min": 16,
    "max": 17,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    14316
+   ]
   },
   "2172": {
    "de": "Schreitergelegemutter",
@@ -1459,7 +1969,10 @@
    "fam": 12,
    "min": 20,
    "max": 20,
-   "cls": 4
+   "cls": 4,
+   "disp": [
+    38
+   ]
   },
   "2231": {
    "de": "Zwerggezeitenkriecher",
@@ -1467,7 +1980,10 @@
    "fam": 8,
    "min": 9,
    "max": 10,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    1000
+   ]
   },
   "2232": {
    "de": "Gezeitenkriecher",
@@ -1475,7 +1991,10 @@
    "fam": 8,
    "min": 12,
    "max": 14,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    979
+   ]
   },
   "2233": {
    "de": "Verkrusteter Gezeitenkriecher",
@@ -1483,7 +2002,10 @@
    "fam": 8,
    "min": 18,
    "max": 20,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    9566
+   ]
   },
   "2234": {
    "de": "Junger Riffkriecher",
@@ -1491,7 +2013,10 @@
    "fam": 8,
    "min": 10,
    "max": 11,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    999
+   ]
   },
   "2235": {
    "de": "Riffkriecher",
@@ -1499,7 +2024,10 @@
    "fam": 8,
    "min": 15,
    "max": 17,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    981
+   ]
   },
   "2236": {
    "de": "Tobender Riffkriecher",
@@ -1507,7 +2035,10 @@
    "fam": 8,
    "min": 20,
    "max": 21,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    1001
+   ]
   },
   "2237": {
    "de": "Mondpirscherpatriarch",
@@ -1515,7 +2046,10 @@
    "fam": 2,
    "min": 17,
    "max": 18,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    11450
+   ]
   },
   "2274": {
    "de": "Wütender Stanley",
@@ -1523,7 +2057,10 @@
    "fam": 1,
    "min": 24,
    "max": 24,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    855
+   ]
   },
   "2321": {
    "de": "Waldschreiterjunges",
@@ -1531,7 +2068,10 @@
    "fam": 12,
    "min": 11,
    "max": 13,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    1042
+   ]
   },
   "2322": {
    "de": "Waldschreiter",
@@ -1539,7 +2079,10 @@
    "fam": 12,
    "min": 14,
    "max": 16,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    178
+   ]
   },
   "2323": {
    "de": "Riesiger Waldschreiter",
@@ -1547,7 +2090,10 @@
    "fam": 12,
    "min": 17,
    "max": 19,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    1283
+   ]
   },
   "2348": {
    "de": "Alter Mooskrabbler",
@@ -1555,7 +2101,10 @@
    "fam": 3,
    "min": 25,
    "max": 27,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    8014
+   ]
   },
   "2349": {
    "de": "Riesiger Mooskrabbler",
@@ -1563,7 +2112,10 @@
    "fam": 3,
    "min": 24,
    "max": 25,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    6808
+   ]
   },
   "2350": {
    "de": "Waldmooskrabbler",
@@ -1571,7 +2123,10 @@
    "fam": 3,
    "min": 21,
    "max": 21,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    1989
+   ]
   },
   "2351": {
    "de": "Graubär",
@@ -1579,7 +2134,10 @@
    "fam": 4,
    "min": 21,
    "max": 22,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    806
+   ]
   },
   "2354": {
    "de": "Heimtückischer Graubär",
@@ -1587,7 +2145,10 @@
    "fam": 4,
    "min": 23,
    "max": 23,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    1007
+   ]
   },
   "2356": {
    "de": "Alter Graubär",
@@ -1595,7 +2156,10 @@
    "fam": 4,
    "min": 25,
    "max": 26,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    3201
+   ]
   },
   "2384": {
    "de": "Verhungernder Berglöwe",
@@ -1603,7 +2167,10 @@
    "fam": 2,
    "min": 23,
    "max": 24,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    1059
+   ]
   },
   "2385": {
    "de": "Wilder Berglöwe",
@@ -1611,7 +2178,10 @@
    "fam": 2,
    "min": 27,
    "max": 28,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    1056
+   ]
   },
   "2406": {
    "de": "Berglöwe",
@@ -1619,7 +2189,10 @@
    "fam": 2,
    "min": 32,
    "max": 33,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    1058
+   ]
   },
   "2407": {
    "de": "Titanischer Berglöwe",
@@ -1627,7 +2200,10 @@
    "fam": 2,
    "min": 33,
    "max": 34,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    2300
+   ]
   },
   "2408": {
    "de": "Schnappkiefer",
@@ -1635,7 +2211,10 @@
    "fam": 21,
    "min": 30,
    "max": 31,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    1244
+   ]
   },
   "2476": {
    "de": "Großer Lochkrokilisk",
@@ -1643,7 +2222,10 @@
    "fam": 6,
    "min": 22,
    "max": 22,
-   "cls": 4
+   "cls": 4,
+   "disp": [
+    831
+   ]
   },
   "2505": {
    "de": "Salzwasserschnappkiefer",
@@ -1651,7 +2233,10 @@
    "fam": 21,
    "min": 49,
    "max": 50,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    5027
+   ]
   },
   "2521": {
    "de": "Blaumähnengorilla",
@@ -1659,7 +2244,10 @@
    "fam": 9,
    "min": 50,
    "max": 50,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    809
+   ]
   },
   "2522": {
    "de": "Jagueropirscher",
@@ -1667,7 +2255,10 @@
    "fam": 2,
    "min": 50,
    "max": 50,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    613
+   ]
   },
   "2544": {
    "de": "Südlicher Sandkriecher",
@@ -1675,7 +2266,10 @@
    "fam": 8,
    "min": 40,
    "max": 41,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    9573
+   ]
   },
   "2559": {
    "de": "Hochlandschreiter",
@@ -1683,7 +2277,10 @@
    "fam": 11,
    "min": 31,
    "max": 31,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    11316
+   ]
   },
   "2560": {
    "de": "Hochlandhauer",
@@ -1691,7 +2288,10 @@
    "fam": 11,
    "min": 33,
    "max": 34,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    138619
+   ]
   },
   "2561": {
    "de": "Hochlandfleischpirscher",
@@ -1699,7 +2299,10 @@
    "fam": 11,
    "min": 36,
    "max": 37,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    961
+   ]
   },
   "2563": {
    "de": "Ebenenkrabbler",
@@ -1707,7 +2310,10 @@
    "fam": 3,
    "min": 32,
    "max": 33,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    1103
+   ]
   },
   "2565": {
    "de": "Riesiger Ebenenkrabbler",
@@ -1715,7 +2321,10 @@
    "fam": 3,
    "min": 35,
    "max": 36,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    1104
+   ]
   },
   "2578": {
    "de": "Junger Mesabussard",
@@ -1723,7 +2332,10 @@
    "fam": 7,
    "min": 31,
    "max": 32,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    10824
+   ]
   },
   "2579": {
    "de": "Mesabussard",
@@ -1731,7 +2343,10 @@
    "fam": 7,
    "min": 34,
    "max": 35,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    1105
+   ]
   },
   "2580": {
    "de": "Alter Mesabussard",
@@ -1739,7 +2354,10 @@
    "fam": 7,
    "min": 37,
    "max": 38,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    388
+   ]
   },
   "2635": {
    "de": "Alter Salzwasserkrokilisk",
@@ -1747,7 +2365,10 @@
    "fam": 6,
    "min": 38,
    "max": 38,
-   "cls": 1
+   "cls": 1,
+   "disp": [
+    1038
+   ]
   },
   "2680": {
    "de": "Wolfswelpe der Vilebranch",
@@ -1755,7 +2376,10 @@
    "fam": 1,
    "min": 46,
    "max": 47,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    138626
+   ]
   },
   "2681": {
    "de": "Raubwolf der Vilebranch",
@@ -1763,7 +2387,10 @@
    "fam": 1,
    "min": 50,
    "max": 51,
-   "cls": 1
+   "cls": 1,
+   "disp": [
+    782
+   ]
   },
   "2686": {
    "de": "Brutwache der Witherbark",
@@ -1771,7 +2398,10 @@
    "fam": 3,
    "min": 44,
    "max": 45,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    1157
+   ]
   },
   "2727": {
    "de": "Klippenkojote",
@@ -1779,7 +2409,10 @@
    "fam": 1,
    "min": 35,
    "max": 36,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    161
+   ]
   },
   "2728": {
    "de": "Wilder Klippenkojote",
@@ -1787,7 +2420,10 @@
    "fam": 1,
    "min": 37,
    "max": 38,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    557
+   ]
   },
   "2729": {
    "de": "Alter Klippenkojote",
@@ -1795,7 +2431,10 @@
    "fam": 1,
    "min": 39,
    "max": 40,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    1164
+   ]
   },
   "2730": {
    "de": null,
@@ -1803,7 +2442,10 @@
    "fam": 1,
    "min": 42,
    "max": 43,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    161
+   ]
   },
   "2731": {
    "de": "Kammpirscher",
@@ -1811,7 +2453,10 @@
    "fam": 2,
    "min": 36,
    "max": 37,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    632
+   ]
   },
   "2732": {
    "de": "Kammjägerin",
@@ -1819,7 +2464,10 @@
    "fam": 2,
    "min": 38,
    "max": 39,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    1055
+   ]
   },
   "2734": {
    "de": "Kammpirscherpatriarch",
@@ -1827,7 +2475,10 @@
    "fam": 2,
    "min": 40,
    "max": 41,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    917
+   ]
   },
   "2829": {
    "de": "Verhungernder Bussard",
@@ -1835,7 +2486,10 @@
    "fam": 7,
    "min": 35,
    "max": 37,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    10824
+   ]
   },
   "2830": {
    "de": "Bussard",
@@ -1843,7 +2497,10 @@
    "fam": 7,
    "min": 37,
    "max": 39,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    1105
+   ]
   },
   "2831": {
    "de": "Riesenbussard",
@@ -1851,7 +2508,10 @@
    "fam": 7,
    "min": 39,
    "max": 41,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    1106
+   ]
   },
   "2850": {
    "de": null,
@@ -1859,7 +2519,10 @@
    "fam": null,
    "min": 37,
    "max": 37,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    6082
+   ]
   },
   "2923": {
    "de": "Räudige Silbermähne",
@@ -1867,7 +2530,10 @@
    "fam": 1,
    "min": 41,
    "max": 42,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    11413
+   ]
   },
   "2924": {
    "de": "Silbermähnenwolf",
@@ -1875,7 +2541,10 @@
    "fam": 1,
    "min": 42,
    "max": 44,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    11419
+   ]
   },
   "2925": {
    "de": "Silbermähnenheuler",
@@ -1883,7 +2552,10 @@
    "fam": 1,
    "min": 45,
    "max": 46,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    11417
+   ]
   },
   "2926": {
    "de": "Silbermähnenpirscher",
@@ -1891,7 +2563,10 @@
    "fam": 1,
    "min": 47,
    "max": 48,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    11418
+   ]
   },
   "2954": {
    "de": "Kampfeber der Borstennacken",
@@ -1899,7 +2574,10 @@
    "fam": 5,
    "min": 4,
    "max": 5,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    6807
+   ]
   },
   "2955": {
    "de": "Ebenenschreiter",
@@ -1907,7 +2585,10 @@
    "fam": 12,
    "min": 1,
    "max": 2,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    1219
+   ]
   },
   "2956": {
    "de": "Erwachsener Ebenenschreiter",
@@ -1915,7 +2596,10 @@
    "fam": 12,
    "min": 6,
    "max": 7,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    1220
+   ]
   },
   "2957": {
    "de": "Alter Ebenenschreiter",
@@ -1923,7 +2607,10 @@
    "fam": 12,
    "min": 8,
    "max": 9,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    1221
+   ]
   },
   "2958": {
    "de": "Präriewolf",
@@ -1931,7 +2618,10 @@
    "fam": 1,
    "min": 5,
    "max": 6,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    1100
+   ]
   },
   "2959": {
    "de": "Präriepirscher",
@@ -1939,7 +2629,10 @@
    "fam": 1,
    "min": 7,
    "max": 8,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    643
+   ]
   },
   "2960": {
    "de": "Präriewolfalpha",
@@ -1947,7 +2640,10 @@
    "fam": 1,
    "min": 9,
    "max": 10,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    161
+   ]
   },
   "2961": {
    "de": "Bergpuma",
@@ -1955,7 +2651,10 @@
    "fam": 2,
    "min": 3,
    "max": 3,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    11451
+   ]
   },
   "2966": {
    "de": "Kampfeber",
@@ -1963,7 +2662,10 @@
    "fam": 5,
    "min": 3,
    "max": 4,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    8869
+   ]
   },
   "2969": {
    "de": "Drahtiger Sturzflieger",
@@ -1971,7 +2673,10 @@
    "fam": 7,
    "min": 6,
    "max": 7,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    1228
+   ]
   },
   "2970": {
    "de": "Sturzflieger",
@@ -1979,7 +2684,10 @@
    "fam": 7,
    "min": 7,
    "max": 8,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    1229
+   ]
   },
   "2971": {
    "de": "Kralliger Sturzflieger",
@@ -1987,7 +2695,10 @@
    "fam": 7,
    "min": 8,
    "max": 9,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    10824
+   ]
   },
   "3035": {
    "de": "Flachlandpuma",
@@ -1995,7 +2706,10 @@
    "fam": 2,
    "min": 7,
    "max": 8,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    1059
+   ]
   },
   "3068": {
    "de": "Mazzranache",
@@ -2003,7 +2717,10 @@
    "fam": 12,
    "min": 9,
    "max": 9,
-   "cls": 4
+   "cls": 4,
+   "disp": [
+    1961
+   ]
   },
   "3098": {
    "de": "Scheckiger Eber",
@@ -2011,7 +2728,10 @@
    "fam": 5,
    "min": 1,
    "max": 2,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    503
+   ]
   },
   "3099": {
    "de": "Scheckiger Terroreber",
@@ -2019,7 +2739,10 @@
    "fam": 5,
    "min": 6,
    "max": 7,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    381
+   ]
   },
   "3100": {
    "de": "Alter scheckiger Eber",
@@ -2027,7 +2750,10 @@
    "fam": 5,
    "min": 8,
    "max": 9,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    193
+   ]
   },
   "3106": {
    "de": "Zwergbrandungskriecher",
@@ -2035,7 +2761,10 @@
    "fam": 8,
    "min": 5,
    "max": 6,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    1307
+   ]
   },
   "3107": {
    "de": "Brandungskriecher",
@@ -2043,7 +2772,10 @@
    "fam": 8,
    "min": 7,
    "max": 8,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    1938
+   ]
   },
   "3108": {
    "de": "Verkrusteter Brandungskriecher",
@@ -2051,7 +2783,10 @@
    "fam": 8,
    "min": 9,
    "max": 10,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    999
+   ]
   },
   "3110": {
    "de": "Schaudermagenkrokilisk",
@@ -2059,7 +2794,10 @@
    "fam": 6,
    "min": 9,
    "max": 11,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    1250
+   ]
   },
   "3121": {
    "de": "Durotar-Tiger",
@@ -2067,7 +2805,10 @@
    "fam": 2,
    "min": 7,
    "max": 8,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    598
+   ]
   },
   "3122": {
    "de": "Blutkrallenschwanzpeitscher",
@@ -2075,7 +2816,10 @@
    "fam": 11,
    "min": 6,
    "max": 8,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    1960
+   ]
   },
   "3123": {
    "de": "Blutkrallensensenschlund",
@@ -2083,7 +2827,10 @@
    "fam": 11,
    "min": 8,
    "max": 10,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    1959
+   ]
   },
   "3124": {
    "de": "Skorpidarbeiter",
@@ -2091,7 +2838,10 @@
    "fam": 20,
    "min": 3,
    "max": 3,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    2485
+   ]
   },
   "3125": {
    "de": "Rasselnder Skorpid",
@@ -2099,7 +2849,10 @@
    "fam": 20,
    "min": 5,
    "max": 6,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    2486
+   ]
   },
   "3126": {
    "de": "Gepanzerter Skorpid",
@@ -2107,7 +2860,10 @@
    "fam": 20,
    "min": 7,
    "max": 8,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    2487
+   ]
   },
   "3127": {
    "de": "Siechstachelskorpid",
@@ -2115,7 +2871,10 @@
    "fam": 20,
    "min": 9,
    "max": 10,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    2732
+   ]
   },
   "3225": {
    "de": "Verderbter scheckiger Eber",
@@ -2123,7 +2882,10 @@
    "fam": 5,
    "min": 10,
    "max": 11,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    744
+   ]
   },
   "3226": {
    "de": "Verderbter Skorpid",
@@ -2131,7 +2893,10 @@
    "fam": 20,
    "min": 10,
    "max": 11,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    2488
+   ]
   },
   "3227": {
    "de": "Verderbter Blutkrallensensenschlund",
@@ -2139,7 +2904,10 @@
    "fam": 11,
    "min": 11,
    "max": 11,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    787
+   ]
   },
   "3228": {
    "de": "Verderbter Brandungskriecher",
@@ -2147,7 +2915,10 @@
    "fam": 8,
    "min": 10,
    "max": 10,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    1000
+   ]
   },
   "3231": {
    "de": "Verderbter Schaudermagenkrokilisk",
@@ -2155,7 +2926,10 @@
    "fam": 6,
    "min": 11,
    "max": 12,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    1034
+   ]
   },
   "3241": {
    "de": "Savannenpatriarch",
@@ -2163,7 +2937,10 @@
    "fam": 2,
    "min": 15,
    "max": 16,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    1977
+   ]
   },
   "3243": {
    "de": "Savannenhochmähne",
@@ -2171,7 +2948,10 @@
    "fam": 2,
    "min": 12,
    "max": 12,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    1973
+   ]
   },
   "3244": {
    "de": "Großer Ebenenschreiter",
@@ -2179,7 +2959,10 @@
    "fam": 12,
    "min": 11,
    "max": 12,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    178
+   ]
   },
   "3245": {
    "de": "Störrischer Ebenenschreiter",
@@ -2187,7 +2970,10 @@
    "fam": 12,
    "min": 16,
    "max": 17,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    6076
+   ]
   },
   "3246": {
    "de": "Flüchtiger Ebenenschreiter",
@@ -2195,7 +2981,10 @@
    "fam": 12,
    "min": 12,
    "max": 13,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    1284
+   ]
   },
   "3247": {
    "de": "Donnerfalkenjungtier",
@@ -2203,7 +2992,10 @@
    "fam": 27,
    "min": 18,
    "max": 20,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    1742
+   ]
   },
   "3249": {
    "de": "Großer Donnerfalke",
@@ -2211,7 +3003,10 @@
    "fam": 27,
    "min": 23,
    "max": 23,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    1974
+   ]
   },
   "3250": {
    "de": "Silithidkrabbler",
@@ -2219,7 +3014,10 @@
    "fam": 20,
    "min": 21,
    "max": 21,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    2730
+   ]
   },
   "3252": {
    "de": "Silithidschwärmer",
@@ -2227,7 +3025,10 @@
    "fam": 20,
    "min": 21,
    "max": 22,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    2731
+   ]
   },
   "3254": {
    "de": "Bluthornschmetterschwanz",
@@ -2235,7 +3036,10 @@
    "fam": 11,
    "min": 11,
    "max": 13,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    1744
+   ]
   },
   "3255": {
    "de": "Bluthornkreischer",
@@ -2243,7 +3047,10 @@
    "fam": 11,
    "min": 13,
    "max": 15,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    1747
+   ]
   },
   "3256": {
    "de": "Bluthornsensenklaue",
@@ -2251,7 +3058,10 @@
    "fam": 11,
    "min": 16,
    "max": 18,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    4442
+   ]
   },
   "3257": {
    "de": "Ishamuhale",
@@ -2259,7 +3069,10 @@
    "fam": 11,
    "min": 19,
    "max": 19,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    2571
+   ]
   },
   "3281": {
    "de": "Sarkoth",
@@ -2267,7 +3080,10 @@
    "fam": 20,
    "min": 4,
    "max": 4,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    2864
+   ]
   },
   "3415": {
    "de": "Savannenjägerin",
@@ -2275,7 +3091,10 @@
    "fam": 2,
    "min": 11,
    "max": 12,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    1056
+   ]
   },
   "3416": {
    "de": "Savannenmatriarchin",
@@ -2283,7 +3102,10 @@
    "fam": 2,
    "min": 17,
    "max": 17,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    1058
+   ]
   },
   "3424": {
    "de": "Donnerfalkenwolkenkitzler",
@@ -2291,7 +3113,10 @@
    "fam": 27,
    "min": 20,
    "max": 21,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    1975
+   ]
   },
   "3425": {
    "de": "Savannenstreuner",
@@ -2299,7 +3124,10 @@
    "fam": 2,
    "min": 14,
    "max": 15,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    1973
+   ]
   },
   "3461": {
    "de": "Oasenschnappkiefer",
@@ -2307,7 +3135,10 @@
    "fam": 21,
    "min": 16,
    "max": 16,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    6368
+   ]
   },
   "3472": {
    "de": "Washte Pawne",
@@ -2315,7 +3146,10 @@
    "fam": 27,
    "min": 25,
    "max": 25,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    2699
+   ]
   },
   "3475": {
    "de": "Echeyakee",
@@ -2323,7 +3157,10 @@
    "fam": 2,
    "min": 16,
    "max": 16,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    1934
+   ]
   },
   "3503": {
    "de": "Silithidbeschützer",
@@ -2331,7 +3168,10 @@
    "fam": 8,
    "min": 18,
    "max": 19,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    138627
+   ]
   },
   "3566": {
    "de": "Flachlandstreuner",
@@ -2339,7 +3179,10 @@
    "fam": 2,
    "min": 9,
    "max": 9,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    1056
+   ]
   },
   "3581": {
    "de": "Kanalbestie",
@@ -2347,7 +3190,10 @@
    "fam": 6,
    "min": 50,
    "max": 50,
-   "cls": 4
+   "cls": 4,
+   "disp": [
+    2850
+   ]
   },
   "3619": {
    "de": "Geistersäbler",
@@ -2355,7 +3201,10 @@
    "fam": 2,
    "min": 19,
    "max": 20,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    4472
+   ]
   },
   "3630": {
    "de": "Deviatwinder",
@@ -2363,7 +3212,10 @@
    "fam": 27,
    "min": 15,
    "max": 16,
-   "cls": 1
+   "cls": 1,
+   "disp": [
+    1742
+   ]
   },
   "3631": {
    "de": "Deviatdornenpeitscher",
@@ -2371,7 +3223,10 @@
    "fam": 27,
    "min": 16,
    "max": 17,
-   "cls": 1
+   "cls": 1,
+   "disp": [
+    4091
+   ]
   },
   "3632": {
    "de": "Deviatkrabbler",
@@ -2379,7 +3234,10 @@
    "fam": 11,
    "min": 15,
    "max": 16,
-   "cls": 1
+   "cls": 1,
+   "disp": [
+    1744
+   ]
   },
   "3633": {
    "de": "Deviattöter",
@@ -2387,7 +3245,10 @@
    "fam": 11,
    "min": 16,
    "max": 17,
-   "cls": 1
+   "cls": 1,
+   "disp": [
+    949
+   ]
   },
   "3634": {
    "de": "Deviatpirscher",
@@ -2395,7 +3256,10 @@
    "fam": 11,
    "min": 15,
    "max": 17,
-   "cls": 1
+   "cls": 1,
+   "disp": [
+    1746
+   ]
   },
   "3636": {
    "de": "Deviatverheerer",
@@ -2403,7 +3267,10 @@
    "fam": 11,
    "min": 19,
    "max": 19,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    1747
+   ]
   },
   "3637": {
    "de": "Deviatwächter",
@@ -2411,7 +3278,10 @@
    "fam": 11,
    "min": 18,
    "max": 19,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    755
+   ]
   },
   "3653": {
    "de": "Kresh",
@@ -2419,7 +3289,10 @@
    "fam": 21,
    "min": 20,
    "max": 20,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    5126
+   ]
   },
   "3809": {
    "de": "Ashenvalebär",
@@ -2427,7 +3300,10 @@
    "fam": 4,
    "min": 21,
    "max": 22,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    820
+   ]
   },
   "3810": {
    "de": "Alter Ashenvalebär",
@@ -2435,7 +3311,10 @@
    "fam": 4,
    "min": 25,
    "max": 26,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    982
+   ]
   },
   "3811": {
    "de": "Riesiger Ashenvalebär",
@@ -2443,7 +3322,10 @@
    "fam": 4,
    "min": 29,
    "max": 30,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    14315
+   ]
   },
   "3812": {
    "de": "Rasselnder Kriecher",
@@ -2451,7 +3333,10 @@
    "fam": 8,
    "min": 19,
    "max": 20,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    9566
+   ]
   },
   "3814": {
    "de": "Stachelkriecher",
@@ -2459,7 +3344,10 @@
    "fam": 8,
    "min": 20,
    "max": 21,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    1001
+   ]
   },
   "3819": {
    "de": "Wilddornpirscher",
@@ -2467,7 +3355,10 @@
    "fam": 3,
    "min": 20,
    "max": 21,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    1103
+   ]
   },
   "3820": {
    "de": "Wilddorngiftspucker",
@@ -2475,7 +3366,10 @@
    "fam": 3,
    "min": 24,
    "max": 25,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    336
+   ]
   },
   "3821": {
    "de": "Wilddornlauerer",
@@ -2483,7 +3377,10 @@
    "fam": 3,
    "min": 29,
    "max": 29,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    1104
+   ]
   },
   "3823": {
    "de": "Geisterpfotenläufer",
@@ -2491,7 +3388,10 @@
    "fam": 1,
    "min": 19,
    "max": 20,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    802
+   ]
   },
   "3824": {
    "de": "Geisterpfotenheuler",
@@ -2499,7 +3399,10 @@
    "fam": 1,
    "min": 23,
    "max": 24,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    1207
+   ]
   },
   "3825": {
    "de": "Geisterpfotenalpha",
@@ -2507,7 +3410,10 @@
    "fam": 1,
    "min": 27,
    "max": 28,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    776
+   ]
   },
   "4005": {
    "de": "Kluftmooskrabbler",
@@ -2515,7 +3421,10 @@
    "fam": 3,
    "min": 16,
    "max": 17,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    760
+   ]
   },
   "4006": {
    "de": "Kluftmoosnetzweber",
@@ -2523,7 +3432,10 @@
    "fam": 3,
    "min": 19,
    "max": 20,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    1989
+   ]
   },
   "4007": {
    "de": "Kluftmoosgiftspucker",
@@ -2531,7 +3443,10 @@
    "fam": 3,
    "min": 17,
    "max": 18,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    759
+   ]
   },
   "4011": {
    "de": "Junge Prachtschwinge",
@@ -2539,7 +3454,10 @@
    "fam": 27,
    "min": 19,
    "max": 20,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    2154
+   ]
   },
   "4040": {
    "de": "Höhlenpirscher",
@@ -2547,7 +3465,10 @@
    "fam": 3,
    "min": 21,
    "max": 22,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    959
+   ]
   },
   "4067": {
    "de": "Mondlichtläufer",
@@ -2555,7 +3476,10 @@
    "fam": 2,
    "min": 23,
    "max": 24,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    11453
+   ]
   },
   "4117": {
    "de": "Wolkenschlange",
@@ -2563,7 +3487,10 @@
    "fam": 27,
    "min": 25,
    "max": 26,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    2705
+   ]
   },
   "4118": {
    "de": "Giftige Wolkenschlange",
@@ -2571,7 +3498,10 @@
    "fam": 27,
    "min": 26,
    "max": 28,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    10991
+   ]
   },
   "4119": {
    "de": "Alte Wolkenschlange",
@@ -2579,7 +3509,10 @@
    "fam": 27,
    "min": 27,
    "max": 29,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    2703
+   ]
   },
   "4124": {
    "de": "Nadelpuma",
@@ -2587,7 +3520,10 @@
    "fam": 2,
    "min": 27,
    "max": 28,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    1056
+   ]
   },
   "4126": {
    "de": "Klippenpirscher",
@@ -2595,7 +3531,10 @@
    "fam": 2,
    "min": 26,
    "max": 26,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    1043
+   ]
   },
   "4127": {
    "de": "Fleischreißerhyäne",
@@ -2603,7 +3542,10 @@
    "fam": 25,
    "min": 15,
    "max": 16,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    2710
+   ]
   },
   "4128": {
    "de": "Fleischreißerpirscher",
@@ -2611,7 +3553,10 @@
    "fam": 25,
    "min": 22,
    "max": 23,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    2712
+   ]
   },
   "4129": {
    "de": "Fleischreißerkläffer",
@@ -2619,7 +3564,10 @@
    "fam": 25,
    "min": 18,
    "max": 19,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    2711
+   ]
   },
   "4139": {
    "de": "Skorpidschrecker",
@@ -2627,7 +3575,10 @@
    "fam": 20,
    "min": 33,
    "max": 34,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    2491
+   ]
   },
   "4140": {
    "de": "Skorpidhäscher",
@@ -2635,7 +3586,10 @@
    "fam": 20,
    "min": 31,
    "max": 32,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    3247
+   ]
   },
   "4142": {
    "de": "Spiegelpanzerschildkröte",
@@ -2643,7 +3597,10 @@
    "fam": 21,
    "min": 30,
    "max": 31,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    5052
+   ]
   },
   "4143": {
    "de": "Spiegelpanzerschnapper",
@@ -2651,7 +3608,10 @@
    "fam": 21,
    "min": 34,
    "max": 35,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    2308
+   ]
   },
   "4144": {
    "de": "Spiegelpanzerbohrer",
@@ -2659,7 +3619,10 @@
    "fam": 21,
    "min": 32,
    "max": 33,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    2307
+   ]
   },
   "4154": {
    "de": "Salzwüstenaasfresser",
@@ -2667,7 +3630,10 @@
    "fam": 7,
    "min": 30,
    "max": 32,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    2305
+   ]
   },
   "4158": {
    "de": "Salzwüstengeier",
@@ -2675,7 +3641,10 @@
    "fam": 7,
    "min": 32,
    "max": 34,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    10825
+   ]
   },
   "4248": {
    "de": "Pestfleckenhyäne",
@@ -2683,7 +3652,10 @@
    "fam": 25,
    "min": 26,
    "max": 27,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    2713
+   ]
   },
   "4249": {
    "de": "Pestfleckenkläffer",
@@ -2691,7 +3663,10 @@
    "fam": 25,
    "min": 28,
    "max": 29,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    10903
+   ]
   },
   "4263": {
    "de": "Kluftmoosjungtier",
@@ -2699,7 +3674,10 @@
    "fam": 3,
    "min": 14,
    "max": 14,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    138629
+   ]
   },
   "4264": {
    "de": "Kluftmoosmatriarchin",
@@ -2707,7 +3685,10 @@
    "fam": 3,
    "min": 22,
    "max": 22,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    336
+   ]
   },
   "4316": {
    "de": "Rudelhund der Kolkar",
@@ -2715,7 +3696,10 @@
    "fam": 25,
    "min": 13,
    "max": 13,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    1535
+   ]
   },
   "4341": {
    "de": "Staubsuhlerkrokilisk",
@@ -2723,7 +3707,10 @@
    "fam": 6,
    "min": 35,
    "max": 36,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    1080
+   ]
   },
   "4342": {
    "de": "Staubsuhlerzwingenkiefer",
@@ -2731,7 +3718,10 @@
    "fam": 6,
    "min": 36,
    "max": 37,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    925
+   ]
   },
   "4343": {
    "de": "Staubsuhlerschnapper",
@@ -2739,7 +3729,10 @@
    "fam": 6,
    "min": 37,
    "max": 38,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    814
+   ]
   },
   "4344": {
    "de": "Scheckiger Staubsuhlerkrokilisk",
@@ -2747,7 +3740,10 @@
    "fam": 6,
    "min": 38,
    "max": 39,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    2548
+   ]
   },
   "4345": {
    "de": "Staubsuhlerdolchrachen",
@@ -2755,7 +3751,10 @@
    "fam": 6,
    "min": 40,
    "max": 41,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    807
+   ]
   },
   "4351": {
    "de": "Blutsumpfraptor",
@@ -2763,7 +3762,10 @@
    "fam": 11,
    "min": 35,
    "max": 36,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    2571
+   ]
   },
   "4352": {
    "de": "Blutsumpfkreischer",
@@ -2771,7 +3773,10 @@
    "fam": 11,
    "min": 36,
    "max": 37,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    1962
+   ]
   },
   "4355": {
    "de": "Blutsumpfsensenklaue",
@@ -2779,7 +3784,10 @@
    "fam": 11,
    "min": 37,
    "max": 38,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    2574
+   ]
   },
   "4356": {
    "de": "Blutsumpfscharfzahn",
@@ -2787,7 +3795,10 @@
    "fam": 11,
    "min": 39,
    "max": 40,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    11315
+   ]
   },
   "4357": {
    "de": "Blutsumpfschmetterschwanz",
@@ -2795,7 +3806,10 @@
    "fam": 11,
    "min": 40,
    "max": 41,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    2573
+   ]
   },
   "4376": {
    "de": "Graunebelspinne",
@@ -2803,7 +3817,10 @@
    "fam": 3,
    "min": 35,
    "max": 36,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    545
+   ]
   },
   "4377": {
    "de": "Graunebellauerer",
@@ -2811,7 +3828,10 @@
    "fam": 3,
    "min": 37,
    "max": 38,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    2539
+   ]
   },
   "4378": {
    "de": "Graunebelremit",
@@ -2819,7 +3839,10 @@
    "fam": 3,
    "min": 36,
    "max": 37,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    2538
+   ]
   },
   "4379": {
    "de": "Graunebelseidenspinner",
@@ -2827,7 +3850,10 @@
    "fam": 3,
    "min": 38,
    "max": 39,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    2541
+   ]
   },
   "4396": {
    "de": "Schlammpanzerschildkröte",
@@ -2835,7 +3861,10 @@
    "fam": 21,
    "min": 36,
    "max": 37,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    4829
+   ]
   },
   "4397": {
    "de": "Dornenschlammpanzer",
@@ -2843,7 +3872,10 @@
    "fam": 21,
    "min": 37,
    "max": 38,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    7836
+   ]
   },
   "4398": {
    "de": "Schlammpanzereinbuddler",
@@ -2851,7 +3883,10 @@
    "fam": 21,
    "min": 39,
    "max": 40,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    7837
+   ]
   },
   "4399": {
    "de": "Schlammpanzerbohrer",
@@ -2859,7 +3894,10 @@
    "fam": 21,
    "min": 42,
    "max": 43,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    7840
+   ]
   },
   "4400": {
    "de": "Schlammpanzerschnappkiefer",
@@ -2867,7 +3905,10 @@
    "fam": 21,
    "min": 41,
    "max": 42,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    7839
+   ]
   },
   "4411": {
    "de": "Dunkelzahnlauerer",
@@ -2875,7 +3916,10 @@
    "fam": 3,
    "min": 36,
    "max": 37,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    2424
+   ]
   },
   "4412": {
    "de": "Dunkelzahnkrabbler",
@@ -2883,7 +3927,10 @@
    "fam": 3,
    "min": 38,
    "max": 39,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    2546
+   ]
   },
   "4413": {
    "de": "Dunkelzahnspinne",
@@ -2891,7 +3938,10 @@
    "fam": 3,
    "min": 35,
    "max": 36,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    2543
+   ]
   },
   "4414": {
    "de": "Dunkelzahngiftspucker",
@@ -2899,7 +3949,10 @@
    "fam": 3,
    "min": 37,
    "max": 37,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    2542
+   ]
   },
   "4415": {
    "de": "Riesige Dunkelzahnspinne",
@@ -2907,7 +3960,10 @@
    "fam": 3,
    "min": 40,
    "max": 41,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    11348
+   ]
   },
   "4548": {
    "de": "Stahlbiss",
@@ -2915,7 +3971,10 @@
    "fam": 25,
    "min": 30,
    "max": 30,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    2609
+   ]
   },
   "4660": {
    "de": "Skelettpfote der Maraudine",
@@ -2923,7 +3982,10 @@
    "fam": 25,
    "min": 37,
    "max": 38,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    2710
+   ]
   },
   "4662": {
    "de": "Skelettpfote der Magram",
@@ -2931,7 +3993,10 @@
    "fam": 25,
    "min": 37,
    "max": 38,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    2716
+   ]
   },
   "4688": {
    "de": "Skelettpfotenhyäne",
@@ -2939,7 +4004,10 @@
    "fam": 25,
    "min": 33,
    "max": 35,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    10902
+   ]
   },
   "4689": {
    "de": "Verhungernde Skelettpfote",
@@ -2947,7 +4015,10 @@
    "fam": 25,
    "min": 31,
    "max": 31,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    2726
+   ]
   },
   "4690": {
    "de": "Tollwütige Skelettpfote",
@@ -2955,7 +4026,10 @@
    "fam": 25,
    "min": 36,
    "max": 38,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    10271
+   ]
   },
   "4692": {
    "de": "Schreckenssturzflieger",
@@ -2963,7 +4037,10 @@
    "fam": 7,
    "min": 32,
    "max": 33,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    1192
+   ]
   },
   "4693": {
    "de": "Schreckensflieger",
@@ -2971,7 +4048,10 @@
    "fam": 7,
    "min": 36,
    "max": 37,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    10273
+   ]
   },
   "4694": {
    "de": "Schreckensschlitzer",
@@ -2979,7 +4059,10 @@
    "fam": 7,
    "min": 39,
    "max": 40,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    14319
+   ]
   },
   "4695": {
    "de": "Aasschrecken",
@@ -2987,7 +4070,10 @@
    "fam": 7,
    "min": 35,
    "max": 37,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    10825
+   ]
   },
   "4696": {
    "de": "Skorpashischnapper",
@@ -2995,7 +4081,10 @@
    "fam": 20,
    "min": 31,
    "max": 31,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    2729
+   ]
   },
   "4697": {
    "de": "Skorpashipeitscher",
@@ -3003,7 +4092,10 @@
    "fam": 20,
    "min": 34,
    "max": 35,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    2765
+   ]
   },
   "4699": {
    "de": "Skorpashigiftpeitscher",
@@ -3011,7 +4103,10 @@
    "fam": 20,
    "min": 38,
    "max": 39,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    2766
+   ]
   },
   "4724": {
    "de": "Sandschreiter",
@@ -3019,7 +4114,10 @@
    "fam": 12,
    "min": 28,
    "max": 31,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    1284
+   ]
   },
   "4725": {
    "de": "Wahnsinniger Sandschreiter",
@@ -3027,7 +4125,10 @@
    "fam": 12,
    "min": 37,
    "max": 39,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    2741
+   ]
   },
   "4841": {
    "de": "Schlammwühler",
@@ -3035,7 +4136,10 @@
    "fam": 6,
    "min": 45,
    "max": 45,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    2850
+   ]
   },
   "4950": {
    "de": "Spot",
@@ -3043,7 +4147,10 @@
    "fam": 1,
    "min": 35,
    "max": 35,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    138631
+   ]
   },
   "5260": {
    "de": "Groddoc-Affe",
@@ -3051,7 +4158,10 @@
    "fam": 9,
    "min": 42,
    "max": 43,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    3186
+   ]
   },
   "5262": {
    "de": "Groddoc-Donnerer",
@@ -3059,7 +4169,10 @@
    "fam": 9,
    "min": 49,
    "max": 50,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    3188
+   ]
   },
   "5268": {
    "de": "Eisenfellbär",
@@ -3067,7 +4180,10 @@
    "fam": 4,
    "min": 41,
    "max": 42,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    3201
+   ]
   },
   "5272": {
    "de": "Grauer Eisenfellbär",
@@ -3075,7 +4191,10 @@
    "fam": 4,
    "min": 44,
    "max": 45,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    8838
+   ]
   },
   "5274": {
    "de": "Eisenfellpatriarch",
@@ -3083,7 +4202,10 @@
    "fam": 4,
    "min": 48,
    "max": 49,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    3200
+   ]
   },
   "5286": {
    "de": "Langzahnläufer",
@@ -3091,7 +4213,10 @@
    "fam": 1,
    "min": 40,
    "max": 41,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    165
+   ]
   },
   "5287": {
    "de": "Langzahnheuler",
@@ -3099,7 +4224,10 @@
    "fam": 1,
    "min": 43,
    "max": 44,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    3202
+   ]
   },
   "5288": {
    "de": "Tollwütiger Langzahn",
@@ -3107,7 +4235,10 @@
    "fam": 1,
    "min": 47,
    "max": 48,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    3203
+   ]
   },
   "5307": {
    "de": "Talkreischer",
@@ -3115,7 +4246,10 @@
    "fam": 27,
    "min": 41,
    "max": 43,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    2699
+   ]
   },
   "5308": {
    "de": "Wilder Talkreischer",
@@ -3123,7 +4257,10 @@
    "fam": 27,
    "min": 44,
    "max": 46,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    3204
+   ]
   },
   "5422": {
    "de": "Skorpidjäger",
@@ -3131,7 +4268,10 @@
    "fam": 20,
    "min": 39,
    "max": 41,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    2414
+   ]
   },
   "5423": {
    "de": "Skorpidschwanzpeitscher",
@@ -3139,7 +4279,10 @@
    "fam": 20,
    "min": 42,
    "max": 44,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    10987
+   ]
   },
   "5424": {
    "de": "Skorpiddünenpirscher",
@@ -3147,7 +4290,10 @@
    "fam": 20,
    "min": 46,
    "max": 47,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    10986
+   ]
   },
   "5425": {
    "de": "Verhungernde Eiterpfote",
@@ -3155,7 +4301,10 @@
    "fam": 25,
    "min": 41,
    "max": 42,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    1535
+   ]
   },
   "5426": {
    "de": "Eiterpfotenhyäne",
@@ -3163,7 +4312,10 @@
    "fam": 25,
    "min": 43,
    "max": 45,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    1536
+   ]
   },
   "5427": {
    "de": "Tollwütige Eiterpfote",
@@ -3171,7 +4323,10 @@
    "fam": 25,
    "min": 47,
    "max": 48,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    2609
+   ]
   },
   "5428": {
    "de": "Roc",
@@ -3179,7 +4334,10 @@
    "fam": 7,
    "min": 41,
    "max": 43,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    3248
+   ]
   },
   "5429": {
    "de": "Feuerroc",
@@ -3187,7 +4345,10 @@
    "fam": 7,
    "min": 43,
    "max": 45,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    7348
+   ]
   },
   "5430": {
    "de": "Sengender Roc",
@@ -3195,7 +4356,10 @@
    "fam": 7,
    "min": 47,
    "max": 49,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    10827
+   ]
   },
   "5431": {
    "de": "Brandungsgleiter",
@@ -3203,7 +4367,10 @@
    "fam": 21,
    "min": 48,
    "max": 50,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    7114
+   ]
   },
   "5807": {
    "de": "Der Kratzer",
@@ -3211,7 +4378,10 @@
    "fam": 2,
    "min": 10,
    "max": 10,
-   "cls": 4
+   "cls": 4,
+   "disp": [
+    1973
+   ]
   },
   "5823": {
    "de": "Todesschinder",
@@ -3219,7 +4389,10 @@
    "fam": 20,
    "min": 11,
    "max": 11,
-   "cls": 4
+   "cls": 4,
+   "disp": [
+    2491
+   ]
   },
   "5828": {
    "de": null,
@@ -3227,7 +4400,10 @@
    "fam": null,
    "min": 23,
    "max": 23,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    4424
+   ]
   },
   "5829": {
    "de": "Snort der Spotter",
@@ -3235,7 +4411,10 @@
    "fam": 25,
    "min": 17,
    "max": 17,
-   "cls": 4
+   "cls": 4,
+   "disp": [
+    2713
+   ]
   },
   "5834": {
    "de": "Azzere die Himmelsklinge",
@@ -3243,7 +4422,10 @@
    "fam": 27,
    "min": 25,
    "max": 25,
-   "cls": 4
+   "cls": 4,
+   "disp": [
+    2702
+   ]
   },
   "5856": {
    "de": "Glasnetzspinne",
@@ -3251,7 +4433,10 @@
    "fam": 3,
    "min": 43,
    "max": 45,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    4456
+   ]
   },
   "5858": {
    "de": "Versengende Lavaspinne",
@@ -3259,7 +4444,10 @@
    "fam": 3,
    "min": 47,
    "max": 49,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    7510
+   ]
   },
   "5865": {
    "de": "Dishu",
@@ -3267,7 +4455,10 @@
    "fam": 2,
    "min": 13,
    "max": 13,
-   "cls": 4
+   "cls": 4,
+   "disp": [
+    1043
+   ]
   },
   "5982": {
    "de": "Schwarzer Töter",
@@ -3275,7 +4466,10 @@
    "fam": 7,
    "min": 46,
    "max": 48,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    10824
+   ]
   },
   "5984": {
    "de": "Verhungernder Kicherfang",
@@ -3283,7 +4477,10 @@
    "fam": 25,
    "min": 45,
    "max": 46,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    8050
+   ]
   },
   "5985": {
    "de": "Kicherfanghyäne",
@@ -3291,7 +4488,10 @@
    "fam": 25,
    "min": 49,
    "max": 50,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    2714
+   ]
   },
   "5988": {
    "de": "Skorpokstecher",
@@ -3299,7 +4499,10 @@
    "fam": 20,
    "min": 50,
    "max": 51,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    6068
+   ]
   },
   "5992": {
    "de": "Aschmähneneber",
@@ -3307,7 +4510,10 @@
    "fam": 5,
    "min": 48,
    "max": 49,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    3026
+   ]
   },
   "6013": {
    "de": "Entflogener Bussard",
@@ -3315,7 +4521,10 @@
    "fam": 7,
    "min": 35,
    "max": 37,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    1105
+   ]
   },
   "6352": {
    "de": "Korallenpanzerschleicher",
@@ -3323,7 +4532,10 @@
    "fam": 21,
    "min": 53,
    "max": 54,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    10947
+   ]
   },
   "6369": {
    "de": "Korallenpanzerschildkröte",
@@ -3331,7 +4543,10 @@
    "fam": 21,
    "min": 50,
    "max": 52,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    2308
+   ]
   },
   "6505": {
    "de": "Ravasaurus",
@@ -3339,7 +4554,10 @@
    "fam": 11,
    "min": 48,
    "max": 49,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    5242
+   ]
   },
   "6506": {
    "de": "Ravasaurusläufer",
@@ -3347,7 +4565,10 @@
    "fam": 11,
    "min": 49,
    "max": 50,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    5290
+   ]
   },
   "6507": {
    "de": "Ravasaurusjäger",
@@ -3355,7 +4576,10 @@
    "fam": 11,
    "min": 49,
    "max": 50,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    5292
+   ]
   },
   "6508": {
    "de": "Gifthautravasaurus",
@@ -3363,7 +4587,10 @@
    "fam": 11,
    "min": 50,
    "max": 51,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    5291
+   ]
   },
   "6513": {
    "de": "Un'Goro-Stampfer",
@@ -3371,7 +4598,10 @@
    "fam": 9,
    "min": 51,
    "max": 52,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    5294
+   ]
   },
   "6514": {
    "de": "Un'Goro-Gorilla",
@@ -3379,7 +4609,10 @@
    "fam": 9,
    "min": 50,
    "max": 51,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    844
+   ]
   },
   "6516": {
    "de": "Un'Goro-Donnerer",
@@ -3387,7 +4620,10 @@
    "fam": 9,
    "min": 52,
    "max": 53,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    5244
+   ]
   },
   "6788": {
    "de": "Höhlenmutter",
@@ -3395,7 +4631,10 @@
    "fam": 4,
    "min": 18,
    "max": 19,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    1007
+   ]
   },
   "6789": {
    "de": "Distelbärjunges",
@@ -3403,7 +4642,10 @@
    "fam": 4,
    "min": 9,
    "max": 10,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    5510
+   ]
   },
   "7055": {
    "de": "Worg der Blackrock",
@@ -3411,7 +4653,10 @@
    "fam": 1,
    "min": 54,
    "max": 55,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    741
+   ]
   },
   "7097": {
    "de": "Eisenschnabeleule",
@@ -3419,7 +4664,10 @@
    "fam": 26,
    "min": 48,
    "max": 49,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    4877
+   ]
   },
   "7098": {
    "de": "Eisenschnabelkreischer",
@@ -3427,7 +4675,10 @@
    "fam": 26,
    "min": 52,
    "max": 53,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    10831
+   ]
   },
   "7099": {
    "de": "Eisenschnabeljäger",
@@ -3435,7 +4686,10 @@
    "fam": 26,
    "min": 50,
    "max": 51,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    10829
+   ]
   },
   "7319": {
    "de": "Lady Sathrah",
@@ -3443,7 +4697,10 @@
    "fam": 3,
    "min": 12,
    "max": 12,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    6214
+   ]
   },
   "7430": {
    "de": null,
@@ -3451,7 +4708,10 @@
    "fam": 2,
    "min": 55,
    "max": 56,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    9958
+   ]
   },
   "7431": {
    "de": "Frostsäbler",
@@ -3459,7 +4719,10 @@
    "fam": 2,
    "min": 56,
    "max": 57,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    9953
+   ]
   },
   "7432": {
    "de": "Frostsäblerpirscherin",
@@ -3467,7 +4730,10 @@
    "fam": 2,
    "min": 59,
    "max": 60,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    11445
+   ]
   },
   "7433": {
    "de": null,
@@ -3475,7 +4741,10 @@
    "fam": 2,
    "min": 56,
    "max": 59,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    11444
+   ]
   },
   "7443": {
    "de": "Splitterzahnraufer",
@@ -3483,7 +4752,10 @@
    "fam": 4,
    "min": 55,
    "max": 56,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    8842
+   ]
   },
   "7444": {
    "de": "Splitterzahnbär",
@@ -3491,7 +4763,10 @@
    "fam": 4,
    "min": 53,
    "max": 54,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    865
+   ]
   },
   "7445": {
    "de": "Alter Splitterzahn",
@@ -3499,7 +4774,10 @@
    "fam": 4,
    "min": 57,
    "max": 58,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    8837
+   ]
   },
   "7446": {
    "de": null,
@@ -3507,7 +4785,10 @@
    "fam": null,
    "min": null,
    "max": null,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    3200
+   ]
   },
   "7455": {
    "de": "Winterspringeule",
@@ -3515,7 +4796,10 @@
    "fam": 26,
    "min": 54,
    "max": 56,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    6212
+   ]
   },
   "7456": {
    "de": "Winterspringkreischer",
@@ -3523,7 +4807,10 @@
    "fam": 26,
    "min": 57,
    "max": 59,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    10833
+   ]
   },
   "7803": {
    "de": "Dünenbuddlerskorpid",
@@ -3531,7 +4818,10 @@
    "fam": 20,
    "min": 46,
    "max": 47,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    2414
+   ]
   },
   "8207": {
    "de": null,
@@ -3539,7 +4829,10 @@
    "fam": 7,
    "min": 46,
    "max": 46,
-   "cls": 4
+   "cls": 4,
+   "disp": [
+    7349
+   ]
   },
   "8600": {
    "de": "Seuchenfledermaus",
@@ -3547,7 +4840,10 @@
    "fam": 24,
    "min": 53,
    "max": 55,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    7894
+   ]
   },
   "8601": {
    "de": "Giftige Seuchenfledermaus",
@@ -3555,7 +4851,10 @@
    "fam": 24,
    "min": 54,
    "max": 56,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    7896
+   ]
   },
   "8602": {
    "de": "Monströse Seuchenfledermaus",
@@ -3563,7 +4862,10 @@
    "fam": 24,
    "min": 56,
    "max": 58,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    7897
+   ]
   },
   "8762": {
    "de": "Baumspinnereremit",
@@ -3571,7 +4873,10 @@
    "fam": 3,
    "min": 47,
    "max": 48,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    8014
+   ]
   },
   "8956": {
    "de": "Wutklauenbär",
@@ -3579,7 +4884,10 @@
    "fam": 4,
    "min": 47,
    "max": 48,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    9276
+   ]
   },
   "8957": {
    "de": "Wutklauengrizzly",
@@ -3587,7 +4895,10 @@
    "fam": 4,
    "min": 50,
    "max": 52,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    9277
+   ]
   },
   "8958": {
    "de": "Wutklauenraufer",
@@ -3595,7 +4906,10 @@
    "fam": 4,
    "min": 49,
    "max": 50,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    1083
+   ]
   },
   "8959": {
    "de": "Teufelspfotenwolf",
@@ -3603,7 +4917,10 @@
    "fam": 1,
    "min": 47,
    "max": 48,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    4124
+   ]
   },
   "8960": {
    "de": "Teufelspfotenaasfresser",
@@ -3611,7 +4928,10 @@
    "fam": 1,
    "min": 49,
    "max": 50,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    9278
+   ]
   },
   "8961": {
    "de": "Teufelspfotenverheerer",
@@ -3619,7 +4939,10 @@
    "fam": 1,
    "min": 51,
    "max": 52,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    9280
+   ]
   },
   "9622": {
    "de": "U'cha",
@@ -3627,7 +4950,10 @@
    "fam": 9,
    "min": 55,
    "max": 55,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    8844
+   ]
   },
   "9690": {
    "de": "Glutworg",
@@ -3635,7 +4961,10 @@
    "fam": 1,
    "min": 51,
    "max": 52,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    9371
+   ]
   },
   "9691": {
    "de": "Giftstichskorpid",
@@ -3643,7 +4972,10 @@
    "fam": 20,
    "min": 52,
    "max": 53,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    8970
+   ]
   },
   "9694": {
    "de": "Sabbernder Glutworg",
@@ -3651,7 +4983,10 @@
    "fam": 1,
    "min": 53,
    "max": 54,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    11420
+   ]
   },
   "9695": {
    "de": "Todespeitschenskorpid",
@@ -3659,7 +4994,10 @@
    "fam": 20,
    "min": 54,
    "max": 55,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    10984
+   ]
   },
   "9698": {
    "de": null,
@@ -3667,7 +5005,10 @@
    "fam": 20,
    "min": 56,
    "max": 57,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    10985
+   ]
   },
   "10357": {
    "de": null,
@@ -3675,7 +5016,10 @@
    "fam": 24,
    "min": 12,
    "max": 12,
-   "cls": 4
+   "cls": 4,
+   "disp": [
+    9750
+   ]
   },
   "10581": {
    "de": "Junger Arikara",
@@ -3683,7 +5027,10 @@
    "fam": 27,
    "min": 20,
    "max": 20,
-   "cls": 1
+   "cls": 1,
+   "disp": [
+    9913
+   ]
   },
   "10806": {
    "de": "Ursius",
@@ -3691,7 +5038,10 @@
    "fam": 4,
    "min": 56,
    "max": 56,
-   "cls": 1
+   "cls": 1,
+   "disp": [
+    10618
+   ]
   },
   "10882": {
    "de": "Arikara",
@@ -3699,7 +5049,10 @@
    "fam": 27,
    "min": 28,
    "max": 28,
-   "cls": 1
+   "cls": 1,
+   "disp": [
+    10183
+   ]
   },
   "10992": {
    "de": "Wütender Panther",
@@ -3707,7 +5060,10 @@
    "fam": 2,
    "min": 30,
    "max": 30,
-   "cls": 1
+   "cls": 1,
+   "disp": [
+    1095
+   ]
   },
   "11024": {
    "de": "Della",
@@ -3715,7 +5071,10 @@
    "fam": 1,
    "min": 49,
    "max": 49,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    1030
+   ]
   },
   "11735": {
    "de": null,
@@ -3723,7 +5082,10 @@
    "fam": 20,
    "min": 54,
    "max": 55,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    15383
+   ]
   },
   "11736": {
    "de": "Steinpanzerzange",
@@ -3731,7 +5093,10 @@
    "fam": 20,
    "min": 56,
    "max": 56,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    15384
+   ]
   },
   "11737": {
    "de": null,
@@ -3739,7 +5104,10 @@
    "fam": 20,
    "min": 57,
    "max": 58,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    15385
+   ]
   },
   "11738": {
    "de": "Sandhuscher",
@@ -3747,7 +5115,10 @@
    "fam": 3,
    "min": 55,
    "max": 56,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    8014
+   ]
   },
   "11739": {
    "de": null,
@@ -3755,7 +5126,10 @@
    "fam": 3,
    "min": 58,
    "max": 58,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    138641
+   ]
   },
   "11921": {
    "de": "Besseleth",
@@ -3763,7 +5137,10 @@
    "fam": 3,
    "min": 21,
    "max": 21,
-   "cls": 1
+   "cls": 1,
+   "disp": [
+    11348
+   ]
   },
   "12347": {
    "de": "Wütender Riffkriecher",
@@ -3771,7 +5148,10 @@
    "fam": 8,
    "min": 30,
    "max": 32,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    1001
+   ]
   },
   "12431": {
    "de": "Blutmaul",
@@ -3779,7 +5159,10 @@
    "fam": 1,
    "min": 13,
    "max": 13,
-   "cls": 4
+   "cls": 4,
+   "disp": [
+    11413
+   ]
   },
   "12432": {
    "de": "Zwingenkiefer",
@@ -3787,7 +5170,10 @@
    "fam": 4,
    "min": 14,
    "max": 14,
-   "cls": 4
+   "cls": 4,
+   "disp": [
+    982
+   ]
   },
   "14123": {
    "de": "Stahlkieferschnapper",
@@ -3795,7 +5181,10 @@
    "fam": 21,
    "min": 41,
    "max": 43,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    7114
+   ]
   },
   "14222": {
    "de": "Araga",
@@ -3803,7 +5192,10 @@
    "fam": 2,
    "min": 35,
    "max": 35,
-   "cls": 4
+   "cls": 4,
+   "disp": [
+    1933
+   ]
   },
   "14228": {
    "de": "Kicherer",
@@ -3811,7 +5203,10 @@
    "fam": 25,
    "min": 30,
    "max": 34,
-   "cls": 4
+   "cls": 4,
+   "disp": [
+    2714
+   ]
   },
   "14266": {
    "de": "Shanda die Weberin",
@@ -3819,7 +5214,10 @@
    "fam": 3,
    "min": 19,
    "max": 19,
-   "cls": 4
+   "cls": 4,
+   "disp": [
+    1103
+   ]
   },
   "14268": {
    "de": "Lord Condar",
@@ -3827,7 +5225,10 @@
    "fam": 7,
    "min": 16,
    "max": 16,
-   "cls": 4
+   "cls": 4,
+   "disp": [
+    14313
+   ]
   },
   "14280": {
    "de": null,
@@ -3835,7 +5236,10 @@
    "fam": 4,
    "min": 27,
    "max": 27,
-   "cls": 4
+   "cls": 4,
+   "disp": [
+    706
+   ]
   },
   "14430": {
    "de": "Dämmerpirscher",
@@ -3843,7 +5247,10 @@
    "fam": 2,
    "min": 9,
    "max": 9,
-   "cls": 4
+   "cls": 4,
+   "disp": [
+    11453
+   ]
   },
   "14865": {
    "de": "Felinni",
@@ -3851,7 +5258,10 @@
    "fam": 2,
    "min": 10,
    "max": 10,
-   "cls": 1
+   "cls": 1,
+   "disp": [
+    14935
+   ]
   },
   "16117": {
    "de": null,
@@ -3859,7 +5269,10 @@
    "fam": 5,
    "min": 60,
    "max": 60,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    6121
+   ]
   },
   "210107": {
    "de": "Kicher",
@@ -3867,7 +5280,10 @@
    "fam": 6,
    "min": 15,
    "max": 16,
-   "cls": 4
+   "cls": 4,
+   "disp": [
+    2996
+   ]
   },
   "213795": {
    "de": "Gharrik",
@@ -3875,7 +5291,10 @@
    "fam": 7,
    "min": 40,
    "max": 40,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    115693
+   ]
   },
   "244525": {
    "de": "Hyjalbär",
@@ -3883,7 +5302,10 @@
    "fam": 4,
    "min": 55,
    "max": 56,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    148858
+   ]
   },
   "244530": {
    "de": "Besudelter Hyjalbär",
@@ -3891,7 +5313,10 @@
    "fam": 4,
    "min": 56,
    "max": 57,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    148859
+   ]
   },
   "248299": {
    "de": "Ulmpfote",
@@ -3899,7 +5324,10 @@
    "fam": 4,
    "min": 12,
    "max": 12,
-   "cls": 1
+   "cls": 1,
+   "disp": [
+    706
+   ]
   },
   "249053": {
    "de": "Hyjaleule",
@@ -3907,7 +5335,10 @@
    "fam": 26,
    "min": 56,
    "max": 57,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    10828
+   ]
   },
   "249224": {
    "de": "Abkömmling von Tortolla",
@@ -3915,7 +5346,10 @@
    "fam": 21,
    "min": 57,
    "max": 58,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    7840
+   ]
   },
   "249225": {
    "de": null,
@@ -3923,7 +5357,10 @@
    "fam": 1,
    "min": 56,
    "max": 57,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    776
+   ]
   },
   "249474": {
    "de": "Rostlaubfuchs",
@@ -3931,7 +5368,10 @@
    "fam": 319,
    "min": 56,
    "max": 57,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    131968
+   ]
   },
   "249493": {
    "de": "Nachtsäblerwächter",
@@ -3939,7 +5379,10 @@
    "fam": 2,
    "min": 57,
    "max": 59,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    144996
+   ]
   },
   "250868": {
    "de": "Vuldren",
@@ -3947,7 +5390,10 @@
    "fam": 319,
    "min": 6,
    "max": 6,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    136536
+   ]
   },
   "250873": {
    "de": "Junger Vuldren",
@@ -3955,7 +5401,10 @@
    "fam": 319,
    "min": 1,
    "max": 1,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    136536
+   ]
   },
   "250926": {
    "de": "Magerer Ursera",
@@ -3963,7 +5412,10 @@
    "fam": 4,
    "min": 3,
    "max": 4,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    136608
+   ]
   },
   "250927": {
    "de": "Schattenwindursera",
@@ -3971,7 +5423,10 @@
    "fam": 4,
    "min": 10,
    "max": 11,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    136605
+   ]
   },
   "250928": {
    "de": "Hochlandursera",
@@ -3979,7 +5434,10 @@
    "fam": 4,
    "min": 7,
    "max": 8,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    136604
+   ]
   },
   "250937": {
    "de": "Urseraplünderer",
@@ -3987,7 +5445,10 @@
    "fam": 4,
    "min": 4,
    "max": 4,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    136604
+   ]
   },
   "251115": {
    "de": "Urs'anah",
@@ -3995,7 +5456,10 @@
    "fam": 4,
    "min": 5,
    "max": 5,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    136606
+   ]
   },
   "251199": {
    "de": null,
@@ -4003,7 +5467,10 @@
    "fam": null,
    "min": null,
    "max": null,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    136876
+   ]
   },
   "251245": {
    "de": "Rudelkralle",
@@ -4011,7 +5478,10 @@
    "fam": 2,
    "min": 5,
    "max": 6,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    143626
+   ]
   },
   "251661": {
    "de": "Windschreiter",
@@ -4019,7 +5489,10 @@
    "fam": 12,
    "min": 5,
    "max": 6,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    144243
+   ]
   },
   "251707": {
    "de": "Störrischer Windschreiter",
@@ -4027,7 +5500,10 @@
    "fam": 12,
    "min": 8,
    "max": 9,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    144242
+   ]
   },
   "252088": {
    "de": "Eisklauenbär",
@@ -4035,7 +5511,10 @@
    "fam": 4,
    "min": 8,
    "max": 8,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    8840
+   ]
   },
   "252092": {
    "de": null,
@@ -4043,7 +5522,10 @@
    "fam": 1,
    "min": 51,
    "max": 51,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    10278
+   ]
   },
   "253282": {
    "de": "Kreischlingjunges",
@@ -4051,7 +5533,10 @@
    "fam": 26,
    "min": 8,
    "max": 9,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    139491
+   ]
   },
   "253283": {
    "de": "Kreischlingmatriarchin",
@@ -4059,7 +5544,10 @@
    "fam": 26,
    "min": 9,
    "max": 9,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    139493
+   ]
   },
   "253529": {
    "de": "Schnaubschnauze der Borstennacken",
@@ -4067,7 +5555,10 @@
    "fam": 5,
    "min": 42,
    "max": 42,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    3035
+   ]
   },
   "254588": {
    "de": "Windweisenkriecher",
@@ -4075,7 +5566,10 @@
    "fam": 8,
    "min": 8,
    "max": 9,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    998
+   ]
   },
   "254589": {
    "de": "Vulgara der Instabile",
@@ -4083,7 +5577,10 @@
    "fam": 319,
    "min": 8,
    "max": 8,
-   "cls": 1
+   "cls": 1,
+   "disp": [
+    136523
+   ]
   },
   "255174": {
    "de": "Blinder Kreischer",
@@ -4091,7 +5588,10 @@
    "fam": 24,
    "min": 41,
    "max": 42,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    9074
+   ]
   },
   "255207": {
    "de": "Streuner",
@@ -4099,7 +5599,10 @@
    "fam": 2,
    "min": 41,
    "max": 43,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    599
+   ]
   },
   "255683": {
    "de": null,
@@ -4107,7 +5610,10 @@
    "fam": 2,
    "min": 60,
    "max": 60,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    139029
+   ]
   },
   "255685": {
    "de": null,
@@ -4115,7 +5621,10 @@
    "fam": 2,
    "min": 60,
    "max": 60,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    139033
+   ]
   },
   "255771": {
    "de": "Flüsterfell",
@@ -4123,7 +5632,10 @@
    "fam": 2,
    "min": 60,
    "max": 60,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    139033
+   ]
   },
   "255773": {
    "de": null,
@@ -4131,7 +5643,10 @@
    "fam": 2,
    "min": 60,
    "max": 60,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    139033
+   ]
   },
   "255851": {
    "de": "Ausgewachsener Bleichhauer",
@@ -4139,7 +5654,10 @@
    "fam": 5,
    "min": 38,
    "max": 39,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    3027
+   ]
   },
   "255887": {
    "de": "Slydris",
@@ -4147,7 +5665,10 @@
    "fam": 319,
    "min": 6,
    "max": 6,
-   "cls": 2
+   "cls": 2,
+   "disp": [
+    139280
+   ]
   },
   "255901": {
    "de": "Sandkriecher",
@@ -4155,7 +5676,10 @@
    "fam": 8,
    "min": 36,
    "max": 37,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    5557
+   ]
   },
   "256092": {
    "de": "Schattenwindkreischling",
@@ -4163,7 +5687,10 @@
    "fam": 26,
    "min": 10,
    "max": 11,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    142400
+   ]
   },
   "256492": {
    "de": "Farnfeder",
@@ -4171,7 +5698,10 @@
    "fam": 12,
    "min": 10,
    "max": 10,
-   "cls": 4
+   "cls": 4,
+   "disp": [
+    144242
+   ]
   },
   "256807": {
    "de": "Küstenkriecher",
@@ -4179,7 +5709,10 @@
    "fam": 8,
    "min": 39,
    "max": 40,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    999
+   ]
   },
   "257017": {
    "de": "Twilight-Worg",
@@ -4187,7 +5720,10 @@
    "fam": 1,
    "min": 37,
    "max": 38,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    246
+   ]
   },
   "257056": {
    "de": "Schwirrschnabel",
@@ -4195,7 +5731,10 @@
    "fam": 7,
    "min": 41,
    "max": 41,
-   "cls": 1
+   "cls": 1,
+   "disp": [
+    12433
+   ]
   },
   "257753": {
    "de": "Seltsame Krähe",
@@ -4203,7 +5742,10 @@
    "fam": 7,
    "min": 60,
    "max": 60,
-   "cls": 1
+   "cls": 1,
+   "disp": [
+    140365
+   ]
   },
   "258331": {
    "de": "Junger Bleichhauer",
@@ -4211,7 +5753,10 @@
    "fam": 5,
    "min": 36,
    "max": 37,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    6807
+   ]
   },
   "258522": {
    "de": "Rußpelz",
@@ -4219,7 +5764,10 @@
    "fam": 1,
    "min": 38,
    "max": 38,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    7339
+   ]
   },
   "258617": {
    "de": "Schnauber",
@@ -4227,7 +5775,10 @@
    "fam": 5,
    "min": 38,
    "max": 38,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    8871
+   ]
   },
   "258922": {
    "de": "Hungriger Krokilisk",
@@ -4235,7 +5786,10 @@
    "fam": 6,
    "min": 37,
    "max": 38,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    1251
+   ]
   },
   "259046": {
    "de": "Süßwasserkrokilisk",
@@ -4243,7 +5797,10 @@
    "fam": 6,
    "min": 38,
    "max": 39,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    1251
+   ]
   },
   "259054": {
    "de": "Wildebenenpatriarch",
@@ -4251,7 +5808,10 @@
    "fam": 2,
    "min": 38,
    "max": 39,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    1977
+   ]
   },
   "259055": {
    "de": "Wildebenenjägerin",
@@ -4259,7 +5819,10 @@
    "fam": 2,
    "min": 38,
    "max": 39,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    1933
+   ]
   },
   "259263": {
    "de": "Kojotenstreuner",
@@ -4267,7 +5830,10 @@
    "fam": 1,
    "min": 36,
    "max": 37,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    161
+   ]
   },
   "259267": {
    "de": "Ebenenkojote",
@@ -4275,7 +5841,10 @@
    "fam": 1,
    "min": 36,
    "max": 37,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    161
+   ]
   },
   "259269": {
    "de": "Hochebenenbussard",
@@ -4283,7 +5852,10 @@
    "fam": 7,
    "min": 38,
    "max": 39,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    2305
+   ]
   },
   "259388": {
    "de": "Nebelmähne",
@@ -4291,7 +5863,10 @@
    "fam": 4,
    "min": 13,
    "max": 13,
-   "cls": 4
+   "cls": 4,
+   "disp": [
+    136608
+   ]
   },
   "260157": {
    "de": "Alter Schneeleopard",
@@ -4299,7 +5874,10 @@
    "fam": 2,
    "min": 9,
    "max": 10,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    749
+   ]
   },
   "260225": {
    "de": "Blutschnauze",
@@ -4307,7 +5885,10 @@
    "fam": 1,
    "min": 38,
    "max": 38,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    165
+   ]
   },
   "260235": {
    "de": "Fallenklaue",
@@ -4315,7 +5896,10 @@
    "fam": 8,
    "min": 42,
    "max": 42,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    1939
+   ]
   },
   "260803": {
    "de": "Hochlandspinne",
@@ -4323,7 +5907,10 @@
    "fam": 3,
    "min": 27,
    "max": 28,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    1088
+   ]
   },
   "260804": {
    "de": "Hochlandlauerer",
@@ -4331,7 +5918,10 @@
    "fam": 3,
    "min": 28,
    "max": 29,
-   "cls": 1
+   "cls": 1,
+   "disp": [
+    545
+   ]
   },
   "260809": {
    "de": "Hochlandschildkröte",
@@ -4339,7 +5929,10 @@
    "fam": 21,
    "min": 26,
    "max": 26,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    4829
+   ]
   },
   "261914": {
    "de": "Besudelte Hyjaleule",
@@ -4347,7 +5940,10 @@
    "fam": 26,
    "min": 55,
    "max": 55,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    144394
+   ]
   },
   "262037": {
    "de": "Nistender Nachtsauger",
@@ -4355,7 +5951,10 @@
    "fam": 24,
    "min": 37,
    "max": 38,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    10033
+   ]
   },
   "262523": {
    "de": "Windschreiter",
@@ -4363,7 +5962,10 @@
    "fam": 12,
    "min": 10,
    "max": 10,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    144241
+   ]
   },
   "263315": {
    "de": "Ombassa",
@@ -4371,7 +5973,10 @@
    "fam": 2,
    "min": 41,
    "max": 41,
-   "cls": 1
+   "cls": 1,
+   "disp": [
+    4424
+   ]
   },
   "263343": {
    "de": "Tiefebenenbussard",
@@ -4379,7 +5984,10 @@
    "fam": 7,
    "min": 37,
    "max": 38,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    2305
+   ]
   },
   "263348": {
    "de": "Umherstreifender Weitschreiter",
@@ -4387,7 +5995,10 @@
    "fam": 12,
    "min": 37,
    "max": 38,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    1284
+   ]
   },
   "263380": {
    "de": "Geisterrachen",
@@ -4395,7 +6006,10 @@
    "fam": 6,
    "min": 42,
    "max": 42,
-   "cls": 1
+   "cls": 1,
+   "disp": [
+    2850
+   ]
   },
   "263615": {
    "de": "Krek der Toxische",
@@ -4403,7 +6017,10 @@
    "fam": 21,
    "min": 42,
    "max": 42,
-   "cls": 1
+   "cls": 1,
+   "disp": [
+    143766
+   ]
   },
   "263681": {
    "de": "Bär",
@@ -4411,7 +6028,10 @@
    "fam": 4,
    "min": 41,
    "max": 42,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    707
+   ]
   },
   "264079": {
    "de": "Schlüpfling der Düsteranhöhe",
@@ -4419,7 +6039,10 @@
    "fam": 3,
    "min": 27,
    "max": 28,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    959
+   ]
   },
   "264081": {
    "de": "Spinner der Düsteranhöhe",
@@ -4427,7 +6050,10 @@
    "fam": 3,
    "min": 28,
    "max": 28,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    4456
+   ]
   },
   "264082": {
    "de": "Brutmutter Valraxx",
@@ -4435,7 +6061,10 @@
    "fam": 3,
    "min": 30,
    "max": 30,
-   "cls": 1
+   "cls": 1,
+   "disp": [
+    118566
+   ]
   },
   "264083": {
    "de": "Soldat der Düsteranhöhe",
@@ -4443,7 +6072,10 @@
    "fam": 3,
    "min": 28,
    "max": 28,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    142493
+   ]
   },
   "265760": {
    "de": "Schneller umbrabrauner Windschreiter",
@@ -4451,7 +6083,10 @@
    "fam": 12,
    "min": 60,
    "max": 60,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    144247
+   ]
   },
   "265761": {
    "de": "Schneller stürmischer Windschreiter",
@@ -4459,7 +6094,10 @@
    "fam": 12,
    "min": 60,
    "max": 60,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    144245
+   ]
   },
   "265762": {
    "de": null,
@@ -4467,7 +6105,10 @@
    "fam": 12,
    "min": 60,
    "max": 60,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    144244
+   ]
   },
   "265893": {
    "de": null,
@@ -4475,7 +6116,10 @@
    "fam": null,
    "min": null,
    "max": null,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    9562
+   ]
   },
   "266849": {
    "de": "Kammschattenlauerer",
@@ -4483,7 +6127,10 @@
    "fam": 3,
    "min": 5,
    "max": 6,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    827
+   ]
   },
   "266850": {
    "de": "Kammschattenkrabbler",
@@ -4491,7 +6138,10 @@
    "fam": 3,
    "min": 5,
    "max": 6,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    2545
+   ]
   },
   "266851": {
    "de": "Ukorsbane",
@@ -4499,7 +6149,10 @@
    "fam": 3,
    "min": 8,
    "max": 8,
-   "cls": 1
+   "cls": 1,
+   "disp": [
+    1104
+   ]
   },
   "266862": {
    "de": "Junger Bleichhauer",
@@ -4507,7 +6160,10 @@
    "fam": 5,
    "min": 33,
    "max": 34,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    144906
+   ]
   },
   "267113": {
    "de": "Marrosis",
@@ -4515,7 +6171,10 @@
    "fam": 7,
    "min": 60,
    "max": 60,
-   "cls": 1
+   "cls": 1,
+   "disp": [
+    144961
+   ]
   },
   "267158": {
    "de": null,
@@ -4523,7 +6182,10 @@
    "fam": 7,
    "min": 60,
    "max": 60,
-   "cls": 1
+   "cls": 1,
+   "disp": [
+    142089
+   ]
   },
   "268231": {
    "de": null,
@@ -4531,7 +6193,10 @@
    "fam": null,
    "min": 57,
    "max": 58,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    9230
+   ]
   },
   "268530": {
    "de": "Blutklauenmatriarchin",
@@ -4539,7 +6204,10 @@
    "fam": 11,
    "min": 9,
    "max": 9,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    11316
+   ]
   },
   "268558": {
    "de": "Chakuyak",
@@ -4547,7 +6215,10 @@
    "fam": 1,
    "min": 5,
    "max": 6,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    780
+   ]
   },
   "268831": {
    "de": "Ebenenstreuner",
@@ -4555,7 +6226,10 @@
    "fam": 1,
    "min": 39,
    "max": 40,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    161
+   ]
   },
   "269057": {
    "de": "Spiegelschuppe",
@@ -4563,7 +6237,10 @@
    "fam": 27,
    "min": 48,
    "max": 48,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    145741
+   ]
   },
   "269075": {
    "de": "Schneeleopardenpirscher",
@@ -4571,7 +6248,10 @@
    "fam": 2,
    "min": 6,
    "max": 6,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    749
+   ]
   },
   "269206": {
    "de": "Gifthautravasaurus",
@@ -4579,7 +6259,10 @@
    "fam": 11,
    "min": 60,
    "max": 60,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    143340
+   ]
   },
   "269254": {
    "de": "Ausgehungerter Schwarzworg",
@@ -4587,7 +6270,10 @@
    "fam": 1,
    "min": 45,
    "max": 47,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    780
+   ]
   },
   "270196": {
    "de": "Jai'vhanel",
@@ -4595,7 +6281,10 @@
    "fam": 26,
    "min": 12,
    "max": 12,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    146349
+   ]
   },
   "270298": {
    "de": "Kind von Jai'vhanel",
@@ -4603,7 +6292,10 @@
    "fam": 26,
    "min": 11,
    "max": 12,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    10832
+   ]
   },
   "270664": {
    "de": "Giftweberspeier",
@@ -4611,7 +6303,10 @@
    "fam": 3,
    "min": 37,
    "max": 38,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    336
+   ]
   },
   "270693": {
    "de": "Dolchzahn",
@@ -4619,7 +6314,10 @@
    "fam": 6,
    "min": 15,
    "max": 15,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    146652
+   ]
   },
   "271036": {
    "de": "Rorschak",
@@ -4627,7 +6325,10 @@
    "fam": 25,
    "min": 55,
    "max": 55,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    2713
+   ]
   },
   "271334": {
    "de": "Wahnsinnige Moderklaue",
@@ -4635,7 +6336,10 @@
    "fam": 4,
    "min": 25,
    "max": 26,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    140708
+   ]
   },
   "271336": {
    "de": "Massaker",
@@ -4643,7 +6347,10 @@
    "fam": 11,
    "min": 30,
    "max": 30,
-   "cls": 1
+   "cls": 1,
+   "disp": [
+    143340
+   ]
   },
   "271898": {
    "de": "Große Tarantel",
@@ -4651,7 +6358,10 @@
    "fam": 3,
    "min": 18,
    "max": 19,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    146855
+   ]
   },
   "272096": {
    "de": "Besudelter Waldweber",
@@ -4659,7 +6369,10 @@
    "fam": 3,
    "min": 10,
    "max": 11,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    2424
+   ]
   },
   "272342": {
    "de": "Gigantische Seuchenfledermaus",
@@ -4667,7 +6380,10 @@
    "fam": 24,
    "min": 60,
    "max": 60,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    147027
+   ]
   },
   "272384": {
    "de": "Alter Dolchrachen",
@@ -4675,7 +6391,10 @@
    "fam": 6,
    "min": 48,
    "max": 48,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    1609
+   ]
   },
   "272386": {
    "de": "Kicherfangmatriarchin",
@@ -4683,7 +6402,10 @@
    "fam": 25,
    "min": 60,
    "max": 60,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    2715
+   ]
   },
   "272389": {
    "de": "Sumpfeule",
@@ -4691,7 +6413,10 @@
    "fam": 26,
    "min": 34,
    "max": 60,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    114497
+   ]
   },
   "272391": {
    "de": "Mondschreiter",
@@ -4699,7 +6424,10 @@
    "fam": 12,
    "min": 56,
    "max": 57,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    1281
+   ]
   },
   "272392": {
    "de": "Riesiger Mondschreiter",
@@ -4707,7 +6435,10 @@
    "fam": 12,
    "min": 60,
    "max": 60,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    147047
+   ]
   },
   "274300": {
    "de": "Kaltkrächzer",
@@ -4715,7 +6446,10 @@
    "fam": 1,
    "min": 12,
    "max": 12,
-   "cls": 4
+   "cls": 4,
+   "disp": [
+    2446
+   ]
   },
   "276101": {
    "de": "Nachtschrei",
@@ -4723,7 +6457,10 @@
    "fam": 26,
    "min": 10,
    "max": 10,
-   "cls": 4
+   "cls": 4,
+   "disp": [
+    144559
+   ]
   },
   "276111": {
    "de": "Geistfang",
@@ -4731,7 +6468,10 @@
    "fam": 2,
    "min": 10,
    "max": 10,
-   "cls": 4
+   "cls": 4,
+   "disp": [
+    9949
+   ]
   },
   "276189": {
    "de": "Borstenpelzmatriarchin",
@@ -4739,7 +6479,10 @@
    "fam": 4,
    "min": 10,
    "max": 10,
-   "cls": 4
+   "cls": 4,
+   "disp": [
+    806
+   ]
   },
   "276198": {
    "de": "Shal'ma",
@@ -4747,7 +6490,10 @@
    "fam": 2,
    "min": 9,
    "max": 9,
-   "cls": 4
+   "cls": 4,
+   "disp": [
+    6805
+   ]
   },
   "277645": {
    "de": "Grauer Fuchs",
@@ -4755,7 +6501,10 @@
    "fam": 319,
    "min": 22,
    "max": 23,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    148953
+   ]
   },
   "277730": {
    "de": "Tollwütiger Waldwolf",
@@ -4763,7 +6512,10 @@
    "fam": 1,
    "min": 8,
    "max": 9,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    143460
+   ]
   },
   "277882": {
    "de": "Vorgebirge-Nachtsauger",
@@ -4771,7 +6523,10 @@
    "fam": 24,
    "min": 12,
    "max": 13,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    1954
+   ]
   },
   "278305": {
    "de": null,
@@ -4779,7 +6534,10 @@
    "fam": null,
    "min": null,
    "max": null,
-   "cls": 0
+   "cls": 0,
+   "disp": [
+    146374
+   ]
   }
  },
  "coords": {

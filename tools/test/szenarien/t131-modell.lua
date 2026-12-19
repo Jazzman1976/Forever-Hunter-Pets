@@ -23,6 +23,9 @@ function CreateFrame(kind, ...)
 end
 
 Login()
+-- Hier geht es um den Weg über die NPC-ID (SetCreature); den über die Skin-Nummer (SetDisplayInfo, #289) prüft
+-- t290. Seit die Stammdaten Skins tragen, würde der Rahmen sonst zuerst über die Skin-Nummer laden.
+NS.BeastSkins = function() return {} end
 local holder = NS.CreateBeastModel(CreateFrame("Frame"), 130)
 local function tick(t) CLOCK = CLOCK + t; holder.scripts.OnUpdate(holder) end
 local function wait(s) for _ = 1, s * 10 do tick(0.1) end end
