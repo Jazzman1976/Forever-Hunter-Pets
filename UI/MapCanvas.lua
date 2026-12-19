@@ -366,7 +366,8 @@ end
 local MODEL, FACT_W = 130, 100
 local STUDIED_MARK = "|TInterface\\RAIDFRAME\\ReadyCheck-Ready:14:14|t "   -- Haken wie bei „alles gefunden“ (#180)
 
--- „Lehrt“: Fähigkeit · Rang mit „?“ bzw. „!“, „lehrt nichts“ oder „Keine Daten“; Entdeckermodus nur studiert (#169)
+-- „Lehrt“: Fähigkeit · Rang mit „?“ bzw. „!“, „lehrt nichts“ oder „Keine Daten“; Entdeckermodus nur studiert (#169).
+-- Eine Zeile je Fähigkeit (Maintainer, 19.12.2026); in den Daten lehrt ein Tier höchstens drei.
 function ns.TeachLine(npc)
   local info = ns.TeachInfo(npc, ns.Discovering())
   if not info then return ns.NoData() end
@@ -378,7 +379,7 @@ function ns.TeachLine(npc)
       .. (rank ~= "" and (" · " .. rank) or "") .. ns.ConfMark(e.conf)
       .. (ns.PetAhead(e.a, e.r) and ("  " .. ns.PetAheadMark(L["your pet has it"])) or "")
   end
-  return table.concat(parts, ", ")
+  return table.concat(parts, "\n")
 end
 
 -- Kopfzeile unter dem Namen: Stufe · Familie · Status (Status nur im Entdeckermodus, dort ist die Seite erst ab

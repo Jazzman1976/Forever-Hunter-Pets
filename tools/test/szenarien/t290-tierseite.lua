@@ -40,6 +40,10 @@ page:Open(NOTHING)
 ok(fact(3) == de["teaches nothing"], "Tier ohne Lehre: lehrt nichts")
 page:Open(NODATA)
 ok(fact(3) == NS.NoData(), "Tier ohne Angaben: Keine Daten")
+-- eine Zeile je Fähigkeit (Maintainer, 19.12.2026): Alter Schattentatzenpanther (1713) lehrt nach den Stammdaten drei, alle belegt
+page:Open(1713)
+local _, breaks = fact(3):gsub("\n", "")
+ok(breaks == 2 and not fact(3):find(", ", 1, true), "drei Fähigkeiten, drei Zeilen: " .. fact(3))
 
 -- Entdeckermodus: Status mit Haken
 NS.char.discover = true
