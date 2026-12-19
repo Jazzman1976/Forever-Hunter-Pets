@@ -31,6 +31,7 @@ local MARK_HIDDEN = "|TInterface\\Icons\\INV_Misc_QuestionMark:12:12|t "
 
 -- Kameraabstand des ruhenden Modells je Familie (Familien-ID → Abstand), von Hand nach Augenmaß; sonst 1.6
 local CAM_DIST = {
+  [8] = 0.8,    -- Krebs: klein und flach, bei 1,6 zu klein (Maintainer, 19.12.2026)
   [11] = 1.0,   -- Raptor: schlank und lang, bei 1,6 zu klein, um gleiches Aussehen zu erkennen (Maintainer, 19.12.2026)
   [12] = 1.2,   -- Weitschreiter: hoch und dünn, ebenso (Maintainer, 19.12.2026)
   [24] = 0.9,   -- Fledermaus: flach mit breiten Flügeln, bei 1,6 zu klein (Maintainer, 19.12.2026)
