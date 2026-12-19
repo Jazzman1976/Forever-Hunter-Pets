@@ -9,7 +9,8 @@
 -- Reihenfolge: Kacheln erst aufgedeckte, dann verborgene, jeweils nach Skin-Nummer; „Trophäe unbekannt“ (Tiere ohne
 -- erfasste Skin-Nummer) am Ende. Tiere unter einer Kachel erst studierte, dann verborgene, jeweils nach Stufe (bei
 -- „7–8“ zählt 7), bei gleicher Stufe nach Name. Ein Tier mit mehreren Skins steht unter jeder seiner Trophäen. Tiere
--- ohne Familie fehlen.
+-- ohne Familie fehlen. Eine Trophäe ist ein Aussehen, nicht eine Skin-Nummer: Nummern mit gleichem Aussehen stehen
+-- unter der Haupt-Nummer (ns.SkinMain, Core/Index.lua), ihr Modell zeigt die Kachel.
 local _, ns = ...
 local D = ns.Data
 
@@ -17,8 +18,9 @@ local index
 
 function ns.ResetTrophies() index = nil end
 
--- { fams = { [fam] = { beasts = { npc … }, skins = { [disp] = { npc … } }, skinList = { disp … }, noSkin = { npc … } } },
---   famList = { fam … } }
+-- { fams = { [fam] = { beasts = { npc … }, skins = { [Haupt-Nummer] = { npc … } }, skinList = { Haupt-Nummer … },
+--     members = { [Haupt-Nummer] = { Nummer … } }, own = { [Haupt-Nummer] = { [npc] = eigene Nummer } },
+--     noSkin = { npc … } } }, famList = { fam … } }
 function ns.TrophyIndex()
   if index then return index end
   index = { fams = {}, famList = {} }
@@ -27,7 +29,7 @@ function ns.TrophyIndex()
     if fam then
       local f = index.fams[fam]
       if not f then
-        f = { beasts = {}, skins = {}, skinList = {}, noSkin = {} }
+        f = { beasts = {}, skins = {}, skinList = {}, members = {}, own = {}, noSkin = {} }
         index.fams[fam] = f
         index.famList[#index.famList + 1] = fam
       end
@@ -35,11 +37,20 @@ function ns.TrophyIndex()
       local skins = ns.BeastSkins(npc)
       if #skins == 0 then f.noSkin[#f.noSkin + 1] = npc end
       for _, d in ipairs(skins) do
-        if not f.skins[d] then
-          f.skins[d] = {}
-          f.skinList[#f.skinList + 1] = d
+        local main = ns.SkinMain(d)
+        if not f.skins[main] then
+          f.skins[main], f.members[main], f.own[main] = {}, {}, {}
+          f.skinList[#f.skinList + 1] = main
         end
-        table.insert(f.skins[d], npc)
+        local mem = f.members[main]
+        local known = false
+        for _, x in ipairs(mem) do if x == d then known = true end end
+        if not known then mem[#mem + 1] = d end
+        -- ein Tier mit zwei Nummern gleichen Aussehens steht nur einmal darunter, mit seiner ersten Nummer
+        if not f.own[main][npc] then
+          f.own[main][npc] = d
+          table.insert(f.skins[main], npc)
+        end
       end
     end
   end
@@ -47,6 +58,7 @@ function ns.TrophyIndex()
     table.sort(f.beasts)
     table.sort(f.skinList)
     table.sort(f.noSkin)
+    for _, mem in pairs(f.members) do table.sort(mem) end
   end
   return index
 end
@@ -66,7 +78,8 @@ end
 
 -- Stand einer Familie: Zähler und Kacheln für die Ansicht
 --   { total, studied, skins, skinsOpen, discover,
---     tiles = { { disp, open, beasts = { { npc, open, name, min } … } } …, { unknown = true, n } } }
+--     tiles = { { disp, members, open, beasts = { { npc, disp, open, name, min } … } } …, { unknown = true, n } } }
+-- disp ist die Haupt-Nummer (das Modell der Kachel), members alle Nummern dieses Aussehens, e.disp die des Tiers.
 -- Ein Tier ist „open“, wenn es im Entdeckermodus studiert ist, im Komplettmodus immer.
 function ns.TrophyView(fam)
   local f = ns.TrophyIndex().fams[fam]
@@ -95,10 +108,10 @@ function ns.TrophyView(fam)
     local list = {}
     for _, npc in ipairs(f.skins[d]) do list[#list + 1] = npc end
     table.sort(list, byOrder)
-    local tile = { disp = d, open = false, beasts = {} }
+    local tile = { disp = d, members = f.members[d], open = false, beasts = {} }
     for _, npc in ipairs(list) do
       if open[npc] then tile.open = true end
-      tile.beasts[#tile.beasts + 1] = { npc = npc, open = open[npc], name = names[npc], min = mins[npc] }
+      tile.beasts[#tile.beasts + 1] = { npc = npc, disp = f.own[d][npc], open = open[npc], name = names[npc], min = mins[npc] }
     end
     table.insert(tile.open and shown or hidden, tile)
   end
@@ -208,4 +221,73 @@ function ns.FamilyInfo(fam)
   local spec = (ns.lang == "de" and f.specDe or f.specEn) or ownSpec[locale] or f.specDe or f.specEn
   if not spec then for _, s in pairs(ownSpec) do spec = s break end end
   return { spec = spec, diet = text }
+end
+
+-- ---- Gleiches Aussehen zusammenlegen (Entwicklerbefehl /fhp skins gleich, #185) ----
+-- Der Maintainer schaltet es an und klickt im Reiter „Trophäen“ (am besten im Komplettmodus, dann sind alle Modelle zu
+-- sehen) zuerst die Trophäe an, die bleibt, dann jede, die gleich aussieht: Alle Nummern der zweiten Kachel zeigen dann
+-- auf die Haupt-Nummer der ersten (ForeverHunterPetsDB.skinSame[Nummer] = Haupt-Nummer). Ein zweiter Klick auf die erste
+-- hebt die Wahl auf. Umschalt-Klick trennt eine Kachel wieder in ihre Nummern: Eigene Angaben fallen weg, eine
+-- Zusammenlegung aus den Daten wird mit false aufgehoben. Der Import bringt beides nach tools/eigene/aussehen-gleich.json.
+-- Meldungen deutsch wie bei allen Entwicklerbefehlen.
+ns.skinMerge = { on = false }
+
+local function say(msg) ns.Print("Skins: " .. msg) end
+
+local function sameTable()
+  if type(ns.db.skinSame) ~= "table" then ns.db.skinSame = {} end
+  return ns.db.skinSame
+end
+
+local function changed()
+  ns.ResetTrophies()
+  if ns.TrophiesChanged then ns.TrophiesChanged() end
+end
+
+function ns.SkinMergeToggle()
+  local m = ns.skinMerge
+  m.on, m.first = not m.on, nil
+  if m.on then
+    say("Zusammenlegen an. Im Reiter „Trophäen“ erst die Trophäe anklicken, die bleibt, dann jede gleich aussehende."
+      .. " Umschalt-Klick trennt eine Trophäe wieder. /fhp skins gleich schaltet aus.")
+  else
+    say("Zusammenlegen aus. Nach /reload stehen die Angaben in den SavedVariables (skinSame).")
+  end
+  changed()
+end
+
+-- Klick auf eine Kachel (tile aus ns.TrophyView); split: Umschalt-Klick
+function ns.SkinMergeClick(tile, split)
+  local m = ns.skinMerge
+  if not (m.on and ns.db and type(tile) == "table" and type(tile.disp) == "number") then return end
+  local same = sameTable()
+  local main = tile.disp
+  if split then
+    local n = {}
+    for _, d in ipairs(tile.members or {}) do
+      if d ~= main then
+        if D.sameSkin and D.sameSkin[d] then same[d] = false else same[d] = nil end
+        n[#n + 1] = d
+      end
+    end
+    if m.first == main then m.first = nil end   -- eine andere gewählte Kachel bleibt gewählt
+    if #n > 0 then say(("%s von %d getrennt."):format(table.concat(n, ", "), main)) end
+    changed()
+    return
+  end
+  if not m.first then
+    m.first = main
+  elseif m.first == main then
+    m.first = nil
+  else
+    local moved = {}
+    for _, d in ipairs(tile.members or { main }) do
+      if d ~= m.first then
+        same[d] = m.first
+        moved[#moved + 1] = d
+      end
+    end
+    say(("%s → %d zusammengelegt."):format(table.concat(moved, ", "), m.first))
+  end
+  changed()
 end

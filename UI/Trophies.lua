@@ -5,6 +5,8 @@
 -- Fragezeichen, die Stufe nur bei studierten. Verborgenes zeigt beim Überfahren einen Tooltip mit goldenem Hinweis ohne
 -- Namen; ein Klick darauf tut nichts. Ein Klick auf ein studiertes Tier öffnet die Tierseite (#290) mit dem Skin der
 -- Kachel an derselben Stelle, „Zurück“ führt zur Wand. Logik und Reihenfolge: Core/Trophies.lua.
+-- Entwicklerbefehl /fhp skins gleich (Core/Trophies.lua): Jede Kachel zeigt ihre Skin-Nummern, ein Klick aufs Bild legt
+-- gleiches Aussehen zusammen, Umschalt-Klick trennt; „► bleibt“ markiert die zuerst gewählte Kachel (Wort und Farbe).
 -- Gezeichnet wird beim Öffnen, bei einer Auswahl, bei einem Moduswechsel und bei neuen Beobachtungen, solange der
 -- Reiter offen ist; im Hintergrund merkt er sich nur, dass er veraltet ist (wie „Fähigkeiten“, #50).
 local _, ns = ...
@@ -125,6 +127,22 @@ function ns.BuildTrophies(parent)
       GameTooltip:Show()
     end)
     t.hover:SetScript("OnLeave", function() GameTooltip:Hide() end)
+    -- Zusammenlegen (nur mit /fhp skins gleich): Klickfläche über dem Bild, über dem Tooltip-Rahmen
+    t.pick = CreateFrame("Button", nil, t)
+    t.pick:SetAllPoints(t.img)
+    t.pick:SetFrameLevel(t.hover:GetFrameLevel() + 1)
+    t.pick:SetScript("OnClick", function(self)
+      ns.SkinMergeClick(self.tile, IsShiftKeyDown and IsShiftKeyDown() or false)
+    end)
+    t.pick:SetScript("OnEnter", function(self)
+      GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+      GameTooltip:SetText(table.concat(self.tile and self.tile.members or {}, " + "))
+      GameTooltip:AddLine("Klick: wählen bzw. mit der gewählten zusammenlegen", 0.4, 0.8, 1)
+      GameTooltip:AddLine("Umschalt-Klick: wieder trennen", 0.4, 0.8, 1)
+      GameTooltip:Show()
+    end)
+    t.pick:SetScript("OnLeave", function() GameTooltip:Hide() end)
+    t.pick:Hide()
     return t
   end)
 
@@ -178,6 +196,8 @@ function ns.BuildTrophies(parent)
   -- Eine Kachel füllen; liefert ihre Höhe
   local function fillTile(t, tile, fam, discover)
     t.tip = nil
+    t.pick.tile = nil
+    t.pick:Hide()
     local y = PAD + IMG_H + 4
     if tile.unknown then
       -- Tiere, deren Skin noch nicht erfasst ist: ohne Bild, nur die Zahl
@@ -189,23 +209,35 @@ function ns.BuildTrophies(parent)
       return y + math.max(LINE_H * 2, math.ceil(t.title:GetStringHeight())) + PAD
     end
     t.bg:SetColorTexture(1, 1, 1, 0.05)
+    local title = ""
     if tile.open then
       t.img:SetSkin(tile.disp, fam, CAM_DIST[fam] or CAM_DEFAULT)
       t.q:Hide()
-      t.title:SetText("")
     else
       t.img:SetSkin(nil)
       t.q:Show()
-      t.title:SetText(L["hidden skin"])
-      y = y + math.max(LINE_H, math.ceil(t.title:GetStringHeight()))
+      title = L["hidden skin"]
       t.tip = function()
         GameTooltip:SetText(L["hidden skin"])
         hint((L["Tame a beast with this skin or look at it with “%s”."]):format(ns.BeastLoreName()))
       end
     end
+    local merge = ns.skinMerge
+    if merge and merge.on then
+      t.pick.tile = tile
+      t.pick:Show()
+      local nums = table.concat(tile.members or { tile.disp }, " + ")
+      if merge.first == tile.disp then
+        nums = "|cffffd100► bleibt|r " .. nums
+        t.bg:SetColorTexture(1, 0.82, 0, 0.15)
+      end
+      title = title ~= "" and (title .. "\n" .. nums) or nums
+    end
+    t.title:SetText(title)
+    if title ~= "" then y = y + math.max(LINE_H, math.ceil(t.title:GetStringHeight())) end
     local hidden = 0
     for _, e in ipairs(tile.beasts) do
-      if e.open then y = line(t, y, e, tile.disp, nil, discover) else hidden = hidden + 1 end
+      if e.open then y = line(t, y, e, e.disp or tile.disp, nil, discover) else hidden = hidden + 1 end
     end
     -- verborgene Tiere: höchstens MAX_HIDDEN Zeilen, die letzte fasst den Rest zusammen (wie „Fähigkeiten“)
     for i = 1, math.min(hidden, MAX_HIDDEN) do
@@ -284,7 +316,8 @@ function ns.BuildTrophies(parent)
     if parent:IsVisible() then ns.SafeCall("trophies", v.Render, v) else v.stale = true end
   end
   ns.OnModeChanged(refresh)
-  ns.OnShowConfChanged(refresh)   -- neue Zähmung, Wildtierkunde, Einstellungen
+  ns.OnShowConfChanged(refresh)
+  ns.TrophiesChanged = refresh    -- Zusammenlegen (/fhp skins gleich) und neue Skin-Nummern   -- neue Zähmung, Wildtierkunde, Einstellungen
   parent:HookScript("OnShow", function() if v.stale then ns.SafeCall("trophies", v.Render, v) end end)
   v.stale = true
   return v
