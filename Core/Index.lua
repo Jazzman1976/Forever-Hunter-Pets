@@ -292,23 +292,18 @@ function ns.BeastSkins(id)
 end
 
 -- Gleiches Aussehen (#185): Mehrere Skin-Nummern zeigen oft dasselbe Modell mit derselben Textur und unterscheiden sich
--- nur in Größe oder Geräuschen; die API nennt die Textur nicht. Der Maintainer legt sie in der Trophäenwand zusammen
--- (/fhp skins gleich, UI/Trophies.lua), gespeichert als ForeverHunterPetsDB.skinSame[Nummer] = Haupt-Nummer, oder
--- false, wenn er eine Zusammenlegung aus den Daten wieder trennt. Über den Import kommt das nach D.sameSkin.
--- ns.SkinMain(d) liefert die Nummer, unter der d auf der Wand steht: erst die eigene Angabe, dann die Daten, Ketten
--- bis zum Ende, Schleifen enden.
+-- nur in Größe oder Geräuschen; die API nennt die Textur nicht. Die Stammdaten geben eine Gruppierung vor (D.sameSkin,
+-- der Standard). Eine eigene Gruppierung (ForeverHunterPetsDB.skinSame[Nummer] = Haupt-Nummer, Entwicklerbefehle
+-- /fhp skins edit, Core/Trophies.lua) ersetzt ihn ganz, nie gemischt; fehlt sie, gilt der Standard. Die des
+-- Maintainers wird mit dem Import zum neuen Standard. ns.SkinMain(d) liefert die Nummer, unter der d auf der Wand steht,
+-- Ketten bis zum Ende, Schleifen enden.
 function ns.SkinMain(d)
-  local own = ns.db and type(ns.db.skinSame) == "table" and ns.db.skinSame or nil
-  local data = D.sameSkin
+  local map = ns.db and type(ns.db.skinSame) == "table" and ns.db.skinSame or D.sameSkin
+  if not map then return d end
   local seen = {}
   while type(d) == "number" and not seen[d] do
     seen[d] = true
-    local nxt
-    if own and own[d] ~= nil then
-      nxt = own[d]
-    elseif data then
-      nxt = data[d]
-    end
+    local nxt = map[d]
     if type(nxt) ~= "number" or nxt == d then return d end
     d = nxt
   end

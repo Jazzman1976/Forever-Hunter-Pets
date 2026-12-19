@@ -10,7 +10,7 @@
 -- Fragezeichen, die Stufe nur bei studierten. Verborgenes zeigt beim Überfahren einen Tooltip mit goldenem Hinweis ohne
 -- Namen; ein Klick darauf tut nichts. Ein Klick auf ein studiertes Tier öffnet die Tierseite (#290) mit dem Skin der
 -- Kachel an derselben Stelle, „Zurück“ führt zur Wand. Logik und Reihenfolge: Core/Trophies.lua.
--- Entwicklerbefehl /fhp skins gleich (Core/Trophies.lua): Jede Kachel zeigt ihre Skin-Nummern, ein Klick aufs Bild legt
+-- Entwicklerbefehl /fhp skins edit (Core/Trophies.lua): Jede Kachel zeigt ihre Skin-Nummern, ein Klick aufs Bild legt
 -- gleiches Aussehen zusammen, Umschalt-Klick trennt; „► bleibt“ markiert die zuerst gewählte Kachel (Wort und Farbe).
 -- Gezeichnet wird beim Öffnen, bei einer Auswahl, bei einem Moduswechsel und bei neuen Beobachtungen, solange der
 -- Reiter offen ist; im Hintergrund merkt er sich nur, dass er veraltet ist (wie „Fähigkeiten“, #50).
@@ -178,7 +178,7 @@ function ns.BuildTrophies(parent)
       GameTooltip:Show()
     end)
     t.hover:SetScript("OnLeave", function() GameTooltip:Hide() end)
-    -- Zusammenlegen (nur mit /fhp skins gleich): Klickfläche über dem Bild, über dem Tooltip-Rahmen
+    -- Zusammenlegen (nur mit /fhp skins edit): Klickfläche über dem Bild, über dem Tooltip-Rahmen
     t.pick = CreateFrame("Button", nil, t)
     t.pick:SetAllPoints(t.img)
     t.pick:SetFrameLevel(t.hover:GetFrameLevel() + 1)
@@ -382,7 +382,7 @@ function ns.BuildTrophies(parent)
   end
   ns.OnModeChanged(refresh)
   ns.OnShowConfChanged(refresh)   -- neue Zähmung, Wildtierkunde, Einstellungen
-  ns.TrophiesChanged = refresh    -- Zusammenlegen (/fhp skins gleich) und neue Skin-Nummern
+  ns.TrophiesChanged = refresh    -- Zusammenlegen (/fhp skins edit) und neue Skin-Nummern
   ns.On("ZONE_CHANGED_NEW_AREA", refresh)   -- „Aktuelles Gebiet“ folgt dem Spieler
   ns.On("PLAYER_ENTERING_WORLD", refresh)
   parent:HookScript("OnShow", function() if v.stale then ns.SafeCall("trophies", v.Render, v) end end)

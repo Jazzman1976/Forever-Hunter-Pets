@@ -71,7 +71,7 @@ const clientNamesIn = fs.existsSync(path.join(OWN, 'namen.json')) ? read('namen.
 // (tools/import-observations.mjs aus /fhp skins, #289). Sie gruppieren die Tiere auf der Trophäenwand (#185).
 const skinsIn = fs.existsSync(path.join(OWN, 'aussehen.json')) ? read('aussehen.json') : {};
 // aussehen-gleich.json: { Nummer: { wie: Haupt-Nummer, quelle, datum } }, Skin-Nummern mit gleichem Aussehen (Befund
-// des Maintainers in der Trophäenwand, /fhp skins gleich, #185). Ketten werden bis zur Haupt-Nummer aufgelöst.
+// des Maintainers in der Trophäenwand, /fhp skins edit, #185). Ketten werden bis zur Haupt-Nummer aufgelöst.
 const sameIn = fs.existsSync(path.join(OWN, 'aussehen-gleich.json')) ? read('aussehen-gleich.json') : {};
 
 // Fremde Melder zählen nur, wenn sie zusammen über mindestens zwei verschiedene Absender kamen – ein einzelner

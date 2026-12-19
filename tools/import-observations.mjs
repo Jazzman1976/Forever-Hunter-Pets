@@ -6,7 +6,7 @@
 // Erhebung der Fähigkeiten aus Wildtierausbildung, Tierausbilder und Zauberbuch (Core/Survey.lua)
 // nach tools/eigene/erhebung.json und Name und Rang unbekannter Zauber aus fremden Zähmungen (Core/ForeignRanks.lua,
 // #103) nach tools/eigene/fremde-raenge.json, die Skin-Nummern aus /fhp skins (Core/Skins.lua, #289) nach
-// tools/eigene/aussehen.json, gleiches Aussehen (/fhp skins gleich) nach tools/eigene/aussehen-gleich.json und Spezialisierung und Ernährung der Familien (Core/Trophies.lua, #292) nach
+// tools/eigene/aussehen.json, gleiches Aussehen (/fhp skins edit, ersetzt den Standard) nach tools/eigene/aussehen-gleich.json und Spezialisierung und Ernährung der Familien (Core/Trophies.lua, #292) nach
 // tools/eigene/familien.json.
 // Eingelesen werden nur die eigenen SavedVariables (#104): Darin steht, was man selbst gesehen hat, und alles, was
 // andere im Spiel geteilt haben. Fremde Daten kommen über die Kanäle im Addon herein, nicht als fremde Datei.
@@ -446,33 +446,34 @@ if (Object.keys(skinsOut).length) {
   console.log(`${skinsNew} neue Skin-Nummern → tools/eigene/aussehen.json (${Object.keys(sortedSkins).length} Tiere)`);
 }
 
-// ---- Gleiches Aussehen (/fhp skins gleich, Core/Trophies.lua, #185) → tools/eigene/aussehen-gleich.json ----
-// { Nummer: { wie: Haupt-Nummer, quelle, datum } }, aus ForeverHunterPetsDB.skinSame: eine Zahl legt die Nummer unter die
-// Haupt-Nummer, false hebt einen Eintrag wieder auf. Die eigene Angabe geht vor (sie ist der neuere Befund); die Datei
-// entsteht erst mit dem ersten Eintrag.
-const sameOut = fs.existsSync(SAME_OUT) ? JSON.parse(fs.readFileSync(SAME_OUT, 'utf8')) : {};
-let sameSet = 0, sameDropped = 0;
-for (const f of files) {
-  let same;
-  try {
-    same = parseSavedVariables(fs.readFileSync(f, 'utf8')).ForeverHunterPetsDB?.skinSame;
-  } catch { continue; }
-  for (const [d, wie] of Object.entries(same || {})) {
-    if (!/^\d{1,7}$/.test(d)) continue;
-    if (wie === false) {
-      if (sameOut[d]) { delete sameOut[d]; sameDropped++; }
-      continue;
-    }
-    if (!Number.isInteger(wie) || wie < 1 || wie > 9999999 || String(wie) === d) continue;
-    if (sameOut[d]?.wie === wie) continue;
-    sameOut[d] = { wie, quelle: 'Befund im Spiel, Trophäenwand, /fhp skins gleich (SavedVariables)', datum: new Date().toISOString().slice(0, 10) };
-    sameSet++;
+// ---- Gleiches Aussehen (/fhp skins edit, Core/Trophies.lua, #185) → tools/eigene/aussehen-gleich.json ----
+// { Nummer: { wie: Haupt-Nummer, quelle, datum } }. Die eigene Gruppierung des Maintainers (ForeverHunterPetsDB.skinSame)
+// ersetzt den Standard ganz, sie ergänzt ihn nicht: Sie begann als Kopie des Standards, Getrenntes fehlt darin. Ohne
+// eigene Gruppierung (es gilt der Standard) bleibt die Datei unverändert. Ein Eintrag, der sich nicht ändert, behält
+// sein Datum.
+{
+  const groups = [];
+  for (const f of files) {
+    try {
+      const same = parseSavedVariables(fs.readFileSync(f, 'utf8')).ForeverHunterPetsDB?.skinSame;
+      if (same && typeof same === 'object') groups.push([f, same]);
+    } catch { /* unlesbar: übergehen */ }
   }
-}
-if (Object.keys(sameOut).length || fs.existsSync(SAME_OUT)) {
-  const sorted = Object.fromEntries(Object.entries(sameOut).sort(([a], [b]) => a - b));
-  fs.writeFileSync(SAME_OUT, '{\n' + Object.entries(sorted).map(([id, e]) => `  ${JSON.stringify(id)}: ${JSON.stringify(e)}`).join(',\n') + (Object.keys(sorted).length ? '\n' : '') + '}\n');
-  console.log(`${sameSet} Skin-Nummern zusammengelegt, ${sameDropped} getrennt → tools/eigene/aussehen-gleich.json (${Object.keys(sorted).length} Einträge)`);
+  if (groups.length > 1) console.warn(`Achtung: ${groups.length} SavedVariables mit eigener Gruppierung, genommen wird ${groups[0][0]}`);
+  if (groups.length) {
+    const old = fs.existsSync(SAME_OUT) ? JSON.parse(fs.readFileSync(SAME_OUT, 'utf8')) : {};
+    const out = {};
+    for (const [d, wie] of Object.entries(groups[0][1])) {
+      if (!/^\d{1,7}$/.test(d) || !Number.isInteger(wie) || wie < 1 || wie > 9999999 || String(wie) === d) continue;
+      out[d] = old[d]?.wie === wie ? old[d]
+        : { wie, quelle: 'Befund im Spiel, Trophäenwand, /fhp skins edit (SavedVariables)', datum: new Date().toISOString().slice(0, 10) };
+    }
+    const added = Object.keys(out).filter((d) => !old[d] || old[d].wie !== out[d].wie).length;
+    const dropped = Object.keys(old).filter((d) => !out[d]).length;
+    const sorted = Object.fromEntries(Object.entries(out).sort(([x], [y]) => x - y));
+    fs.writeFileSync(SAME_OUT, '{\n' + Object.entries(sorted).map(([id, e]) => `  ${JSON.stringify(id)}: ${JSON.stringify(e)}`).join(',\n') + (Object.keys(sorted).length ? '\n' : '') + '}\n');
+    console.log(`Gruppierung: ${added} neu oder geändert, ${dropped} getrennt → tools/eigene/aussehen-gleich.json (${Object.keys(sorted).length} Einträge, ersetzt den Standard)`);
+  }
 }
 
 // ---- Spezialisierung und Ernährung der Familien (Core/Trophies.lua, #292) → tools/eigene/familien.json ----

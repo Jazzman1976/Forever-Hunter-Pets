@@ -274,36 +274,77 @@ function ns.FamilyInfo(fam)
   return { spec = spec, diet = text }
 end
 
--- ---- Gleiches Aussehen zusammenlegen (Entwicklerbefehl /fhp skins gleich, #185) ----
--- Der Maintainer schaltet es an und klickt im Reiter „Trophäen“ (am besten im Komplettmodus, dann sind alle Modelle zu
--- sehen) zuerst die Trophäe an, die bleibt, dann jede, die gleich aussieht: Alle Nummern der zweiten Kachel zeigen dann
--- auf die Haupt-Nummer der ersten (ForeverHunterPetsDB.skinSame[Nummer] = Haupt-Nummer). Ein zweiter Klick auf die erste
--- hebt die Wahl auf. Umschalt-Klick trennt eine Kachel wieder in ihre Nummern: Eigene Angaben fallen weg, eine
--- Zusammenlegung aus den Daten wird mit false aufgehoben. Der Import bringt beides nach tools/eigene/aussehen-gleich.json.
+-- ---- Gleiches Aussehen gruppieren (Entwicklerbefehle /fhp skins edit, custom, standard, #185) ----
+-- Der Standard kommt aus den Stammdaten und ist unveränderlich. Eine eigene Gruppierung (ForeverHunterPetsDB.skinSame)
+-- ersetzt ihn ganz (ns.SkinMain); die des Maintainers wird mit dem Import zum neuen Standard. Niemand wird darauf
+-- hingewiesen (nur technische Doku), damit sich spätere Erfolge am Standard orientieren können.
+-- /fhp skins edit schaltet das Zusammenlegen im Reiter „Trophäen“ an und aus (am besten im Komplettmodus, dann sind alle
+-- Modelle zu sehen): zuerst die Trophäe anklicken, die bleibt, dann jede, die gleich aussieht; alle Nummern der zweiten
+-- Kachel zeigen dann auf die Haupt-Nummer der ersten. Ein zweiter Klick auf die erste hebt die Wahl auf, Umschalt-Klick
+-- trennt eine Kachel wieder in ihre Nummern. Ohne eigene Gruppierung wird zuerst der Standard als Vorlage kopiert.
+-- /fhp skins standard löscht die eigene Gruppierung. Bevor edit den Standard verlässt, fragt eine Sicherheitsabfrage
+-- nach (Maintainer, 19.12.2026).
 -- Meldungen deutsch wie bei allen Entwicklerbefehlen.
 ns.skinMerge = { on = false }
 
 local function say(msg) ns.Print("Skins: " .. msg) end
 
-local function sameTable()
-  if type(ns.db.skinSame) ~= "table" then ns.db.skinSame = {} end
-  return ns.db.skinSame
-end
+local function custom() return type(ns.db.skinSame) == "table" and ns.db.skinSame or nil end
 
 local function changed()
   ns.ResetTrophies()
   if ns.TrophiesChanged then ns.TrophiesChanged() end
 end
 
-function ns.SkinMergeToggle()
+local function setOn(on)
   local m = ns.skinMerge
-  m.on, m.first = not m.on, nil
-  if m.on then
+  m.on, m.first = on, nil
+  if on then
     say("Zusammenlegen an. Im Reiter „Trophäen“ erst die Trophäe anklicken, die bleibt, dann jede gleich aussehende."
-      .. " Umschalt-Klick trennt eine Trophäe wieder. /fhp skins gleich schaltet aus.")
+      .. " Umschalt-Klick trennt eine Trophäe wieder. /fhp skins edit schaltet aus.")
   else
-    say("Zusammenlegen aus. Nach /reload stehen die Angaben in den SavedVariables (skinSame).")
+    say("Zusammenlegen aus. Nach /reload steht die eigene Gruppierung in den SavedVariables (skinSame).")
   end
+  changed()
+end
+
+-- Sicherheitsabfrage vor dem Verlassen des Standards; fn bei „Ja“
+local function confirm(text, fn)
+  StaticPopupDialogs.FOREVERHUNTERPETS_SKIN_GROUPS = StaticPopupDialogs.FOREVERHUNTERPETS_SKIN_GROUPS or {
+    button1 = YES or "Ja",
+    button2 = NO or "Nein",
+    timeout = 0,
+    whileDead = true,
+    hideOnEscape = true,
+    preferredIndex = 3,
+  }
+  local dlg = StaticPopupDialogs.FOREVERHUNTERPETS_SKIN_GROUPS
+  dlg.text = text .. "\n\n/fhp skins standard stellt den Standard jederzeit wieder her."
+  dlg.OnAccept = function() ns.SafeCall("skins", fn) end
+  StaticPopup_Show("FOREVERHUNTERPETS_SKIN_GROUPS")
+end
+
+-- /fhp skins edit
+function ns.SkinMergeToggle()
+  if ns.skinMerge.on then setOn(false) return end
+  if custom() then setOn(true) return end
+  confirm("Den Standard verlassen und eine eigene Gruppierung anlegen? Sie beginnt als Kopie des Standards.", function()
+    local copy = {}
+    for d, main in pairs(D.sameSkin or {}) do
+      if type(d) == "number" and type(main) == "number" and d ~= main then copy[d] = main end
+    end
+    ns.db.skinSame = copy
+    say("eigene Gruppierung angelegt (Kopie des Standards).")
+    setOn(true)
+  end)
+end
+
+-- /fhp skins standard
+function ns.SkinStandard()
+  local had = custom() ~= nil
+  ns.db.skinSame = nil
+  ns.skinMerge.on, ns.skinMerge.first = false, nil
+  say(had and "eigene Gruppierung gelöscht, es gilt wieder der Standard." or "es gilt schon der Standard.")
   changed()
 end
 
@@ -311,13 +352,14 @@ end
 function ns.SkinMergeClick(tile, split)
   local m = ns.skinMerge
   if not (m.on and ns.db and type(tile) == "table" and type(tile.disp) == "number") then return end
-  local same = sameTable()
+  local same = custom()
+  if not same then return end   -- an ist das Zusammenlegen nur mit eigener Gruppierung
   local main = tile.disp
   if split then
     local n = {}
     for _, d in ipairs(tile.members or {}) do
       if d ~= main then
-        if D.sameSkin and D.sameSkin[d] then same[d] = false else same[d] = nil end
+        same[d] = nil
         n[#n + 1] = d
       end
     end

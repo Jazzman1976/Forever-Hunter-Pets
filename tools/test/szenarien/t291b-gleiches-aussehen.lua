@@ -1,7 +1,8 @@
--- #185: Gleiches Aussehen. Mehrere Skin-Nummern zeigen oft dasselbe Modell; der Maintainer legt sie mit
--- /fhp skins gleich in der Trophäenwand zusammen. Geprüft: ns.SkinMain (Daten, eigene Angabe, false, Ketten, Schleife),
--- eine Kachel je Aussehen mit allen Nummern und der eigenen Nummer jedes Tiers, Zählung, Zusammenlegen per Klick,
--- Abwählen, Trennen (eigene Angabe fällt weg, Daten mit false), der Befehl und ein Probelauf der Ansicht.
+-- #185: Gleiches Aussehen. Mehrere Skin-Nummern zeigen oft dasselbe Modell. Die Stammdaten geben eine Gruppierung vor
+-- (Standard, unveränderlich); eine eigene Gruppierung (/fhp skins edit) ersetzt ihn ganz, /fhp skins standard stellt
+-- ihn wieder her. Geprüft: ns.SkinMain (Standard, eigene Gruppierung ohne Mischung, Ketten, Schleife), eine Kachel je
+-- Aussehen, Zählung, Sicherheitsabfrage beim ersten edit (Kopie des Standards), Zusammenlegen per Klick, Abwählen,
+-- Trennen, standard, ein Probelauf der Ansicht und die Familienliste nach jedem Klick.
 -- lädt: UI/Widgets.lua UI/MapCanvas.lua UI/Trophies.lua
 local FRAMES = {}
 local plainCreateFrame = CreateFrame
@@ -24,13 +25,15 @@ D.sameSkin = { [1106] = 1105 }
 NS.ResetTrophies()
 NS.char.modeChosen, NS.char.discover = true, false
 
--- ns.SkinMain
+-- ns.SkinMain: Standard oder eigene Gruppierung, nie gemischt
 ok(NS.SkinMain(388) == 388, "ohne Angabe: die Nummer selbst")
-ok(NS.SkinMain(1106) == 1105, "Daten: 1106 wie 1105")
+ok(NS.SkinMain(1106) == 1105, "Standard: 1106 wie 1105")
 NS.db.skinSame = { [1105] = 388 }
+ok(NS.SkinMain(1105) == 388 and NS.SkinMain(1106) == 1106, "eigene Gruppierung ersetzt den Standard ganz")
+NS.db.skinSame = { [1106] = 1105, [1105] = 388 }
 ok(NS.SkinMain(1106) == 388, "Kette: 1106 → 1105 → 388")
-NS.db.skinSame = { [1106] = false }
-ok(NS.SkinMain(1106) == 1106, "false hebt die Daten auf")
+NS.db.skinSame = {}
+ok(NS.SkinMain(1106) == 1106, "leere eigene Gruppierung: jede Nummer einzeln")
 NS.db.skinSame = { [388] = 410, [410] = 388 }
 local s = NS.SkinMain(388)
 ok(s == 388 or s == 410, "Schleife endet")
@@ -50,16 +53,31 @@ ok(tiles() == "388[388] 1:388 | 410[410] 4:410 | 1105[1105+1106] 2:1105,5:1105,3
   "1105 und 1106 eine Kachel, Tier mit beiden Nummern einmal: " .. tiles())
 ok(NS.TrophyView(7).skins == 3, "3 Trophäen statt 4 Nummern")
 
--- Zusammenlegen per Klick
 local function tile(d)
   for _, t in ipairs(NS.TrophyView(7).tiles) do if t.disp == d then return t end end
 end
+local DLG = "FOREVERHUNTERPETS_SKIN_GROUPS"
+local function popups() local n = 0 for _, p in ipairs(POPUPS) do if p == DLG then n = n + 1 end end return n end
+
+-- aus: ein Klick tut nichts
 NS.SkinMergeClick(tile(388))
 ok(NS.db.skinSame == nil, "aus: ein Klick tut nichts")
+
+-- erstes /fhp skins edit: Sicherheitsabfrage, erst „Ja“ verlässt den Standard
 local redraws = 0
 NS.TrophiesChanged = function() redraws = redraws + 1 end
-NS.SkinSurvey("skins gleich")
-ok(NS.skinMerge.on and redraws == 1, "/fhp skins gleich schaltet an und zeichnet neu")
+NS.SkinSurvey("skins edit")
+ok(popups() == 1 and not NS.skinMerge.on and NS.db.skinSame == nil, "erst die Sicherheitsabfrage, noch nichts geändert")
+ok(StaticPopupDialogs[DLG].text:find("/fhp skins standard", 1, true) ~= nil, "die Abfrage nennt den Weg zurück")
+StaticPopupDialogs[DLG].OnAccept()
+ok(NS.skinMerge.on and redraws == 1, "nach „Ja“: Zusammenlegen an, neu gezeichnet")
+ok(NS.db.skinSame and NS.db.skinSame[1106] == 1105, "eigene Gruppierung beginnt als Kopie des Standards")
+NS.SkinSurvey("skins edit")
+ok(not NS.skinMerge.on, "edit schaltet aus")
+NS.SkinSurvey("skins edit")
+ok(popups() == 1 and NS.skinMerge.on, "mit eigener Gruppierung keine Abfrage mehr")
+
+-- Zusammenlegen per Klick
 NS.SkinMergeClick(tile(388))
 ok(NS.skinMerge.first == 388, "erster Klick wählt die Trophäe, die bleibt")
 NS.SkinMergeClick(tile(388))
@@ -67,18 +85,28 @@ ok(NS.skinMerge.first == nil, "zweiter Klick auf dieselbe hebt die Wahl auf")
 NS.SkinMergeClick(tile(388))
 NS.SkinMergeClick(tile(1105))
 ok(NS.db.skinSame[1105] == 388 and NS.db.skinSame[1106] == 388, "alle Nummern der zweiten Kachel zeigen auf 388")
+ok(D.sameSkin[1106] == 1105 and D.sameSkin[1105] == nil, "der Standard bleibt unverändert")
 ok(NS.skinMerge.first == 388, "die Wahl bleibt für weitere")
 ok(tiles() == "388[388+1105+1106] 2:1105,5:1105,1:388,3:1106 | 410[410] 4:410", "zusammengelegt: " .. tiles())
 ok(NS.TrophyView(7).skins == 2, "2 Trophäen")
 
--- Trennen: eigene Angaben fallen weg, die aus den Daten mit false
+-- Trennen: die Nummern stehen einzeln, auch die aus der Kopie des Standards
 NS.SkinMergeClick(tile(388), true)
-ok(NS.db.skinSame[1105] == nil and NS.db.skinSame[1106] == false, "getrennt: 1105 ohne Angabe, 1106 gegen die Daten false")
+ok(NS.db.skinSame[1105] == nil and NS.db.skinSame[1106] == nil, "getrennt: keine Angabe mehr")
 ok(NS.skinMerge.first == nil, "die getrennte Kachel ist nicht mehr gewählt")
 ok(NS.TrophyView(7).skins == 4, "4 Trophäen, auch 1106 einzeln")
 
+-- /fhp skins standard: eigene Gruppierung weg, Standard gilt wieder
+NS.SkinSurvey("skins standard")
+ok(NS.db.skinSame == nil and not NS.skinMerge.on, "standard: eigene Gruppierung gelöscht, Zusammenlegen aus")
+ok(NS.TrophyView(7).skins == 3, "wieder 3 Trophäen nach dem Standard")
+
+-- „Nein“ in der Abfrage: nichts passiert
+NS.SkinSurvey("skins edit")
+ok(popups() == 2 and NS.db.skinSame == nil and not NS.skinMerge.on, "ohne „Ja“ bleibt der Standard")
+
 -- Ansicht: mit Zusammenlegen die Nummern im Titel und eine Klickfläche, ohne nicht
-NS.db.skinSame = nil
+StaticPopupDialogs[DLG].OnAccept()
 NS.ResetTrophies()
 local view = NS.BuildTrophies(CreateFrame())
 view:Render()
@@ -91,13 +119,12 @@ for _, f in ipairs(FRAMES) do
 end
 ok(picks == 3, "drei Klickflächen: " .. picks)
 ok(found, "gewählte Kachel: „► bleibt“ und ihre Nummern")
-NS.SkinSurvey("skins gleich")
-ok(not NS.skinMerge.on and NS.skinMerge.first == nil, "zweites /fhp skins gleich schaltet aus")
+NS.SkinSurvey("skins edit")
+ok(not NS.skinMerge.on and NS.skinMerge.first == nil, "zweites /fhp skins edit schaltet aus")
 
 -- Familienliste links folgt jedem Klick (Maintainer, 19.12.2026): der sichtbare Reiter zeichnet nach dem
 -- Zusammenlegen und Trennen sofort neu, ohne /reload
-NS.db.skinSame = nil
-NS.ResetTrophies()
+NS.SkinSurvey("skins standard")
 local pane = CreateFrame()
 pane.IsVisible = function() return true end
 local live = NS.BuildTrophies(pane)
@@ -108,10 +135,12 @@ local function lastSub()
   return text
 end
 ok(lastSub() == "3 verschiedene Trophäen aus 5 bekannten Tieren", "vorher: " .. tostring(lastSub()))
-NS.SkinSurvey("skins gleich")
+NS.SkinSurvey("skins edit")
+StaticPopupDialogs[DLG].OnAccept()
 NS.SkinMergeClick(tile(388))
 NS.SkinMergeClick(tile(410))
 ok(lastSub() == "2 verschiedene Trophäen aus 5 bekannten Tieren", "nach dem Zusammenlegen sofort: " .. tostring(lastSub()))
-NS.SkinMergeClick(tile(388), true)
-ok(lastSub() == "3 verschiedene Trophäen aus 5 bekannten Tieren", "nach dem Trennen sofort (1105+1106 aus den Daten bleibt): " .. tostring(lastSub()))
-NS.SkinSurvey("skins gleich")
+NS.SkinMergeClick(tile(1105), true)
+ok(lastSub() == "3 verschiedene Trophäen aus 5 bekannten Tieren", "nach dem Trennen sofort: " .. tostring(lastSub()))
+NS.SkinSurvey("skins standard")
+ok(lastSub() == "3 verschiedene Trophäen aus 5 bekannten Tieren", "nach standard sofort: " .. tostring(lastSub()))

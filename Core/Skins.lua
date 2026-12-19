@@ -113,15 +113,13 @@ function nextBatch(j)
   for _, npc in ipairs(batch) do start(j, npc) end
 end
 
--- /fhp skins: starten oder, wenn sie läuft, den Stand zeigen; /fhp skins stop: abbrechen; /fhp skins gleich: gleiches
--- Aussehen in der Trophäenwand zusammenlegen (an/aus, Core/Trophies.lua)
+-- /fhp skins: starten oder, wenn sie läuft, den Stand zeigen; /fhp skins stop: abbrechen; /fhp skins edit und
+-- standard: gleiches Aussehen gruppieren (Core/Trophies.lua)
 function ns.SkinSurvey(msg)
   if not ns.db then return end
   local arg = (msg or ""):lower():match("^%s*%S+%s+(%S+)")
-  if arg == "gleich" or arg == "same" then
-    ns.SkinMergeToggle()
-    return
-  end
+  if arg == "edit" then ns.SkinMergeToggle() return end
+  if arg == "standard" then ns.SkinStandard() return end
   if arg == "stop" then
     if not job then say("läuft nicht.") return end
     say(summary(job, "abgebrochen"))

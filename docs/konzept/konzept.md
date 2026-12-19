@@ -275,7 +275,7 @@ Nur im Entdeckermodus. Im Komplettmodus gibt es keinen Status.
 - Reihenfolge: zuerst die offenen Trophäen, dann die verborgenen, am Ende eine Kachel „Trophäe unbekannt“ für Tiere, deren Skin noch nicht erhoben ist (nur mit Zahl, ohne Namen). Innerhalb einer Trophäe die offenen Tiere zuerst, dann nach Stufe (erst die niedrigste, dann die höchste: „30“ vor „30-31“), dann nach Name.
 - Das Kachelbild ist das angehaltene Modell, 50 Grad gedreht (`ns.CreateStillModel`); bis es geladen ist, steht das Icon der Familie. Ein Klick auf ein offenes Tier öffnet die Tierseite mit genau diesem Skin.
 - **Tierseite** (#290): eine für beide Reiter. Kopf „Stufe · Familie · Status“, Modell, Steckbrief (Spezialisierung, Ernährung, „Lehrt“ mit „! hat dein Pet“), darunter die Karte mit den Fundorten.
-- Eine Trophäe ist ein Aussehen, nicht eine Skin-Nummer: Mehrere Nummern zeigen oft dasselbe Tier, nur größer oder mit anderen Geräuschen. Der Maintainer legt sie in der Wand per Klick zusammen (`/fhp skins gleich`), die Kachel zeigt dann alle Tiere dieses Aussehens.
+- Eine Trophäe ist ein Aussehen, nicht eine Skin-Nummer: Mehrere Nummern zeigen oft dasselbe Tier, nur größer oder mit anderen Geräuschen. Der Maintainer legt sie in der Wand per Klick zusammen, die Kachel zeigt dann alle Tiere dieses Aussehens. Seine Gruppierung kommt als Standard in die Stammdaten; Spieler ändern ihn nicht.
 - Die Skin-Nummern erhebt der Maintainer vor dem Release mit `/fhp skins`; sie kommen über den Import in die Stammdaten (#289, [entwicklung.md](../technik/entwicklung.md#daten-bauen)).
 - Die Tour hat einen Schritt für den Reiter (jetzt acht Schritte).
 
