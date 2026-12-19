@@ -5,7 +5,9 @@
 // fremder Melder nach tools/eigene/melder-wege.json, die
 // Erhebung der Fähigkeiten aus Wildtierausbildung, Tierausbilder und Zauberbuch (Core/Survey.lua)
 // nach tools/eigene/erhebung.json und Name und Rang unbekannter Zauber aus fremden Zähmungen (Core/ForeignRanks.lua,
-// #103) nach tools/eigene/fremde-raenge.json.
+// #103) nach tools/eigene/fremde-raenge.json, die Skin-Nummern aus /fhp skins (Core/Skins.lua, #289) nach
+// tools/eigene/aussehen.json, gleiches Aussehen (/fhp skins edit, ersetzt den Standard) nach tools/eigene/aussehen-gleich.json und Spezialisierung und Ernährung der Familien (Core/Trophies.lua, #292) nach
+// tools/eigene/familien.json.
 // Eingelesen werden nur die eigenen SavedVariables (#104): Darin steht, was man selbst gesehen hat, und alles, was
 // andere im Spiel geteilt haben. Fremde Daten kommen über die Kanäle im Addon herein, nicht als fremde Datei.
 // Aufruf: node tools/import-observations.mjs [Schalter] <Pfad> [<Pfad> …]
@@ -33,6 +35,9 @@ const FOREIGN_CELLS_OUT = path.join(HERE, 'eigene', 'zellen-fremd.json');
 const WAYS_OUT = path.join(HERE, 'eigene', 'melder-wege.json');
 const INSTANCES_OUT = path.join(HERE, 'eigene', 'instanzen.json');
 const NAMES_OUT = path.join(HERE, 'eigene', 'namen.json');
+const SKINS_OUT = path.join(HERE, 'eigene', 'aussehen.json');
+const SAME_OUT = path.join(HERE, 'eigene', 'aussehen-gleich.json');
+const FAMILIES_OUT = path.join(HERE, 'eigene', 'familien.json');
 // Namen der eigenen Kontoordner (#104, #62): privat wie das Salz, weil ein Hash des Namens sich zurückrechnen ließe
 const ACCOUNTS_FILE = path.join(HERE, '..', '.ignore', 'eigene-konten.json');
 const BLOCK_OUT = path.join(HERE, 'eigene', 'nicht-zaehmbar.json');
@@ -415,6 +420,106 @@ if (Object.keys(namesOut).length) {
   fs.writeFileSync(NAMES_OUT, '{\n' + Object.entries(sortedNames).map(([id, e]) => `  ${JSON.stringify(id)}: ${JSON.stringify(e)}`).join(',\n') + '\n}\n');
   console.log(`${namesNew} neue Namen und Familien vom Client → tools/eigene/namen.json (${Object.keys(sortedNames).length} Tiere)`);
 }
+
+// ---- Skin-Nummern (Core/Skins.lua, #289) → tools/eigene/aussehen.json ----
+// { NPC-ID: { disp: [Nummern], quelle, datum } }, aus ForeverHunterPetsDB.skins (je NPC-ID die Nummer, die der eigene
+// Client mit /fhp skins nannte). Eine NPC-ID kann mehrere Skins haben: Neue Nummern kommen in die Liste, Vorhandenes
+// bleibt; die Datei entsteht erst mit dem ersten Eintrag.
+const skinsOut = fs.existsSync(SKINS_OUT) ? JSON.parse(fs.readFileSync(SKINS_OUT, 'utf8')) : {};
+let skinsNew = 0;
+for (const f of files) {
+  let skins;
+  try {
+    skins = parseSavedVariables(fs.readFileSync(f, 'utf8')).ForeverHunterPetsDB?.skins;
+  } catch { continue; }
+  for (const [npc, disp] of Object.entries(skins || {})) {
+    if (!/^\d{1,7}$/.test(npc) || !Number.isInteger(disp) || disp < 1 || disp > 9999999) continue;
+    const e = (skinsOut[npc] ??= { disp: [], quelle: 'SetCreature und GetDisplayInfo im Spiel, /fhp skins (SavedVariables)', datum: new Date().toISOString().slice(0, 10) });
+    if (e.disp.includes(disp)) continue;
+    e.disp = [...e.disp, disp].sort((a, b) => a - b);
+    skinsNew++;
+  }
+}
+if (Object.keys(skinsOut).length) {
+  const sortedSkins = Object.fromEntries(Object.entries(skinsOut).sort(([a], [b]) => a - b));
+  fs.writeFileSync(SKINS_OUT, '{\n' + Object.entries(sortedSkins).map(([id, e]) => `  ${JSON.stringify(id)}: ${JSON.stringify(e)}`).join(',\n') + '\n}\n');
+  console.log(`${skinsNew} neue Skin-Nummern → tools/eigene/aussehen.json (${Object.keys(sortedSkins).length} Tiere)`);
+}
+
+// ---- Gleiches Aussehen (/fhp skins edit, Core/Trophies.lua, #185) → tools/eigene/aussehen-gleich.json ----
+// { Nummer: { wie: Haupt-Nummer, quelle, datum } }. Die eigene Gruppierung des Maintainers (ForeverHunterPetsDB.skinSame)
+// ersetzt den Standard ganz, sie ergänzt ihn nicht: Sie begann als Kopie des Standards, Getrenntes fehlt darin. Ohne
+// eigene Gruppierung (es gilt der Standard) bleibt die Datei unverändert. Ein Eintrag, der sich nicht ändert, behält
+// sein Datum.
+{
+  const groups = [];
+  for (const f of files) {
+    try {
+      const same = parseSavedVariables(fs.readFileSync(f, 'utf8')).ForeverHunterPetsDB?.skinSame;
+      if (same && typeof same === 'object') groups.push([f, same]);
+    } catch { /* unlesbar: übergehen */ }
+  }
+  if (groups.length > 1) console.warn(`Achtung: ${groups.length} SavedVariables mit eigener Gruppierung, genommen wird ${groups[0][0]}`);
+  if (groups.length) {
+    const old = fs.existsSync(SAME_OUT) ? JSON.parse(fs.readFileSync(SAME_OUT, 'utf8')) : {};
+    const out = {};
+    for (const [d, wie] of Object.entries(groups[0][1])) {
+      if (!/^\d{1,7}$/.test(d) || !Number.isInteger(wie) || wie < 1 || wie > 9999999 || String(wie) === d) continue;
+      out[d] = old[d]?.wie === wie ? old[d]
+        : { wie, quelle: 'Befund im Spiel, Trophäenwand, /fhp skins edit (SavedVariables)', datum: new Date().toISOString().slice(0, 10) };
+    }
+    const added = Object.keys(out).filter((d) => !old[d] || old[d].wie !== out[d].wie).length;
+    const dropped = Object.keys(old).filter((d) => !out[d]).length;
+    const sorted = Object.fromEntries(Object.entries(out).sort(([x], [y]) => x - y));
+    fs.writeFileSync(SAME_OUT, '{\n' + Object.entries(sorted).map(([id, e]) => `  ${JSON.stringify(id)}: ${JSON.stringify(e)}`).join(',\n') + (Object.keys(sorted).length ? '\n' : '') + '}\n');
+    console.log(`Gruppierung: ${added} neu oder geändert, ${dropped} getrennt → tools/eigene/aussehen-gleich.json (${Object.keys(sorted).length} Einträge, ersetzt den Standard)`);
+  }
+}
+
+// ---- Spezialisierung und Ernährung der Familien (Core/Trophies.lua, #292) → tools/eigene/familien.json ----
+// Aus ForeverHunterPetsDB.famInfo (je Familie die eigene Lesung des Tooltips nach Wildtierkunde): diet „Meat,Fish“
+// (englische Namen als Schlüssel) und spec { Sprache: Text }. In familien.json als ernaehrung [Schlüssel] und
+// spezialisierung { Sprache: Text } mit quelle und datum; Namen und Icon dort (von Hand) bleiben. Was schon steht,
+// bleibt; nur Fehlendes kommt dazu. Ein Wort, das keine bekannte Nahrungsart ist, wird gemeldet (feste Übersetzung im
+// Addon nachtragen).
+const FOODS = new Set(['Meat', 'Fish', 'Fruit', 'Fungus', 'Bread', 'Cheese', 'Raw Meat', 'Raw Fish']);
+const familiesOut = fs.existsSync(FAMILIES_OUT) ? JSON.parse(fs.readFileSync(FAMILIES_OUT, 'utf8')) : {};
+let famInfoNew = 0;
+const unknownFood = new Set();
+for (const f of files) {
+  let info;
+  try {
+    info = parseSavedVariables(fs.readFileSync(f, 'utf8')).ForeverHunterPetsDB?.famInfo;
+  } catch { continue; }
+  for (const [fam, e] of Object.entries(info || {})) {
+    if (!/^\d{1,4}$/.test(fam) || DEMON_FAMILY.has(+fam) || !e || typeof e !== 'object') continue;
+    const out = (familiesOut[fam] ??= {});
+    const stamp = () => { out.quelle ??= 'Tooltip nach Wildtierkunde im Spiel (SavedVariables)'; out.datum ??= new Date().toISOString().slice(0, 10); };
+    if (!out.ernaehrung && typeof e.diet === 'string' && e.diet.trim()) {
+      const diet = e.diet.split(',').map((w) => w.trim()).filter((w) => w && w.length <= 40);
+      if (diet.length) {
+        out.ernaehrung = diet;
+        diet.filter((w) => !FOODS.has(w)).forEach((w) => unknownFood.add(w));
+        stamp();
+        famInfoNew++;
+      }
+    }
+    for (const [lang, text] of Object.entries(e.spec && typeof e.spec === 'object' ? e.spec : {})) {
+      if (!/^[a-z]{2}[A-Z]{2}$/.test(lang) || typeof text !== 'string' || !text.trim() || text.length > 40) continue;
+      out.spezialisierung ??= {};
+      if (out.spezialisierung[lang]) continue;
+      out.spezialisierung[lang] = text.trim();
+      stamp();
+      famInfoNew++;
+    }
+  }
+}
+if (famInfoNew) {
+  const sortedFam = Object.fromEntries(Object.entries(familiesOut).sort(([a], [b]) => a - b));
+  fs.writeFileSync(FAMILIES_OUT, '{\n' + Object.entries(sortedFam).map(([id, e]) => `  ${JSON.stringify(id)}: ${JSON.stringify(e)}`).join(',\n') + '\n}\n');
+  console.log(`${famInfoNew} neue Angaben zu Spezialisierung und Ernährung → tools/eigene/familien.json`);
+}
+if (unknownFood.size) console.log(`Unbekannte Nahrungsarten (in Core/Trophies.lua und Locales/deDE.lua nachtragen): ${[...unknownFood].join(', ')}`);
 
 // ---- Herkunft fremder Kürzel (Core/Comm.lua, #15) → tools/eigene/melder-wege.json ----
 // { melder: [absender, …] }, aus ForeverHunterPetsDB.via (je Melder „abs1abs2…“), nur Kürzel. Über alle Dateien

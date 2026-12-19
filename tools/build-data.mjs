@@ -32,7 +32,9 @@ const manualAbilities = read('faehigkeiten.json');
 // erhebung.json (tools/import-observations.mjs aus Core/Survey.lua): Ränge mit Zauber-ID und die
 // Wildtierausbildung je Familie – daraus die übrigen Fähigkeiten, siehe abilitiesFromSurvey
 const survey = read('erhebung.json');
-// familien.json: { Familien-ID: { de?, en?, icon?, beleg } }
+// familien.json: { Familien-ID: { de?, en?, icon?, beleg?, ernaehrung?: [Nahrungsart], spezialisierung?: { Sprache: Text },
+//   quelle?, datum? } }; Namen und Icon von Hand, Ernährung und Spezialisierung aus dem Tooltip nach Wildtierkunde
+//   (tools/import-observations.mjs, #292), mit quelle und datum
 const familiesIn = read('familien.json');
 // tiere.json: { NPC-ID: { de?, en?, fam?, min?, max?, cls?, beleg } }
 const beastsIn = read('tiere.json');
@@ -65,6 +67,12 @@ const instancesIn = fs.existsSync(path.join(OWN, 'instanzen.json')) ? read('inst
 // Familie des eigenen Pets eines selbst gezähmten Tiers (tools/import-observations.mjs, #231). Sie füllen nur, was
 // Stammdaten und Sichtungen offen lassen.
 const clientNamesIn = fs.existsSync(path.join(OWN, 'namen.json')) ? read('namen.json') : {};
+// aussehen.json: { NPC-ID: { disp: [Skin-Nummern], quelle, datum } }, Skin-Nummern (displayID) vom eigenen Client
+// (tools/import-observations.mjs aus /fhp skins, #289). Sie gruppieren die Tiere auf der Trophäenwand (#185).
+const skinsIn = fs.existsSync(path.join(OWN, 'aussehen.json')) ? read('aussehen.json') : {};
+// aussehen-gleich.json: { Nummer: { wie: Haupt-Nummer, quelle, datum } }, Skin-Nummern mit gleichem Aussehen (Befund
+// des Maintainers in der Trophäenwand, /fhp skins edit, #185). Ketten werden bis zur Haupt-Nummer aufgelöst.
+const sameIn = fs.existsSync(path.join(OWN, 'aussehen-gleich.json')) ? read('aussehen-gleich.json') : {};
 
 // Fremde Melder zählen nur, wenn sie zusammen über mindestens zwei verschiedene Absender kamen – ein einzelner
 // Absender genügt nie (#15, wie ns.ViaDistinct in Core/Comm.lua). Ein Melder ohne Angabe trägt nichts bei, und
@@ -447,7 +455,7 @@ for (const a of abilitiesIn) {
 }
 
 // ---- Familien und Tiere: nur mit Beleg ----
-for (const [id, f] of Object.entries(familiesIn)) need(f.beleg, `Familie ${id} ohne Beleg`);
+for (const [id, f] of Object.entries(familiesIn)) need(f.beleg || (f.quelle && f.datum), `Familie ${id} ohne Beleg`);   // quelle und datum aus dem Import (#292)
 for (const [id, b] of Object.entries(beastsIn)) need(b.beleg, `Tier ${id} ohne Beleg`);
 
 // ---- Lehrtiere aus den Beobachtungen beim Zähmen ----
@@ -692,12 +700,29 @@ for (const id of [...beastIds].sort((x, y) => x - y)) {
     fam: b.fam ?? s.fam ?? (cn && cn.quelle && cn.datum ? cn.familie : null) ?? null,
     min: b.min ?? min, max: b.max ?? max, cls: b.cls ?? s.cls ?? 0,
   };
+  const sk = skinsIn[id];
+  if (sk && !(sk.quelle && sk.datum)) warnings.push(`Skin-Nummern zu ${id} ohne Quelle oder Datum – nicht übernommen`);
+  const disp = sk && sk.quelle && sk.datum && Array.isArray(sk.disp)
+    ? [...new Set(sk.disp.filter((d) => Number.isInteger(d) && d > 0))].sort((x, y) => x - y) : [];
+  if (disp.length) beasts[id].disp = disp;
 }
 
 const families = {};
 // erhobene Familien (Name, wie der Client ihn nennt), von Hand Gepflegtes geht vor
 for (const [id, f] of Object.entries(survey.familien)) families[id] = { de: f.name.deDE || null, en: f.name.enUS || f.name.enGB || null, icon: f.icon ?? null };
-for (const [id, f] of Object.entries(familiesIn)) families[id] = { de: f.de || null, en: f.en || null, icon: f.icon || null };
+for (const [id, f] of Object.entries(familiesIn)) {
+  const base = families[id] || {};
+  families[id] = { de: f.de || base.de || null, en: f.en || base.en || null, icon: f.icon || base.icon || null };
+  // Ernährung (englische Schlüssel) und Spezialisierung (Text je Sprache) der Familie, nur mit Beleg (#292)
+  if ((f.ernaehrung || f.spezialisierung) && !(f.quelle && f.datum)) {
+    warnings.push(`Ernährung oder Spezialisierung der Familie ${id} ohne Quelle oder Datum – nicht übernommen`);
+  } else {
+    if (Array.isArray(f.ernaehrung) && f.ernaehrung.length) families[id].diet = f.ernaehrung;
+    const sp = f.spezialisierung || {};
+    if (sp.deDE) families[id].specDe = sp.deDE;
+    if (sp.enUS || sp.enGB) families[id].specEn = sp.enUS || sp.enGB;
+  }
+}
 
 // Sperrliste fürs Addon (ns.Data.notTameable): nur NPC, Karten und Stufen
 const nichtZaehmbar = blockList.map((e) => ({
@@ -705,7 +730,26 @@ const nichtZaehmbar = blockList.map((e) => ({
 })).sort((x, y) => x.npc - y.npc);
 if (blockedOut) console.log(`${blockedOut} gesperrte Einträge (Sichtungen, Fundorte, Zellen je Karte) nicht übernommen (Sperrliste)`);
 
-const data = { generatedAt: new Date().toISOString(), families, beasts, coords, abilities, nichtZaehmbar, instances };
+// gleiches Aussehen: Nummer → Haupt-Nummer, Ketten aufgelöst, Schleifen und Unbekanntes fallen weg
+const knownDisp = new Set(Object.values(beasts).flatMap((b) => b.disp || []));
+const sameRaw = {};
+for (const [d, e] of Object.entries(sameIn)) {
+  if (!(e && e.quelle && e.datum)) { warnings.push(`Gleiches Aussehen zu ${d} ohne Quelle oder Datum – nicht übernommen`); continue; }
+  if (!Number.isInteger(e.wie) || String(e.wie) === d) { warnings.push(`Gleiches Aussehen zu ${d}: „wie“ ungültig – nicht übernommen`); continue; }
+  sameRaw[d] = e.wie;
+}
+const sameSkin = {};
+for (const d of Object.keys(sameRaw)) {
+  if (!knownDisp.has(Number(d))) { warnings.push(`Gleiches Aussehen: Skin-Nummer ${d} gehört zu keinem Tier – nicht übernommen`); continue; }
+  let main = sameRaw[d];
+  const seen = new Set([Number(d)]);
+  while (sameRaw[main] !== undefined && !seen.has(main)) { seen.add(main); main = sameRaw[main]; }
+  if (seen.has(main)) { warnings.push(`Gleiches Aussehen: Schleife bei ${d} – nicht übernommen`); continue; }
+  if (!knownDisp.has(main)) { warnings.push(`Gleiches Aussehen: Haupt-Nummer ${main} (zu ${d}) gehört zu keinem Tier – nicht übernommen`); continue; }
+  sameSkin[d] = main;
+}
+
+const data = { generatedAt: new Date().toISOString(), families, beasts, coords, abilities, nichtZaehmbar, instances, sameSkin };
 
 // Feste Regel (#213): Ein höherer Rang derselben Fähigkeit kostet nicht weniger TP und kommt nicht bei einer niedrigeren
 // Pet-Stufe. Ein festes Muster über die Fähigkeiten hinweg gibt es nach den eigenen Daten nicht (gleichmäßige Schritte

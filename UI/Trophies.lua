@@ -1,0 +1,418 @@
+-- Forever Hunter Pets · Reiter „Trophäen“ (#291, Epic #185): alle Tiere nach Familie und Skin, wie ein Pokédex.
+-- Oben links die Gebietsauswahl wie im Reiter „Gebiet“ (Change Request des Maintainers, 19.12.2026): „Aktuelles
+-- Gebiet“ (vorgewählt, folgt dem Spieler), „Alle Gebiete“, jede Zone; gemerkt wird sie wie dort nicht. Mit einem Gebiet
+-- zeigen Liste, Zähler und Kacheln nur dessen Tiere, Familien und Kacheln ohne Tier dort fallen weg.
+-- Links die Familien nach Namen, Zeilen wie im Reiter „Gebiet“ (40 hoch, Icon 28, Change Request vom 19.12.2026):
+-- oben der Name, im Entdeckermodus rechts daneben der Zähler der studierten Tiere („3 / 12“), darunter klein
+-- „15 verschiedene Trophäen aus 21 bekannten Tieren“ (mit Gebiet nur dessen).
+-- Rechts der Kopf der Familie und die Trophäen als Kacheln, zwei je Reihe, jede Reihe so hoch wie ihre höchste Kachel.
+-- Kachel: das ganze Tier als ruhendes Modell (ns.CreateStillModel), darunter die Tiere mit Haken bzw. rotem
+-- Fragezeichen, die Stufe nur bei studierten. Verborgenes zeigt beim Überfahren einen Tooltip mit goldenem Hinweis ohne
+-- Namen; ein Klick darauf tut nichts. Ein Klick auf ein studiertes Tier öffnet die Tierseite (#290) mit dem Skin der
+-- Kachel an derselben Stelle, „Zurück“ führt zur Wand. Logik und Reihenfolge: Core/Trophies.lua.
+-- Entwicklerbefehl /fhp skins edit (Core/Trophies.lua): Jede Kachel zeigt ihre Skin-Nummern, ein Klick aufs Bild legt
+-- gleiches Aussehen zusammen, Umschalt-Klick trennt; „► bleibt“ markiert die zuerst gewählte Kachel (Wort und Farbe).
+-- Gezeichnet wird beim Öffnen, bei einer Auswahl, bei einem Moduswechsel und bei neuen Beobachtungen, solange der
+-- Reiter offen ist; im Hintergrund merkt er sich nur, dass er veraltet ist (wie „Fähigkeiten“, #50).
+local _, ns = ...
+local L = ns.L
+local W = ns.W
+
+-- linke Spalte so breit wie die Listen in „Fähigkeiten“ und „Gebiet“ (Maintainer, 19.12.2026: Gleiches gleich);
+-- rechts passen dann zwei Kacheln je Reihe
+local FAM_W, GAP, FAM_ROW, FILTER_H = 400, 12, 40, 32   -- FAM_ROW wie ROW_H im Reiter „Gebiet“
+local CURRENT, ALL = "current", "all"   -- Werte der Gebietsauswahl
+local COLS, TILE_GAP, IMG_H, LINE_H, PAD = 2, 8, 120, 16, 6
+local MAX_HIDDEN = 2   -- Zeilen „verborgenes Tier“ je Kachel höchstens, die letzte dann „und n weitere“
+local ICON_UNKNOWN = "Interface\\Icons\\INV_Misc_QuestionMark"
+local MARK_OPEN = "|TInterface\\RAIDFRAME\\ReadyCheck-Ready:12:12|t "
+local ICON_DONE = "Interface\\RAIDFRAME\\ReadyCheck-Ready"   -- Gebiet mit allen Trophäen offen, wie im Reiter „Gebiet“
+local MARK_HIDDEN = "|TInterface\\Icons\\INV_Misc_QuestionMark:12:12|t "
+
+-- Kameraabstand des ruhenden Modells je Familie (Familien-ID → Abstand), von Hand nach Augenmaß; sonst 1.6
+local CAM_DIST = {
+  [8] = 0.8,    -- Krebs: klein und flach, bei 1,6 zu klein (Maintainer, 19.12.2026)
+  [21] = 1.0,   -- Schildkröte: gedrungen, bei 1,6 zu klein (Maintainer, 19.12.2026)
+  [3] = 1.3,   -- Spinne: nur leicht näher, die pelzigen waren fast passend, die langbeinigen zu klein (Maintainer, 19.12.2026)
+  [2] = 1.3,   -- Katze: etwas zu klein, nur leicht näher; Mähnenlöwen füllen die Kachel schon fast (Maintainer, 20.12.2026)
+  [11] = 1.0,   -- Raptor: schlank und lang, bei 1,6 zu klein, um gleiches Aussehen zu erkennen (Maintainer, 19.12.2026)
+  [12] = 1.2,   -- Weitschreiter: hoch und dünn, ebenso (Maintainer, 19.12.2026)
+  [24] = 0.9,   -- Fledermaus: flach mit breiten Flügeln, bei 1,6 zu klein (Maintainer, 19.12.2026)
+}
+local CAM_DEFAULT = 1.6
+
+local function hint(text) GameTooltip:AddLine(text, 1, 0.82, 0, true) end   -- gold wie im Reiter „Gebiet“ (#175)
+
+-- uiMapID der Zone, in der der Spieler steht, sonst nil; in einer Instanz deren Zone (#231), wie im Reiter „Gebiet“
+local function hereZone()
+  local inst = ns.InstanceHere and ns.InstanceHere()
+  if inst then return inst end
+  if not (C_Map and C_Map.GetBestMapForUnit) then return nil end
+  local ok, map = pcall(C_Map.GetBestMapForUnit, "player")
+  return ok and tonumber(ns.clean(map)) or nil
+end
+
+function ns.BuildTrophies(parent)
+  local v = {}
+  local H = ns.CONTENT_H
+  -- rechts so breit wie die Detailspalte in „Fähigkeiten“; die Tierseite füllt sie wie dort
+  local RIGHT_W = ns.CONTENT_W - FAM_W - GAP
+
+  -- ---- oben links: das Gebiet ----
+  local follow, zone = true, nil   -- zone: uiMapID oder nil für alle Gebiete
+  local dd
+  -- Im Entdeckermodus trägt jedes Gebiet seinen Stand, offene von allen Trophäen aller Familien („Brachland 3/12“, mit
+  -- Haken, wenn alle offen sind), wie die Zonen im Reiter „Gebiet“ (Change Request des Maintainers, 19.12.2026);
+  -- „Alle Gebiete“ trägt die Summe. Im Komplettmodus kein Stand, wie dort.
+  local tallies, sum = {}, nil
+  local function withTally(name, t)
+    if not t then return name end
+    local done = t.total > 0 and t.open >= t.total
+    return (done and ("|T%s:14:14|t "):format(ICON_DONE) or "") .. ("%s %d/%d"):format(name, t.open, t.total)
+  end
+  local function zoneLabel(z) return withTally(ns.ZoneName(z), tallies[z]) end
+  local function zoneOptions()
+    local options = { { value = CURRENT, label = L["Current zone"] }, { value = ALL, label = withTally(L["All zones"], sum) } }
+    for _, z in ipairs(ns.DiscoverZones()) do options[#options + 1] = { value = z, label = zoneLabel(z) } end
+    return options
+  end
+  dd = W.Dropdown(parent, FAM_W, zoneOptions(), function(value)
+    follow = value == CURRENT
+    if not follow then zone = value ~= ALL and value or nil end
+    v:Render()
+  end)
+  dd:SetPoint("TOPLEFT", 0, 0)
+  dd:SetValue(CURRENT)
+  -- Zonenliste neu lesen (eine frisch entdeckte Zone erscheint ohne /reload) und der aktuellen Zone folgen
+  local function followZone()
+    if ns.Discovering() then
+      tallies, sum = ns.TrophyZoneTallies()
+    else
+      tallies, sum = {}, nil
+    end
+    dd:SetOptions(zoneOptions())
+    if not follow then return end
+    zone = hereZone() or zone   -- ohne Karte (etwa in mancher Instanz) bleibt die letzte Zone
+    dd.label:SetText(L["Current zone"] .. (zone and (": " .. zoneLabel(zone)) or ""))
+  end
+
+  -- ---- links: die Familien ----
+  local famList = W.Scroll(parent, FAM_W, H - FILTER_H)
+  famList:SetPoint("TOPLEFT", 0, -FILTER_H)
+  W.Fill(famList, 0, 0, 0, 0.25)
+  -- ein Gebiet ohne bekannte Tiere, etwa eine Hauptstadt: derselbe Satz wie im Reiter „Gebiet“
+  local none = W.Text(famList.content, "GameFontDisable", true)
+  none:SetPoint("TOPLEFT", 4, -8)
+  none:SetWidth(famList.contentWidth - 8)
+  none:SetText(L["No beasts known in this zone yet."])
+  local fams = {}
+  local selected, set
+  local famRows = W.Pool(function()
+    local b = CreateFrame("Button", nil, famList.content)
+    b:SetSize(famList.contentWidth, FAM_ROW)
+    b.sel = W.Selection(b)
+    b.hl = b:CreateTexture(nil, "HIGHLIGHT")
+    b.hl:SetAllPoints()
+    b.hl:SetColorTexture(1, 1, 1, 0.06)
+    b.icon = W.Icon(b, 28)
+    b.icon:SetPoint("LEFT", 8, 0)
+    b.count = W.Text(b, "GameFontHighlightSmall")
+    b.count:SetPoint("TOPRIGHT", -6, -5)
+    b.name = W.Text(b, "GameFontHighlight")
+    b.name:SetPoint("TOPLEFT", 44, -4)
+    b.name:SetPoint("TOPRIGHT", b.count, "TOPLEFT", -6, 1)
+    b.sub = W.Text(b, "GameFontHighlightSmall")
+    b.sub:SetPoint("TOPLEFT", 44, -22)
+    b.sub:SetPoint("TOPRIGHT", -6, -22)
+    b:SetScript("OnClick", function(self)
+      ns.db.ui.trophyFam = self.fam
+      if v.closePage then v.closePage() end   -- eine offene Tierseite schließt, die Wand der Familie erscheint
+      v:Render()
+    end)
+    return b
+  end)
+
+  -- ---- rechts: Kopf und Kacheln ----
+  local wall = W.Scroll(parent, RIGHT_W, H - FILTER_H)
+  wall:SetPoint("TOPLEFT", FAM_W + GAP, -FILTER_H)
+  local wc, WW = wall.content, wall.contentWidth
+  local TILE_W = math.floor((WW - (COLS - 1) * TILE_GAP) / COLS)
+
+  -- Name der Familie in der Kopfzeile neben der Gebietsauswahl, in Schrift und Lage wie der Kartentitel im Reiter
+  -- „Gebiet“ und die Überschrift in „Ausbildung“ (Change Request des Maintainers, 19.12.2026)
+  local title = W.Text(parent, "GameFontNormal")
+  title:SetPoint("LEFT", parent, "TOPLEFT", FAM_W + GAP, -12)
+  local count = W.Text(wc, "GameFontHighlight", true)
+  count:SetPoint("TOPLEFT", 0, 0)
+  count:SetWidth(WW)
+  local spec = W.Text(wc, "GameFontHighlightSmall", true)
+  spec:SetPoint("TOPLEFT", 0, -20)
+  spec:SetWidth(WW)
+  local diet = W.Text(wc, "GameFontHighlightSmall", true)
+  diet:SetPoint("TOPLEFT", 0, -36)
+  diet:SetWidth(WW)
+  local HEAD_H = 60
+  local empty = W.Text(wc, "GameFontDisable", true)
+  empty:SetPoint("TOPLEFT", 0, -HEAD_H)
+  empty:SetWidth(WW)
+  empty:SetText(L["No beasts known in this family yet."])
+
+  -- Tierseite an derselben Stelle wie die Wand; „Zurück“ zeigt wieder die Wand
+  local page = ns.BuildBeastPage(parent, RIGHT_W, H)
+  page:SetPoint("TOPLEFT", FAM_W + GAP, 0)
+  page.onBack = function()
+    page:Hide()
+    wall:Show()
+    title:Show()
+  end
+  local function openPage(npc, disp)
+    GameTooltip:Hide()
+    wall:Hide()
+    title:Hide()   -- die Tierseite hat ihren eigenen Kopf
+    page:Open(npc, { disp = disp })
+  end
+  -- Klick auf eine Familie links schließt die Tierseite (Change Request des Maintainers, 19.12.2026)
+  v.closePage = function() if page:IsShown() then page.onBack() end end
+  -- Moduswechsel: Die Tierseite zeigte sonst ein Tier, das der Entdeckermodus noch nicht kennt (wie in „Fähigkeiten“)
+  ns.OnModeChanged(function() if page:IsShown() then page.onBack() end end)
+
+  local tiles = W.Pool(function()
+    local t = CreateFrame("Frame", nil, wc)
+    t:SetWidth(TILE_W)
+    t.bg = W.Fill(t, 1, 1, 1, 0.05)
+    t.img = ns.CreateStillModel(t, TILE_W - 2 * PAD, IMG_H)
+    t.img:SetPoint("TOP", 0, -PAD)
+    -- verborgen: das rote Fragezeichen der Liste im Reiter „Gebiet“ an der Stelle des Bilds
+    t.q = t:CreateTexture(nil, "OVERLAY")
+    t.q:SetSize(48, 48)
+    t.q:SetPoint("CENTER", t.img, "CENTER")
+    t.q:SetTexture(ICON_UNKNOWN)
+    t.q:SetTexCoord(0.08, 0.92, 0.08, 0.92)
+    t.title = W.Text(t, "GameFontNormalSmall", true)
+    t.title:SetPoint("TOPLEFT", t.img, "BOTTOMLEFT", 0, -4)
+    t.title:SetWidth(TILE_W - 2 * PAD)
+    -- Tooltip einer verborgenen Kachel über dem Bild
+    t.hover = CreateFrame("Frame", nil, t)
+    t.hover:SetAllPoints(t.img)
+    t.hover:EnableMouse(true)
+    t.hover:SetScript("OnEnter", function(self)
+      local tile = self:GetParent()
+      if not tile.tip then return end
+      GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+      tile.tip()
+      GameTooltip:Show()
+    end)
+    t.hover:SetScript("OnLeave", function() GameTooltip:Hide() end)
+    -- Zusammenlegen (nur mit /fhp skins edit): Klickfläche über dem Bild, über dem Tooltip-Rahmen
+    t.pick = CreateFrame("Button", nil, t)
+    t.pick:SetAllPoints(t.img)
+    t.pick:SetFrameLevel(t.hover:GetFrameLevel() + 1)
+    t.pick:SetScript("OnClick", function(self)
+      ns.SkinMergeClick(self.tile, IsShiftKeyDown and IsShiftKeyDown() or false)
+    end)
+    t.pick:SetScript("OnEnter", function(self)
+      GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+      GameTooltip:SetText(table.concat(self.tile and self.tile.members or {}, " + "))
+      GameTooltip:AddLine("Klick: wählen bzw. mit der gewählten zusammenlegen", 0.4, 0.8, 1)
+      GameTooltip:AddLine("Umschalt-Klick: wieder trennen", 0.4, 0.8, 1)
+      GameTooltip:Show()
+    end)
+    t.pick:SetScript("OnLeave", function() GameTooltip:Hide() end)
+    t.pick:Hide()
+    return t
+  end)
+
+  local lines = W.Pool(function()
+    local b = CreateFrame("Button", nil, wc)
+    b:SetSize(TILE_W - 2 * PAD, LINE_H)
+    b.hl = b:CreateTexture(nil, "HIGHLIGHT")
+    b.hl:SetAllPoints()
+    b.hl:SetColorTexture(1, 1, 1, 0.06)
+    b.level = W.Text(b, "GameFontHighlightSmall")
+    b.level:SetPoint("RIGHT", -2, 0)
+    b.text = W.Text(b, "GameFontHighlightSmall")
+    b.text:SetPoint("LEFT", 2, 0)
+    b.text:SetPoint("RIGHT", b.level, "LEFT", -4, 0)
+    b:SetScript("OnEnter", function(self)
+      GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+      if self.open then
+        GameTooltip:SetText(ns.BeastName(self.npc))
+        GameTooltip:AddLine(ns.BeastHeadLine(self.npc), 1, 1, 1)
+        GameTooltip:AddLine(L["Click: show on the map"], 0.4, 0.8, 1)
+      else
+        -- ohne Namen: er verriete, was die Wand verbirgt
+        GameTooltip:SetText(L["hidden beast"])
+        hint((L["Tame this beast or look at it with “%s”."]):format(ns.BeastLoreName()))
+      end
+      GameTooltip:Show()
+    end)
+    b:SetScript("OnLeave", function() GameTooltip:Hide() end)
+    b:SetScript("OnClick", function(self)
+      if self.open and self.npc then openPage(self.npc, self.disp) end   -- Verborgenes: ein Klick tut nichts
+    end)
+    return b
+  end)
+
+  -- Zeile unter einer Kachel; e = { npc, open, … } aus ns.TrophyView, nil für „und n weitere“
+  local function line(tile, y, e, disp, text, discover)
+    local b = lines:Get()
+    b:ClearAllPoints()
+    b:SetPoint("TOPLEFT", tile, "TOPLEFT", PAD, -y)
+    b.npc, b.open, b.disp = e and e.npc, e and e.open, disp
+    if e and e.open then
+      b.text:SetText((discover and MARK_OPEN or "") .. e.name)
+      b.level:SetText(ns.LevelText(ns.BeastInfo(e.npc) or {}))
+    else
+      b.text:SetText(MARK_HIDDEN .. text)
+      b.level:SetText("")
+    end
+    return y + LINE_H
+  end
+
+  -- Eine Kachel füllen; liefert ihre Höhe
+  local function fillTile(t, tile, fam, discover)
+    t.tip = nil
+    t.pick.tile = nil
+    t.pick:Hide()
+    local y = PAD + IMG_H + 4
+    if tile.unknown then
+      -- Tiere, deren Skin noch nicht erfasst ist: ohne Bild, nur die Zahl
+      t.img:SetSkin(nil)
+      t.q:Hide()
+      t.title:SetText(L["skin unknown"] .. "\n" .. (tile.n == 1 and L["1 beast, not recorded yet"]
+        or (L["%d beasts, not recorded yet"]):format(tile.n)))
+      t.bg:SetColorTexture(1, 1, 1, 0.02)
+      return y + math.max(LINE_H * 2, math.ceil(t.title:GetStringHeight())) + PAD
+    end
+    t.bg:SetColorTexture(1, 1, 1, 0.05)
+    local title = ""
+    if tile.open then
+      t.img:SetSkin(tile.disp, fam, CAM_DIST[fam] or CAM_DEFAULT)
+      t.q:Hide()
+    else
+      t.img:SetSkin(nil)
+      t.q:Show()
+      title = L["hidden skin"]
+      t.tip = function()
+        GameTooltip:SetText(L["hidden skin"])
+        hint((L["Tame a beast with this skin or look at it with “%s”."]):format(ns.BeastLoreName()))
+      end
+    end
+    local merge = ns.skinMerge
+    if merge and merge.on then
+      t.pick.tile = tile
+      t.pick:Show()
+      local nums = table.concat(tile.members or { tile.disp }, " + ")
+      if merge.first == tile.disp then
+        nums = "|cffffd100► bleibt|r " .. nums
+        t.bg:SetColorTexture(1, 0.82, 0, 0.15)
+      end
+      title = title ~= "" and (title .. "\n" .. nums) or nums
+    end
+    t.title:SetText(title)
+    if title ~= "" then y = y + math.max(LINE_H, math.ceil(t.title:GetStringHeight())) end
+    local hidden = 0
+    for _, e in ipairs(tile.beasts) do
+      if e.open then y = line(t, y, e, e.disp or tile.disp, nil, discover) else hidden = hidden + 1 end
+    end
+    -- verborgene Tiere: höchstens MAX_HIDDEN Zeilen, die letzte fasst den Rest zusammen (wie „Fähigkeiten“)
+    for i = 1, math.min(hidden, MAX_HIDDEN) do
+      local more = i == MAX_HIDDEN and hidden > MAX_HIDDEN
+      local e = { open = false }
+      y = line(t, y, e, tile.disp,
+        more and (L["and %d more hidden beasts"]):format(hidden - MAX_HIDDEN + 1) or L["hidden beast"], discover)
+    end
+    return y + PAD
+  end
+
+  local function drawFamilies()
+    famRows:Reset()
+    local y = 0
+    for _, fam in ipairs(fams) do
+      local b = famRows:Get()
+      b.fam = fam
+      b:ClearAllPoints()
+      b:SetPoint("TOPLEFT", 0, -y)
+      b.icon:SetTexture((ns.FamilyIcon(fam)))
+      b.name:SetText(ns.FamilyName(fam))
+      local st = ns.TrophyStats(fam, set)
+      -- im Komplettmodus steht die Zahl der Tiere schon in der zweiten Zeile
+      b.count:SetText(ns.Discovering() and ns.TrophyCount(fam, set) or "")
+      b.sub:SetText((st.skins == 1 and L["1 skin"] or (L["%d different skins"]):format(st.skins)) .. " "
+        .. (st.total == 1 and L["from 1 known beast"] or (L["from %d known beasts"]):format(st.total)))
+      b.sel:SetShown(fam == selected)
+      y = y + FAM_ROW
+    end
+    none:SetShown(#fams == 0)
+    famList:SetContentHeight(y)
+  end
+
+  local function drawWall()
+    tiles:Reset()
+    lines:Reset()
+    local view = ns.TrophyView(selected, set)
+    title:SetText(selected and ns.FamilyName(selected) or "")
+    -- ohne Familie (Gebiet ohne Tiere) bleibt rechts alles leer; den Satz zeigt die Liste links
+    count:SetShown(selected ~= nil)
+    spec:SetShown(selected ~= nil)
+    diet:SetShown(selected ~= nil)
+    -- nur Trophäen, keine Tiere: Die zählt der Reiter „Gebiet“ (Change Request des Maintainers, 19.12.2026)
+    local text
+    if view.discover then
+      text = (L["%d of %d skins revealed"]):format(view.skinsOpen, view.skins)
+    else
+      text = view.skins == 1 and L["1 skin"] or (L["%d skins"]):format(view.skins)
+    end
+    count:SetText((set and zone) and (ns.ZoneName(zone) .. ": " .. text) or text)
+    local info = ns.FamilyInfo and ns.FamilyInfo(selected) or {}
+    spec:SetText(L["Specialization"] .. ": " .. (info.spec or L["unknown"]))
+    diet:SetText(L["Diet"] .. ": " .. (info.diet or L["unknown"]))
+    empty:SetShown(selected ~= nil and #view.tiles == 0)
+    -- COLS je Reihe; eine Reihe so hoch wie ihre höchste Kachel
+    local top, row = HEAD_H, {}
+    local function closeRow()
+      local h = 0
+      for _, x in ipairs(row) do h = math.max(h, x.h) end
+      for _, x in ipairs(row) do x.t:SetHeight(h) end
+      top = top + h + TILE_GAP
+      row = {}
+    end
+    for i, tile in ipairs(view.tiles) do
+      local t = tiles:Get()
+      local col = (i - 1) % COLS
+      t:ClearAllPoints()
+      t:SetPoint("TOPLEFT", wc, "TOPLEFT", col * (TILE_W + TILE_GAP), -top)
+      row[#row + 1] = { t = t, h = fillTile(t, tile, selected, view.discover) }
+      if col == COLS - 1 then closeRow() end
+    end
+    if #row > 0 then closeRow() end
+    wall:SetContentHeight(top)
+  end
+
+  function v:Render()
+    v.stale = false
+    followZone()
+    set = ns.TrophyZoneSet(zone)
+    fams = ns.TrophyFamilies(set)
+    -- die gemerkte Familie, wenn das Gebiet sie hat, sonst die erste; gemerkt bleibt die gewählte
+    selected = nil
+    for _, fam in ipairs(fams) do if fam == ns.db.ui.trophyFam then selected = fam end end
+    selected = selected or fams[1]
+    drawFamilies()
+    drawWall()
+  end
+
+  -- neu zeichnen, wenn der Reiter zu sehen ist; sonst beim nächsten Öffnen
+  local function refresh()
+    if parent:IsVisible() then ns.SafeCall("trophies", v.Render, v) else v.stale = true end
+  end
+  ns.OnModeChanged(refresh)
+  ns.OnShowConfChanged(refresh)   -- neue Zähmung, Wildtierkunde, Einstellungen
+  ns.TrophiesChanged = refresh    -- Zusammenlegen (/fhp skins edit) und neue Skin-Nummern
+  ns.On("ZONE_CHANGED_NEW_AREA", refresh)   -- „Aktuelles Gebiet“ folgt dem Spieler
+  ns.On("PLAYER_ENTERING_WORLD", refresh)
+  parent:HookScript("OnShow", function() if v.stale then ns.SafeCall("trophies", v.Render, v) end end)
+  v.title, v.count, v.dd, v.none, v.page = title, count, dd, none, page   -- für die Prüfung ohne Spiel
+  v.stale = true
+  return v
+end

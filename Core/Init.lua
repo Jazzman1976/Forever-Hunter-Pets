@@ -186,6 +186,8 @@ SlashCmdList.FOREVERHUNTERPETS = function(msg)
     ns.SafeCall("window", ns.Toggle)
   elseif cmd == "api" then
     ns.SafeCall("api", ns.ProbeApi)
+  elseif cmd == "skins" then
+    ns.SafeCall("skins", ns.SkinSurvey, msg)   -- Entwicklerbefehl: Skin-Nummern erheben (#289), nicht in der Hilfe
   elseif cmd == "karte" or cmd == "map" then
     ns.SafeCall("map", ns.ProbeMap)
   elseif cmd == "zaehmen" or cmd == "zähmen" or cmd == "tame" then

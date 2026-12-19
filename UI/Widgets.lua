@@ -101,32 +101,68 @@ end
 
 -- Scrollbereich fester Größe mit schmalem Balken. Inhalt an sf.content hängen und die Höhe
 -- über sf:SetContentHeight melden.
-local BAR_W = 4
+-- Der Balken lässt sich mit der Maus greifen und ziehen (Maintainer, 19.12.2026; vorher nur eine Fläche ohne Maus, der
+-- Klick ging durch und zog das ganze Fenster). Die Griff-Fläche ist so breit wie der freie Rand neben dem Inhalt, damit
+-- man sie trifft; sichtbar bleibt der schmale Balken, beim Darüberfahren heller.
+local BAR_W, GRIP_W = 4, 10
 function W.Scroll(parent, width, height)
   local sf = CreateFrame("ScrollFrame", nil, parent)
   sf:SetSize(width, height)
   local content = CreateFrame("Frame", nil, sf)
-  content:SetSize(width - BAR_W - 6, 10)
+  content:SetSize(width - GRIP_W, 10)
   sf:SetScrollChild(content)
   sf.content = content
-  sf.contentWidth = width - BAR_W - 6
+  sf.contentWidth = width - GRIP_W
 
-  local thumb = sf:CreateTexture(nil, "OVERLAY")
+  local grip = CreateFrame("Button", nil, sf)
+  grip:SetWidth(GRIP_W)
+  grip:SetFrameLevel(sf:GetFrameLevel() + 5)
+  local thumb = grip:CreateTexture(nil, "OVERLAY")
   thumb:SetColorTexture(1, 1, 1, 0.25)
   thumb:SetWidth(BAR_W)
+  thumb:SetPoint("TOPRIGHT")
+  thumb:SetPoint("BOTTOMRIGHT")
+  sf.grip, sf.thumb = grip, thumb   -- für die Prüfung ohne Spiel
 
   function sf:MaxScroll()
     return math.max(0, content:GetHeight() - height)
   end
+  local th = 24
   function sf:UpdateThumb()
     local max = self:MaxScroll()
-    if max <= 0 then thumb:Hide(); return end
-    local th = math.max(24, height * height / content:GetHeight())
-    thumb:SetHeight(th)
-    thumb:ClearAllPoints()
-    thumb:SetPoint("TOPRIGHT", self, "TOPRIGHT", 0, -(self:GetVerticalScroll() / max) * (height - th))
-    thumb:Show()
+    if max <= 0 then grip:Hide(); return end
+    th = math.max(24, height * height / content:GetHeight())
+    grip:SetHeight(th)
+    grip:ClearAllPoints()
+    grip:SetPoint("TOPRIGHT", self, "TOPRIGHT", 0, -(self:GetVerticalScroll() / max) * (height - th))
+    grip:Show()
   end
+
+  -- Ziehen: Abstand des Mauszeigers seit dem Greifen, umgerechnet in Bildlauf
+  local function cursorY()
+    local _, y = GetCursorPosition()
+    return y / sf:GetEffectiveScale()
+  end
+  local startY, startScroll
+  local function stopDrag()
+    grip:SetScript("OnUpdate", nil)
+    startY = nil
+    thumb:SetColorTexture(1, 1, 1, grip:IsMouseOver() and 0.45 or 0.25)
+  end
+  grip:SetScript("OnMouseDown", function(_, button)
+    if button ~= "LeftButton" then return end
+    startY, startScroll = cursorY(), sf:GetVerticalScroll()
+    thumb:SetColorTexture(1, 1, 1, 0.6)
+    grip:SetScript("OnUpdate", function()
+      local track = height - th
+      if track <= 0 or not startY then return end
+      sf:ScrollTo(startScroll + (startY - cursorY()) * sf:MaxScroll() / track)
+    end)
+  end)
+  grip:SetScript("OnMouseUp", stopDrag)
+  grip:SetScript("OnHide", function() if startY then stopDrag() end end)
+  grip:SetScript("OnEnter", function() if not startY then thumb:SetColorTexture(1, 1, 1, 0.45) end end)
+  grip:SetScript("OnLeave", function() if not startY then thumb:SetColorTexture(1, 1, 1, 0.25) end end)
   function sf:ScrollTo(v)
     self:SetVerticalScroll(math.max(0, math.min(self:MaxScroll(), v or 0)))
     self:UpdateThumb()

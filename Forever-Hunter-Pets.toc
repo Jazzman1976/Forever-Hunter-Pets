@@ -23,10 +23,12 @@ Core\Observe.lua
 Core\Sightings.lua
 Core\Places.lua
 Core\Discover.lua
+Core\Trophies.lua
 Core\Comm.lua
 Core\Channel.lua
 Core\Probe.lua
 Core\Survey.lua
+Core\Skins.lua
 Core\ForeignRanks.lua
 Core\Readings.lua
 UI\Widgets.lua
@@ -34,6 +36,7 @@ UI\MapCanvas.lua
 UI\Abilities.lua
 UI\Training.lua
 UI\Area.lua
+UI\Trophies.lua
 UI\Main.lua
 UI\ModeDialog.lua
 UI\Tour.lua
