@@ -29,7 +29,7 @@ NS.char.discover = true
 local v = NS.TrophyView(4)
 ok(v.total == 6 and v.studied == 2, "6 Tiere, 2 studiert")
 ok(v.skins == 3 and v.skinsOpen == 2, "3 Trophäen, 2 aufgedeckt")
-ok(NS.TrophyCount(4) == "2 / 6", "Zähler der Familienliste: " .. NS.TrophyCount(4))
+ok(NS.TrophyCount(4) == "2 / 3", "Zähler der Familienliste: aufgedeckte von allen Trophäen: " .. NS.TrophyCount(4))
 local order = {}
 for i, t in ipairs(v.tiles) do order[i] = t.unknown and "?" or (t.disp .. (t.open and "+" or "-")) end
 ok(table.concat(order, " ") == "820+ 830+ 840- ?", "Kacheln: aufgedeckte, verborgene, unbekannt: " .. table.concat(order, " "))
@@ -50,7 +50,7 @@ order = {}
 for i, t in ipairs(v.tiles) do order[i] = t.unknown and "?" or (t.disp .. (t.open and "+" or "-")) end
 ok(table.concat(order, " ") == "820+ 830+ 840+ ?", "Komplettmodus: alle Kacheln offen, nach Skin-Nummer")
 ok(npcs(v.tiles[1]) == "203+ 201+ 202+ 204+", "Komplettmodus: nach Stufe, „7“ vor „7-8“: " .. npcs(v.tiles[1]))
-ok(NS.TrophyCount(4) == "6", "Komplettmodus: nur die Gesamtzahl")
+ok(NS.TrophyCount(4) == "3", "Komplettmodus: nur die Zahl der Trophäen")
 ok(NS.TrophyView(99).total == 0, "unbekannte Familie: leer")
 
 -- ruhendes Modell: unsichtbar bis geladen, dann gedreht, Abstand, angehalten, eingeblendet

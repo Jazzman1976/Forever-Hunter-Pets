@@ -188,11 +188,12 @@ function ns.TrophyView(fam, set)
   return view
 end
 
--- Stand einer Familie für die Familienliste, ohne Kacheln zu bauen: { total, studied, skins } – Tiere, studierte Tiere
--- und Trophäen (Aussehen mit mindestens einem Tier), mit set nur im Gebiet
+-- Stand einer Familie für die Familienliste, ohne Kacheln zu bauen: { total, studied, skins, skinsOpen } – Tiere,
+-- studierte Tiere, Trophäen (Aussehen mit mindestens einem Tier) und aufgedeckte Trophäen (mit mindestens einem
+-- studierten Tier, wie die Kachel), mit set nur im Gebiet
 function ns.TrophyStats(fam, set)
   local f = ns.TrophyIndex().fams[fam]
-  local st = { total = 0, studied = 0, skins = 0 }
+  local st = { total = 0, studied = 0, skins = 0, skinsOpen = 0 }
   if not f then return st end
   for _, npc in ipairs(f.beasts) do
     if inSet(set, npc) then
@@ -201,19 +202,27 @@ function ns.TrophyStats(fam, set)
     end
   end
   for _, d in ipairs(f.skinList) do
+    local has, opened = false, false
     for _, npc in ipairs(f.skins[d]) do
-      if inSet(set, npc) then st.skins = st.skins + 1 break end
+      if inSet(set, npc) then
+        has = true
+        if ns.Studied(npc) then opened = true break end
+      end
     end
+    if has then st.skins = st.skins + 1 end
+    if opened then st.skinsOpen = st.skinsOpen + 1 end
   end
   return st
 end
 
--- Zähler der Familienliste: „3 / 12“ (studierte von allen), im Komplettmodus nur die Gesamtzahl; mit set nur das Gebiet
+-- Zähler der Familienliste: „4 / 6“, aufgedeckte von allen Trophäen, nicht Tiere: In diesem Reiter zählt die Trophäe,
+-- die Tiere zählt der Reiter „Gebiet“ (Change Request des Maintainers, 19.12.2026). Im Komplettmodus nur die Zahl der
+-- Trophäen; mit set nur das Gebiet.
 function ns.TrophyCount(fam, set)
   if not ns.TrophyIndex().fams[fam] then return "" end
   local st = ns.TrophyStats(fam, set)
-  if not ns.Discovering() then return tostring(st.total) end
-  return st.studied .. " / " .. st.total
+  if not ns.Discovering() then return tostring(st.skins) end
+  return st.skinsOpen .. " / " .. st.skins
 end
 
 -- ---- Steckbrief der Familie: Spezialisierung und Ernährung (#292) ----

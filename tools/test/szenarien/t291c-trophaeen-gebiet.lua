@@ -37,10 +37,10 @@ ok(#fams == 1 and fams[1] == 7, "nur die Familie mit Tieren dort")
 ok(#NS.TrophyFamilies() == 2, "alle Gebiete: beide Familien")
 local v = NS.TrophyView(7, set)
 ok(v.total == 2 and v.skins == 1 and #v.tiles == 1 and #v.tiles[1].beasts == 2, "eine Kachel, zwei Tiere; der Kondor fällt weg")
-ok(NS.TrophyCount(7, set) == "2", "Zähler der Zone (Komplettmodus)")
+ok(NS.TrophyCount(7, set) == "1", "Zähler der Zone (Komplettmodus): Trophäen")
 NS.char.discover = true
 NS.Studied = function(npc) return npc == 2 end
-ok(NS.TrophyCount(7, set) == "1 / 2", "Zähler der Zone (Entdeckermodus)")
+ok(NS.TrophyCount(7, set) == "1 / 1", "Zähler der Zone (Entdeckermodus): aufgedeckte von allen Trophäen")
 v = NS.TrophyView(7, NS.TrophyZoneSet(1440))
 ok(v.total == 2 and v.skins == 2 and v.skinsOpen == 1, "Eschental: Geier offen, Kondor verborgen")
 
@@ -103,7 +103,7 @@ NS.char.discover = false
 view:Render()
 ok(row(7).count.text == "" and row(7).sub.text == "2 verschiedene Trophäen aus 2 bekannten Tieren", "Komplettmodus: nur die zweite Zeile")
 local st = NS.TrophyStats(7, nil)
-ok(st.total == 3 and st.skins == 2 and st.studied == 1, "TrophyStats ohne Gebiet")
+ok(st.total == 3 and st.skins == 2 and st.studied == 1 and st.skinsOpen == 1, "TrophyStats ohne Gebiet")
 
 -- Klick auf eine Familie schließt eine offene Tierseite, die Wand der Familie erscheint (Change Request, 19.12.2026)
 local function beastRow()
