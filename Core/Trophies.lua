@@ -63,10 +63,36 @@ function ns.TrophyIndex()
   return index
 end
 
--- Familien nach Namen in der Sprache des Clients
-function ns.TrophyFamilies()
+-- ---- Gebiet (Change Request des Maintainers, 19.12.2026) ----
+-- Die Auswahl oben links wie im Reiter „Gebiet“: „Aktuelles Gebiet“, „Alle Gebiete“, jede Zone. Ein Tier gehört zu den
+-- Zonen aus den kompletten Daten (ns.BeastZonesAll, wie die Zähler im Reiter „Gebiet“), in jedem Modus; das verrät nicht
+-- mehr als „Gebiet“, das die Tiere einer Zone anonym zeigt. ns.TrophyZoneSet(zone) liefert die Menge der Tiere einer
+-- Zone (nil = alle Gebiete); sie wird je Zeichnen einmal gebaut, weil neue Fundorte sie zur Laufzeit ändern.
+function ns.TrophyZoneSet(zone)
+  if not zone then return nil end
+  local set = {}
+  for npc in pairs(D.beasts) do
+    for _, z in ipairs(ns.BeastZonesAll(npc)) do
+      if z == zone then set[npc] = true break end
+    end
+  end
+  return set
+end
+
+local function inSet(set, npc) return set == nil or set[npc] == true end
+
+-- Familien nach Namen in der Sprache des Clients; mit set nur die, die dort ein Tier haben
+function ns.TrophyFamilies(set)
   local list = {}
-  for _, fam in ipairs(ns.TrophyIndex().famList) do list[#list + 1] = fam end
+  for _, fam in ipairs(ns.TrophyIndex().famList) do
+    local has = set == nil
+    if not has then
+      for _, npc in ipairs(ns.TrophyIndex().fams[fam].beasts) do
+        if set[npc] then has = true break end
+      end
+    end
+    if has then list[#list + 1] = fam end
+  end
   local key = {}
   for _, fam in ipairs(list) do key[fam] = ns.W and ns.W.SortKey(ns.FamilyName(fam)) or ns.FamilyName(fam) end
   table.sort(list, function(x, y)
@@ -80,21 +106,24 @@ end
 --   { total, studied, skins, skinsOpen, discover,
 --     tiles = { { disp, members, open, beasts = { { npc, disp, open, name, min } … } } …, { unknown = true, n } } }
 -- disp ist die Haupt-Nummer (das Modell der Kachel), members alle Nummern dieses Aussehens, e.disp die des Tiers.
--- Ein Tier ist „open“, wenn es im Entdeckermodus studiert ist, im Komplettmodus immer.
-function ns.TrophyView(fam)
+-- Ein Tier ist „open“, wenn es im Entdeckermodus studiert ist, im Komplettmodus immer. Mit set (ns.TrophyZoneSet) zählt
+-- und zeigt sie nur die Tiere dieses Gebiets; eine Kachel ohne Tier dort fällt weg.
+function ns.TrophyView(fam, set)
   local f = ns.TrophyIndex().fams[fam]
   local discover = ns.Discovering()
   local view = { total = 0, studied = 0, skins = 0, skinsOpen = 0, discover = discover, tiles = {} }
   if not f then return view end
   local open, names, mins = {}, {}, {}
   for _, npc in ipairs(f.beasts) do
-    open[npc] = not discover or ns.Studied(npc)
-    if open[npc] then view.studied = view.studied + 1 end
-    names[npc] = ns.BeastName(npc)
-    local b = ns.BeastInfo(npc)
-    mins[npc] = b and b.min or 999
+    if inSet(set, npc) then
+      open[npc] = not discover or ns.Studied(npc)
+      if open[npc] then view.studied = view.studied + 1 end
+      names[npc] = ns.BeastName(npc)
+      local b = ns.BeastInfo(npc)
+      mins[npc] = b and b.min or 999
+      view.total = view.total + 1
+    end
   end
-  view.total = #f.beasts
   local key = {}
   for npc, n in pairs(names) do key[npc] = ns.W and ns.W.SortKey(n) or n end
   local function byOrder(x, y)
@@ -106,31 +135,38 @@ function ns.TrophyView(fam)
   local shown, hidden = {}, {}
   for _, d in ipairs(f.skinList) do
     local list = {}
-    for _, npc in ipairs(f.skins[d]) do list[#list + 1] = npc end
+    for _, npc in ipairs(f.skins[d]) do if inSet(set, npc) then list[#list + 1] = npc end end
     table.sort(list, byOrder)
     local tile = { disp = d, members = f.members[d], open = false, beasts = {} }
     for _, npc in ipairs(list) do
       if open[npc] then tile.open = true end
       tile.beasts[#tile.beasts + 1] = { npc = npc, disp = f.own[d][npc], open = open[npc], name = names[npc], min = mins[npc] }
     end
-    table.insert(tile.open and shown or hidden, tile)
+    if #tile.beasts > 0 then table.insert(tile.open and shown or hidden, tile) end
   end
-  view.skins = #f.skinList
+  view.skins = #shown + #hidden
   view.skinsOpen = #shown
   for _, t in ipairs(shown) do view.tiles[#view.tiles + 1] = t end
   for _, t in ipairs(hidden) do view.tiles[#view.tiles + 1] = t end
-  if #f.noSkin > 0 then view.tiles[#view.tiles + 1] = { unknown = true, n = #f.noSkin } end
+  local noSkin = 0
+  for _, npc in ipairs(f.noSkin) do if inSet(set, npc) then noSkin = noSkin + 1 end end
+  if noSkin > 0 then view.tiles[#view.tiles + 1] = { unknown = true, n = noSkin } end
   return view
 end
 
--- Zähler der Familienliste: „3 / 12“ (studierte von allen), im Komplettmodus nur die Gesamtzahl
-function ns.TrophyCount(fam)
+-- Zähler der Familienliste: „3 / 12“ (studierte von allen), im Komplettmodus nur die Gesamtzahl; mit set nur das Gebiet
+function ns.TrophyCount(fam, set)
   local f = ns.TrophyIndex().fams[fam]
   if not f then return "" end
-  if not ns.Discovering() then return tostring(#f.beasts) end
-  local n = 0
-  for _, npc in ipairs(f.beasts) do if ns.Studied(npc) then n = n + 1 end end
-  return n .. " / " .. #f.beasts
+  local n, total = 0, 0
+  for _, npc in ipairs(f.beasts) do
+    if inSet(set, npc) then
+      total = total + 1
+      if ns.Studied(npc) then n = n + 1 end
+    end
+  end
+  if not ns.Discovering() then return tostring(total) end
+  return n .. " / " .. total
 end
 
 -- ---- Steckbrief der Familie: Spezialisierung und Ernährung (#292) ----

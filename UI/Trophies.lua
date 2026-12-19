@@ -1,4 +1,7 @@
 -- Forever Hunter Pets · Reiter „Trophäen“ (#291, Epic #185): alle Tiere nach Familie und Skin, wie ein Pokédex.
+-- Oben links die Gebietsauswahl wie im Reiter „Gebiet“ (Change Request des Maintainers, 19.12.2026): „Aktuelles
+-- Gebiet“ (vorgewählt, folgt dem Spieler), „Alle Gebiete“, jede Zone; gemerkt wird sie wie dort nicht. Mit einem Gebiet
+-- zeigen Liste, Zähler und Kacheln nur dessen Tiere, Familien und Kacheln ohne Tier dort fallen weg.
 -- Links die Familien nach Namen mit dem Zähler der studierten Tiere („3 / 12“, im Komplettmodus nur die Gesamtzahl).
 -- Rechts der Kopf der Familie und die Trophäen als Kacheln, zwei je Reihe, jede Reihe so hoch wie ihre höchste Kachel.
 -- Kachel: das ganze Tier als ruhendes Modell (ns.CreateStillModel), darunter die Tiere mit Haken bzw. rotem
@@ -15,7 +18,8 @@ local W = ns.W
 
 -- linke Spalte so breit wie die Listen in „Fähigkeiten“ und „Gebiet“ (Maintainer, 19.12.2026: Gleiches gleich);
 -- rechts passen dann zwei Kacheln je Reihe
-local FAM_W, GAP, FAM_ROW = 400, 12, 26
+local FAM_W, GAP, FAM_ROW, FILTER_H = 400, 12, 26, 32
+local CURRENT, ALL = "current", "all"   -- Werte der Gebietsauswahl
 local COLS, TILE_GAP, IMG_H, LINE_H, PAD = 2, 8, 120, 16, 6
 local MAX_HIDDEN = 2   -- Zeilen „verborgenes Tier“ je Kachel höchstens, die letzte dann „und n weitere“
 local ICON_UNKNOWN = "Interface\\Icons\\INV_Misc_QuestionMark"
@@ -28,18 +32,55 @@ local CAM_DEFAULT = 1.6
 
 local function hint(text) GameTooltip:AddLine(text, 1, 0.82, 0, true) end   -- gold wie im Reiter „Gebiet“ (#175)
 
+-- uiMapID der Zone, in der der Spieler steht, sonst nil; in einer Instanz deren Zone (#231), wie im Reiter „Gebiet“
+local function hereZone()
+  local inst = ns.InstanceHere and ns.InstanceHere()
+  if inst then return inst end
+  if not (C_Map and C_Map.GetBestMapForUnit) then return nil end
+  local ok, map = pcall(C_Map.GetBestMapForUnit, "player")
+  return ok and tonumber(ns.clean(map)) or nil
+end
+
 function ns.BuildTrophies(parent)
   local v = {}
   local H = ns.CONTENT_H
   -- rechts so breit wie die Detailspalte in „Fähigkeiten“; die Tierseite füllt sie wie dort
   local RIGHT_W = ns.CONTENT_W - FAM_W - GAP
 
+  -- ---- oben links: das Gebiet ----
+  local follow, zone = true, nil   -- zone: uiMapID oder nil für alle Gebiete
+  local dd
+  local function zoneOptions()
+    local options = { { value = CURRENT, label = L["Current zone"] }, { value = ALL, label = L["All zones"] } }
+    for _, z in ipairs(ns.DiscoverZones()) do options[#options + 1] = { value = z, label = ns.ZoneName(z) } end
+    return options
+  end
+  dd = W.Dropdown(parent, FAM_W, zoneOptions(), function(value)
+    follow = value == CURRENT
+    if not follow then zone = value ~= ALL and value or nil end
+    v:Render()
+  end)
+  dd:SetPoint("TOPLEFT", 0, 0)
+  dd:SetValue(CURRENT)
+  -- Zonenliste neu lesen (eine frisch entdeckte Zone erscheint ohne /reload) und der aktuellen Zone folgen
+  local function followZone()
+    dd:SetOptions(zoneOptions())
+    if not follow then return end
+    zone = hereZone() or zone   -- ohne Karte (etwa in mancher Instanz) bleibt die letzte Zone
+    dd.label:SetText(L["Current zone"] .. (zone and (": " .. ns.ZoneName(zone)) or ""))
+  end
+
   -- ---- links: die Familien ----
-  local famList = W.Scroll(parent, FAM_W, H)
-  famList:SetPoint("TOPLEFT", 0, 0)
+  local famList = W.Scroll(parent, FAM_W, H - FILTER_H)
+  famList:SetPoint("TOPLEFT", 0, -FILTER_H)
   W.Fill(famList, 0, 0, 0, 0.25)
+  -- ein Gebiet ohne bekannte Tiere, etwa eine Hauptstadt: derselbe Satz wie im Reiter „Gebiet“
+  local none = W.Text(famList.content, "GameFontDisable", true)
+  none:SetPoint("TOPLEFT", 4, -8)
+  none:SetWidth(famList.contentWidth - 8)
+  none:SetText(L["No beasts known in this zone yet."])
   local fams = {}
-  local selected = ns.db.ui.trophyFam
+  local selected, set
   local famRows = W.Pool(function()
     local b = CreateFrame("Button", nil, famList.content)
     b:SetSize(famList.contentWidth, FAM_ROW)
@@ -55,31 +96,31 @@ function ns.BuildTrophies(parent)
     b.name:SetPoint("LEFT", 34, 0)
     b.name:SetPoint("RIGHT", b.count, "LEFT", -6, 0)
     b:SetScript("OnClick", function(self)
-      selected = self.fam
-      ns.db.ui.trophyFam = selected
+      ns.db.ui.trophyFam = self.fam
       v:Render()
     end)
     return b
   end)
 
   -- ---- rechts: Kopf und Kacheln ----
-  local wall = W.Scroll(parent, RIGHT_W, H)
-  wall:SetPoint("TOPLEFT", FAM_W + GAP, 0)
+  local wall = W.Scroll(parent, RIGHT_W, H - FILTER_H)
+  wall:SetPoint("TOPLEFT", FAM_W + GAP, -FILTER_H)
   local wc, WW = wall.content, wall.contentWidth
   local TILE_W = math.floor((WW - (COLS - 1) * TILE_GAP) / COLS)
 
-  local title = W.Text(wc, "GameFontNormalLarge")
-  title:SetPoint("TOPLEFT", 0, 0)
+  -- Name der Familie in der Kopfzeile neben der Gebietsauswahl, wie der Kartentitel im Reiter „Gebiet“
+  local title = W.Text(parent, "GameFontNormalLarge")
+  title:SetPoint("LEFT", parent, "TOPLEFT", FAM_W + GAP, -FILTER_H / 2)
   local count = W.Text(wc, "GameFontHighlight", true)
-  count:SetPoint("TOPLEFT", 0, -24)
+  count:SetPoint("TOPLEFT", 0, 0)
   count:SetWidth(WW)
   local spec = W.Text(wc, "GameFontHighlightSmall", true)
-  spec:SetPoint("TOPLEFT", 0, -44)
+  spec:SetPoint("TOPLEFT", 0, -20)
   spec:SetWidth(WW)
   local diet = W.Text(wc, "GameFontHighlightSmall", true)
-  diet:SetPoint("TOPLEFT", 0, -60)
+  diet:SetPoint("TOPLEFT", 0, -36)
   diet:SetWidth(WW)
-  local HEAD_H = 84
+  local HEAD_H = 60
   local empty = W.Text(wc, "GameFontDisable", true)
   empty:SetPoint("TOPLEFT", 0, -HEAD_H)
   empty:SetWidth(WW)
@@ -91,10 +132,12 @@ function ns.BuildTrophies(parent)
   page.onBack = function()
     page:Hide()
     wall:Show()
+    title:Show()
   end
   local function openPage(npc, disp)
     GameTooltip:Hide()
     wall:Hide()
+    title:Hide()   -- die Tierseite hat ihren eigenen Kopf
     page:Open(npc, { disp = disp })
   end
   -- Moduswechsel: Die Tierseite zeigte sonst ein Tier, das der Entdeckermodus noch nicht kennt (wie in „Fähigkeiten“)
@@ -259,27 +302,34 @@ function ns.BuildTrophies(parent)
       b:SetPoint("TOPLEFT", 0, -y)
       b.icon:SetTexture((ns.FamilyIcon(fam)))
       b.name:SetText(ns.FamilyName(fam))
-      b.count:SetText(ns.TrophyCount(fam))
+      b.count:SetText(ns.TrophyCount(fam, set))
       b.sel:SetShown(fam == selected)
       y = y + FAM_ROW
     end
+    none:SetShown(#fams == 0)
     famList:SetContentHeight(y)
   end
 
   local function drawWall()
     tiles:Reset()
     lines:Reset()
-    local view = ns.TrophyView(selected)
+    local view = ns.TrophyView(selected, set)
     title:SetText(selected and ns.FamilyName(selected) or "")
+    -- ohne Familie (Gebiet ohne Tiere) bleibt rechts alles leer; den Satz zeigt die Liste links
+    count:SetShown(selected ~= nil)
+    spec:SetShown(selected ~= nil)
+    diet:SetShown(selected ~= nil)
+    local text
     if view.discover then
-      count:SetText((L["%d of %d beasts studied · %d of %d skins"]):format(view.studied, view.total, view.skinsOpen, view.skins))
+      text = (L["%d of %d beasts studied · %d of %d skins"]):format(view.studied, view.total, view.skinsOpen, view.skins)
     else
-      count:SetText((L["%d beasts · %d skins"]):format(view.total, view.skins))
+      text = (L["%d beasts · %d skins"]):format(view.total, view.skins)
     end
+    count:SetText((set and zone) and (ns.ZoneName(zone) .. ": " .. text) or text)
     local info = ns.FamilyInfo and ns.FamilyInfo(selected) or {}
     spec:SetText(L["Specialization"] .. ": " .. (info.spec or L["unknown"]))
     diet:SetText(L["Diet"] .. ": " .. (info.diet or L["unknown"]))
-    empty:SetShown(#view.tiles == 0)
+    empty:SetShown(selected ~= nil and #view.tiles == 0)
     -- COLS je Reihe; eine Reihe so hoch wie ihre höchste Kachel
     local top, row = HEAD_H, {}
     local function closeRow()
@@ -303,10 +353,13 @@ function ns.BuildTrophies(parent)
 
   function v:Render()
     v.stale = false
-    fams = ns.TrophyFamilies()
-    local keep = false
-    for _, fam in ipairs(fams) do if fam == selected then keep = true end end
-    if not keep then selected = fams[1] end
+    followZone()
+    set = ns.TrophyZoneSet(zone)
+    fams = ns.TrophyFamilies(set)
+    -- die gemerkte Familie, wenn das Gebiet sie hat, sonst die erste; gemerkt bleibt die gewählte
+    selected = nil
+    for _, fam in ipairs(fams) do if fam == ns.db.ui.trophyFam then selected = fam end end
+    selected = selected or fams[1]
     drawFamilies()
     drawWall()
   end
@@ -316,9 +369,12 @@ function ns.BuildTrophies(parent)
     if parent:IsVisible() then ns.SafeCall("trophies", v.Render, v) else v.stale = true end
   end
   ns.OnModeChanged(refresh)
-  ns.OnShowConfChanged(refresh)
-  ns.TrophiesChanged = refresh    -- Zusammenlegen (/fhp skins gleich) und neue Skin-Nummern   -- neue Zähmung, Wildtierkunde, Einstellungen
+  ns.OnShowConfChanged(refresh)   -- neue Zähmung, Wildtierkunde, Einstellungen
+  ns.TrophiesChanged = refresh    -- Zusammenlegen (/fhp skins gleich) und neue Skin-Nummern
+  ns.On("ZONE_CHANGED_NEW_AREA", refresh)   -- „Aktuelles Gebiet“ folgt dem Spieler
+  ns.On("PLAYER_ENTERING_WORLD", refresh)
   parent:HookScript("OnShow", function() if v.stale then ns.SafeCall("trophies", v.Render, v) end end)
+  v.title, v.count, v.dd, v.none = title, count, dd, none   -- für die Prüfung ohne Spiel
   v.stale = true
   return v
 end
