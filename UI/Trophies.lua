@@ -26,6 +26,7 @@ local COLS, TILE_GAP, IMG_H, LINE_H, PAD = 2, 8, 120, 16, 6
 local MAX_HIDDEN = 2   -- Zeilen „verborgenes Tier“ je Kachel höchstens, die letzte dann „und n weitere“
 local ICON_UNKNOWN = "Interface\\Icons\\INV_Misc_QuestionMark"
 local MARK_OPEN = "|TInterface\\RAIDFRAME\\ReadyCheck-Ready:12:12|t "
+local ICON_DONE = "Interface\\RAIDFRAME\\ReadyCheck-Ready"   -- Gebiet mit allen Trophäen offen, wie im Reiter „Gebiet“
 local MARK_HIDDEN = "|TInterface\\Icons\\INV_Misc_QuestionMark:12:12|t "
 
 -- Kameraabstand des ruhenden Modells je Familie (Familien-ID → Abstand), von Hand nach Augenmaß; sonst 1.6
@@ -55,9 +56,19 @@ function ns.BuildTrophies(parent)
   -- ---- oben links: das Gebiet ----
   local follow, zone = true, nil   -- zone: uiMapID oder nil für alle Gebiete
   local dd
+  -- Im Entdeckermodus trägt jedes Gebiet seinen Stand, offene von allen Trophäen aller Familien („Brachland 3/12“, mit
+  -- Haken, wenn alle offen sind), wie die Zonen im Reiter „Gebiet“ (Change Request des Maintainers, 19.12.2026);
+  -- „Alle Gebiete“ trägt die Summe. Im Komplettmodus kein Stand, wie dort.
+  local tallies, sum = {}, nil
+  local function withTally(name, t)
+    if not t then return name end
+    local done = t.total > 0 and t.open >= t.total
+    return (done and ("|T%s:14:14|t "):format(ICON_DONE) or "") .. ("%s %d/%d"):format(name, t.open, t.total)
+  end
+  local function zoneLabel(z) return withTally(ns.ZoneName(z), tallies[z]) end
   local function zoneOptions()
-    local options = { { value = CURRENT, label = L["Current zone"] }, { value = ALL, label = L["All zones"] } }
-    for _, z in ipairs(ns.DiscoverZones()) do options[#options + 1] = { value = z, label = ns.ZoneName(z) } end
+    local options = { { value = CURRENT, label = L["Current zone"] }, { value = ALL, label = withTally(L["All zones"], sum) } }
+    for _, z in ipairs(ns.DiscoverZones()) do options[#options + 1] = { value = z, label = zoneLabel(z) } end
     return options
   end
   dd = W.Dropdown(parent, FAM_W, zoneOptions(), function(value)
@@ -69,10 +80,15 @@ function ns.BuildTrophies(parent)
   dd:SetValue(CURRENT)
   -- Zonenliste neu lesen (eine frisch entdeckte Zone erscheint ohne /reload) und der aktuellen Zone folgen
   local function followZone()
+    if ns.Discovering() then
+      tallies, sum = ns.TrophyZoneTallies()
+    else
+      tallies, sum = {}, nil
+    end
     dd:SetOptions(zoneOptions())
     if not follow then return end
     zone = hereZone() or zone   -- ohne Karte (etwa in mancher Instanz) bleibt die letzte Zone
-    dd.label:SetText(L["Current zone"] .. (zone and (": " .. ns.ZoneName(zone)) or ""))
+    dd.label:SetText(L["Current zone"] .. (zone and (": " .. zoneLabel(zone)) or ""))
   end
 
   -- ---- links: die Familien ----

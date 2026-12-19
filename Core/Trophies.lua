@@ -81,6 +81,38 @@ end
 
 local function inSet(set, npc) return set == nil or set[npc] == true end
 
+-- Stand je Gebiet für die Gebietsauswahl (Change Request des Maintainers, 19.12.2026), wie „Brachland 3/12“ im Reiter
+-- „Gebiet“, aber mit Trophäen aller Familien zusammen: Eine Trophäe zählt in jeder Zone, in der eines ihrer Tiere lebt,
+-- und ist dort offen, wenn eines dieser Tiere studiert ist (wie die Kachel in der Ansicht der Zone). Ein Durchgang über
+-- alle Trophäen. Liefert { [Zone] = { open, total } } und die Summe über alle Gebiete { open, total }.
+function ns.TrophyZoneTallies()
+  local idx = ns.TrophyIndex()
+  local per, sum = {}, { open = 0, total = 0 }
+  for _, fam in ipairs(idx.famList) do
+    local f = idx.fams[fam]
+    for _, d in ipairs(f.skinList) do
+      local has, opened, any = {}, {}, false
+      for _, npc in ipairs(f.skins[d]) do
+        local studied = ns.Studied(npc)
+        if studied then any = true end
+        for _, z in ipairs(ns.BeastZonesAll(npc)) do
+          has[z] = true
+          if studied then opened[z] = true end
+        end
+      end
+      sum.total = sum.total + 1
+      if any then sum.open = sum.open + 1 end
+      for z in pairs(has) do
+        local t = per[z]
+        if not t then t = { open = 0, total = 0 } per[z] = t end
+        t.total = t.total + 1
+        if opened[z] then t.open = t.open + 1 end
+      end
+    end
+  end
+  return per, sum
+end
+
 -- Familien nach Namen in der Sprache des Clients; mit set nur die, die dort ein Tier haben
 function ns.TrophyFamilies(set)
   local list = {}

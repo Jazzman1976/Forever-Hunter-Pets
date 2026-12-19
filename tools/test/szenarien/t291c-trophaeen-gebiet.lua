@@ -53,7 +53,8 @@ local view = NS.BuildTrophies(CreateFrame())
 view:Render()
 local function count() return view.count.shown ~= false and view.count.text or "" end
 ok(count() == "Zone 1413: 1 von 2 Tieren studiert · 1 von 1 Trophäen", "Kopf mit Gebiet und Zählern der Zone: " .. count())
-ok(view.dd.label.text == "Aktuelles Gebiet: Zone 1413", "Auswahl zeigt „Aktuelles Gebiet: …“")
+ok(view.dd.label.text:find("^Aktuelles Gebiet: |T.-ReadyCheck%-Ready:14:14|t Zone 1413 1/1$") ~= nil,
+  "Auswahl zeigt „Aktuelles Gebiet: …“ mit Stand, alles offen mit Haken: " .. tostring(view.dd.label.text))
 ok(view.title.text == NS.FamilyName(7), "Titel der Familie in der Kopfzeile: " .. tostring(view.title.text))
 
 here = 1440
@@ -118,3 +119,15 @@ ok(view.page:IsShown() and view.title.shown == false, "Klick aufs Tier: Tierseit
 local r = row(4)
 r.scripts.OnClick(r)
 ok(not view.page:IsShown() and view.title.shown ~= false and NS.db.ui.trophyFam == 4, "Klick auf eine Familie: Tierseite zu, Wand der Familie")
+
+-- Stand je Gebiet in der Auswahl (Change Request, 19.12.2026): Trophäen aller Familien zusammen, offene von allen
+local per, all = NS.TrophyZoneTallies()
+ok(per[1413] and per[1413].total == 1 and per[1440] and per[1440].total == 3 and all.total == 3,
+  "Brachland 1 Trophäe (388), Ashenvale 3 (388, 490, 820), zusammen 3")
+ok(per[1440].open <= per[1440].total and all.open <= all.total, "offen nie mehr als alle")
+NS.char.discover = true
+view:Render()
+ok(view.dd.label.text:find("%d+/%d+") ~= nil, "Entdeckermodus: Stand an der Auswahl: " .. tostring(view.dd.label.text))
+NS.char.discover = false
+view:Render()
+ok(view.dd.label.text:find("%d+/%d+") == nil, "Komplettmodus: kein Stand: " .. tostring(view.dd.label.text))
