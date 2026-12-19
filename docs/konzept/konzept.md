@@ -267,6 +267,11 @@ Nur im Entdeckermodus. Im Komplettmodus gibt es keinen Status.
 - Zustände wie das Classic-Fenster, mit Farbe **und** Wort.
 - Knopf öffnet die Wildtierausbildung über einen sicheren Knopf, der außerhalb des Hauptfensters liegt (sonst gälte das Fenster im Kampf als geschützt).
 
+**Trophäen** (geplant, Konzept vom Maintainer freigegeben am 19.12.2026, Epic #185, Sub-Issues #289–#293):
+- Eigener Reiter zwischen „Gebiet“ und „Ausbildung“: links die Familien mit den studierten Tieren („3 / 12“), rechts die Skins der Familie als Kacheln, drei je Reihe, darunter die Tiere mit diesem Skin. Im deutschen Client heißt ein Skin „Trophäe“.
+- Im Entdeckermodus gehen Trophäe und Tiere erst mit „Tier studiert“ auf, strenger als im Reiter „Gebiet“: Eine Trophäe soll man sich verdienen. Im Komplettmodus ist alles offen.
+- Das Kachelbild ist das angehaltene Modell, 50 Grad gedreht; ein Klick auf ein studiertes Tier öffnet die Tierseite, die beide Reiter teilen. Einzelheiten, Reihenfolge und Wortlaut stehen im Epic.
+
 ## 14 Verworfen und zurückgestellt
 
 | Idee | Ergebnis | Grund |
