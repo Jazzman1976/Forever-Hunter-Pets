@@ -22,6 +22,7 @@ local STEPS = {
   { view = "area", target = area("map"), side = "LEFT", text = "The map shows where you have found the selected beast. Once you have studied it, it shows all known spawn points. If you don't know a spawn point yet, it tells you how to find one." },
   { view = "area", target = area("counters"), side = "LEFT", text = "Here you see your progress in this zone: how many beasts you have found and how many teaching beasts you have studied, and how many ranks you have discovered doing so." },
   { view = "abilities", target = tab("abilities"), side = "BELOW", text = "Here are all abilities and ranks. Which beasts teach them shows up here once you have studied the beasts." },
+  { view = "trophies", target = tab("trophies"), side = "BELOW", text = "Here hang your trophies: all beasts by family and skin. A skin and its beasts reveal themselves once you have studied one of them." },   -- #293
   { view = "training", target = tab("training"), side = "BELOW", text = "Here you see what your pet can learn, and you open the Beast Training. Happy hunting!" },
 }
 ns.TOUR_STEPS = #STEPS

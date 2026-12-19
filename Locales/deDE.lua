@@ -451,4 +451,5 @@ ns.Locales.deDE = {
   ["Cheese"] = "Käse",
   ["Raw Meat"] = "Rohes Fleisch",
   ["Raw Fish"] = "Roher Fisch",
+  ["Here hang your trophies: all beasts by family and skin. A skin and its beasts reveal themselves once you have studied one of them."] = "Hier hängen deine Trophäen: alle Tiere nach Familie und Trophäe. Eine Trophäe und ihre Tiere zeigen sich, sobald du eins davon studiert hast.",
 }

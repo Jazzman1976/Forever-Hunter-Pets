@@ -267,10 +267,15 @@ Nur im Entdeckermodus. Im Komplettmodus gibt es keinen Status.
 - Zustände wie das Classic-Fenster, mit Farbe **und** Wort.
 - Knopf öffnet die Wildtierausbildung über einen sicheren Knopf, der außerhalb des Hauptfensters liegt (sonst gälte das Fenster im Kampf als geschützt).
 
-**Trophäen** (geplant, Konzept vom Maintainer freigegeben am 19.12.2026, Epic #185, Sub-Issues #289–#293):
-- Eigener Reiter zwischen „Gebiet“ und „Ausbildung“: links die Familien mit den studierten Tieren („3 / 12“), rechts die Skins der Familie als Kacheln, drei je Reihe, darunter die Tiere mit diesem Skin. Im deutschen Client heißt ein Skin „Trophäe“.
-- Im Entdeckermodus gehen Trophäe und Tiere erst mit „Tier studiert“ auf, strenger als im Reiter „Gebiet“: Eine Trophäe soll man sich verdienen. Im Komplettmodus ist alles offen.
-- Das Kachelbild ist das angehaltene Modell, 50 Grad gedreht; ein Klick auf ein studiertes Tier öffnet die Tierseite, die beide Reiter teilen. Einzelheiten, Reihenfolge und Wortlaut stehen im Epic.
+**Trophäen** (Konzept vom Maintainer freigegeben am 19.12.2026, Epic #185, Sub-Issues #289–#293):
+- Eigener Reiter zwischen „Gebiet“ und „Ausbildung“ (englisch „Trophies“): links die Familien, alphabetisch, mit den studierten Tieren („3 / 12“, im Komplettmodus nur die Zahl), rechts die Skins der Familie als Kacheln, drei je Reihe, darunter die Tiere mit diesem Skin. Im deutschen Client heißt ein Skin „Trophäe“.
+- Kopf der Wand: Name der Familie, „X von Y Tieren studiert · X von Y Trophäen“ (Komplettmodus: „Y Tiere · Y Trophäen“), Spezialisierung und Ernährung der Familie (#292, aus der Wildtierkunde, sonst „unbekannt“).
+- Im Entdeckermodus gehen Trophäe und Tiere erst mit „Tier studiert“ auf, strenger als im Reiter „Gebiet“: Eine Trophäe soll man sich verdienen. Eine verborgene Trophäe zeigt ein Fragezeichen und „verborgene Trophäe“, ihre Tiere stehen ohne Namen darunter (höchstens zwei Zeilen, dann „+n“), der Tooltip sagt, wie man sie aufdeckt. Im Komplettmodus ist alles offen.
+- Reihenfolge: zuerst die offenen Trophäen, dann die verborgenen, am Ende eine Kachel „Trophäe unbekannt“ für Tiere, deren Skin noch nicht erhoben ist (nur mit Zahl, ohne Namen). Innerhalb einer Trophäe die offenen Tiere zuerst, dann nach Stufe.
+- Das Kachelbild ist das angehaltene Modell, 50 Grad gedreht (`ns.CreateStillModel`); bis es geladen ist, steht das Icon der Familie. Ein Klick auf ein offenes Tier öffnet die Tierseite mit genau diesem Skin.
+- **Tierseite** (#290): eine für beide Reiter. Kopf „Stufe · Familie · Status“, Modell, Steckbrief (Spezialisierung, Ernährung, „Lehrt“ mit „! hat dein Pet“), darunter die Karte mit den Fundorten.
+- Die Skin-Nummern erhebt der Maintainer vor dem Release mit `/fhp skins`; sie kommen über den Import in die Stammdaten (#289, [entwicklung.md](../technik/entwicklung.md#daten-bauen)).
+- Die Tour hat einen Schritt für den Reiter (jetzt acht Schritte).
 
 ## 14 Verworfen und zurückgestellt
 

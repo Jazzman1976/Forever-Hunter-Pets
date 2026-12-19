@@ -23,11 +23,13 @@ tools/eigene/*.json  ──>  tools/build-data.mjs  ──>  tools/data.json  �
 | `instanzen.json` | `{ Instanz-ID: { typ: "party" \| "raid", quelle, datum } }`, Typ der Instanzen, die als eigene Zonen (1000000 + Instanz-ID) Fundorte haben (#231); der Name kommt vom Client und steht nicht darin. Freiwillig: Fehlt ein Eintrag, warnt `build-data.mjs` nur, die Zone kommt ohne Typ (ohne Aufschlag beim Aufwand) | Import aus `ForeverHunterPetsDB.instances`; vorhandene Einträge bleiben; die Datei entsteht erst mit der ersten Instanz |
 | `namen.json` | `{ NPC-ID: { name: { Sprache: Name }, familie?, quelle, datum } }`, Namen, die der eigene Client zur NPC-ID eines selbst gezähmten Tiers nannte (#231, `C_TooltipInfo.GetHyperlink`), und die Familie des eigenen Pets nach dem Zähmen; `build-data.mjs` füllt damit nur Namen und Familien, die Stammdaten und Sichtungen offen lassen | Import aus `ForeverHunterPetsDB.names` und `ForeverHunterPetsDB.tameFams`; vorhandene Namen bleiben, neue Sprachen kommen dazu; die Datei entsteht erst mit dem ersten Namen |
 | `melder-wege.json` | `{ melder: [absender, …] }`, über welche Absender ein fremdes Kürzel ankam, nur Kürzel (#15); über alle importierten Dateien vereinigt. Fremde Melder zählen nur, wenn sie zusammen über mindestens zwei Absender kamen; ein Melder ohne Eintrag trägt nichts bei. Fehlt die Datei, zählt kein fremder Melder (#60) | Import aus `ForeverHunterPetsDB.via` (je Melder `"abs1abs2…"`, höchstens 4 Absender, höchstens 5000 Melder); die Datei entsteht erst, wenn es etwas zu vermerken gibt |
+| `aussehen.json` | `{ NPC-ID: { disp: [Skin-Nummern], quelle, datum } }`, die Skin-Nummern (`displayID`) eines Tiers aus `/fhp skins` (#289); neue Nummern kommen dazu, vorhandene bleiben. Freiwillig: Ein Tier ohne Eintrag steht in der Trophäenwand unter „Trophäe unbekannt“ | Import aus `ForeverHunterPetsDB.skins`; die Datei entsteht erst mit dem ersten Skin |
 | `korrekturen.json` | `[{ npc, name, ability, rank, zauber?, befund: bestätigt\|widerlegt, quelle, datum }]`; `zauber` ist die ID des Rangs und geht vor dem Namen | von Hand |
 | `fundorte.json` | `[{ npc, name, map, punkte: [[x, y], …] in Prozent, quelle, datum }]` | von Hand |
 | `nicht-zaehmbar.json` | `[{ npc, name?, karten?: [uiMapID], stufen?: { min, max }, grund, quelle, datum }]`, Sperrliste (#90): Tiere, die sich nicht zähmen lassen, etwa Begleiter von NPCs. Ein Eintrag gilt, wenn alle Felder, die er hat, zutreffen; ohne `karten` überall, ohne `stufen` auf jeder Stufe. `grund`: `besitzer` (Tooltip nennt einen Besitzer), `zähmen-scheitert` (Meldung beim Zähmen), `befund` (von Hand) oder `grenze` (lebt auf dieser Karte nicht, die Fundorte kamen über eine Zonengrenze; nur mit `karten`, #285) | von Hand und Import aus `ForeverHunterPetsDB.owned` (je Tier und Karte ein Beleg, Grund `besitzer`) |
 | `faehigkeiten.json` | `[{ en?, de?, icon?, kind, source, speed?, families, ranks: [{ id, rank, level?, tp? }], beleg }]` für Angaben, die keine Erhebung liefert (etwa das Angriffstempo); geht vor der Erhebung | von Hand |
-| `tiere.json`, `familien.json` | `{ ID: { de?, en?, …, beleg } }`; gehen vor Sichtung und Erhebung | von Hand |
+| `tiere.json` | `{ ID: { de?, en?, …, beleg } }`; gehen vor Sichtung und Erhebung | von Hand |
+| `familien.json` | `{ ID: { de?, en?, …, beleg } }` von Hand; dazu `ernaehrung` (Liste fester Nahrungsarten wie `Meat`, `Fish`) und `spezialisierung` (`{ Sprache: Text }`) mit `quelle` und `datum` aus der Wildtierkunde (#292); gehen vor Sichtung und Erhebung | von Hand und Import aus `ForeverHunterPetsDB.famInfo` (unbekannte Nahrungsarten meldet der Import) |
 
 **Fremde Einträge sind entschärft (#48):** In `sichtungen.json`, `beobachtungen.json`, `zellen-fremd.json` und `melder-wege.json` ist jedes Kürzel, das nicht in `eigene-melder.json` steht, nicht das Kürzel aus dem Spiel, sondern dessen HMAC-SHA256 mit dem geheimen Salz aus `.ignore/melder-salz.txt` (die ersten 8 Hex-Zeichen, Format wie bisher). In `melder-wege.json` gilt das für Melder und Absender gleich. `zeit` ist bei fremden Sichtungen und Zähmungen der Beginn des Tages (UTC). Fremde Zähmungen gelten beim Import nur als dieselbe, wenn der ganze Eintrag gleich ist; eigene wie bisher bei gleichem Tier und gleicher Sekunde.
 
@@ -47,8 +49,8 @@ Ein Melder ist ein Kürzel aus acht Hexziffern, der djb2-Hash des vollen Charakt
 
 | Feld | Inhalt |
 | --- | --- |
-| `families` | `{ ID: { de, en, icon } }` |
-| `beasts` | `{ NPC-ID: { de, en, fam, min, max, cls } }`; `cls` ist die Einstufung: 0 normal, 1 Elite, 2 Rar-Elite, 3 Boss, 4 Rar |
+| `families` | `{ ID: { de, en, icon, diet?, specDe?, specEn? } }`; `diet` die Nahrungsarten aus `familien.json` (#292) |
+| `beasts` | `{ NPC-ID: { de, en, fam, min, max, cls, disp? } }`; `disp` die Skin-Nummern aus `aussehen.json`, sortiert (#289); `cls` ist die Einstufung: 0 normal, 1 Elite, 2 Rar-Elite, 3 Boss, 4 Rar |
 | `coords` | `{ NPC-ID: { uiMapID: [x, y, x, y, …] } }` in Promille der Karte |
 | `instances` | `{ Instanz-ID: { typ } }` aus `instanzen.json` (#231) |
 | `nichtZaehmbar[]` | `{ npc, karten, stufen }` aus `nicht-zaehmbar.json`, ohne Name und Beleg; `null`, wo ein Feld fehlt |
@@ -64,7 +66,7 @@ Ein Melder ist ein Kürzel aus acht Hexziffern, der djb2-Hash des vollen Charakt
 Dieselben Daten als Lua-Tabelle `ns.Data`, kompakt:
 
 - `zones = { [uiMapID] = { map = uiMapID } }`: jede Karte, auf der ein Fundort liegt. Den Namen nennt der Client. Instanzen (#231) stehen als `[1000000 + Instanz-ID] = { map = …, inst = 2 }` darin, `inst` 2 Dungeon, 3 Schlachtzug, nur mit Eintrag in `instanzen.json`.
-- `beasts[npc]` trägt zusätzlich `zones = { uiMapID, … }`; Felder ohne Wert fehlen.
+- `beasts[npc]` trägt zusätzlich `zones = { uiMapID, … }`; Felder ohne Wert fehlen. `disp` ist eine Zahl bei einem Skin, sonst eine Liste (`ns.BeastSkins` liefert immer eine Liste, ergänzt um `ForeverHunterPetsDB.skins`).
 - `coords[npc][uiMapID]` ist eine Zeichenkette mit sechs Ziffern je Punkt (x und y in Promille); das Addon packt sie erst aus, wenn eine Karte aufgeht.
 - `teach = { { NPC-ID, Rang }, { NPC-ID, Rang, 2 } }`: das dritte Feld nur bei unsicher (2) oder unbelegt (3).
 - `notTameable[npc]`: `true` (überall gesperrt) oder eine Liste von Bedingungen `{ maps = { [uiMapID] = true }, min, max }`, etwa `[3939] = { { maps = { [1413] = true } } }` (#90, `ns.Blocked` in `Core/Sightings.lua`).

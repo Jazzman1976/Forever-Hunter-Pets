@@ -23,7 +23,7 @@ NS.db.ui.view = "abilities"
 local views = {}
 local frame = CreateFrame()
 frame.ShowView = function(key) views[#views + 1] = key; NS.db.ui.view = key end
-frame.tabs = { abilities = CreateFrame(), area = CreateFrame(), training = CreateFrame() }
+frame.tabs = { abilities = CreateFrame(), area = CreateFrame(), trophies = CreateFrame(), training = CreateFrame() }
 frame.area = { tour = { list = CreateFrame(), box = CreateFrame(), map = CreateFrame(), counters = CreateFrame() } }
 frame:Show()
 NS.frame = frame
@@ -44,10 +44,10 @@ ok(table.concat(UISpecialFrames, ","):find("ForeverHunterPetsTour"), "ESC schlie
 ok(views[#views] == "area", "Schritt 1 im Reiter „Gebiet“")
 ok(translated[bubble.text.text], "Schritt 1 übersetzt")
 ok(bubble.count.text == "Schritt 1 von " .. NS.TOUR_STEPS, "Schrittzähler: " .. tostring(bubble.count.text))
-ok(NS.TOUR_STEPS == 7, "sieben Schritte")
+ok(NS.TOUR_STEPS == 8, "acht Schritte (seit #293 mit den Trophäen)")
 
 -- vorwärts durch alle Schritte, je mit Übersetzung und passendem Reiter
-local want = { "area", "area", "area", "area", "area", "abilities", "training" }
+local want = { "area", "area", "area", "area", "area", "abilities", "trophies", "training" }
 for i = 2, NS.TOUR_STEPS do
   bubble.next.scripts.OnClick()
   ok(NS.TourStep() == i, "Weiter zu Schritt " .. i)
