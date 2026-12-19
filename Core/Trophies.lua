@@ -7,8 +7,8 @@
 --   „Gebiet“, wo der Name ab der Fährte erscheint: Eine Trophäe soll man sich verdienen (Maintainer, 19.12.2026).
 -- - Komplettmodus: alles offen, ohne Status.
 -- Reihenfolge: Kacheln erst aufgedeckte, dann verborgene, jeweils nach Skin-Nummer; „Trophäe unbekannt“ (Tiere ohne
--- erfasste Skin-Nummer) am Ende. Tiere unter einer Kachel erst studierte, dann verborgene, jeweils nach Stufe (bei
--- „7–8“ zählt 7), bei gleicher Stufe nach Name. Ein Tier mit mehreren Skins steht unter jeder seiner Trophäen. Tiere
+-- erfasste Skin-Nummer) am Ende. Tiere unter einer Kachel erst studierte, dann verborgene, jeweils nach Stufe: erst
+-- die niedrigste, dann die höchste („30“ vor „30-31“, Maintainer, 19.12.2026), dann nach Name. Ein Tier mit mehreren Skins steht unter jeder seiner Trophäen. Tiere
 -- ohne Familie fehlen. Eine Trophäe ist ein Aussehen, nicht eine Skin-Nummer: Nummern mit gleichem Aussehen stehen
 -- unter der Haupt-Nummer (ns.SkinMain, Core/Index.lua), ihr Modell zeigt die Kachel.
 local _, ns = ...
@@ -113,7 +113,7 @@ function ns.TrophyView(fam, set)
   local discover = ns.Discovering()
   local view = { total = 0, studied = 0, skins = 0, skinsOpen = 0, discover = discover, tiles = {} }
   if not f then return view end
-  local open, names, mins = {}, {}, {}
+  local open, names, mins, maxs = {}, {}, {}, {}
   for _, npc in ipairs(f.beasts) do
     if inSet(set, npc) then
       open[npc] = not discover or ns.Studied(npc)
@@ -121,6 +121,7 @@ function ns.TrophyView(fam, set)
       names[npc] = ns.BeastName(npc)
       local b = ns.BeastInfo(npc)
       mins[npc] = b and b.min or 999
+      maxs[npc] = b and (b.max or b.min) or 999
       view.total = view.total + 1
     end
   end
@@ -129,6 +130,7 @@ function ns.TrophyView(fam, set)
   local function byOrder(x, y)
     if open[x] ~= open[y] then return open[x] end
     if mins[x] ~= mins[y] then return mins[x] < mins[y] end
+    if maxs[x] ~= maxs[y] then return maxs[x] < maxs[y] end
     if key[x] ~= key[y] then return key[x] < key[y] end
     return x < y
   end

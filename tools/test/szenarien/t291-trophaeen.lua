@@ -49,7 +49,7 @@ v = NS.TrophyView(4)
 order = {}
 for i, t in ipairs(v.tiles) do order[i] = t.unknown and "?" or (t.disp .. (t.open and "+" or "-")) end
 ok(table.concat(order, " ") == "820+ 830+ 840+ ?", "Komplettmodus: alle Kacheln offen, nach Skin-Nummer")
-ok(npcs(v.tiles[1]) == "201+ 203+ 202+ 204+", "Komplettmodus: nach Stufe, gleiche Stufe nach Name: " .. npcs(v.tiles[1]))
+ok(npcs(v.tiles[1]) == "203+ 201+ 202+ 204+", "Komplettmodus: nach Stufe, „7“ vor „7-8“: " .. npcs(v.tiles[1]))
 ok(NS.TrophyCount(4) == "6", "Komplettmodus: nur die Gesamtzahl")
 ok(NS.TrophyView(99).total == 0, "unbekannte Familie: leer")
 

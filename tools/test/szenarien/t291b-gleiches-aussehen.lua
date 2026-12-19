@@ -93,3 +93,25 @@ ok(picks == 3, "drei Klickflächen: " .. picks)
 ok(found, "gewählte Kachel: „► bleibt“ und ihre Nummern")
 NS.SkinSurvey("skins gleich")
 ok(not NS.skinMerge.on and NS.skinMerge.first == nil, "zweites /fhp skins gleich schaltet aus")
+
+-- Familienliste links folgt jedem Klick (Maintainer, 19.12.2026): der sichtbare Reiter zeichnet nach dem
+-- Zusammenlegen und Trennen sofort neu, ohne /reload
+NS.db.skinSame = nil
+NS.ResetTrophies()
+local pane = CreateFrame()
+pane.IsVisible = function() return true end
+local live = NS.BuildTrophies(pane)
+live:Render()
+local function lastSub()
+  local text
+  for _, f in ipairs(FRAMES) do if f.fam == 7 and f.sub and f.shown ~= false then text = f.sub.text end end
+  return text
+end
+ok(lastSub() == "3 verschiedene Trophäen aus 5 bekannten Tieren", "vorher: " .. tostring(lastSub()))
+NS.SkinSurvey("skins gleich")
+NS.SkinMergeClick(tile(388))
+NS.SkinMergeClick(tile(410))
+ok(lastSub() == "2 verschiedene Trophäen aus 5 bekannten Tieren", "nach dem Zusammenlegen sofort: " .. tostring(lastSub()))
+NS.SkinMergeClick(tile(388), true)
+ok(lastSub() == "3 verschiedene Trophäen aus 5 bekannten Tieren", "nach dem Trennen sofort (1105+1106 aus den Daten bleibt): " .. tostring(lastSub()))
+NS.SkinSurvey("skins gleich")
