@@ -113,11 +113,12 @@ function nextBatch(j)
   for _, npc in ipairs(batch) do start(j, npc) end
 end
 
--- /fhp skins: starten oder, wenn sie läuft, den Stand zeigen; /fhp skins stop: abbrechen; /fhp skins edit und
--- standard: gleiches Aussehen gruppieren (Core/Trophies.lua)
+-- /fhp skins: starten oder, wenn sie läuft, den Stand zeigen; /fhp skins stop: abbrechen; /fhp skins edit,
+-- edit reset und standard: gleiches Aussehen gruppieren (Core/Trophies.lua)
 function ns.SkinSurvey(msg)
   if not ns.db then return end
-  local arg = (msg or ""):lower():match("^%s*%S+%s+(%S+)")
+  local arg, arg2 = (msg or ""):lower():match("^%s*%S+%s+(%S+)%s*(%S*)")
+  if arg == "edit" and arg2 == "reset" then ns.SkinReset() return end
   if arg == "edit" then ns.SkinMergeToggle() return end
   if arg == "standard" then ns.SkinStandard() return end
   if arg == "stop" then

@@ -282,8 +282,9 @@ end
 -- Modelle zu sehen): zuerst die Trophäe anklicken, die bleibt, dann jede, die gleich aussieht; alle Nummern der zweiten
 -- Kachel zeigen dann auf die Haupt-Nummer der ersten. Ein zweiter Klick auf die erste hebt die Wahl auf, Umschalt-Klick
 -- trennt eine Kachel wieder in ihre Nummern. Ohne eigene Gruppierung wird zuerst der Standard als Vorlage kopiert.
--- /fhp skins standard löscht die eigene Gruppierung. Bevor edit den Standard verlässt, fragt eine Sicherheitsabfrage
--- nach (Maintainer, 19.12.2026).
+-- /fhp skins edit reset löst alle Gruppen auf (eigene Gruppierung leer, jede Nummer einzeln), /fhp skins standard
+-- löscht die eigene Gruppierung. Vor jedem davon fragt eine Sicherheitsabfrage nach: beim Verlassen des Standards, beim
+-- Auflösen und beim Zurück zum Standard (Maintainer, 19.12.2026).
 -- Meldungen deutsch wie bei allen Entwicklerbefehlen.
 ns.skinMerge = { on = false }
 
@@ -308,8 +309,8 @@ local function setOn(on)
   changed()
 end
 
--- Sicherheitsabfrage vor dem Verlassen des Standards; fn bei „Ja“
-local function confirm(text, fn)
+-- Sicherheitsabfrage; fn bei „Ja“, back: den Weg zurück zum Standard nennen
+local function confirm(text, fn, back)
   StaticPopupDialogs.FOREVERHUNTERPETS_SKIN_GROUPS = StaticPopupDialogs.FOREVERHUNTERPETS_SKIN_GROUPS or {
     button1 = YES or "Ja",
     button2 = NO or "Nein",
@@ -319,7 +320,7 @@ local function confirm(text, fn)
     preferredIndex = 3,
   }
   local dlg = StaticPopupDialogs.FOREVERHUNTERPETS_SKIN_GROUPS
-  dlg.text = text .. "\n\n/fhp skins standard stellt den Standard jederzeit wieder her."
+  dlg.text = back and (text .. "\n\n/fhp skins standard stellt den Standard jederzeit wieder her.") or text
   dlg.OnAccept = function() ns.SafeCall("skins", fn) end
   StaticPopup_Show("FOREVERHUNTERPETS_SKIN_GROUPS")
 end
@@ -336,16 +337,30 @@ function ns.SkinMergeToggle()
     ns.db.skinSame = copy
     say("eigene Gruppierung angelegt (Kopie des Standards).")
     setOn(true)
-  end)
+  end, true)
+end
+
+-- /fhp skins edit reset
+function ns.SkinReset()
+  local text = custom() and "Alle Gruppen der eigenen Gruppierung auflösen und von vorne beginnen? Jede Skin-Nummer steht dann einzeln."
+    or "Den Standard verlassen und alle Gruppen auflösen? Jede Skin-Nummer steht dann einzeln, die eigene Gruppierung beginnt von vorne."
+  confirm(text, function()
+    ns.db.skinSame = {}
+    say("alle Gruppen aufgelöst, jede Skin-Nummer einzeln.")
+    setOn(true)
+  end, true)
 end
 
 -- /fhp skins standard
 function ns.SkinStandard()
-  local had = custom() ~= nil
-  ns.db.skinSame = nil
-  ns.skinMerge.on, ns.skinMerge.first = false, nil
-  say(had and "eigene Gruppierung gelöscht, es gilt wieder der Standard." or "es gilt schon der Standard.")
-  changed()
+  if not custom() then say("es gilt schon der Standard.") return end
+  confirm("Die eigene Gruppierung löschen und zum Standard zurückkehren? Sie lässt sich danach nicht wiederherstellen.",
+    function()
+      ns.db.skinSame = nil
+      ns.skinMerge.on, ns.skinMerge.first = false, nil
+      say("eigene Gruppierung gelöscht, es gilt wieder der Standard.")
+      changed()
+    end)
 end
 
 -- Klick auf eine Kachel (tile aus ns.TrophyView); split: Umschalt-Klick

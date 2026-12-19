@@ -1,8 +1,8 @@
 -- #185: Gleiches Aussehen. Mehrere Skin-Nummern zeigen oft dasselbe Modell. Die Stammdaten geben eine Gruppierung vor
 -- (Standard, unveränderlich); eine eigene Gruppierung (/fhp skins edit) ersetzt ihn ganz, /fhp skins standard stellt
--- ihn wieder her. Geprüft: ns.SkinMain (Standard, eigene Gruppierung ohne Mischung, Ketten, Schleife), eine Kachel je
+-- ihn wieder her, /fhp skins edit reset löst alle Gruppen auf. Geprüft: ns.SkinMain (Standard, eigene Gruppierung ohne Mischung, Ketten, Schleife), eine Kachel je
 -- Aussehen, Zählung, Sicherheitsabfrage beim ersten edit (Kopie des Standards), Zusammenlegen per Klick, Abwählen,
--- Trennen, standard, ein Probelauf der Ansicht und die Familienliste nach jedem Klick.
+-- Trennen, reset und standard mit Warnung, ein Probelauf der Ansicht und die Familienliste nach jedem Klick.
 -- lädt: UI/Widgets.lua UI/MapCanvas.lua UI/Trophies.lua
 local FRAMES = {}
 local plainCreateFrame = CreateFrame
@@ -96,14 +96,33 @@ ok(NS.db.skinSame[1105] == nil and NS.db.skinSame[1106] == nil, "getrennt: keine
 ok(NS.skinMerge.first == nil, "die getrennte Kachel ist nicht mehr gewählt")
 ok(NS.TrophyView(7).skins == 4, "4 Trophäen, auch 1106 einzeln")
 
--- /fhp skins standard: eigene Gruppierung weg, Standard gilt wieder
+-- /fhp skins edit reset: Warnung, dann alle Gruppen aufgelöst, Zusammenlegen an
+NS.SkinMergeClick(tile(388))
+NS.SkinMergeClick(tile(410))
+local n = popups()
+NS.SkinSurvey("skins edit reset")
+ok(popups() == n + 1 and NS.db.skinSame[410] == 388, "reset: erst die Warnung, noch nichts aufgelöst")
+ok(StaticPopupDialogs[DLG].text:find("auflösen", 1, true) ~= nil, "die Warnung nennt das Auflösen")
+StaticPopupDialogs[DLG].OnAccept()
+ok(NS.db.skinSame and next(NS.db.skinSame) == nil and NS.skinMerge.on, "reset: leer, jede Nummer einzeln, Zusammenlegen an")
+ok(NS.TrophyView(7).skins == 4, "nach reset 4 Trophäen, auch gegen den Standard")
+
+-- /fhp skins standard: Warnung, dann eigene Gruppierung weg, Standard gilt wieder
+n = popups()
 NS.SkinSurvey("skins standard")
+ok(popups() == n + 1 and NS.db.skinSame ~= nil, "standard: erst die Warnung, noch nichts gelöscht")
+ok(StaticPopupDialogs[DLG].text:find("zum Standard", 1, true) ~= nil, "die Warnung nennt den Wechsel zum Standard")
+StaticPopupDialogs[DLG].OnAccept()
 ok(NS.db.skinSame == nil and not NS.skinMerge.on, "standard: eigene Gruppierung gelöscht, Zusammenlegen aus")
+n = popups()
+NS.SkinSurvey("skins standard")
+ok(popups() == n, "schon im Standard: keine Warnung")
 ok(NS.TrophyView(7).skins == 3, "wieder 3 Trophäen nach dem Standard")
 
 -- „Nein“ in der Abfrage: nichts passiert
+n = popups()
 NS.SkinSurvey("skins edit")
-ok(popups() == 2 and NS.db.skinSame == nil and not NS.skinMerge.on, "ohne „Ja“ bleibt der Standard")
+ok(popups() == n + 1 and NS.db.skinSame == nil and not NS.skinMerge.on, "ohne „Ja“ bleibt der Standard")
 
 -- Ansicht: mit Zusammenlegen die Nummern im Titel und eine Klickfläche, ohne nicht
 StaticPopupDialogs[DLG].OnAccept()
@@ -125,6 +144,7 @@ ok(not NS.skinMerge.on and NS.skinMerge.first == nil, "zweites /fhp skins edit s
 -- Familienliste links folgt jedem Klick (Maintainer, 19.12.2026): der sichtbare Reiter zeichnet nach dem
 -- Zusammenlegen und Trennen sofort neu, ohne /reload
 NS.SkinSurvey("skins standard")
+StaticPopupDialogs[DLG].OnAccept()
 local pane = CreateFrame()
 pane.IsVisible = function() return true end
 local live = NS.BuildTrophies(pane)
@@ -143,4 +163,5 @@ ok(lastSub() == "2 verschiedene Trophäen aus 5 bekannten Tieren", "nach dem Zus
 NS.SkinMergeClick(tile(1105), true)
 ok(lastSub() == "3 verschiedene Trophäen aus 5 bekannten Tieren", "nach dem Trennen sofort: " .. tostring(lastSub()))
 NS.SkinSurvey("skins standard")
+StaticPopupDialogs[DLG].OnAccept()
 ok(lastSub() == "3 verschiedene Trophäen aus 5 bekannten Tieren", "nach standard sofort: " .. tostring(lastSub()))
