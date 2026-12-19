@@ -764,6 +764,8 @@ ns.On("UNIT_SPELLCAST_SUCCEEDED", function(unit, _, spellID)
     if not okT or ns.clean(now) ~= guid then return end   -- anderes Ziel: lieber nichts
     if loreAura("target") then
       ns.StudyByLore(npc, map, cell)
+      -- Spezialisierung und Ernährung der Familie aus dem Tooltip des Ziels (#292, Core/Trophies.lua)
+      if ns.NoteFamilyLore then ns.NoteFamilyLore("target", ns.WildBeast("target") or ns.BeastFamily(npc)) end
     elseif LORE_RETRY[tries] then
       ns.After(LORE_RETRY[tries], function() ns.SafeCall("lore", check) end)
     end

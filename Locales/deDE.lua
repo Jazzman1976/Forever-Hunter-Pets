@@ -442,4 +442,13 @@ ns.Locales.deDE = {
   ["No beasts known in this family yet."] = "In dieser Familie sind noch keine Tiere bekannt.",
   ["Tame this beast or look at it with “%s”."] = "Zähme dieses Tier oder betrachte es mit „%s“.",
   ["Tame a beast with this skin or look at it with “%s”."] = "Zähme ein Tier mit dieser Trophäe oder betrachte es mit „%s“.",
+  -- Nahrungsarten (#292), der englische Name ist der Schlüssel
+  ["Meat"] = "Fleisch",
+  ["Fish"] = "Fisch",
+  ["Fruit"] = "Obst",
+  ["Fungus"] = "Pilze",
+  ["Bread"] = "Brot",
+  ["Cheese"] = "Käse",
+  ["Raw Meat"] = "Rohes Fleisch",
+  ["Raw Fish"] = "Roher Fisch",
 }

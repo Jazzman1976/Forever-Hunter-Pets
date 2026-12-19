@@ -119,3 +119,93 @@ function ns.TrophyCount(fam)
   for _, npc in ipairs(f.beasts) do if ns.Studied(npc) then n = n + 1 end end
   return n .. " / " .. #f.beasts
 end
+
+-- ---- Steckbrief der Familie: Spezialisierung und Ernährung (#292) ----
+-- Beides steht nur im Tooltip nach Wildtierkunde, je eine Zeile „Spezialisierung: Standard“ und „Ernährung: Fleisch,
+-- Fisch“ in der Sprache des Clients (C_TooltipInfo.GetUnit("target"), Zeilentyp 0, nur leftText; api-befunde.md) und
+-- ist je Familie gleich (Maintainer, 19.12.2026). Gelesen wird gleich nach dem Studieren mit Wildtierkunde
+-- (Core/Observe.lua), nur draußen und ohne Kampf, alles durch ns.clean. Die Nahrungsarten sind fest übersetzt:
+-- Gespeichert wird der englische Name als Schlüssel (er ist zugleich der Schlüssel in L[]); ein unbekanntes Wort bleibt
+-- als Text stehen und fällt beim Import auf. Die Spezialisierung bleibt Text je Sprache; sie ist vermutlich immer
+-- „Standard“ und wird trotzdem gezeigt, bis sich das bestätigt (Maintainer, 19.12.2026).
+-- Eigene Lesung: ForeverHunterPetsDB.famInfo[Familie] = { diet = "Meat,Fish", spec = { deDE = "Standard" }, t }.
+-- Nicht geteilt (Kanal-Traffic); der Import bringt sie in die Stammdaten (D.families: diet, specDe, specEn).
+local L = ns.L
+local FOODS = {
+  { "Meat", "Fleisch" }, { "Fish", "Fisch" }, { "Fruit", "Obst", "Früchte", "Frucht" }, { "Fungus", "Pilze", "Pilz" },
+  { "Bread", "Brot" }, { "Cheese", "Käse" }, { "Raw Meat", "Rohes Fleisch" }, { "Raw Fish", "Roher Fisch" },
+}
+local foodKey = {}
+for _, f in ipairs(FOODS) do
+  for _, word in ipairs(f) do foodKey[word:lower()] = f[1] end
+end
+local DIET_LABEL = { ["ernährung"] = true, ["diet"] = true }
+local SPEC_LABEL = { ["spezialisierung"] = true, ["specialization"] = true }
+
+local function trim(s) return (s:gsub("^%s+", ""):gsub("%s+$", "")) end
+
+-- „Fleisch, Fisch und Obst“ → { "Meat", "Fish", "Fruit" }; unbekannte Wörter bleiben, wie sie sind
+function ns.ParseDiet(text)
+  local out = {}
+  text = text:gsub("%s+und%s+", ","):gsub("%s+and%s+", ",")
+  for part in text:gmatch("[^,]+") do
+    local w = trim(part)
+    if w ~= "" and not w:find("[;|]") then out[#out + 1] = foodKey[w:lower()] or w end
+  end
+  return out
+end
+
+-- Zeilen des Tooltips der Einheit lesen; liefert true, wenn eine Ernährung dabei war
+function ns.NoteFamilyLore(unit, fam)
+  if not (ns.db and fam and C_TooltipInfo and C_TooltipInfo.GetUnit) or ns.Quiet() then return false end
+  local ok, data = pcall(C_TooltipInfo.GetUnit, unit)
+  data = ok and ns.clean(data)
+  if type(data) ~= "table" or type(data.lines) ~= "table" then return false end
+  local diet, spec
+  for _, line in ipairs(data.lines) do
+    local text = type(line) == "table" and ns.clean(line.leftText)
+    if type(text) == "string" then
+      local label, value = text:match("^%s*(.-)%s*:%s*(.-)%s*$")
+      if label and value ~= "" and #value <= 120 then
+        label = label:lower()
+        if DIET_LABEL[label] then diet = ns.ParseDiet(value)
+        elseif SPEC_LABEL[label] and not value:find("[;|]") then spec = value end
+      end
+    end
+  end
+  if not (diet and #diet > 0) and not spec then return false end
+  ns.db.famInfo = ns.db.famInfo or {}
+  local e = ns.db.famInfo[fam] or {}
+  ns.db.famInfo[fam] = e
+  if diet and #diet > 0 then e.diet = table.concat(diet, ",") end
+  if spec then
+    e.spec = type(e.spec) == "table" and e.spec or {}
+    e.spec[GetLocale and GetLocale() or "enUS"] = spec
+  end
+  e.t = time and time() or 0
+  return diet ~= nil and #diet > 0
+end
+
+-- { spec = Text, diet = „Fleisch, Fisch“ } zum Anzeigen, fehlende Felder nil („unbekannt“ setzt die Ansicht):
+-- erst die Stammdaten, dann die eigene Lesung (Stammdaten dominieren, #124)
+function ns.FamilyInfo(fam)
+  if not fam then return {} end
+  local f = D.families[fam] or {}
+  local own = ns.db and type(ns.db.famInfo) == "table" and ns.db.famInfo[fam] or nil
+  local diet = f.diet
+  if not diet and own and type(own.diet) == "string" then
+    diet = {}
+    for w in own.diet:gmatch("[^,]+") do diet[#diet + 1] = w end
+  end
+  local text
+  if diet and #diet > 0 then
+    local names = {}
+    for i, k in ipairs(diet) do names[i] = L[k] end
+    text = table.concat(names, ", ")
+  end
+  local locale = GetLocale and GetLocale() or "enUS"
+  local ownSpec = own and type(own.spec) == "table" and own.spec or {}
+  local spec = (ns.lang == "de" and f.specDe or f.specEn) or ownSpec[locale] or f.specDe or f.specEn
+  if not spec then for _, s in pairs(ownSpec) do spec = s break end end
+  return { spec = spec, diet = text }
+end

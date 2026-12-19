@@ -32,7 +32,9 @@ const manualAbilities = read('faehigkeiten.json');
 // erhebung.json (tools/import-observations.mjs aus Core/Survey.lua): Ränge mit Zauber-ID und die
 // Wildtierausbildung je Familie – daraus die übrigen Fähigkeiten, siehe abilitiesFromSurvey
 const survey = read('erhebung.json');
-// familien.json: { Familien-ID: { de?, en?, icon?, beleg } }
+// familien.json: { Familien-ID: { de?, en?, icon?, beleg?, ernaehrung?: [Nahrungsart], spezialisierung?: { Sprache: Text },
+//   quelle?, datum? } }; Namen und Icon von Hand, Ernährung und Spezialisierung aus dem Tooltip nach Wildtierkunde
+//   (tools/import-observations.mjs, #292), mit quelle und datum
 const familiesIn = read('familien.json');
 // tiere.json: { NPC-ID: { de?, en?, fam?, min?, max?, cls?, beleg } }
 const beastsIn = read('tiere.json');
@@ -450,7 +452,7 @@ for (const a of abilitiesIn) {
 }
 
 // ---- Familien und Tiere: nur mit Beleg ----
-for (const [id, f] of Object.entries(familiesIn)) need(f.beleg, `Familie ${id} ohne Beleg`);
+for (const [id, f] of Object.entries(familiesIn)) need(f.beleg || (f.quelle && f.datum), `Familie ${id} ohne Beleg`);   // quelle und datum aus dem Import (#292)
 for (const [id, b] of Object.entries(beastsIn)) need(b.beleg, `Tier ${id} ohne Beleg`);
 
 // ---- Lehrtiere aus den Beobachtungen beim Zähmen ----
@@ -705,7 +707,19 @@ for (const id of [...beastIds].sort((x, y) => x - y)) {
 const families = {};
 // erhobene Familien (Name, wie der Client ihn nennt), von Hand Gepflegtes geht vor
 for (const [id, f] of Object.entries(survey.familien)) families[id] = { de: f.name.deDE || null, en: f.name.enUS || f.name.enGB || null, icon: f.icon ?? null };
-for (const [id, f] of Object.entries(familiesIn)) families[id] = { de: f.de || null, en: f.en || null, icon: f.icon || null };
+for (const [id, f] of Object.entries(familiesIn)) {
+  const base = families[id] || {};
+  families[id] = { de: f.de || base.de || null, en: f.en || base.en || null, icon: f.icon || base.icon || null };
+  // Ernährung (englische Schlüssel) und Spezialisierung (Text je Sprache) der Familie, nur mit Beleg (#292)
+  if ((f.ernaehrung || f.spezialisierung) && !(f.quelle && f.datum)) {
+    warnings.push(`Ernährung oder Spezialisierung der Familie ${id} ohne Quelle oder Datum – nicht übernommen`);
+  } else {
+    if (Array.isArray(f.ernaehrung) && f.ernaehrung.length) families[id].diet = f.ernaehrung;
+    const sp = f.spezialisierung || {};
+    if (sp.deDE) families[id].specDe = sp.deDE;
+    if (sp.enUS || sp.enGB) families[id].specEn = sp.enUS || sp.enGB;
+  }
+}
 
 // Sperrliste fürs Addon (ns.Data.notTameable): nur NPC, Karten und Stufen
 const nichtZaehmbar = blockList.map((e) => ({
