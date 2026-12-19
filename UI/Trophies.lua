@@ -34,6 +34,7 @@ local CAM_DIST = {
   [8] = 0.8,    -- Krebs: klein und flach, bei 1,6 zu klein (Maintainer, 19.12.2026)
   [21] = 1.0,   -- Schildkröte: gedrungen, bei 1,6 zu klein (Maintainer, 19.12.2026)
   [3] = 1.3,   -- Spinne: nur leicht näher, die pelzigen waren fast passend, die langbeinigen zu klein (Maintainer, 19.12.2026)
+  [2] = 1.3,   -- Katze: etwas zu klein, nur leicht näher; Mähnenlöwen füllen die Kachel schon fast (Maintainer, 20.12.2026)
   [11] = 1.0,   -- Raptor: schlank und lang, bei 1,6 zu klein, um gleiches Aussehen zu erkennen (Maintainer, 19.12.2026)
   [12] = 1.2,   -- Weitschreiter: hoch und dünn, ebenso (Maintainer, 19.12.2026)
   [24] = 0.9,   -- Fledermaus: flach mit breiten Flügeln, bei 1,6 zu klein (Maintainer, 19.12.2026)
