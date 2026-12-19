@@ -42,7 +42,12 @@ ok(d[1] == "Fungus" and d[2] == "Kekse", "unbekanntes Wort bleibt als Text")
 local famInfo = function() return NS.db.famInfo and NS.db.famInfo[12] end
 tip("Riesiger Waldschreiter", "Zähmbar", "Spezialisierung: Standard", "Ernährung: Fleisch, Obst")
 guid = "Creature-0-0-0-0-2323-0000000001"
+-- Das Studieren zeichnet die Reiter sofort neu: Dann muss die Ernährung schon gespeichert sein (Befund des Maintainers,
+-- 20.12.2026: sonst blieb „Ernährung: unbekannt“ stehen, bis etwas anderes neu zeichnete)
+local dietAtRedraw
+NS.OnShowConfChanged(function() dietAtRedraw = NS.FamilyInfo(12).diet end)
 FireEvent("UNIT_SPELLCAST_SUCCEEDED", "player", "cast", 1462)
+ok(dietAtRedraw ~= nil, "beim Neuzeichnen nach dem Studieren ist die Ernährung schon da")
 ok(NS.Studied(2323), "Wildtierkunde: studiert")
 ok(famInfo() and famInfo().diet == "Meat,Fruit" and famInfo().spec.deDE == "Standard", "Ernährung und Spezialisierung gespeichert")
 local info = NS.FamilyInfo(12)
