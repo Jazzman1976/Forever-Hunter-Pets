@@ -1,6 +1,9 @@
 [
+  {"npc":199,"name":"Junger Fleischreißer","karten":[1429],"grund":"grenze","quelle":"Lebt in Westfall und bleibt beim Ziehen an der Grenze stehen; die Zelle in Elwynn entstand von dort aus (Pull-Test, Maintainer, #285)","datum":"2026-12-18"},
   {"npc":416,"name":"Rupqua","karten":[1426],"grund":"besitzer","quelle":"Tooltip nennt einen Besitzer (Begleiter eines NPCs), eigener Treffer im Spiel","datum":"2026-11-05"},
   {"npc":1860,"name":"Bardok","karten":[1453],"grund":"besitzer","quelle":"Tooltip nennt einen Besitzer (Begleiter eines NPCs), eigener Treffer im Spiel","datum":"2026-10-22"},
+  {"npc":2349,"name":"Riesiger Mooskrabbler","karten":[1421],"grund":"grenze","quelle":"Grenzfall aus der Prüfung im Build: 1 Fundort im Silberwald, 11 in den Hügeln von Hillsbrad; Urteil des Maintainers (#285)","datum":"2026-12-18"},
+  {"npc":2957,"name":"Alter Ebenenschreiter","karten":[1456],"grund":"grenze","quelle":"Grenzfall aus der Prüfung im Build: 1 Fundort in Donnerfels, 36 in Mulgore; Urteil des Maintainers (#285)","datum":"2026-12-18"},
   {"npc":3573,"name":"Totem der Manaquelle","karten":[1426],"grund":"besitzer","quelle":"Tooltip nennt einen Besitzer (Begleiter eines NPCs), eigener Treffer im Spiel","datum":"2026-10-22"},
   {"npc":3939,"name":"Wolf der Grimmhauer","karten":[1413],"grund":"zähmen-scheitert","quelle":"Zähmen scheitert mit „Kreatur wird bereits kontrolliert“, Begleiter des Jägers der Grimmhauer; Tooltip nennt den Besitzer (#90)","datum":"2026-10-21"},
   {"npc":4196,"name":"Silithidschwarm","karten":[1413],"grund":"besitzer","quelle":"Tooltip nennt einen Besitzer (Begleiter eines NPCs), eigener Treffer im Spiel","datum":"2026-12-17"},

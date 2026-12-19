@@ -203,6 +203,8 @@ The game only tells the addon where **you** are, not where the beast is. So a sp
 
 **Fighting a beast** gives you its spawn point too: on the way in, or next to it after the fight. During combat itself the addon rests – the game hides most information then.
 
+**At a zone border** the spot counts for the zone *you* stand in. If you pull a beast up to the border and it stops on the other side, the zone list may show it in your zone, even though it does not live there. Known cases are kept out of the data; if you find one, please open an issue.
+
 ### Taming
 
 When you tame a beast, the addon notes what it actually brought along: its abilities and ranks, its level and its attack speed, and the spot where you started taming (always – *Tame Beast* only reaches about 30 m). The chat says *Observed: … brought …*, attack speed first: *brought Faster Attack III (1.5 s), Bite Rank 3*. A tamed beast is *beast studied* in its zone. In explorer mode a second line follows when the taming uncovers something in the [Zone](#zone) tab: *Discovered: Bite Rank 3 – Duskwood: 5 of 12 ranks* for new rank tiles, otherwise *Discovered: … studied – Duskwood: 4 of 9 beasts studied* when the beast becomes *beast studied* there. Finding a beast stays quiet in the chat. Taming a beast you already knew stays quiet.

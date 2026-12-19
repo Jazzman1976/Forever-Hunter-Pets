@@ -1,5 +1,5 @@
 // Baut aus den selbst erhobenen Daten in tools/eigene/ das Datenmodell tools/data.json.
-// Aufruf: node tools/build-data.mjs [--neue-faehigkeiten]   (danach node tools/build-addon.mjs)
+// Aufruf: node tools/build-data.mjs [--neue-faehigkeiten] [--neue-zonen]   (danach node tools/build-addon.mjs)
 //
 // Grundsatz (docs/konzept/entscheidungen.md): In die Daten kommt nur, was im Spiel selbst erhoben wurde
 // – im Ausbildungsfenster, beim Anvisieren, beim Zähmen – oder ein Befund aus dem Spiel. Fremde Quellen
@@ -94,7 +94,9 @@ const blocks = new Map(); // NPC-ID → [Eintrag, …]
 for (const e of blockList) {
   need(Number.isInteger(e.npc) && e.npc > 0, `Sperrliste: Eintrag ohne NPC-ID: ${JSON.stringify(e)}`);
   need(e.quelle && e.datum, `Sperrliste: ${e.npc} ohne Quelle oder Datum`);
-  need(['besitzer', 'zähmen-scheitert', 'befund'].includes(e.grund), `Sperrliste: ${e.npc} mit unbekanntem Grund ${e.grund}`);
+  // grenze (#285): lebt auf dieser Karte nicht, Fundorte kamen über eine Zonengrenze; braucht karten
+  need(['besitzer', 'zähmen-scheitert', 'befund', 'grenze'].includes(e.grund), `Sperrliste: ${e.npc} mit unbekanntem Grund ${e.grund}`);
+  need(e.grund !== 'grenze' || e.karten, `Sperrliste: ${e.npc} mit Grund grenze ohne Karten`);
   need(e.karten == null || (Array.isArray(e.karten) && e.karten.length && e.karten.every(Number.isInteger)),
     `Sperrliste: ${e.npc} mit ungültigen Karten`);
   need(e.stufen == null || Number.isInteger(e.stufen.min), `Sperrliste: ${e.npc} mit ungültigen Stufen`);
@@ -722,6 +724,38 @@ for (const a of abilities) {
   }
 }
 
+// ---- Grenzfälle bei den Fundorten (#285) ----
+// Eine Zelle ist die Position des Spielers (ns.CellHere): Wer an einer Zonengrenze steht, trägt ein Tier aus der
+// Nachbarzone in seiner eigenen Zone ein. Verdächtig ist deshalb eine Zone mit wenigen Fundorten, wenn dasselbe Tier
+// in einer anderen Zone viele hat. Die Prüfung sperrt nie selbst, denn es gibt richtige Fälle (Krokilisk zwischen
+// Durotar und Brachland). Ob die Punkte am Rand liegen, sieht man auf der Karte; die Umrisse der Zonen kennt das Skript
+// nicht. Bei einer Zone, die gegenüber HEAD neu ist, bricht es ab (unten, --neue-zonen). Alle Grenzfälle und alle
+// Sperren mit Grund grenze stehen am Ende in der Liste zur Durchsicht: Der Maintainer bespricht sie vor jedem Import
+// und entscheidet von Fall zu Fall (Regel des Maintainers, 18.12.2026).
+const BORDER_FEW = 3, BORDER_RATIO = 3, BORDER_MIN = 6;
+const CONTINENTS = new Set([1414, 1415]);   // Kalimdor, Östliche Königreiche: Zellen ohne Zonenkarte (bekannt)
+const zoneList = (npc) => Object.entries(data.coords[npc] || {})
+  .filter(([z]) => !CONTINENTS.has(+z) && +z < INSTANCE_BASE)
+  .map(([z, pts]) => ({ z: +z, pts, n: pts.length / 2 }))
+  .sort((a, b) => b.n - a.n || a.z - b.z);
+const beastName = (npc) => { const b = beasts[npc] || {}; return `${b.de || b.en || '?'} (${npc})`; };
+const others = (list, z) => list.filter((x) => x.z !== z).map((x) => `${x.z}: ${x.n}`).join(', ') || 'keine';
+const borderCases = [];
+for (const npc of Object.keys(data.coords)) {
+  const list = zoneList(npc);
+  if (list.length < 2) continue;
+  const top = list[0];
+  for (const e of list.slice(1)) {
+    if (e.n > BORDER_FEW || top.n < BORDER_RATIO * e.n || top.n < BORDER_MIN) continue;
+    const where = [];
+    for (let i = 0; i < e.pts.length; i += 2) where.push(`${e.pts[i] / 10}/${e.pts[i + 1] / 10}`);
+    borderCases.push({ npc, z: e.z, text: `${beastName(npc)} in Zone ${e.z}: ${e.n} ${e.n === 1 ? 'Fundort' : 'Fundorte'} `
+      + `(${where.join(', ')} %) – anderswo ${others(list, e.z)}` });
+  }
+}
+const borderBlocks = blockList.filter((e) => e.grund === 'grenze').flatMap((e) => (e.karten || []).map((z) =>
+  `gesperrt: ${beastName(e.npc)} in Zone ${z} seit ${e.datum} – Fundorte ${others(zoneList(e.npc), z)}`));
+
 // ---- Vergleich mit dem Stand in Git (#37) ----
 // Neue, weggefallene und umgezogene Fähigkeiten (Herkunft tame ↔ trainer) brechen ab, bis man sie geprüft hat und
 // mit --neue-faehigkeiten bestätigt: So wären die Jägerzauber aus #34 nicht unbemerkt in die Stammdaten gekommen.
@@ -796,6 +830,19 @@ if (old) {
     }
     console.log(`Bestätigt (--neue-faehigkeiten) – ${text}`);
   }
+
+  // Grenzfälle (#285, oben): Abbruch nur bei Zonen, die gegenüber HEAD neu sind
+  const newBorder = borderCases.filter((c) => !(old.coords[c.npc] && old.coords[c.npc][c.z]));
+  if (newBorder.length) {
+    const text = `${newBorder.length} neue ${newBorder.length === 1 ? 'Zone' : 'Zonen'} mit wenigen Fundorten neben `
+      + `einer Zone mit vielen (Grenzfall?):\n  ` + newBorder.map((c) => c.text).join('\n  ');
+    if (!process.argv.includes('--neue-zonen')) {
+      console.error(`Abbruch – ${text}\nAuf der Karte prüfen: falsch → Eintrag mit Grund grenze in nicht-zaehmbar.json, `
+        + `richtig → mit --neue-zonen bestätigen.`);
+      process.exit(1);
+    }
+    console.log(`Bestätigt (--neue-zonen) – ${text}`);
+  }
 }
 
 fs.writeFileSync(OUT, JSON.stringify(data, null, 1) + '\n');
@@ -807,3 +854,7 @@ console.log(`Fertig: ${abilities.length} Fähigkeiten, ${spellRank.size} Ränge,
 if (tooFew) console.log(`${tooFew} Lehrtier-Paare von weniger als ${FOREIGN_UNSURE} fremden Meldern nicht übernommen (warten auf weitere Melder).`);
 if (unknownSpells) console.log(`${unknownSpells} beobachtete Zauber-IDs gehören zu keiner erhobenen Fähigkeit (erst die Fähigkeiten erheben).`);
 if (warnings.length) console.log(`Hinweise (${warnings.length}):\n  ` + warnings.join('\n  '));
+if (borderCases.length || borderBlocks.length) {
+  console.log(`Grenzfälle zur Durchsicht vor dem Import (${borderCases.length} verdächtig, ${borderBlocks.length} gesperrt; `
+    + `Zonen als uiMapID, dahinter die Zahl der Fundorte):\n  ` + [...borderCases.map((c) => c.text), ...borderBlocks].join('\n  '));
+}

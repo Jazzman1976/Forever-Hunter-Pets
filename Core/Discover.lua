@@ -72,43 +72,19 @@ local function seenIn(npc, map)
   return false
 end
 
--- Selbst gezähmt in dieser Zone: Die Zähmung notiert die Zone (seenIn), und „Wildtier zähmen“ reicht nur etwa
--- 30 m – wer zähmt, war dem Tier nah. Das gilt als Fundort, auch wenn eine ältere Zähmung keine Zelle speicherte
--- (vor dem 16.10.2026 nur aus 10 m; Junger Fleischreißer). Nur ungefähr: Eine Zähmung speichert ihre Zone nicht,
--- gezählt wird jede Zone, in der man das Tier gesehen hat. Deshalb zählt das nur dafür, wo ein Tier lebt
--- (ns.LivesIn, ns.TamedZones), nicht als eigener Fund für den Status (#170).
-local function tamedIn(npc, map)
-  if not seenIn(npc, map) then return false end
-  for _, o in ipairs(ns.ObservationsOf(npc)) do
-    if ns.OwnTame(o) then return true end
-  end
-  return false
-end
-
--- Zonen, in denen man das Tier selbst gezähmt hat { [map] = true }
-function ns.TamedZones(npc)
-  local out = {}
-  local finds = ns.Finds()
-  local list = finds and finds.seenIn and finds.seenIn[npc]
-  for x in (list or ""):gmatch("%d+") do
-    local map = tonumber(x)
-    if tamedIn(npc, map) then out[map] = true end
-  end
-  return out
-end
-
 -- ---- Wer lebt wo ----
--- Lebt das Tier in dieser Zone? Nur mit echtem Fundort: in den Daten, als Zelle (eigene oder fremde) oder durch
--- eine eigene Zähmung dort
+-- Lebt das Tier in dieser Zone? Nur mit echtem Fundort: in den Daten oder als Zelle (eigene oder fremde). Eine
+-- eigene Zähmung zählt über ihre Zelle, die sie seit dem 16.10.2026 immer speichert (Core/Observe.lua). Bis #285
+-- zählte sie zusätzlich in jeder Zone aus seenIn, dann stand ein Tier auch dort, wo man es nur gesehen hatte.
 function ns.LivesIn(npc, map)
-  return (ns.ZoneCounts(npc, true)[map] or 0) > 0 or tamedIn(npc, map)
+  return (ns.ZoneCounts(npc, true)[map] or 0) > 0
 end
 
 -- Hat das Tier nirgends einen Fundort? Dann zählt seine Fährte in den Zonen, in denen man es gesehen hat
 -- (Nutzer, 16.10.2026: sonst blieben Tiere, die man nur von weitem sah, unsichtbar). Sobald es irgendwo einen
 -- Fundort hat, gilt wieder nur „wo es lebt“ – eine Fährte über eine Zonengrenze hinweg verschwindet dann.
 local function nowhere(npc)
-  return next(ns.ZoneCounts(npc, true)) == nil and next(ns.TamedZones(npc)) == nil
+  return next(ns.ZoneCounts(npc, true)) == nil
 end
 local function trackOnly(npc, map)
   return seenIn(npc, map) and nowhere(npc)
@@ -129,7 +105,7 @@ function ns.BeastsIn(map)
     if not out[npc] and maps[map] then out[npc] = ns.ForeignCellsOk(npc, map) end
   end
   for npc in pairs((ns.Finds() or {}).seenIn or {}) do
-    if not out[npc] and (tamedIn(npc, map) or trackOnly(npc, map)) then out[npc] = true end
+    if not out[npc] and trackOnly(npc, map) then out[npc] = true end
     -- selbst in dieser Zone gesehen: dann ist der Fundort nicht mehr nur unsicher (#136)
     if out[npc] == ns.CONF_UNSURE and seenIn(npc, map) then out[npc] = true end
   end
@@ -151,7 +127,6 @@ function ns.DiscoverZones()
     end
   end
   for npc, list in pairs((ns.Finds() or {}).seenIn or {}) do
-    for map in pairs(ns.TamedZones(npc)) do set[map] = true end
     if nowhere(npc) then
       for x in list:gmatch("%d+") do set[tonumber(x)] = true end
     end
