@@ -427,4 +427,9 @@ ns.Locales.deDE = {
   ["Discarded messages kept raw: %d different, %d received (ForeverHunterPetsDB.shareRejects)"] = "Verworfene Nachrichten roh aufgehoben: %d verschiedene, %d Empfänge (ForeverHunterPetsDB.shareRejects)",
   ["Last received: %s via %s, %d s ago"] = "Zuletzt empfangen: %s über %s, vor %d s",
   ["Nothing received from other players yet."] = "Noch nichts von anderen Spielern empfangen.",
+  -- Tierseite und Trophäenwand (#185)
+  ["Specialization"] = "Spezialisierung",
+  ["Diet"] = "Ernährung",
+  ["Teaches"] = "Lehrt",
+  ["unknown"] = "unbekannt",
 }

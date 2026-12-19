@@ -397,13 +397,10 @@ function ns.BuildAbilities(parent)
     end)
     b:SetScript("OnLeave", function() GameTooltip:Hide() end)
     b:SetScript("OnClick", function(self)
-      local e = v.selected
-      local rank = ns.RankLabel(e.a, e.r)
       GameTooltip:Hide()
       detail:Hide()
-      -- „! hat dein Pet“ wie in der Liste, auch auf der Kartenseite des Tiers (#278)
-      beastPage:Open(self.teacher, e.name .. (rank ~= "" and (" · " .. rank) or "")
-        .. (petAhead(e) and ("  " .. ns.PetAheadMark(L["your pet has it"])) or ""))
+      -- dieselbe Tierseite wie im Reiter „Trophäen“ (#290); „! hat dein Pet“ steht dort hinter dem Rang unter „Lehrt“
+      beastPage:Open(self.teacher.id)
     end)
     return b
   end)

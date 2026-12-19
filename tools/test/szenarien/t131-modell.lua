@@ -42,13 +42,13 @@ local icon = holder.hasIcon   -- ohne Icon in den Daten bleibt der Bereich leer
 
 -- bekannter Eber: sofort da, kein Icon vorher
 cached[1984] = true
-holder:SetBeast(1984, {})
+holder:SetBeast(1984)
 ok(seen() == 111 and not iconShown(), "bekannter Eber: Modell sofort da, kein Icon")
 wait(1)
 ok(seen() == 111 and not iconShown(), "bekannter Eber: bleibt")
 
 -- unbekannte Eule: nie der Eber; nach dem ersten Blick das Icon
-holder:SetBeast(1995, {})
+holder:SetBeast(1995)
 ok(seen() == nil, "unbekannte Eule: leer, kein Eber")
 wait(1)
 ok(seen() == nil, "unbekannte Eule: weiter kein Eber")
@@ -60,7 +60,7 @@ wait(3)
 ok(seen() == 222 and not iconShown(), "Eule nach dem Nachladen gezeigt, Icon weg")
 
 -- lädt das Modell zwischen zwei Prüfungen, verschwindet das Icon im selben Frame (nie beides zugleich)
-holder:SetBeast(1996, {})
+holder:SetBeast(1996)
 files[1996] = 333
 wait(1)
 ok(iconShown() == (holder.hasIcon == true), "unbekanntes Tier: Icon")
@@ -70,20 +70,20 @@ tick(0.01)
 ok(seen() == 333 and not iconShown(), "Modell geladen: Icon schon im nächsten Frame weg")
 
 -- bleibt ein Tier unbekannt, hört das Nachfragen auf
-holder:SetBeast(9999, {})
+holder:SetBeast(9999)
 wait(10)
 ok(seen() == nil and holder.retryAt == nil and holder.checkAt == nil, "unbekannt nach 6 s: Nachfragen beendet")
 
 -- zwei Tiere mit demselben Modell: beide zeigen es, sofort
 cached[1985] = true
-holder:SetBeast(1984, {})
+holder:SetBeast(1984)
 ok(seen() == 111 and not iconShown(), "Eber erneut: sofort da")
-holder:SetBeast(1985, {})
+holder:SetBeast(1985)
 ok(seen() == 111 and not iconShown(), "zweiter Eber mit demselben Modell: sofort da")
 
 -- ein Rahmen je Tier, keiner doppelt
 local before = created
-holder:SetBeast(1995, {})
-holder:SetBeast(1985, {})
+holder:SetBeast(1995)
+holder:SetBeast(1985)
 ok(created == before, "erneut geöffnete Tiere bekommen keinen neuen Rahmen")
 ok(created == 5, "fünf Tiere, fünf Rahmen: " .. created)

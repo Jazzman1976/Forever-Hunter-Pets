@@ -165,9 +165,11 @@ function ns.CreateMapCanvas(parent, width, height)
 end
 
 -- ---- 3D-Modell eines Tiers ----
--- Der Client zeichnet es selbst (PlayerModel). Erst über die Anzeige-ID aus den Daten, dann über die
+-- Der Client zeichnet es selbst (PlayerModel). Erst über die Skin-Nummer (displayID, #289), dann über die
 -- NPC-ID; lädt beides nicht, bleibt das Familien-Icon stehen. Ziehen mit der Maus dreht das Modell.
--- Jedes Tier bekommt seinen eigenen PlayerModel-Rahmen (#131): Steht ein Tier noch nicht im Kreaturen-Cache des
+-- Kommt man von einer Trophäe (#290), zeigt es genau deren Skin und nur über die Skin-Nummer: Über die NPC-ID käme bei
+-- einem Tier mit mehreren Skins womöglich ein anderer.
+-- Jedes Tier und jeder Skin bekommt einen eigenen PlayerModel-Rahmen (#131): Steht ein Tier noch nicht im Kreaturen-Cache des
 -- Clients, lädt SetCreature nichts, und ein schon benutzter Rahmen zeigte dann weiter das Modell des vorigen
 -- Tiers (ClearModel räumt es nicht weg). Ein frischer Rahmen bleibt in dem Fall leer; das Addon zeigt das
 -- Familien-Icon und fragt RETRY_FOR Sekunden lang alle RETRY_EVERY Sekunden nach, bis der Client das Tier kennt.
@@ -180,7 +182,7 @@ local function createModel(parent, size)
   holder.icon = W.Icon(holder, math.floor(size * 0.4))
   holder.icon:SetPoint("CENTER")
   holder.icon:SetAlpha(0.6)
-  holder.models = {}   -- NPC-ID -> eigener PlayerModel-Rahmen
+  holder.models = {}   -- NPC-ID (ohne Skin-Nummer) bzw. „NPC-ID:Skin“ -> eigener PlayerModel-Rahmen
   local m              -- der Rahmen des gerade gezeigten Tiers
   local facing = -0.5
   local function now() return GetTime and GetTime() or 0 end
@@ -191,13 +193,13 @@ local function createModel(parent, size)
     if file == 0 then return nil end
     return file
   end
-  local function modelFor(npcId)
-    if holder.models[npcId] then return holder.models[npcId] end
+  local function modelFor(key)
+    if holder.models[key] then return holder.models[key] end
     local ok, f = pcall(CreateFrame, "PlayerModel", nil, holder)
     if not (ok and f) then return nil end
     f:SetAllPoints()
     if f.EnableMouse then f:EnableMouse(false) end   -- die Maus gehört dem Rahmen darunter (Drehen)
-    holder.models[npcId] = f
+    holder.models[key] = f
     return f
   end
   local function showIcon(self, on)
@@ -218,7 +220,10 @@ local function createModel(parent, size)
     self.checkAt, self.checks = now() + 0.4, 0
   end
 
-  function holder:SetBeast(npcId, beast)
+  -- disp: Skin-Nummer der Trophäe, von der man kommt (#290); ohne die erste aus den Daten, sonst die NPC-ID
+  function holder:SetBeast(npcId, disp)
+    if type(disp) ~= "number" then disp = nil end
+    local skin = disp or ns.BeastSkins(npcId)[1]
     -- Das Icon erscheint nur, solange der eigene Rahmen des Tiers leer ist; ohne Icon (die eigenen Daten
     -- kennen keins) bleibt der Bereich dann leer
     local icon, fallback = ns.FamilyIcon(ns.BeastFamily(npcId))
@@ -226,7 +231,7 @@ local function createModel(parent, size)
     if self.hasIcon then self.icon:SetTexture(icon) end
     showIcon(self, false)
     if m then m:Hide() end
-    m = modelFor(npcId)
+    m = modelFor(skin and (npcId .. ":" .. skin) or npcId)
     self.checkAt, self.retryAt = nil, nil
     if not m then showIcon(self, true) return end
     m:Show()
@@ -234,9 +239,8 @@ local function createModel(parent, size)
     pcall(m.SetFacing, m, facing)
     if fileId() then return end   -- schon geladen: sofort da
     self.tries = {}
-    local skin = ns.BeastSkins(npcId)[1]   -- disp ist seit #289 auch eine Liste
     if skin then self.tries[#self.tries + 1] = { "SetDisplayInfo", skin } end
-    self.tries[#self.tries + 1] = { "SetCreature", npcId }
+    if not disp then self.tries[#self.tries + 1] = { "SetCreature", npcId } end
     self.step, self.retryUntil = 0, now() + RETRY_FOR
     self:Next()
   end
@@ -275,8 +279,39 @@ local function createModel(parent, size)
 end
 ns.CreateBeastModel = createModel   -- für die Prüfung ohne Spiel (tools/test/szenarien/t131-modell.lua)
 
--- ---- Kartenseite eines Tiers: Zurück, Name, Modell, Zonen-Umschalter, Karte, Fundortzeile ----
-local MODEL = 130
+-- ---- Tierseite: Zurück, Name, Modell, Steckbrief, Zonen-Umschalter, Karte, Fundortzeile ----
+-- Eine Seite für die Reiter „Fähigkeiten“ und „Trophäen“ (#290), für jedes Tier, auch eines, das nichts lehrt. Links
+-- neben dem Modell der Name, darunter „Stufe · Familie · Status“ und der Steckbrief: Spezialisierung und Ernährung der
+-- Familie (ns.FamilyInfo, #292; „unbekannt“, solange niemand sie kennt) und „Lehrt“ mit allen Rängen wie im Tooltip
+-- des Reiters „Gebiet“ (ns.TeachInfo), mit „! hat dein Pet“ hinter dem Rang (#278). Bis #290 nannte die Unterzeile den
+-- Rang, über den man kam.
+local MODEL, FACT_W = 130, 100
+local STUDIED_MARK = "|TInterface\\RAIDFRAME\\ReadyCheck-Ready:14:14|t "   -- Haken wie bei „alles gefunden“ (#180)
+
+-- „Lehrt“: Fähigkeit · Rang mit „?“ bzw. „!“, „lehrt nichts“ oder „Keine Daten“; Entdeckermodus nur studiert (#169)
+function ns.TeachLine(npc)
+  local info = ns.TeachInfo(npc, ns.Discovering())
+  if not info then return ns.NoData() end
+  if #info == 0 then return L["teaches nothing"] .. ns.ConfMark(info.conf) end
+  local parts = {}
+  for _, e in ipairs(info) do
+    local rank = ns.RankLabel(e.a, e.r)
+    parts[#parts + 1] = ("|T%s:14:14|t %s"):format(ns.AbilityIcon(e.a), ns.AbilityName(e.a))
+      .. (rank ~= "" and (" · " .. rank) or "") .. ns.ConfMark(e.conf)
+      .. (ns.PetAhead(e.a, e.r) and ("  " .. ns.PetAheadMark(L["your pet has it"])) or "")
+  end
+  return table.concat(parts, ", ")
+end
+
+-- Kopfzeile unter dem Namen: Stufe · Familie · Status (Status nur im Entdeckermodus, dort ist die Seite erst ab
+-- „Tier studiert“ offen)
+function ns.BeastHeadLine(npc)
+  local b = ns.BeastInfo(npc) or {}
+  local parts = { (L["Level %s"]):format(ns.LevelText(b)), ns.BeastFamilyText(npc) }
+  if ns.Discovering() and ns.Studied(npc) then parts[#parts + 1] = STUDIED_MARK .. ns.StatusWord("known") end
+  return table.concat(parts, " · ")
+end
+
 function ns.BuildBeastPage(parent, width, height)
   local page = CreateFrame("Frame", nil, parent)
   page:SetSize(width, height)
@@ -291,13 +326,23 @@ function ns.BuildBeastPage(parent, width, height)
   back:SetText("< " .. L["Back"])
   back:SetScript("OnClick", function() if page.onBack then page.onBack() end end)
 
-  -- Name und Unterzeile stehen links neben dem Modell und brechen davor um
+  -- Name, Unterzeile und Steckbrief stehen links neben dem Modell und brechen davor um
+  local TEXT_W = width - MODEL - 10
   local name = W.Text(page, "GameFontNormalLarge", true)
   name:SetPoint("TOPLEFT", 0, -32)
-  name:SetWidth(width - MODEL - 10)
+  name:SetWidth(TEXT_W)
   local sub = W.Text(page, "GameFontHighlightSmall", true)
   sub:SetPoint("TOPLEFT", name, "BOTTOMLEFT", 0, -5)
-  sub:SetWidth(width - MODEL - 10)
+  sub:SetWidth(TEXT_W)
+  local facts = {}
+  for i, label in ipairs({ "Specialization", "Diet", "Teaches" }) do
+    local f = { label = W.Text(page, "GameFontNormalSmall"), value = W.Text(page, "GameFontHighlightSmall", true) }
+    f.label:SetWidth(FACT_W)
+    f.label:SetText(L[label])
+    f.value:SetWidth(TEXT_W - FACT_W)
+    facts[i] = f
+  end
+  page.name, page.sub, page.facts, page.model = name, sub, facts, model   -- für die Prüfung ohne Spiel (t290)
 
   local mapH = math.floor(width * 668 / 1002)
   local canvas = ns.CreateMapCanvas(page, width, mapH)
@@ -334,9 +379,9 @@ function ns.BuildBeastPage(parent, width, height)
       info:SetText(ns.ZoneName(zoneId))
       return
     end
-    local pts = ns.Coords(self.teacher.id, zoneId)
+    local pts = ns.Coords(self.npc, zoneId)
     local shown = ns.Sample(pts, MAX_PINS)
-    local ok = canvas:Show_(ns.MapForZone(zoneId), shown, ns.IsRare(self.teacher.beast))
+    local ok = canvas:Show_(ns.MapForZone(zoneId), shown, ns.IsRare(ns.BeastInfo(self.npc) or { cls = 0 }))
     local text = (#pts == 1 and L["%s: 1 spawn point"] or L["%s: %d spawn points"]):format(ns.ZoneName(zoneId), #pts)
     if ok and #shown < #pts then text = text .. " · " .. (L["%d of them drawn"]):format(#shown) end
     if not ok then
@@ -348,25 +393,37 @@ function ns.BuildBeastPage(parent, width, height)
     info:SetText(text)
   end
 
-  -- t: Eintrag aus ns.Teachers; what: „Beißen · Rang 1“ für die Unterzeile
-  function page:Open(t, what)
-    self.teacher = t
-    local b = t.beast
-    name:SetText(ns.BeastName(t.id))
-    sub:SetText((L["Level %s"]):format(ns.LevelText(b)) .. " · " .. ns.BeastFamilyText(t.id) .. " · " .. what)
+  -- npc: NPC-ID; opts.disp: Skin-Nummer der Trophäe, von der man kommt (#290), sonst zeigt das Modell den ersten Skin
+  function page:Open(npc, opts)
+    self.npc = npc
+    local b = ns.BeastInfo(npc) or {}
+    name:SetText(ns.BeastName(npc))
+    sub:SetText(ns.BeastHeadLine(npc))
+    local fam = ns.FamilyInfo and ns.FamilyInfo(ns.BeastFamily(npc)) or {}
+    local values = { fam.spec or L["unknown"], fam.diet or L["unknown"], ns.TeachLine(npc) }
+    -- unter Name und Unterzeile, je Zeile so hoch wie ihr Wert; was länger ist als das Modell, schiebt die Karte
+    local top = 32 + math.ceil(name:GetStringHeight()) + 5 + math.ceil(sub:GetStringHeight()) + 10
+    for i, f in ipairs(facts) do
+      f.value:SetText(values[i])
+      f.label:ClearAllPoints()
+      f.label:SetPoint("TOPLEFT", 0, -top)
+      f.value:ClearAllPoints()
+      f.value:SetPoint("TOPLEFT", FACT_W, -top)
+      top = top + math.max(12, math.ceil(f.value:GetStringHeight())) + 4
+    end
 
     -- Zonen mit Fundorten, die mit den meisten Punkten zuerst
     local zones = {}
-    for z, n in pairs(ns.ZoneCounts(t.id)) do zones[#zones + 1] = { id = z, n = n } end
+    for z, n in pairs(ns.ZoneCounts(npc)) do zones[#zones + 1] = { id = z, n = n } end
     table.sort(zones, function(x, y)
       if x.n ~= y.n then return x.n > y.n end
       return x.id < y.id
     end)
 
-    model:SetBeast(t.id, b)
+    model:SetBeast(npc, opts and opts.disp)
 
     tabs:Reset()
-    local y = MODEL + 8   -- alles Weitere beginnt unter dem Modell
+    local y = math.max(MODEL, top) + 8   -- alles Weitere beginnt unter Modell und Steckbrief
     if #zones > 1 then
       local x = 0
       for _, z in ipairs(zones) do
@@ -397,7 +454,7 @@ function ns.BuildBeastPage(parent, width, height)
       info:ClearAllPoints()
       info:SetPoint("TOPLEFT", 0, -y)
       local where = {}
-      for i, z in ipairs(ns.BeastZones(t.id)) do where[i] = ns.ZoneName(z) end
+      for i, z in ipairs(ns.BeastZones(npc)) do where[i] = ns.ZoneName(z) end
       if #where == 0 and b.zoneText and b.zoneText ~= "" then where[1] = b.zoneText end
       info:SetText(L["Spawn point unknown"] .. (#where > 0 and ("\n" .. table.concat(where, ", ")) or ""))
     end
