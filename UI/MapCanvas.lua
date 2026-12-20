@@ -161,6 +161,13 @@ function ns.CreateMapCanvas(parent, width, height)
     self:SetHint(ns.ZoneName(zone) .. "\n" .. L["No map and no spawn points: the game does not reveal them in instances."])
   end
 
+  -- Kein Fundort bekannt (#294, etwa ein Tier nur aus Sichtungen): dieselbe Weltkarte wie bei Instanzen, ohne Pins,
+  -- darauf der Text, damit die Tierseite immer gleich aussieht
+  function c:ShowNowhere(text)
+    if not self:Show_(WORLD_MAP, {}, false) then self.msg:Hide() end
+    self:SetHint(text)
+  end
+
   return c
 end
 
@@ -438,6 +445,7 @@ function ns.BuildBeastPage(parent, width, height)
   local note = W.Text(page, "GameFontDisableSmall", true)
   note:SetWidth(width)
   note:SetText(L["Spawn points as players have seen them; they show the area, not the exact spot."])
+  page.info = info   -- für die Prüfung ohne Spiel (t294)
 
   local tabs = W.Pool(function()
     -- eigener flacher Knopf: beim Standardknopf sähe die gewählte Zone ausgegraut aus
@@ -533,17 +541,17 @@ function ns.BuildBeastPage(parent, width, height)
     note:ClearAllPoints()
     note:SetPoint("TOPLEFT", info, "BOTTOMLEFT", 0, -6)
 
-    canvas:SetShown(#zones > 0)
+    canvas:Show()
     note:SetShown(#zones > 0)
     if #zones > 0 then
       self:ShowZone(zones[1].id)
     else
-      info:ClearAllPoints()
-      info:SetPoint("TOPLEFT", 0, -y)
+      -- kein Fundort: Weltkarte mit dem Satz darauf, wie bei Instanzen (Maintainer, 20.12.2026, #294)
       local where = {}
       for i, z in ipairs(ns.BeastZones(npc)) do where[i] = ns.ZoneName(z) end
       if #where == 0 and b.zoneText and b.zoneText ~= "" then where[1] = b.zoneText end
-      info:SetText(L["Spawn point unknown"] .. (#where > 0 and ("\n" .. table.concat(where, ", ")) or ""))
+      canvas:ShowNowhere(L["Spawn point unknown"] .. (#where > 0 and ("\n" .. table.concat(where, ", ")) or ""))
+      info:SetText("")
     end
     self:Show()
   end

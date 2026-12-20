@@ -160,6 +160,8 @@ function ns.SightingsChanged() byNpc = nil end
 function ns.SightingCount() return #((ns.db and ns.db.sights) or {}) end
 -- Alles, was die Sichtungen über ein Tier wissen, roh – auch Fremdes unter der Schwelle (für Zählungen und Teilen)
 function ns.SeenBeast(npc) return index()[npc] end
+-- Alle gesichteten Tiere, { [npc] = … } wie oben, nur zum Durchlaufen (Trophäenwand, #294)
+function ns.SightedBeasts() return index() end
 
 -- Was davon gilt (#103, #136): eigene Sichtungen sofort, fremde ab ns.FOREIGN_SURE Meldern über zwei Absender als
 -- belegt, ab ns.FOREIGN_UNSURE als unsicher – unsicher nur mit „Unsichere Angaben zeigen“ (ns.ForeignConf,
