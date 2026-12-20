@@ -23,6 +23,7 @@ local W = ns.W
 local FAM_W, GAP, FAM_ROW, FILTER_H = 400, 12, 40, 32   -- FAM_ROW wie ROW_H im Reiter „Gebiet“
 local CURRENT, ALL = "current", "all"   -- Werte der Gebietsauswahl
 local COLS, TILE_GAP, IMG_H, LINE_H, PAD = 2, 8, 120, 16, 6
+local ZOOM_H = 18   -- Zeile mit dem Kameraabstand im Editiermodus (#298)
 local MAX_HIDDEN = 2   -- Zeilen „verborgenes Tier“ je Kachel höchstens, die letzte dann „und n weitere“
 local ICON_UNKNOWN = "Interface\\Icons\\INV_Misc_QuestionMark"
 local MARK_OPEN = "|TInterface\\RAIDFRAME\\ReadyCheck-Ready:12:12|t "
@@ -128,6 +129,53 @@ function ns.BuildTrophies(parent)
   local wc, WW = wall.content, wall.contentWidth
   local TILE_W = math.floor((WW - (COLS - 1) * TILE_GAP) / COLS)
 
+  -- ---- Editiermodus (/fhp skins edit): Kameraabstand (#298) ----
+  -- Zeile „[-] 1,3 [+] [Standard] eigen“: „+“ holt das Tier näher (kleinerer Abstand), „-“ rückt es weg, „Standard“
+  -- löscht nur den eigenen Wert; dahinter, woher der Wert kommt (Wort, nicht nur Farbe). Texte deutsch wie bei allen
+  -- Entwicklerbefehlen. kind "fam" (key = Familie) oder "skin" (key = Haupt-Nummer der Kachel).
+  local function zoomRow(owner)
+    local r = CreateFrame("Frame", nil, owner)
+    r:SetHeight(ZOOM_H)
+    local function tip(b, text)
+      b:SetScript("OnEnter", function(self)
+        GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+        GameTooltip:SetText(text)
+        GameTooltip:Show()
+      end)
+      b:SetScript("OnLeave", function() GameTooltip:Hide() end)
+    end
+    local function btn(text, w, hint, fn)
+      local b = CreateFrame("Button", nil, r, "UIPanelButtonTemplate")
+      b:SetSize(w, ZOOM_H)
+      b:SetText(text)
+      b:SetScript("OnClick", function() ns.SafeCall("skins", fn) end)
+      tip(b, hint)
+      return b
+    end
+    r.minus = btn("-", 22, "weiter weg (Abstand + 0,1)", function() ns.CamStep(r.kind, r.key, ns.CAM_STEP, r.fam) end)
+    r.minus:SetPoint("LEFT", 0, 0)
+    r.val = W.Text(r, "GameFontHighlightSmall")
+    r.val:SetPoint("LEFT", r.minus, "RIGHT", 4, 0)
+    r.val:SetWidth(24)
+    r.plus = btn("+", 22, "näher (Abstand - 0,1)", function() ns.CamStep(r.kind, r.key, -ns.CAM_STEP, r.fam) end)
+    r.plus:SetPoint("LEFT", r.val, "RIGHT", 4, 0)
+    r.std = btn("Standard", 64, "eigenen Wert löschen", function() ns.CamReset(r.kind, r.key) end)
+    r.std:SetPoint("LEFT", r.plus, "RIGHT", 6, 0)
+    r.src = W.Text(r, "GameFontHighlightSmall")
+    r.src:SetPoint("LEFT", r.std, "RIGHT", 6, 0)
+    function r:Set(kind, key, fam)
+      self.kind, self.key, self.fam = kind, key, fam
+      local v, src
+      if kind == "fam" then v, src = ns.FamCamDist(key) else v, src = ns.SkinCamDist(fam, key) end
+      self.val:SetText((("%.1f"):format(v):gsub("%.", ",")))
+      self.src:SetText(src)
+      self.std:SetEnabled(src == "eigen")
+      self:Show()
+    end
+    r:Hide()
+    return r
+  end
+
   -- Name der Familie in der Kopfzeile neben der Gebietsauswahl, in Schrift und Lage wie der Kartentitel im Reiter
   -- „Gebiet“ und die Überschrift in „Ausbildung“ (Change Request des Maintainers, 19.12.2026)
   local title = W.Text(parent, "GameFontNormal")
@@ -142,6 +190,13 @@ function ns.BuildTrophies(parent)
   diet:SetPoint("TOPLEFT", 0, -36)
   diet:SetWidth(WW)
   local HEAD_H = 60
+  -- Abstand der ganzen Familie, nur im Editiermodus, unter Spezialisierung und Ernährung
+  local famZoomLabel = W.Text(wc, "GameFontHighlightSmall")
+  famZoomLabel:SetPoint("TOPLEFT", 0, -HEAD_H + 6)
+  famZoomLabel:SetText("Familie:")
+  local famZoom = zoomRow(wc)
+  famZoom:SetPoint("TOPLEFT", 52, -HEAD_H + 8)
+  famZoom:SetWidth(WW - 52)
   local empty = W.Text(wc, "GameFontDisable", true)
   empty:SetPoint("TOPLEFT", 0, -HEAD_H)
   empty:SetWidth(WW)
@@ -180,6 +235,10 @@ function ns.BuildTrophies(parent)
     t.q:SetTexCoord(0.08, 0.92, 0.08, 0.92)
     t.title = W.Text(t, "GameFontNormalSmall", true)
     t.title:SetPoint("TOPLEFT", t.img, "BOTTOMLEFT", 0, -4)
+    -- Kameraabstand dieser Kachel, nur im Editiermodus (#298), zwischen Bild und Titel
+    t.zoom = zoomRow(t)
+    t.zoom:SetPoint("TOPLEFT", t.img, "BOTTOMLEFT", 0, -4)
+    t.zoom:SetWidth(TILE_W - 2 * PAD)
     t.title:SetWidth(TILE_W - 2 * PAD)
     -- Tooltip einer verborgenen Kachel über dem Bild
     t.hover = CreateFrame("Frame", nil, t)
@@ -264,6 +323,7 @@ function ns.BuildTrophies(parent)
     t.tip = nil
     t.pick.tile = nil
     t.pick:Hide()
+    t.zoom:Hide()
     local y = PAD + IMG_H + 4
     local title = ""
     if tile.unknown then
@@ -288,6 +348,13 @@ function ns.BuildTrophies(parent)
       end
     end
     local merge = ns.skinMerge
+    local zoom = merge and merge.on and tile.open and not tile.unknown
+    t.title:ClearAllPoints()
+    t.title:SetPoint("TOPLEFT", t.img, "BOTTOMLEFT", 0, zoom and -(8 + ZOOM_H) or -4)
+    if zoom then
+      t.zoom:Set("skin", tile.disp, fam)
+      y = y + ZOOM_H + 4
+    end
     if merge and merge.on and not tile.unknown then   -- „Trophäe unbekannt“ hat keine Nummer zum Zusammenlegen
       t.pick.tile = tile
       t.pick:Show()
@@ -356,9 +423,16 @@ function ns.BuildTrophies(parent)
     local info = ns.FamilyInfo and ns.FamilyInfo(selected) or {}
     spec:SetText(L["Specialization"] .. ": " .. (info.spec or L["unknown"]))
     diet:SetText(L["Diet"] .. ": " .. (info.diet or L["unknown"]))
+    -- Editiermodus: eine Zeile für den Abstand der Familie, der Kopf wird so viel höher (#298)
+    local edit = ns.skinMerge and ns.skinMerge.on and selected ~= nil
+    local headH = edit and (HEAD_H + ZOOM_H + 8) or HEAD_H
+    famZoomLabel:SetShown(edit)
+    if edit then famZoom:Set("fam", selected) else famZoom:Hide() end
+    empty:ClearAllPoints()
+    empty:SetPoint("TOPLEFT", 0, -headH)
     empty:SetShown(selected ~= nil and #view.tiles == 0)
     -- COLS je Reihe; eine Reihe so hoch wie ihre höchste Kachel
-    local top, row = HEAD_H, {}
+    local top, row = headH, {}
     local function closeRow()
       local h = 0
       for _, x in ipairs(row) do h = math.max(h, x.h) end
@@ -402,6 +476,11 @@ function ns.BuildTrophies(parent)
   ns.OnModeChanged(refresh)
   ns.OnShowConfChanged(refresh)   -- neue Zähmung, Wildtierkunde, Einstellungen
   ns.TrophiesChanged = refresh    -- Zusammenlegen (/fhp skins edit) und neue Skin-Nummern
+  -- Kameraabstand geändert (#298): nur neu zeichnen, die Ordnung der Tiere bleibt; die Modelle behalten ihren Skin und
+  -- bekommen den neuen Abstand
+  ns.TrophiesRedraw = function()
+    if parent:IsVisible() then ns.SafeCall("trophies", v.Render, v) else v.stale = true end
+  end
   ns.On("ZONE_CHANGED_NEW_AREA", refresh)   -- „Aktuelles Gebiet“ folgt dem Spieler
   ns.On("PLAYER_ENTERING_WORLD", refresh)
   -- beim Öffnen immer neu: Was seit dem letzten Mal gesammelt oder geteilt wurde, steht dann auf der Wand (#294)
@@ -411,6 +490,7 @@ function ns.BuildTrophies(parent)
   end)
   parent:HookScript("OnHide", function() if ns.SkinLiveStop then ns.SkinLiveStop() end end)
   v.title, v.count, v.dd, v.none, v.page = title, count, dd, none, page   -- für die Prüfung ohne Spiel
+  v.famZoom = famZoom
   v.stale = true
   return v
 end
