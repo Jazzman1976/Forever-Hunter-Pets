@@ -164,7 +164,7 @@ Every beast by family and skin – a collection to complete. At the top left you
 
 - In explorer mode a skin and its beasts reveal themselves once you have **studied** one of them (tamed it or looked at it with *Beast Lore*) – a trophy has to be earned. Until then the tile shows a question mark and *hidden skin*; its beasts are listed without names. Hover for what to do.
 - Revealed skins come first, then hidden ones. A last tile *skin unknown* lists the beasts whose skin nobody has recorded yet, without a picture.
-- The wall shows every beast the addon knows, not only those that came with the addon: beasts you have spotted, found or tamed yourself, and beasts other players have shared (from three players on, or earlier with *Show uncertain data*). New ones appear the next time you open the tab.
+- The wall shows every beast the addon knows, not only those that came with the addon: beasts you have spotted, found or tamed yourself, and beasts other players have shared (from three players on, or earlier with *Show uncertain data*). New ones appear the next time you open the tab. While the tab is open, the addon looks up the skins of beasts that don't have one yet, one after another, out of combat; such a beast then moves from *skin unknown* to its own tile. Until the skins are grouped in a later update, two tiles may show the same look.
 - Click a revealed beast to open its beast page with exactly this skin.
 - In explorer mode every zone in the list shows how many of its skins you have revealed, across all families, for example *The Barrens 3/12*, with a check mark once all are revealed; *All zones* shows the total.
 - In complete mode every skin is revealed.

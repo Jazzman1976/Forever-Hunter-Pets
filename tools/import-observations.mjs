@@ -423,7 +423,7 @@ if (Object.keys(namesOut).length) {
 
 // ---- Skin-Nummern (Core/Skins.lua, #289) → tools/eigene/aussehen.json ----
 // { NPC-ID: { disp: [Nummern], quelle, datum } }, aus ForeverHunterPetsDB.skins (je NPC-ID die Nummer, die der eigene
-// Client mit /fhp skins nannte). Eine NPC-ID kann mehrere Skins haben: Neue Nummern kommen in die Liste, Vorhandenes
+// Client mit /fhp skins oder beim Lesen im Reiter „Trophäen“ nannte, #294; auch für Tiere außerhalb der Stammdaten). Eine NPC-ID kann mehrere Skins haben: Neue Nummern kommen in die Liste, Vorhandenes
 // bleibt; die Datei entsteht erst mit dem ersten Eintrag.
 const skinsOut = fs.existsSync(SKINS_OUT) ? JSON.parse(fs.readFileSync(SKINS_OUT, 'utf8')) : {};
 let skinsNew = 0;
@@ -434,7 +434,7 @@ for (const f of files) {
   } catch { continue; }
   for (const [npc, disp] of Object.entries(skins || {})) {
     if (!/^\d{1,7}$/.test(npc) || !Number.isInteger(disp) || disp < 1 || disp > 9999999) continue;
-    const e = (skinsOut[npc] ??= { disp: [], quelle: 'SetCreature und GetDisplayInfo im Spiel, /fhp skins (SavedVariables)', datum: new Date().toISOString().slice(0, 10) });
+    const e = (skinsOut[npc] ??= { disp: [], quelle: 'SetCreature und GetDisplayInfo im Spiel, /fhp skins oder Reiter Trophäen (SavedVariables)', datum: new Date().toISOString().slice(0, 10) });
     if (e.disp.includes(disp)) continue;
     e.disp = [...e.disp, disp].sort((a, b) => a - b);
     skinsNew++;

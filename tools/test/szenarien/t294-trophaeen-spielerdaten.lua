@@ -2,12 +2,23 @@
 -- der Reiter „Gebiet“: eigene Sichtung sofort, fremde ab 3 Meldern (mit „Unsichere Angaben zeigen“ ab 2), eigene
 -- Fundort-Zelle, Fährte, eigene Zähmung; nur mit Familie, nicht gesperrt. Ohne Skin-Nummer stehen sie unter „Trophäe
 -- unbekannt“, und zwar mit Namen wie unter jeder Kachel. Neue Sichtungen kommen beim nächsten Öffnen dazu.
+-- Schritt 2: Solange der Reiter offen ist, liest das Addon die Skin-Nummern dieser Tiere selbst, mit einem einzigen
+-- Rahmen, jedes Tier zweimal gesetzt, nur der zweite Wert zählt, nicht 0 und nicht die Nummer des vorigen Tiers.
 -- lädt: UI/Widgets.lua UI/MapCanvas.lua UI/Trophies.lua
 local FRAMES = {}
 local plainCreateFrame = CreateFrame
-function CreateFrame(...)
-  local f = plainCreateFrame(...)
+local READERS = {}   -- Modellrahmen, in denen SetCreature aufgerufen wurde, und die Aufrufe
+function CreateFrame(kind, ...)
+  local f = plainCreateFrame(kind, ...)
   FRAMES[#FRAMES + 1] = f
+  if kind == "PlayerModel" then
+    local set = f.SetCreature
+    f.SetCreature = function(self, id)
+      READERS[self] = READERS[self] or {}
+      table.insert(READERS[self], id)
+      return set(self, id)
+    end
+  end
   return f
 end
 
@@ -125,3 +136,72 @@ view:Render()
 ok(shownLine(LATE) == nil, "noch nicht neu geordnet: fehlt")
 parent.scripts.OnShow(parent)
 ok(shownLine(LATE) ~= nil, "beim Öffnen des Reiters: neu auf der Wand")
+
+-- ---- Schritt 2: Skin-Nummern zur Laufzeit lesen ----
+local skins = NS.db.skins or {}
+NS.db.skins = skins
+parent.scripts.OnHide(parent)   -- Reiter zu: Lesen hält an
+RunTimers(); RunTimers(); RunTimers()   -- angefangene Versuche verfallen
+for k in pairs(READERS) do READERS[k] = nil end
+local function readers()
+  local n, f = 0, nil
+  for x in pairs(READERS) do n, f = n + 1, x end
+  return n, f
+end
+CREATURES[OWN] = 2001
+parent.scripts.OnShow(parent)   -- Reiter offen: Lesen beginnt beim kleinsten Tier ohne Nummer
+local n, reader = readers()
+ok(n == 1 and READERS[reader][1] == OWN, "ein Rahmen, erstes Tier gesetzt")
+RunTimers()   -- nach 5 s: zweiter Versuch
+ok(#READERS[reader] == 2 and READERS[reader][2] == OWN, "dasselbe Tier ein zweites Mal gesetzt")
+ok(skins[OWN] == nil, "nach dem ersten Versuch nichts gespeichert")
+LoadModels()
+RunTimers()   -- nach weiteren 5 s: lesen
+ok(skins[OWN] == 2001, "zweiter Wert gespeichert: " .. tostring(skins[OWN]))
+ok(#NS.BeastSkins(OWN) == 1, "Wand kennt die Nummer")
+NS.ResetTrophies()
+local tile
+for _, t in ipairs(NS.TrophyView(7, nil).tiles) do if t.disp == 2001 then tile = t end end
+ok(tile and tile.beasts[1].npc == OWN, "Tier steht auf eigener Kachel")
+
+-- nächstes Tier (FOREIGN) kennt der Client erst nach dem ersten Versuch: Der erste Wert ist der des vorigen Tiers
+RunTimers()   -- nächstes Tier
+ok(READERS[reader][3] == FOREIGN, "nächstes Tier im selben Rahmen: " .. tostring(READERS[reader][3]))
+CREATURES[FOREIGN] = 2002   -- jetzt im Cache
+RunTimers()   -- zweiter Versuch
+LoadModels()
+RunTimers()
+ok(skins[FOREIGN] == 2002, "unbekanntes Tier: zweiter Wert zählt, nicht der stehen gebliebene: " .. tostring(skins[FOREIGN]))
+ok(readers() == 1, "weiter nur ein Rahmen")
+
+-- Tier, das gar nicht lädt (CELL): der Rahmen zeigt weiter 2002, das zählt nicht
+RunTimers()
+ok(READERS[reader][5] == CELL, "drittes Tier: " .. tostring(READERS[reader][5]))
+RunTimers(); LoadModels(); RunTimers()
+ok(skins[CELL] == nil, "stehen gebliebene Nummer des vorigen Tiers wird nicht gespeichert")
+
+-- Kampf: Lesen ruht
+local combat = true
+InCombatLockdown = function() return combat end
+local before = #READERS[reader]
+RunTimers(); RunTimers()
+ok(#READERS[reader] == before, "im Kampf kein neuer Versuch")
+combat = false
+RunTimers()
+ok(#READERS[reader] == before + 1, "nach dem Kampf geht es weiter")
+
+-- Reiter zu: hält an, kein weiterer Versuch
+parent.scripts.OnHide(parent)
+local stopped = #READERS[reader]
+for _ = 1, 5 do RunTimers() end
+ok(#READERS[reader] == stopped, "Reiter zu: kein weiterer Versuch")
+ok(reader.shown == false, "Rahmen versteckt")
+
+-- wieder offen: CELL kommt nach den anderen noch einmal dran, mit anderem Modell im Rahmen
+CREATURES[TRACK], CREATURES[TAMED], CREATURES[LATE], CREATURES[CELL] = 2005, 2006, 2008, 2004
+parent.scripts.OnShow(parent)
+for _ = 1, 30 do RunTimers(); LoadModels() end
+ok(skins[TRACK] == 2005 and skins[TAMED] == 2006 and skins[LATE] == 2008, "übrige Tiere gelesen")
+ok(skins[CELL] == 2004, "zweiter Durchgang für das Tier mit stehen gebliebener Nummer: " .. tostring(skins[CELL]))
+ok(readers() == 1, "für alle Tiere ein einziger Rahmen")
+ok(reader.shown == false, "fertig: Rahmen versteckt")

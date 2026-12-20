@@ -399,6 +399,8 @@ function ns.BuildTrophies(parent)
     selected = selected or fams[1]
     drawFamilies()
     drawWall()
+    -- Skin-Nummern der Tiere ohne Nummer selbst lesen, solange der Reiter offen ist (#294, Core/Skins.lua)
+    if ns.SkinLiveStart then ns.SkinLiveStart() end
   end
 
   -- neu zeichnen, wenn der Reiter zu sehen ist; sonst beim nächsten Öffnen. Die Tiere werden dabei neu geordnet (#294):
@@ -417,6 +419,7 @@ function ns.BuildTrophies(parent)
     ns.ResetTrophies()
     ns.SafeCall("trophies", v.Render, v)
   end)
+  parent:HookScript("OnHide", function() if ns.SkinLiveStop then ns.SkinLiveStop() end end)
   v.title, v.count, v.dd, v.none, v.page = title, count, dd, none, page   -- für die Prüfung ohne Spiel
   v.stale = true
   return v

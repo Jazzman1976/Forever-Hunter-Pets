@@ -96,7 +96,8 @@ NS.char.discover = true
 local view = NS.BuildTrophies(CreateFrame())
 before = #MODELS
 view:Render()
-ok(#MODELS == before + 2, "Ansicht: je aufgedeckter Trophäe ein Modell, verborgene ohne")
+-- dazu der eine Rahmen, der die Nummer des Tiers ohne Skin liest (#294, Core/Skins.lua)
+ok(#MODELS == before + 3, "Ansicht: je aufgedeckter Trophäe ein Modell, verborgene ohne, dazu der Leserahmen")
 -- viele Neuzeichnungen und Wechsel: die Zahl der Rahmen wächst nicht (nur so viele wie Kacheln)
 NS.char.discover = false
 for _ = 1, 5 do
@@ -106,7 +107,7 @@ for _ = 1, 5 do
   NS.db.ui.trophyFam = 4
 end
 LoadModels()
-ok(#MODELS <= before + 3, "nach vielen Wechseln höchstens ein Rahmen je Kachel: " .. (#MODELS - before))
+ok(#MODELS <= before + 4, "nach vielen Wechseln höchstens ein Rahmen je Kachel und der Leserahmen: " .. (#MODELS - before))
 NS.db.ui.trophyFam = nil
 NS.char.discover = true
 ok(NS.db.ui.trophyFam == nil, "nichts gewählt: nichts gespeichert, erste Familie gezeigt")
