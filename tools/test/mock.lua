@@ -23,6 +23,12 @@ local frameMT = { __index = function(t, k)
   if k:sub(1, 6) == "Create" then return function() return CreateFrame() end end
   return function(self, ...)
     if k == "SetScript" then local s, fn = ...; self.scripts[s] = fn end
+    -- HookScript hängt sich hinter ein vorhandenes Skript (#294)
+    if k == "HookScript" then
+      local s, fn = ...
+      local old = self.scripts[s]
+      self.scripts[s] = old and function(...) old(...); fn(...) end or fn
+    end
     if k == "RegisterEvent" then local e = ...; self.events[e] = true end
     if k == "Show" then self.shown = true end
     if k == "Hide" then self.shown = false end

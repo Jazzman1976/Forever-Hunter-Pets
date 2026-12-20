@@ -1,13 +1,15 @@
--- Forever Hunter Pets · Trophäenwand, Logik (#291, Epic #185). Alle Tiere der Daten nach Familie und Skin geordnet,
--- wie ein Pokédex; im deutschen Client heißt ein Skin „Trophäe“. Die Ansicht steht in UI/Trophies.lua.
--- ns.TrophyIndex() ordnet die Tiere einmal je Sitzung (die Daten ändern sich zur Laufzeit nicht; neue Skin-Nummern aus
--- /fhp skins setzen ihn über ns.ResetTrophies zurück). ns.TrophyView(fam) setzt beim Zeichnen den Stand des Spielers ein:
+-- Forever Hunter Pets · Trophäenwand, Logik (#291, Epic #185). Alle Tiere nach Familie und Skin geordnet, wie ein
+-- Pokédex; im deutschen Client heißt ein Skin „Trophäe“. Die Ansicht steht in UI/Trophies.lua. Seit #294 nicht nur die
+-- Tiere der Daten, sondern alle, die das Addon kennt (ns.TrophyBeasts).
+-- ns.TrophyIndex() ordnet die Tiere und merkt sich das, bis ns.ResetTrophies es verwirft: beim Öffnen des Reiters und
+-- bei jedem Neuzeichnen von außen (neue Sichtungen, Zellen und Zähmungen kommen so beim nächsten Öffnen dazu, #294),
+-- bei neuen Skin-Nummern und beim Zusammenlegen. ns.TrophyView(fam) setzt beim Zeichnen den Stand des Spielers ein:
 -- - Entdeckermodus: Eine Trophäe und ihre Tiere gehen nur über „Tier studiert“ auf (ns.Studied, gezähmt oder mit
 --   Wildtierkunde betrachtet); ein studiertes Tier deckt alle seine Trophäen auf. Bewusst anders als im Reiter
 --   „Gebiet“, wo der Name ab der Fährte erscheint: Eine Trophäe soll man sich verdienen (Maintainer, 19.12.2026).
 -- - Komplettmodus: alles offen, ohne Status.
 -- Reihenfolge: Kacheln erst aufgedeckte, dann verborgene, jeweils nach Skin-Nummer; „Trophäe unbekannt“ (Tiere ohne
--- erfasste Skin-Nummer) am Ende. Tiere unter einer Kachel erst studierte, dann verborgene, jeweils nach Stufe: erst
+-- erfasste Skin-Nummer, mit ihren Tieren, nur ohne Bild) am Ende. Tiere unter einer Kachel erst studierte, dann verborgene, jeweils nach Stufe: erst
 -- die niedrigste, dann die höchste („30“ vor „30-31“, Maintainer, 19.12.2026), dann nach Name. Ein Tier mit mehreren Skins steht unter jeder seiner Trophäen. Tiere
 -- ohne Familie fehlen. Eine Trophäe ist ein Aussehen, nicht eine Skin-Nummer: Nummern mit gleichem Aussehen stehen
 -- unter der Haupt-Nummer (ns.SkinMain, Core/Index.lua), ihr Modell zeigt die Kachel.
@@ -18,15 +20,54 @@ local index
 
 function ns.ResetTrophies() index = nil end
 
+-- ---- Welche Tiere auf die Wand kommen (#294) ----
+-- Die der Daten und dazu die, die das Addon auch sonst zeigt, damit die Wand zwischen zwei Releases mitwächst
+-- (Grundsatz „Läuft von allein“): Tiere mit Fundort-Zelle (eigene sofort, fremde ab der Schwelle; ns.CellMaps nennt
+-- nur, was gilt), mit Sichtung (ns.TrustedSighting: eigene sofort, fremde ab 3 Meldern, mit „Unsichere Angaben zeigen“
+-- früher), mit Fährte (seenIn, wie im Reiter „Gebiet“) und eigene Zähmungen (tameFams). Nur mit Familie
+-- (ns.BeastFamily), wie bisher. Die Sperrliste gilt wie für Sichtungen (ns.BlockedSighting); Zellen auf gesperrten
+-- Karten speichert das Addon gar nicht erst. { [npc] = true }
+function ns.TrophyBeasts()
+  local out = {}
+  for npc in pairs(D.beasts) do out[npc] = true end
+  local db = ns.db or {}
+  local tamed, seenIn = db.tameFams or {}, db.seenIn or {}
+  local cand = {}
+  for _, t in ipairs({ db.loc or {}, db.locIn or {}, seenIn, tamed, ns.SightedBeasts and ns.SightedBeasts() or {} }) do
+    for npc in pairs(t) do
+      if type(npc) == "number" and not out[npc] then cand[npc] = true end
+    end
+  end
+  for npc in pairs(cand) do
+    local known = (ns.CellMaps and next(ns.CellMaps(npc)) ~= nil)
+      or (not ns.BlockedSighting(npc) and (tamed[npc] or seenIn[npc] or ns.TrustedSighting(npc)) and true)
+    if known and ns.BeastFamily(npc) then out[npc] = true end
+  end
+  return out
+end
+
+-- Zonen eines Tiers auf der Wand: aus den kompletten Daten wie im Reiter „Gebiet“ (ns.BeastZonesAll); ein Tier ohne
+-- jeden Fundort zählt dort, wo man seine Fährte hat (wie dort, #294)
+local function zonesOf(npc)
+  local zones = ns.BeastZonesAll(npc)
+  if #zones > 0 then return zones end
+  local list = ns.db and ns.db.seenIn and ns.db.seenIn[npc]
+  if not list then return zones end
+  local out = {}
+  for x in list:gmatch("%d+") do out[#out + 1] = tonumber(x) end
+  return out
+end
+
 -- { fams = { [fam] = { beasts = { npc … }, skins = { [Haupt-Nummer] = { npc … } }, skinList = { Haupt-Nummer … },
 --     members = { [Haupt-Nummer] = { Nummer … } }, own = { [Haupt-Nummer] = { [npc] = eigene Nummer } },
---     noSkin = { npc … } } }, famList = { fam … } }
+--     noSkin = { npc … } } }, famList = { fam … }, all = { [npc] = true } }
 function ns.TrophyIndex()
   if index then return index end
-  index = { fams = {}, famList = {} }
-  for npc in pairs(D.beasts) do
+  index = { fams = {}, famList = {}, all = {} }
+  for npc in pairs(ns.TrophyBeasts()) do
     local fam = ns.BeastFamily(npc)
     if fam then
+      index.all[npc] = true
       local f = index.fams[fam]
       if not f then
         f = { beasts = {}, skins = {}, skinList = {}, members = {}, own = {}, noSkin = {} }
@@ -71,8 +112,8 @@ end
 function ns.TrophyZoneSet(zone)
   if not zone then return nil end
   local set = {}
-  for npc in pairs(D.beasts) do
-    for _, z in ipairs(ns.BeastZonesAll(npc)) do
+  for npc in pairs(ns.TrophyIndex().all) do
+    for _, z in ipairs(zonesOf(npc)) do
       if z == zone then set[npc] = true break end
     end
   end
@@ -95,7 +136,7 @@ function ns.TrophyZoneTallies()
       for _, npc in ipairs(f.skins[d]) do
         local studied = ns.Studied(npc)
         if studied then any = true end
-        for _, z in ipairs(ns.BeastZonesAll(npc)) do
+        for _, z in ipairs(zonesOf(npc)) do
           has[z] = true
           if studied then opened[z] = true end
         end
@@ -182,9 +223,17 @@ function ns.TrophyView(fam, set)
   view.skinsOpen = #shown
   for _, t in ipairs(shown) do view.tiles[#view.tiles + 1] = t end
   for _, t in ipairs(hidden) do view.tiles[#view.tiles + 1] = t end
-  local noSkin = 0
-  for _, npc in ipairs(f.noSkin) do if inSet(set, npc) then noSkin = noSkin + 1 end end
-  if noSkin > 0 then view.tiles[#view.tiles + 1] = { unknown = true, n = noSkin } end
+  -- „Trophäe unbekannt“: Tiere ohne erfasste Skin-Nummer, darunter wie unter jeder Kachel, nur ohne Bild (#294)
+  local list = {}
+  for _, npc in ipairs(f.noSkin) do if inSet(set, npc) then list[#list + 1] = npc end end
+  if #list > 0 then
+    table.sort(list, byOrder)
+    local tile = { unknown = true, n = #list, beasts = {} }
+    for _, npc in ipairs(list) do
+      tile.beasts[#tile.beasts + 1] = { npc = npc, open = open[npc], name = names[npc], min = mins[npc] }
+    end
+    view.tiles[#view.tiles + 1] = tile
+  end
   return view
 end
 

@@ -275,21 +275,20 @@ function ns.BuildTrophies(parent)
     t.pick.tile = nil
     t.pick:Hide()
     local y = PAD + IMG_H + 4
+    local title = ""
     if tile.unknown then
-      -- Tiere, deren Skin noch nicht erfasst ist: ohne Bild, nur die Zahl
+      -- Tiere, deren Skin noch nicht erfasst ist: ohne Bild, darunter die Tiere wie unter jeder Kachel (#294)
       t.img:SetSkin(nil)
       t.q:Hide()
-      t.title:SetText(L["skin unknown"] .. "\n" .. (tile.n == 1 and L["1 beast, not recorded yet"]
-        or (L["%d beasts, not recorded yet"]):format(tile.n)))
+      title = L["skin unknown"] .. "\n" .. (tile.n == 1 and L["1 beast, not recorded yet"]
+        or (L["%d beasts, not recorded yet"]):format(tile.n))
       t.bg:SetColorTexture(1, 1, 1, 0.02)
-      return y + math.max(LINE_H * 2, math.ceil(t.title:GetStringHeight())) + PAD
-    end
-    t.bg:SetColorTexture(1, 1, 1, 0.05)
-    local title = ""
-    if tile.open then
+    elseif tile.open then
+      t.bg:SetColorTexture(1, 1, 1, 0.05)
       t.img:SetSkin(tile.disp, fam, CAM_DIST[fam] or CAM_DEFAULT)
       t.q:Hide()
     else
+      t.bg:SetColorTexture(1, 1, 1, 0.05)
       t.img:SetSkin(nil)
       t.q:Show()
       title = L["hidden skin"]
@@ -299,7 +298,7 @@ function ns.BuildTrophies(parent)
       end
     end
     local merge = ns.skinMerge
-    if merge and merge.on then
+    if merge and merge.on and not tile.unknown then   -- „Trophäe unbekannt“ hat keine Nummer zum Zusammenlegen
       t.pick.tile = tile
       t.pick:Show()
       local nums = table.concat(tile.members or { tile.disp }, " + ")
@@ -402,8 +401,10 @@ function ns.BuildTrophies(parent)
     drawWall()
   end
 
-  -- neu zeichnen, wenn der Reiter zu sehen ist; sonst beim nächsten Öffnen
+  -- neu zeichnen, wenn der Reiter zu sehen ist; sonst beim nächsten Öffnen. Die Tiere werden dabei neu geordnet (#294):
+  -- Sichtungen, Zellen und Zähmungen anderer Spieler bringen neue Tiere auf die Wand.
   local function refresh()
+    ns.ResetTrophies()
     if parent:IsVisible() then ns.SafeCall("trophies", v.Render, v) else v.stale = true end
   end
   ns.OnModeChanged(refresh)
@@ -411,7 +412,11 @@ function ns.BuildTrophies(parent)
   ns.TrophiesChanged = refresh    -- Zusammenlegen (/fhp skins edit) und neue Skin-Nummern
   ns.On("ZONE_CHANGED_NEW_AREA", refresh)   -- „Aktuelles Gebiet“ folgt dem Spieler
   ns.On("PLAYER_ENTERING_WORLD", refresh)
-  parent:HookScript("OnShow", function() if v.stale then ns.SafeCall("trophies", v.Render, v) end end)
+  -- beim Öffnen immer neu: Was seit dem letzten Mal gesammelt oder geteilt wurde, steht dann auf der Wand (#294)
+  parent:HookScript("OnShow", function()
+    ns.ResetTrophies()
+    ns.SafeCall("trophies", v.Render, v)
+  end)
   v.title, v.count, v.dd, v.none, v.page = title, count, dd, none, page   -- für die Prüfung ohne Spiel
   v.stale = true
   return v
