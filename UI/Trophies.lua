@@ -12,6 +12,8 @@
 -- Kachel an derselben Stelle, „Zurück“ führt zur Wand. Logik und Reihenfolge: Core/Trophies.lua.
 -- Entwicklerbefehl /fhp skins edit (Core/Trophies.lua): Jede Kachel zeigt ihre Skin-Nummern, ein Klick aufs Bild legt
 -- gleiches Aussehen zusammen, Umschalt-Klick trennt; „► bleibt“ markiert die zuerst gewählte Kachel (Wort und Farbe).
+-- Dazu (#298) der Kameraabstand je Familie (Kopf) und je Kachel und die Gruppenansicht („Gruppe n“) mit „Lösen“; ohne
+-- Editiermodus ist davon nichts zu sehen.
 -- Gezeichnet wird beim Öffnen, bei einer Auswahl, bei einem Moduswechsel und bei neuen Beobachtungen, solange der
 -- Reiter offen ist; im Hintergrund merkt er sich nur, dass er veraltet ist (wie „Fähigkeiten“, #50).
 local _, ns = ...
