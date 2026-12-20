@@ -38,6 +38,7 @@ const NAMES_OUT = path.join(HERE, 'eigene', 'namen.json');
 const SKINS_OUT = path.join(HERE, 'eigene', 'aussehen.json');
 const SAME_OUT = path.join(HERE, 'eigene', 'aussehen-gleich.json');
 const FAMILIES_OUT = path.join(HERE, 'eigene', 'familien.json');
+const CAM_OUT = path.join(HERE, 'eigene', 'kamera.json');
 // Namen der eigenen Kontoordner (#104, #62): privat wie das Salz, weil ein Hash des Namens sich zurückrechnen ließe
 const ACCOUNTS_FILE = path.join(HERE, '..', '.ignore', 'eigene-konten.json');
 const BLOCK_OUT = path.join(HERE, 'eigene', 'nicht-zaehmbar.json');
@@ -473,6 +474,40 @@ if (Object.keys(skinsOut).length) {
     const sorted = Object.fromEntries(Object.entries(out).sort(([x], [y]) => x - y));
     fs.writeFileSync(SAME_OUT, '{\n' + Object.entries(sorted).map(([id, e]) => `  ${JSON.stringify(id)}: ${JSON.stringify(e)}`).join(',\n') + (Object.keys(sorted).length ? '\n' : '') + '}\n');
     console.log(`Gruppierung: ${added} neu oder geändert, ${dropped} getrennt → tools/eigene/aussehen-gleich.json (${Object.keys(sorted).length} Einträge, ersetzt den Standard)`);
+  }
+}
+
+// ---- Kameraabstand der Trophäenwand (/fhp skins edit, #298) → tools/eigene/kamera.json ----
+// { familien: { Familien-ID: { abstand, quelle, datum } }, skins: { Skin-Nummer: { abstand, quelle, datum } } }. Die
+// eigenen Werte des Maintainers (ForeverHunterPetsDB.camFam, camSkin) ergänzen die Datei Eintrag für Eintrag, anders
+// als die Gruppierung: Ein eigener Wert ersetzt seinen Eintrag, alles andere bleibt. Ein unveränderter Eintrag behält
+// sein Datum. Genommen wird die erste SavedVariables-Datei mit eigenen Werten.
+{
+  const found = [];
+  for (const f of files) {
+    try {
+      const db = parseSavedVariables(fs.readFileSync(f, 'utf8')).ForeverHunterPetsDB;
+      if (db && (typeof db.camFam === 'object' || typeof db.camSkin === 'object')) found.push([f, db]);
+    } catch { /* unlesbar: übergehen */ }
+  }
+  if (found.length > 1) console.warn(`Achtung: ${found.length} SavedVariables mit eigenen Kameraabständen, genommen wird ${found[0][0]}`);
+  if (found.length) {
+    const out = fs.existsSync(CAM_OUT) ? JSON.parse(fs.readFileSync(CAM_OUT, 'utf8')) : {};
+    let changed = 0;
+    for (const [part, field, key] of [['familien', 'camFam', /^\d{1,4}$/], ['skins', 'camSkin', /^\d{1,7}$/]]) {
+      const own = found[0][1][field];
+      const t = (out[part] ??= {});
+      for (const [k, v] of Object.entries(own && typeof own === 'object' ? own : {})) {
+        if (!key.test(k) || typeof v !== 'number' || !(v >= 0.3 && v <= 3)) continue;
+        if (t[k]?.abstand === v) continue;
+        t[k] = { abstand: v, quelle: 'Augenmaß des Maintainers im Spiel, Trophäenwand, /fhp skins edit (SavedVariables)', datum: new Date().toISOString().slice(0, 10) };
+        changed++;
+      }
+      out[part] = Object.fromEntries(Object.entries(t).sort(([x], [y]) => x - y));
+    }
+    const block = (o) => '{\n' + Object.entries(o).map(([k, e]) => `    ${JSON.stringify(k)}: ${JSON.stringify(e)}`).join(',\n') + (Object.keys(o).length ? '\n' : '') + '  }';
+    fs.writeFileSync(CAM_OUT, `{\n  "familien": ${block(out.familien)},\n  "skins": ${block(out.skins)}\n}\n`);
+    console.log(`Kameraabstand: ${changed} neu oder geändert → tools/eigene/kamera.json`);
   }
 }
 

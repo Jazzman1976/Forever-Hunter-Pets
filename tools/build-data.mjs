@@ -73,6 +73,10 @@ const skinsIn = fs.existsSync(path.join(OWN, 'aussehen.json')) ? read('aussehen.
 // aussehen-gleich.json: { Nummer: { wie: Haupt-Nummer, quelle, datum } }, Skin-Nummern mit gleichem Aussehen (Befund
 // des Maintainers in der Trophäenwand, /fhp skins edit, #185). Ketten werden bis zur Haupt-Nummer aufgelöst.
 const sameIn = fs.existsSync(path.join(OWN, 'aussehen-gleich.json')) ? read('aussehen-gleich.json') : {};
+// kamera.json: { familien: { Familien-ID: { abstand, quelle, datum } }, skins: { Skin-Nummer: { abstand, quelle, datum } } },
+// Kameraabstand des ruhenden Modells auf der Trophäenwand (Augenmaß des Maintainers, /fhp skins edit, #298). Der Wert
+// einer Skin-Nummer gilt für die Kachel, deren Haupt-Nummer sie ist, und geht vor dem der Familie.
+const camIn = fs.existsSync(path.join(OWN, 'kamera.json')) ? read('kamera.json') : {};
 
 // Fremde Melder zählen nur, wenn sie zusammen über mindestens zwei verschiedene Absender kamen – ein einzelner
 // Absender genügt nie (#15, wie ns.ViaDistinct in Core/Comm.lua). Ein Melder ohne Angabe trägt nichts bei, und
@@ -749,7 +753,21 @@ for (const d of Object.keys(sameRaw)) {
   sameSkin[d] = main;
 }
 
-const data = { generatedAt: new Date().toISOString(), families, beasts, coords, abilities, nichtZaehmbar, instances, sameSkin };
+// Kameraabstand je Familie und je Skin-Nummer (#298): ohne Beleg, außerhalb von 0,3 bis 3,0, zu einer unbekannten
+// Familie oder einer Nummer ohne Tier nicht übernommen
+const CAM_MIN = 0.3, CAM_MAX = 3.0;
+const camFam = {}, camSkin = {};
+for (const [part, out, known, what] of [['familien', camFam, (k) => families[k] !== undefined, 'Familie'],
+  ['skins', camSkin, (k) => knownDisp.has(Number(k)), 'Skin-Nummer']]) {
+  for (const [k, e] of Object.entries(camIn[part] || {})) {
+    if (!(e && e.quelle && e.datum)) { warnings.push(`Kameraabstand zu ${what} ${k} ohne Quelle oder Datum – nicht übernommen`); continue; }
+    if (typeof e.abstand !== 'number' || e.abstand < CAM_MIN || e.abstand > CAM_MAX) { warnings.push(`Kameraabstand zu ${what} ${k}: „abstand“ ungültig – nicht übernommen`); continue; }
+    if (!/^\d+$/.test(k) || !known(k)) { warnings.push(`Kameraabstand: ${what} ${k} unbekannt – nicht übernommen`); continue; }
+    out[k] = Math.round(e.abstand * 100) / 100;
+  }
+}
+
+const data = { generatedAt: new Date().toISOString(), families, beasts, coords, abilities, nichtZaehmbar, instances, sameSkin, camFam, camSkin };
 
 // Feste Regel (#213): Ein höherer Rang derselben Fähigkeit kostet nicht weniger TP und kommt nicht bei einer niedrigeren
 // Pet-Stufe. Ein festes Muster über die Fähigkeiten hinweg gibt es nach den eigenen Daten nicht (gleichmäßige Schritte

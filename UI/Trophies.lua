@@ -29,17 +29,7 @@ local MARK_OPEN = "|TInterface\\RAIDFRAME\\ReadyCheck-Ready:12:12|t "
 local ICON_DONE = "Interface\\RAIDFRAME\\ReadyCheck-Ready"   -- Gebiet mit allen Trophäen offen, wie im Reiter „Gebiet“
 local MARK_HIDDEN = "|TInterface\\Icons\\INV_Misc_QuestionMark:12:12|t "
 
--- Kameraabstand des ruhenden Modells je Familie (Familien-ID → Abstand), von Hand nach Augenmaß; sonst 1.6
-local CAM_DIST = {
-  [8] = 0.8,    -- Krebs: klein und flach, bei 1,6 zu klein (Maintainer, 19.12.2026)
-  [21] = 1.0,   -- Schildkröte: gedrungen, bei 1,6 zu klein (Maintainer, 19.12.2026)
-  [3] = 1.3,   -- Spinne: nur leicht näher, die pelzigen waren fast passend, die langbeinigen zu klein (Maintainer, 19.12.2026)
-  [2] = 1.3,   -- Katze: etwas zu klein, nur leicht näher; Mähnenlöwen füllen die Kachel schon fast (Maintainer, 20.12.2026)
-  [11] = 1.0,   -- Raptor: schlank und lang, bei 1,6 zu klein, um gleiches Aussehen zu erkennen (Maintainer, 19.12.2026)
-  [12] = 1.2,   -- Weitschreiter: hoch und dünn, ebenso (Maintainer, 19.12.2026)
-  [24] = 0.9,   -- Fledermaus: flach mit breiten Flügeln, bei 1,6 zu klein (Maintainer, 19.12.2026)
-}
-local CAM_DEFAULT = 1.6
+-- Kameraabstand des ruhenden Modells: ns.SkinCamDist (Core/Trophies.lua), Werte aus tools/eigene/kamera.json (#298)
 
 local function hint(text) GameTooltip:AddLine(text, 1, 0.82, 0, true) end   -- gold wie im Reiter „Gebiet“ (#175)
 
@@ -285,7 +275,7 @@ function ns.BuildTrophies(parent)
       t.bg:SetColorTexture(1, 1, 1, 0.02)
     elseif tile.open then
       t.bg:SetColorTexture(1, 1, 1, 0.05)
-      t.img:SetSkin(tile.disp, fam, CAM_DIST[fam] or CAM_DEFAULT)
+      t.img:SetSkin(tile.disp, fam, (ns.SkinCamDist(fam, tile.disp)))
       t.q:Hide()
     else
       t.bg:SetColorTexture(1, 1, 1, 0.05)

@@ -96,11 +96,18 @@ for (const [npc, l] of [...blocks].sort(([a], [b]) => a - b)) {
 lines.push('  },');
 // gleiches Aussehen (#185): Skin-Nummer → Haupt-Nummer, ns.SkinMain in Core/Index.lua
 const same = Object.entries(D.sameSkin || {}).sort(([a], [b]) => a - b);
-lines.push(`  sameSkin = {${same.length ? '' : ' }'}`);
+lines.push(`  sameSkin = {${same.length ? '' : ' },'}`);
 for (let i = 0; i < same.length; i += 8) {
   lines.push('    ' + same.slice(i, i + 8).map(([d, m]) => `[${d}] = ${m},`).join(' '));
 }
 if (same.length) lines.push('  },');
+// Kameraabstand der Trophäenwand (#298): Familien-ID bzw. Skin-Nummer → Abstand, ns.SkinCamDist in Core/Trophies.lua
+for (const [key, tbl] of [['camFam', D.camFam], ['camSkin', D.camSkin]]) {
+  const e = Object.entries(tbl || {}).sort(([a], [b]) => a - b);
+  lines.push(`  ${key} = {${e.length ? '' : ' },'}`);   // mit Komma: danach kommt noch ein Feld
+  for (let i = 0; i < e.length; i += 8) lines.push('    ' + e.slice(i, i + 8).map(([k, v]) => `[${k}] = ${v},`).join(' '));
+  if (e.length) lines.push('  },');
+}
 lines.push('}', '');
 
 fs.mkdirSync(path.dirname(OUT), { recursive: true });
