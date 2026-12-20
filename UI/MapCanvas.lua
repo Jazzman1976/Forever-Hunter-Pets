@@ -367,6 +367,16 @@ function ns.CreateStillModel(parent, width, height)
       end)
     end
   end
+  -- Modell entladen und ausblenden (Gruppenansicht der Trophäenwand, #298): gibt den Grafikspeicher frei; der nächste
+  -- SetSkin lädt neu
+  function holder:Clear()
+    self.icon:Hide()
+    if not m then return end
+    pcall(m.ClearModel, m)
+    m.want = nil
+    m:SetAlpha(0)
+    m:Hide()
+  end
   holder.Model = function() return m end   -- für die Prüfung ohne Spiel
 
   return holder

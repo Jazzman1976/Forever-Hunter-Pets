@@ -498,3 +498,91 @@ function ns.SkinMergeClick(tile, split)
   end
   changed()
 end
+
+-- ---- Kameraabstand der Kacheln (Editiermodus /fhp skins edit, #298) ----
+-- Abstand des ruhenden Modells (SetCamDistanceScale; kleiner = näher, das Tier wirkt größer). Vorrang: eigener Wert
+-- der Kachel, Standard der Kachel, eigener Wert der Familie, Standard der Familie, CAM_DEFAULT. Die Werte einer Kachel
+-- hängen an ihrer Haupt-Nummer und bleiben bei dieser Nummer, auch wenn sie zusammengelegt oder getrennt wird: Beim
+-- Zusammenlegen gilt der Wert der bleibenden Kachel, der andere ruht und gilt nach dem Trennen wieder (Maintainer,
+-- 20.12.2026). Standard: D.camFam und D.camSkin aus tools/eigene/kamera.json. Eigene Werte (ForeverHunterPetsDB.camFam,
+-- camSkin) ergänzen den Standard Eintrag für Eintrag und ersetzen ihn nicht, anders als die Gruppierung; „Standard“
+-- löscht nur den eigenen Eintrag. Der Import nimmt sie nach kamera.json.
+ns.CAM_DEFAULT, ns.CAM_MIN, ns.CAM_MAX, ns.CAM_STEP = 1.6, 0.3, 3.0, 0.1
+
+local function own(kind)
+  local t = ns.db and ns.db[kind]
+  return type(t) == "table" and t or nil
+end
+local function num(t, k) return t and type(t[k]) == "number" and t[k] or nil end
+
+-- Abstand der Familie und woher er kommt: "eigen" oder "Standard"
+function ns.FamCamDist(fam)
+  local v = num(own("camFam"), fam)
+  if v then return v, "eigen" end
+  return num(D.camFam, fam) or ns.CAM_DEFAULT, "Standard"
+end
+
+-- Abstand einer Kachel (Haupt-Nummer main) und woher er kommt: "eigen", "Standard" (Wert der Kachel) oder "Familie"
+function ns.SkinCamDist(fam, main)
+  local v = num(own("camSkin"), main)
+  if v then return v, "eigen" end
+  v = num(D.camSkin, main)
+  if v then return v, "Standard" end
+  return (ns.FamCamDist(fam)), "Familie"
+end
+
+local function clamp(v)
+  v = math.floor(v * 10 + 0.5) / 10
+  return math.max(ns.CAM_MIN, math.min(ns.CAM_MAX, v))
+end
+
+-- Ein Schritt: kind "fam" (key = Familie) oder "skin" (key = Haupt-Nummer, fam für den Wert, von dem aus es losgeht);
+-- delta < 0 holt näher. Nur im Editiermodus.
+function ns.CamStep(kind, key, delta, fam)
+  if not (ns.skinMerge.on and ns.db and type(key) == "number") then return end
+  local cur = kind == "fam" and ns.FamCamDist(key) or ns.SkinCamDist(fam, key)
+  local field = kind == "fam" and "camFam" or "camSkin"
+  ns.db[field] = own(field) or {}
+  ns.db[field][key] = clamp(cur + delta)
+  if ns.TrophiesRedraw then ns.TrophiesRedraw() end
+end
+
+-- „Standard“: den eigenen Wert löschen, es gilt wieder der nächste in der Reihe
+function ns.CamReset(kind, key)
+  if not (ns.skinMerge.on and ns.db) then return end
+  local t = own(kind == "fam" and "camFam" or "camSkin")
+  if t then t[key] = nil end
+  if ns.TrophiesRedraw then ns.TrophiesRedraw() end
+end
+
+-- ---- Eine Nummer aus einer Gruppe lösen (Gruppenansicht, #298) ----
+-- d aus der Kachel mit der Haupt-Nummer main. Ist d die Haupt-Nummer, wird die kleinste übrige Nummer der Kachel die
+-- neue; alle Einträge der eigenen Gruppierung, die zu main führten (auch Nummern ohne Tier in dieser Familie), zeigen
+-- danach direkt auf sie, Ketten lösen sich dabei auf. Liefert die Haupt-Nummer der Gruppe danach (nil: nichts gelöst).
+function ns.SkinRelease(main, d, members)
+  local same = custom()
+  if not (ns.skinMerge.on and same and type(main) == "number" and type(d) == "number") then return nil end
+  local group = {}   -- alle Nummern, die heute unter main stehen
+  for x in pairs(same) do
+    if type(x) == "number" and ns.SkinMain(x) == main then group[#group + 1] = x end
+  end
+  local new = main
+  if d == main then
+    new = nil
+    for _, x in ipairs(members or {}) do
+      if x ~= main and (not new or x < new) then new = x end
+    end
+    if not new then return nil end   -- allein: nichts zu lösen
+  end
+  for _, x in ipairs(group) do same[x] = new end
+  same[new], same[d] = nil, nil
+  local m = ns.skinMerge
+  if m.first == main and d == main then m.first = new end
+  if d == main then
+    say(("%d gelöst, neue Haupt-Nummer %d."):format(d, new))
+  else
+    say(("%d aus %d gelöst."):format(d, main))
+  end
+  changed()
+  return new
+end

@@ -11,7 +11,10 @@
 -- Namen; ein Klick darauf tut nichts. Ein Klick auf ein studiertes Tier öffnet die Tierseite (#290) mit dem Skin der
 -- Kachel an derselben Stelle, „Zurück“ führt zur Wand. Logik und Reihenfolge: Core/Trophies.lua.
 -- Entwicklerbefehl /fhp skins edit (Core/Trophies.lua): Jede Kachel zeigt ihre Skin-Nummern, ein Klick aufs Bild legt
--- gleiches Aussehen zusammen, Umschalt-Klick trennt; „► bleibt“ markiert die zuerst gewählte Kachel (Wort und Farbe).
+-- gleiches Aussehen zusammen, Umschalt-Klick trennt; „bleibt“ markiert die zuerst gewählte Kachel (Wort und Farbe;
+-- ohne „►“, das die Schrift des Clients nicht hat, #298).
+-- Dazu (#298) der Kameraabstand je Familie (Kopf) und je Kachel und die Gruppenansicht („Gruppe n“) mit „Lösen“; ohne
+-- Editiermodus ist davon nichts zu sehen.
 -- Gezeichnet wird beim Öffnen, bei einer Auswahl, bei einem Moduswechsel und bei neuen Beobachtungen, solange der
 -- Reiter offen ist; im Hintergrund merkt er sich nur, dass er veraltet ist (wie „Fähigkeiten“, #50).
 local _, ns = ...
@@ -23,23 +26,17 @@ local W = ns.W
 local FAM_W, GAP, FAM_ROW, FILTER_H = 400, 12, 40, 32   -- FAM_ROW wie ROW_H im Reiter „Gebiet“
 local CURRENT, ALL = "current", "all"   -- Werte der Gebietsauswahl
 local COLS, TILE_GAP, IMG_H, LINE_H, PAD = 2, 8, 120, 16, 6
+local ZOOM_H = 18   -- Zeile mit dem Kameraabstand im Editiermodus (#298)
+-- Gruppenansicht im Editiermodus (#298): höchstens GRP_MAX Modelle zugleich (Grafikspeicher, Befund aus #185), GRP_COLS je
+-- Reihe, bei mehr Nummern blättern
+local GRP_MAX, GRP_COLS, GRP_IMG_H = 8, 4, 100
 local MAX_HIDDEN = 2   -- Zeilen „verborgenes Tier“ je Kachel höchstens, die letzte dann „und n weitere“
 local ICON_UNKNOWN = "Interface\\Icons\\INV_Misc_QuestionMark"
 local MARK_OPEN = "|TInterface\\RAIDFRAME\\ReadyCheck-Ready:12:12|t "
 local ICON_DONE = "Interface\\RAIDFRAME\\ReadyCheck-Ready"   -- Gebiet mit allen Trophäen offen, wie im Reiter „Gebiet“
 local MARK_HIDDEN = "|TInterface\\Icons\\INV_Misc_QuestionMark:12:12|t "
 
--- Kameraabstand des ruhenden Modells je Familie (Familien-ID → Abstand), von Hand nach Augenmaß; sonst 1.6
-local CAM_DIST = {
-  [8] = 0.8,    -- Krebs: klein und flach, bei 1,6 zu klein (Maintainer, 19.12.2026)
-  [21] = 1.0,   -- Schildkröte: gedrungen, bei 1,6 zu klein (Maintainer, 19.12.2026)
-  [3] = 1.3,   -- Spinne: nur leicht näher, die pelzigen waren fast passend, die langbeinigen zu klein (Maintainer, 19.12.2026)
-  [2] = 1.3,   -- Katze: etwas zu klein, nur leicht näher; Mähnenlöwen füllen die Kachel schon fast (Maintainer, 20.12.2026)
-  [11] = 1.0,   -- Raptor: schlank und lang, bei 1,6 zu klein, um gleiches Aussehen zu erkennen (Maintainer, 19.12.2026)
-  [12] = 1.2,   -- Weitschreiter: hoch und dünn, ebenso (Maintainer, 19.12.2026)
-  [24] = 0.9,   -- Fledermaus: flach mit breiten Flügeln, bei 1,6 zu klein (Maintainer, 19.12.2026)
-}
-local CAM_DEFAULT = 1.6
+-- Kameraabstand des ruhenden Modells: ns.SkinCamDist (Core/Trophies.lua), Werte aus tools/eigene/kamera.json (#298)
 
 local function hint(text) GameTooltip:AddLine(text, 1, 0.82, 0, true) end   -- gold wie im Reiter „Gebiet“ (#175)
 
@@ -138,6 +135,53 @@ function ns.BuildTrophies(parent)
   local wc, WW = wall.content, wall.contentWidth
   local TILE_W = math.floor((WW - (COLS - 1) * TILE_GAP) / COLS)
 
+  -- ---- Editiermodus (/fhp skins edit): Kameraabstand (#298) ----
+  -- Zeile „[-] 1,3 [+] [Standard] eigen“: „+“ holt das Tier näher (kleinerer Abstand), „-“ rückt es weg, „Standard“
+  -- löscht nur den eigenen Wert; dahinter, woher der Wert kommt (Wort, nicht nur Farbe). Texte deutsch wie bei allen
+  -- Entwicklerbefehlen. kind "fam" (key = Familie) oder "skin" (key = Haupt-Nummer der Kachel).
+  local function zoomRow(owner)
+    local r = CreateFrame("Frame", nil, owner)
+    r:SetHeight(ZOOM_H)
+    local function tip(b, text)
+      b:SetScript("OnEnter", function(self)
+        GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+        GameTooltip:SetText(text)
+        GameTooltip:Show()
+      end)
+      b:SetScript("OnLeave", function() GameTooltip:Hide() end)
+    end
+    local function btn(text, w, hint, fn)
+      local b = CreateFrame("Button", nil, r, "UIPanelButtonTemplate")
+      b:SetSize(w, ZOOM_H)
+      b:SetText(text)
+      b:SetScript("OnClick", function() ns.SafeCall("skins", fn) end)
+      tip(b, hint)
+      return b
+    end
+    r.minus = btn("-", 22, "weiter weg (Abstand + 0,1)", function() ns.CamStep(r.kind, r.key, ns.CAM_STEP, r.fam) end)
+    r.minus:SetPoint("LEFT", 0, 0)
+    r.val = W.Text(r, "GameFontHighlightSmall")
+    r.val:SetPoint("LEFT", r.minus, "RIGHT", 4, 0)
+    r.val:SetWidth(24)
+    r.plus = btn("+", 22, "näher (Abstand - 0,1)", function() ns.CamStep(r.kind, r.key, -ns.CAM_STEP, r.fam) end)
+    r.plus:SetPoint("LEFT", r.val, "RIGHT", 4, 0)
+    r.std = btn("Standard", 64, "eigenen Wert löschen", function() ns.CamReset(r.kind, r.key) end)
+    r.std:SetPoint("LEFT", r.plus, "RIGHT", 6, 0)
+    r.src = W.Text(r, "GameFontHighlightSmall")
+    r.src:SetPoint("LEFT", r.std, "RIGHT", 6, 0)
+    function r:Set(kind, key, fam)
+      self.kind, self.key, self.fam = kind, key, fam
+      local v, src
+      if kind == "fam" then v, src = ns.FamCamDist(key) else v, src = ns.SkinCamDist(fam, key) end
+      self.val:SetText((("%.1f"):format(v):gsub("%.", ",")))
+      self.src:SetText(src)
+      self.std:SetEnabled(src == "eigen")
+      self:Show()
+    end
+    r:Hide()
+    return r
+  end
+
   -- Name der Familie in der Kopfzeile neben der Gebietsauswahl, in Schrift und Lage wie der Kartentitel im Reiter
   -- „Gebiet“ und die Überschrift in „Ausbildung“ (Change Request des Maintainers, 19.12.2026)
   local title = W.Text(parent, "GameFontNormal")
@@ -152,6 +196,13 @@ function ns.BuildTrophies(parent)
   diet:SetPoint("TOPLEFT", 0, -36)
   diet:SetWidth(WW)
   local HEAD_H = 60
+  -- Abstand der ganzen Familie, nur im Editiermodus, unter Spezialisierung und Ernährung
+  local famZoomLabel = W.Text(wc, "GameFontHighlightSmall")
+  famZoomLabel:SetPoint("TOPLEFT", 0, -HEAD_H + 6)
+  famZoomLabel:SetText("Familie:")
+  local famZoom = zoomRow(wc)
+  famZoom:SetPoint("TOPLEFT", 52, -HEAD_H + 8)
+  famZoom:SetWidth(WW - 52)
   local empty = W.Text(wc, "GameFontDisable", true)
   empty:SetPoint("TOPLEFT", 0, -HEAD_H)
   empty:SetWidth(WW)
@@ -171,10 +222,156 @@ function ns.BuildTrophies(parent)
     title:Hide()   -- die Tierseite hat ihren eigenen Kopf
     page:Open(npc, { disp = disp })
   end
-  -- Klick auf eine Familie links schließt die Tierseite (Change Request des Maintainers, 19.12.2026)
-  v.closePage = function() if page:IsShown() then page.onBack() end end
+  -- ---- Gruppenansicht (nur im Editiermodus, #298) ----
+  -- An der Stelle der Wand wie die Tierseite: alle Skin-Nummern einer Kachel nebeneinander, jede mit ihrem Modell im
+  -- Abstand der Kachel (damit man sie vergleichen kann), Nummer, „Haupt“ an der Haupt-Nummer (Wort und Farbe), Zahl
+  -- der Tiere (Namen im Tooltip) und „Lösen“. Höchstens GRP_MAX Modelle; die Rahmen entstehen beim ersten Öffnen und
+  -- werden beim Schließen, beim Verlassen des Editiermodus und beim Schließen des Reiters entladen. Es ist immer nur
+  -- eine Gruppe offen; bleibt nach dem Lösen nur eine Nummer, schließt die Ansicht. Die Tiere kommen aus dem Index der
+  -- ganzen Familie, nicht aus dem gewählten Gebiet.
+  local grp = CreateFrame("Frame", nil, parent)
+  grp:SetSize(RIGHT_W, H)
+  grp:SetPoint("TOPLEFT", FAM_W + GAP, 0)
+  grp:Hide()
+  grp.page = 1
+  local grpBack = CreateFrame("Button", nil, grp, "UIPanelButtonTemplate")
+  grpBack:SetSize(90, 22)
+  grpBack:SetPoint("TOPLEFT")
+  grpBack:SetText("< " .. L["Back"])
+  local grpTitle = W.Text(grp, "GameFontNormal")
+  grpTitle:SetPoint("LEFT", grpBack, "RIGHT", 10, 0)
+  local grpNext = CreateFrame("Button", nil, grp, "UIPanelButtonTemplate")
+  grpNext:SetSize(24, 22)
+  grpNext:SetPoint("TOPRIGHT")
+  grpNext:SetText(">")
+  local grpPage = W.Text(grp, "GameFontHighlightSmall")
+  grpPage:SetPoint("RIGHT", grpNext, "LEFT", -6, 0)
+  local grpPrev = CreateFrame("Button", nil, grp, "UIPanelButtonTemplate")
+  grpPrev:SetSize(24, 22)
+  grpPrev:SetPoint("RIGHT", grpPage, "LEFT", -6, 0)
+  grpPrev:SetText("<")
+  local CELL_GAP = 8
+  local CELL_W = math.floor((RIGHT_W - (GRP_COLS - 1) * CELL_GAP) / GRP_COLS)
+  local CELL_H = GRP_IMG_H + 2 * LINE_H + ZOOM_H + 12
+  local cells = {}
+  local fillGroup, closeGroup
+
+  local function newCell(i)
+    local c = CreateFrame("Frame", nil, grp)
+    c:SetSize(CELL_W, CELL_H)
+    c:SetPoint("TOPLEFT", ((i - 1) % GRP_COLS) * (CELL_W + CELL_GAP), -(32 + math.floor((i - 1) / GRP_COLS) * (CELL_H + CELL_GAP)))
+    c.bg = W.Fill(c, 1, 1, 1, 0.05)
+    c.img = ns.CreateStillModel(c, CELL_W, GRP_IMG_H)
+    c.img:SetPoint("TOP")
+    c.hover = CreateFrame("Frame", nil, c)
+    c.hover:SetAllPoints(c.img)
+    c.hover:EnableMouse(true)
+    c.hover:SetScript("OnEnter", function(self)
+      local cell = c
+      GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+      GameTooltip:SetText(tostring(cell.disp or ""))
+      for _, name in ipairs(cell.names or {}) do GameTooltip:AddLine(name, 1, 1, 1) end
+      GameTooltip:Show()
+    end)
+    c.hover:SetScript("OnLeave", function() GameTooltip:Hide() end)
+    c.num = W.Text(c, "GameFontHighlightSmall")
+    c.num:SetPoint("TOPLEFT", c.img, "BOTTOMLEFT", 2, -4)
+    c.count = W.Text(c, "GameFontHighlightSmall")
+    c.count:SetPoint("TOPLEFT", c.num, "BOTTOMLEFT", 0, -2)
+    c.release = CreateFrame("Button", nil, c, "UIPanelButtonTemplate")
+    c.release:SetSize(64, ZOOM_H)
+    c.release:SetPoint("TOPLEFT", c.count, "BOTTOMLEFT", -2, -4)
+    c.release:SetText("Lösen")
+    c.release:SetScript("OnClick", function()
+      local cell = c
+      ns.SafeCall("skins", function()
+        grp.busy = true   -- SkinRelease zeichnet neu; die Ansicht folgt erst danach der neuen Haupt-Nummer
+        local new = ns.SkinRelease(grp.main, cell.disp, grp.members)
+        grp.busy = false
+        if new then grp.main = new end
+        fillGroup()
+      end)
+    end)
+    c:Hide()
+    return c
+  end
+
+  closeGroup = function()
+    if not grp:IsShown() then return end
+    for _, c in ipairs(cells) do
+      c.img:Clear()
+      c:Hide()
+    end
+    grp:Hide()
+    grp.fam, grp.main, grp.members = nil, nil, nil
+    wall:Show()
+    title:Show()
+  end
+  grpBack:SetScript("OnClick", function() closeGroup() end)
+
+  fillGroup = function()
+    local merge = ns.skinMerge
+    local f = grp.fam and ns.TrophyIndex().fams[grp.fam]
+    local members = f and f.members[grp.main]
+    if not (merge and merge.on and members and #members > 1) then closeGroup() return end
+    grp.members = members
+    local pages = math.ceil(#members / GRP_MAX)
+    grp.page = math.max(1, math.min(grp.page, pages))
+    grpTitle:SetText(("Gruppe %d – %d Skins"):format(grp.main, #members))
+    grpPage:SetText(("Seite %d/%d"):format(grp.page, pages))
+    grpPrev:SetShown(pages > 1)
+    grpNext:SetShown(pages > 1)
+    grpPage:SetShown(pages > 1)
+    local dist = ns.SkinCamDist(grp.fam, grp.main)
+    for i = 1, GRP_MAX do
+      local d = members[(grp.page - 1) * GRP_MAX + i]
+      local c = cells[i]
+      if d and not c then
+        c = newCell(i)
+        cells[i] = c
+      end
+      if c and d then
+        c.disp = d
+        c.img:SetSkin(d, grp.fam, dist)
+        c.names = {}
+        for npc, own in pairs(f.own[grp.main] or {}) do
+          if own == d then c.names[#c.names + 1] = ns.BeastName(npc) end
+        end
+        table.sort(c.names)
+        local n = #c.names
+        c.num:SetText(d == grp.main and ("|cffffd100Haupt|r " .. d) or tostring(d))
+        c.count:SetText(n == 1 and "1 Tier" or (n .. " Tiere"))
+        if d == grp.main then c.bg:SetColorTexture(1, 0.82, 0, 0.15) else c.bg:SetColorTexture(1, 1, 1, 0.05) end
+        c:Show()
+      elseif c then
+        c.img:Clear()
+        c:Hide()
+      end
+    end
+  end
+  grpPrev:SetScript("OnClick", function() grp.page = grp.page - 1 fillGroup() end)
+  grpNext:SetScript("OnClick", function() grp.page = grp.page + 1 fillGroup() end)
+
+  local function openGroup(fam, main)
+    if page:IsShown() then page.onBack() end
+    GameTooltip:Hide()
+    grp.fam, grp.main, grp.page = fam, main, 1
+    wall:Hide()
+    title:Hide()   -- die Gruppenansicht hat ihren eigenen Kopf
+    grp:Show()
+    fillGroup()
+  end
+
+  -- Klick auf eine Familie links schließt die Tierseite (Change Request des Maintainers, 19.12.2026) und die Gruppe
+  v.closePage = function()
+    if page:IsShown() then page.onBack() end
+    closeGroup()
+  end
   -- Moduswechsel: Die Tierseite zeigte sonst ein Tier, das der Entdeckermodus noch nicht kennt (wie in „Fähigkeiten“)
-  ns.OnModeChanged(function() if page:IsShown() then page.onBack() end end)
+  ns.OnModeChanged(function()
+    if page:IsShown() then page.onBack() end
+    closeGroup()
+  end)
 
   local tiles = W.Pool(function()
     local t = CreateFrame("Frame", nil, wc)
@@ -190,6 +387,10 @@ function ns.BuildTrophies(parent)
     t.q:SetTexCoord(0.08, 0.92, 0.08, 0.92)
     t.title = W.Text(t, "GameFontNormalSmall", true)
     t.title:SetPoint("TOPLEFT", t.img, "BOTTOMLEFT", 0, -4)
+    -- Kameraabstand dieser Kachel, nur im Editiermodus (#298), zwischen Bild und Titel
+    t.zoom = zoomRow(t)
+    t.zoom:SetPoint("TOPLEFT", t.img, "BOTTOMLEFT", 0, -4)
+    t.zoom:SetWidth(TILE_W - 2 * PAD)
     t.title:SetWidth(TILE_W - 2 * PAD)
     -- Tooltip einer verborgenen Kachel über dem Bild
     t.hover = CreateFrame("Frame", nil, t)
@@ -219,6 +420,15 @@ function ns.BuildTrophies(parent)
     end)
     t.pick:SetScript("OnLeave", function() GameTooltip:Hide() end)
     t.pick:Hide()
+    -- Gruppe ansehen (nur im Editiermodus, bei mehr als einer Nummer, #298): oben rechts im Bild, über der Klickfläche
+    t.group = CreateFrame("Button", nil, t, "UIPanelButtonTemplate")
+    t.group:SetSize(72, ZOOM_H)
+    t.group:SetPoint("TOPRIGHT", t.img, "TOPRIGHT", -2, -2)
+    t.group:SetFrameLevel(t.pick:GetFrameLevel() + 1)
+    t.group:SetScript("OnClick", function(self)
+      if self.main then ns.SafeCall("trophies", openGroup, self.fam, self.main) end
+    end)
+    t.group:Hide()
     return t
   end)
 
@@ -274,6 +484,8 @@ function ns.BuildTrophies(parent)
     t.tip = nil
     t.pick.tile = nil
     t.pick:Hide()
+    t.zoom:Hide()
+    t.group:Hide()
     local y = PAD + IMG_H + 4
     local title = ""
     if tile.unknown then
@@ -285,7 +497,7 @@ function ns.BuildTrophies(parent)
       t.bg:SetColorTexture(1, 1, 1, 0.02)
     elseif tile.open then
       t.bg:SetColorTexture(1, 1, 1, 0.05)
-      t.img:SetSkin(tile.disp, fam, CAM_DIST[fam] or CAM_DEFAULT)
+      t.img:SetSkin(tile.disp, fam, (ns.SkinCamDist(fam, tile.disp)))
       t.q:Hide()
     else
       t.bg:SetColorTexture(1, 1, 1, 0.05)
@@ -298,12 +510,25 @@ function ns.BuildTrophies(parent)
       end
     end
     local merge = ns.skinMerge
+    local zoom = merge and merge.on and tile.open and not tile.unknown
+    t.title:ClearAllPoints()
+    t.title:SetPoint("TOPLEFT", t.img, "BOTTOMLEFT", 0, zoom and -(8 + ZOOM_H) or -4)
+    if zoom then
+      t.zoom:Set("skin", tile.disp, fam)
+      y = y + ZOOM_H + 4
+    end
     if merge and merge.on and not tile.unknown then   -- „Trophäe unbekannt“ hat keine Nummer zum Zusammenlegen
       t.pick.tile = tile
       t.pick:Show()
+      local n = #(tile.members or {})
+      if n > 1 then
+        t.group.fam, t.group.main = fam, tile.disp
+        t.group:SetText(("Gruppe %d"):format(n))
+        t.group:Show()
+      end
       local nums = table.concat(tile.members or { tile.disp }, " + ")
       if merge.first == tile.disp then
-        nums = "|cffffd100► bleibt|r " .. nums
+        nums = "|cffffd100bleibt|r " .. nums
         t.bg:SetColorTexture(1, 0.82, 0, 0.15)
       end
       title = title ~= "" and (title .. "\n" .. nums) or nums
@@ -366,9 +591,16 @@ function ns.BuildTrophies(parent)
     local info = ns.FamilyInfo and ns.FamilyInfo(selected) or {}
     spec:SetText(L["Specialization"] .. ": " .. (info.spec or L["unknown"]))
     diet:SetText(L["Diet"] .. ": " .. (info.diet or L["unknown"]))
+    -- Editiermodus: eine Zeile für den Abstand der Familie, der Kopf wird so viel höher (#298)
+    local edit = ns.skinMerge and ns.skinMerge.on and selected ~= nil
+    local headH = edit and (HEAD_H + ZOOM_H + 8) or HEAD_H
+    famZoomLabel:SetShown(edit)
+    if edit then famZoom:Set("fam", selected) else famZoom:Hide() end
+    empty:ClearAllPoints()
+    empty:SetPoint("TOPLEFT", 0, -headH)
     empty:SetShown(selected ~= nil and #view.tiles == 0)
     -- COLS je Reihe; eine Reihe so hoch wie ihre höchste Kachel
-    local top, row = HEAD_H, {}
+    local top, row = headH, {}
     local function closeRow()
       local h = 0
       for _, x in ipairs(row) do h = math.max(h, x.h) end
@@ -399,6 +631,8 @@ function ns.BuildTrophies(parent)
     selected = selected or fams[1]
     drawFamilies()
     drawWall()
+    -- offene Gruppenansicht: nachziehen; ohne Editiermodus oder mit nur einer Nummer schließt sie (#298)
+    if grp:IsShown() and not grp.busy then fillGroup() end
     -- Skin-Nummern der Tiere ohne Nummer selbst lesen, solange der Reiter offen ist (#294, Core/Skins.lua)
     if ns.SkinLiveStart then ns.SkinLiveStart() end
   end
@@ -412,6 +646,11 @@ function ns.BuildTrophies(parent)
   ns.OnModeChanged(refresh)
   ns.OnShowConfChanged(refresh)   -- neue Zähmung, Wildtierkunde, Einstellungen
   ns.TrophiesChanged = refresh    -- Zusammenlegen (/fhp skins edit) und neue Skin-Nummern
+  -- Kameraabstand geändert (#298): nur neu zeichnen, die Ordnung der Tiere bleibt; die Modelle behalten ihren Skin und
+  -- bekommen den neuen Abstand
+  ns.TrophiesRedraw = function()
+    if parent:IsVisible() then ns.SafeCall("trophies", v.Render, v) else v.stale = true end
+  end
   ns.On("ZONE_CHANGED_NEW_AREA", refresh)   -- „Aktuelles Gebiet“ folgt dem Spieler
   ns.On("PLAYER_ENTERING_WORLD", refresh)
   -- beim Öffnen immer neu: Was seit dem letzten Mal gesammelt oder geteilt wurde, steht dann auf der Wand (#294)
@@ -419,8 +658,12 @@ function ns.BuildTrophies(parent)
     ns.ResetTrophies()
     ns.SafeCall("trophies", v.Render, v)
   end)
-  parent:HookScript("OnHide", function() if ns.SkinLiveStop then ns.SkinLiveStop() end end)
+  parent:HookScript("OnHide", function()
+    if ns.SkinLiveStop then ns.SkinLiveStop() end
+    closeGroup()   -- gibt die Modelle der Gruppenansicht frei (#298)
+  end)
   v.title, v.count, v.dd, v.none, v.page = title, count, dd, none, page   -- für die Prüfung ohne Spiel
+  v.famZoom, v.group, v.groupCells = famZoom, grp, cells
   v.stale = true
   return v
 end

@@ -137,7 +137,7 @@ for _, f in ipairs(FRAMES) do
   if f.title and f.title.text and f.title.text:find("bleibt") and f.title.text:find("1105 %+ 1106") then found = true end
 end
 ok(picks == 3, "drei Klickflächen: " .. picks)
-ok(found, "gewählte Kachel: „► bleibt“ und ihre Nummern")
+ok(found, "gewählte Kachel: „bleibt“ und ihre Nummern")
 NS.SkinSurvey("skins edit")
 ok(not NS.skinMerge.on and NS.skinMerge.first == nil, "zweites /fhp skins edit schaltet aus")
 
