@@ -10,6 +10,7 @@ function CreateFrame(...)
   FRAMES[#FRAMES + 1] = f
   return f
 end
+GameTooltip = GameTooltip or CreateFrame()   -- im Spiel immer da
 Login()
 NS.CONTENT_W, NS.CONTENT_H = 876, 576
 local D = NS.Data
@@ -102,3 +103,85 @@ NS.SkinSurvey("skins edit")
 view:Render()
 n = zoomRows()
 ok(n == 0 and view.famZoom.shown == false, "Editiermodus aus: keine Zoom-Zeile mehr")
+
+-- ---- Schritt 3: Gruppe ansehen und einzelne Nummern lösen ----
+beast(7, "Sturmbussard", 25, 1108)
+for i = 0, 9 do beast(10 + i, "Bussard " .. i, 30, 3001 + i) end
+NS.ResetTrophies()
+NS.SkinSurvey("skins edit")
+ok(NS.skinMerge.on, "Editiermodus wieder an")
+NS.SkinMergeClick(tile(1105))
+for _, d in ipairs({ 1106, 1107, 1108 }) do NS.SkinMergeClick(tile(d)) end
+NS.skinMerge.first = nil
+NS.db.skinSame[2000] = 1105   -- eine Nummer ohne Tier in dieser Familie
+for i = 1, 9 do NS.db.skinSame[3001 + i] = 3001 end
+NS.ResetTrophies()
+local parentFrame = CreateFrame()
+view = NS.BuildTrophies(parentFrame)
+view:Render()
+local function groupBtn(main)
+  for _, f in ipairs(FRAMES) do
+    if f.group and f.group.shown ~= false and f.shown ~= false and f.group.main == main then return f.group end
+  end
+end
+local gb = groupBtn(1105)
+ok(gb and gb.text == "Gruppe 4", "Kachel mit vier Nummern: Knopf „Gruppe 4“")
+ok(groupBtn(388) == nil, "Kachel mit einer Nummer: kein Gruppenknopf")
+local models = #MODELS
+gb.scripts.OnClick(gb)
+LoadModels()
+local G, cells = view.group, view.groupCells
+local function shownCells()
+  local out = {}
+  for _, c in ipairs(cells) do if c.shown ~= false then out[#out + 1] = c.num.text:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "") end end
+  return table.concat(out, ", ")
+end
+ok(G.shown ~= false and G.main == 1105, "Gruppenansicht offen")
+ok(shownCells() == "► Haupt 1105, 1106, 1107, 1108", "alle Nummern nebeneinander, die Haupt-Nummer markiert: " .. shownCells())
+ok(#MODELS - models == 4, "vier neue Modelle: " .. (#MODELS - models))
+ok(cells[2].img.Model().cam == 1.2 and cells[2].img.Model().disp == 1106, "jedes Modell mit seiner Nummer im Abstand der Kachel")
+ok(cells[1].count.text == "2 Tiere" and cells[4].count.text == "1 Tier", "Zahl der Tiere je Nummer: " .. tostring(cells[1].count.text))
+
+-- eine Nummer lösen
+cells[2].release.scripts.OnClick(cells[2].release)
+ok(NS.db.skinSame[1106] == nil and NS.SkinMain(1106) == 1106, "1106 gelöst, steht einzeln")
+ok(shownCells() == "► Haupt 1105, 1107, 1108", "die Gruppe zeigt noch drei: " .. shownCells())
+-- die Haupt-Nummer lösen: die kleinste übrige wird die neue
+cells[1].release.scripts.OnClick(cells[1].release)
+ok(G.main == 1107 and NS.SkinMain(1108) == 1107 and NS.db.skinSame[1107] == nil, "1105 gelöst, neue Haupt-Nummer 1107")
+ok(NS.db.skinSame[2000] == 1107 and NS.SkinMain(1105) == 1105, "auch die Nummer ohne Tier zeigt auf 1107, 1105 steht einzeln")
+ok(shownCells() == "► Haupt 1107, 1108", "die Ansicht folgt der neuen Haupt-Nummer: " .. shownCells())
+-- bleibt nur eine Nummer, schließt die Ansicht
+cells[2].release.scripts.OnClick(cells[2].release)
+ok(G.shown == false, "nur noch eine Nummer: Ansicht zu")
+ok(cells[1].img.Model().shown == false and cells[1].img.Model().want == nil, "Modelle entladen")
+
+-- blättern: zehn Nummern, höchstens acht Modelle
+NS.ResetTrophies()
+view:Render()
+gb = groupBtn(3001)
+ok(gb and gb.text == "Gruppe 10", "Gruppe mit zehn Nummern")
+gb.scripts.OnClick(gb)
+ok(#cells == 8, "höchstens acht Kacheln: " .. #cells)
+local pageText
+for _, f in ipairs(FRAMES) do if type(f.text) == "string" and f.text:find("^Seite ") then pageText = f.text end end
+ok(pageText == "Seite 1/2", "Seite 1/2: " .. tostring(pageText))
+local nextBtn
+for _, f in ipairs(FRAMES) do if f.text == ">" then nextBtn = f end end
+nextBtn.scripts.OnClick(nextBtn)
+ok(shownCells() == "3009, 3010", "Seite 2: die letzten zwei: " .. shownCells())
+ok(cells[3].shown == false and cells[3].img.Model().want == nil, "die übrigen Rahmen entladen")
+
+-- Editiermodus aus: Ansicht zu, Modelle frei, die Wand ohne Bedienelemente
+NS.SkinSurvey("skins edit")
+view:Render()
+ok(G.shown == false and cells[1].img.Model().want == nil, "Editiermodus aus: Gruppenansicht zu, Modelle entladen")
+n = zoomRows()
+ok(n == 0 and groupBtn(3001) == nil and groupBtn(1107) == nil, "keine Zoom-Zeile und kein Gruppenknopf mehr")
+-- Reiter schließen: ebenso
+NS.SkinSurvey("skins edit")
+view:Render()
+groupBtn(3001).scripts.OnClick(groupBtn(3001))
+ok(G.shown ~= false, "wieder offen")
+parentFrame.scripts.OnHide(parentFrame)
+ok(G.shown == false and cells[1].img.Model().want == nil, "Reiter zu: Gruppenansicht zu, Modelle entladen")

@@ -554,3 +554,35 @@ function ns.CamReset(kind, key)
   if t then t[key] = nil end
   if ns.TrophiesRedraw then ns.TrophiesRedraw() end
 end
+
+-- ---- Eine Nummer aus einer Gruppe lösen (Gruppenansicht, #298) ----
+-- d aus der Kachel mit der Haupt-Nummer main. Ist d die Haupt-Nummer, wird die kleinste übrige Nummer der Kachel die
+-- neue; alle Einträge der eigenen Gruppierung, die zu main führten (auch Nummern ohne Tier in dieser Familie), zeigen
+-- danach direkt auf sie, Ketten lösen sich dabei auf. Liefert die Haupt-Nummer der Gruppe danach (nil: nichts gelöst).
+function ns.SkinRelease(main, d, members)
+  local same = custom()
+  if not (ns.skinMerge.on and same and type(main) == "number" and type(d) == "number") then return nil end
+  local group = {}   -- alle Nummern, die heute unter main stehen
+  for x in pairs(same) do
+    if type(x) == "number" and ns.SkinMain(x) == main then group[#group + 1] = x end
+  end
+  local new = main
+  if d == main then
+    new = nil
+    for _, x in ipairs(members or {}) do
+      if x ~= main and (not new or x < new) then new = x end
+    end
+    if not new then return nil end   -- allein: nichts zu lösen
+  end
+  for _, x in ipairs(group) do same[x] = new end
+  same[new], same[d] = nil, nil
+  local m = ns.skinMerge
+  if m.first == main and d == main then m.first = new end
+  if d == main then
+    say(("%d gelöst, neue Haupt-Nummer %d."):format(d, new))
+  else
+    say(("%d aus %d gelöst."):format(d, main))
+  end
+  changed()
+  return new
+end
