@@ -120,6 +120,12 @@ ok(l and l.open and l.text.text == "Eigener Geier", "Komplettmodus: Tier ohne Nu
 ok(l.level.text == "12", "mit Stufe aus der Sichtung: " .. tostring(l.level.text))
 l.scripts.OnClick(l)
 ok(view.page:IsShown(), "Klick öffnet die Tierseite, auch ohne Skin-Nummer")
+-- kein Fundort (nur Sichtung): Weltkarte mit „Fundort unbekannt“ darauf, wie bei Instanzen (Maintainer, 20.12.2026)
+local hintShown = false
+for _, f in ipairs(FRAMES) do
+  if f.text == "Fundort unbekannt" then hintShown = true end
+end
+ok(hintShown and view.page.info.text == "", "Tierseite ohne Fundort: Satz auf der Karte, nicht darunter")
 view.page.onBack()
 
 NS.char.discover = true
