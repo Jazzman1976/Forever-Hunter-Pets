@@ -137,7 +137,7 @@ local function shownCells()
   return table.concat(out, ", ")
 end
 ok(G.shown ~= false and G.main == 1105, "Gruppenansicht offen")
-ok(shownCells() == "► Haupt 1105, 1106, 1107, 1108", "alle Nummern nebeneinander, die Haupt-Nummer markiert: " .. shownCells())
+ok(shownCells() == "Haupt 1105, 1106, 1107, 1108", "alle Nummern nebeneinander, die Haupt-Nummer markiert: " .. shownCells())
 ok(#MODELS - models == 4, "vier neue Modelle: " .. (#MODELS - models))
 ok(cells[2].img.Model().cam == 1.2 and cells[2].img.Model().disp == 1106, "jedes Modell mit seiner Nummer im Abstand der Kachel")
 ok(cells[1].count.text == "2 Tiere" and cells[4].count.text == "1 Tier", "Zahl der Tiere je Nummer: " .. tostring(cells[1].count.text))
@@ -145,12 +145,12 @@ ok(cells[1].count.text == "2 Tiere" and cells[4].count.text == "1 Tier", "Zahl d
 -- eine Nummer lösen
 cells[2].release.scripts.OnClick(cells[2].release)
 ok(NS.db.skinSame[1106] == nil and NS.SkinMain(1106) == 1106, "1106 gelöst, steht einzeln")
-ok(shownCells() == "► Haupt 1105, 1107, 1108", "die Gruppe zeigt noch drei: " .. shownCells())
+ok(shownCells() == "Haupt 1105, 1107, 1108", "die Gruppe zeigt noch drei: " .. shownCells())
 -- die Haupt-Nummer lösen: die kleinste übrige wird die neue
 cells[1].release.scripts.OnClick(cells[1].release)
 ok(G.main == 1107 and NS.SkinMain(1108) == 1107 and NS.db.skinSame[1107] == nil, "1105 gelöst, neue Haupt-Nummer 1107")
 ok(NS.db.skinSame[2000] == 1107 and NS.SkinMain(1105) == 1105, "auch die Nummer ohne Tier zeigt auf 1107, 1105 steht einzeln")
-ok(shownCells() == "► Haupt 1107, 1108", "die Ansicht folgt der neuen Haupt-Nummer: " .. shownCells())
+ok(shownCells() == "Haupt 1107, 1108", "die Ansicht folgt der neuen Haupt-Nummer: " .. shownCells())
 -- bleibt nur eine Nummer, schließt die Ansicht
 cells[2].release.scripts.OnClick(cells[2].release)
 ok(G.shown == false, "nur noch eine Nummer: Ansicht zu")

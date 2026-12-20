@@ -11,7 +11,8 @@
 -- Namen; ein Klick darauf tut nichts. Ein Klick auf ein studiertes Tier öffnet die Tierseite (#290) mit dem Skin der
 -- Kachel an derselben Stelle, „Zurück“ führt zur Wand. Logik und Reihenfolge: Core/Trophies.lua.
 -- Entwicklerbefehl /fhp skins edit (Core/Trophies.lua): Jede Kachel zeigt ihre Skin-Nummern, ein Klick aufs Bild legt
--- gleiches Aussehen zusammen, Umschalt-Klick trennt; „► bleibt“ markiert die zuerst gewählte Kachel (Wort und Farbe).
+-- gleiches Aussehen zusammen, Umschalt-Klick trennt; „bleibt“ markiert die zuerst gewählte Kachel (Wort und Farbe;
+-- ohne „►“, das die Schrift des Clients nicht hat, #298).
 -- Dazu (#298) der Kameraabstand je Familie (Kopf) und je Kachel und die Gruppenansicht („Gruppe n“) mit „Lösen“; ohne
 -- Editiermodus ist davon nichts zu sehen.
 -- Gezeichnet wird beim Öffnen, bei einer Auswahl, bei einem Moduswechsel und bei neuen Beobachtungen, solange der
@@ -223,7 +224,7 @@ function ns.BuildTrophies(parent)
   end
   -- ---- Gruppenansicht (nur im Editiermodus, #298) ----
   -- An der Stelle der Wand wie die Tierseite: alle Skin-Nummern einer Kachel nebeneinander, jede mit ihrem Modell im
-  -- Abstand der Kachel (damit man sie vergleichen kann), Nummer, „► Haupt“ an der Haupt-Nummer (Wort und Farbe), Zahl
+  -- Abstand der Kachel (damit man sie vergleichen kann), Nummer, „Haupt“ an der Haupt-Nummer (Wort und Farbe), Zahl
   -- der Tiere (Namen im Tooltip) und „Lösen“. Höchstens GRP_MAX Modelle; die Rahmen entstehen beim ersten Öffnen und
   -- werden beim Schließen, beim Verlassen des Editiermodus und beim Schließen des Reiters entladen. Es ist immer nur
   -- eine Gruppe offen; bleibt nach dem Lösen nur eine Nummer, schließt die Ansicht. Die Tiere kommen aus dem Index der
@@ -338,7 +339,7 @@ function ns.BuildTrophies(parent)
         end
         table.sort(c.names)
         local n = #c.names
-        c.num:SetText(d == grp.main and ("|cffffd100► Haupt|r " .. d) or tostring(d))
+        c.num:SetText(d == grp.main and ("|cffffd100Haupt|r " .. d) or tostring(d))
         c.count:SetText(n == 1 and "1 Tier" or (n .. " Tiere"))
         if d == grp.main then c.bg:SetColorTexture(1, 0.82, 0, 0.15) else c.bg:SetColorTexture(1, 1, 1, 0.05) end
         c:Show()
@@ -527,7 +528,7 @@ function ns.BuildTrophies(parent)
       end
       local nums = table.concat(tile.members or { tile.disp }, " + ")
       if merge.first == tile.disp then
-        nums = "|cffffd100► bleibt|r " .. nums
+        nums = "|cffffd100bleibt|r " .. nums
         t.bg:SetColorTexture(1, 0.82, 0, 0.15)
       end
       title = title ~= "" and (title .. "\n" .. nums) or nums
