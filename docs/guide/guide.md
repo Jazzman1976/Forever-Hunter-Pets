@@ -42,16 +42,16 @@ The folder in `AddOns` must be named `Forever-Hunter-Pets`, like the `.toc` file
 
 Type `/fhp` or click the button at the minimap. You can also open and close the window with a key of your choice: set it under *Options → Gameplay → Key Bindings → Forever Hunter Pets → Open the window* (no key is set by default). The first time a character opens the addon, it asks **how you want to play**:
 
-- **Explorer mode** – the hunt is yours: the world is full of beasts and their secrets. The more you discover, the more you unlock – from the first glimpse to what a beast teaches. Your hunter rank grows as you go.
-- **Complete mode** – here the addon merely serves as a reference book: what you could find out yourself in explorer mode, you can look up here. In return you may get spoiled, and there is no collecting game, no progress per zone and no hunter rank.
+- **Explorer mode** – the hunt is yours: the world is full of beasts and their secrets. The more you discover, the more you unlock – from the first glimpse to what a beast teaches. Fill your trophy wall and raise your hunter rank.
+- **Complete mode** – the addon serves as a reference book: what is known about the beasts, you can look up here. In return there is nothing to discover, no progress of your own and no hunter rank.
 
 ![Start view: explorer mode and complete mode side by side, each with a short description and a button, below the notes on the data, your characters and sharing (German client)](../images/start.jpg)
 
-The data is still being collected and grows more complete over time, so don't be surprised if something is still missing.
+The data is still growing, so don't be surprised if something is missing.
 
 If you close the window without choosing, you play in explorer mode. Until you choose, the addon shows nothing that could spoil the search; it already collects in the background. Every character chooses on its own; you can change it any time in the settings or with `/fhp mode`, or open the start view again with `/fhp start`.
 
-The window also tells you that **sharing** is on: what you see and tame is shared with other players of the addon, and once enough of them have confirmed it, it becomes part of the addon's data under the MIT license. It also says that the addon joins the channel `ForeverHunterPetsNet` to find other players of the addon: others there see your character name, the data itself is whispered invisibly, and only a short code is stored. You can switch sharing, or just the channel, off in the settings; then the note is left out or shortened.
+The window also tells you that **sharing** is on: what you see, tame and read in *Beast Training* is shared with other players of the addon, and once enough of them have confirmed it, it becomes part of the addon's data under the MIT license. It also says that the addon joins the channel `ForeverHunterPetsNet` to find other players of the addon: others there see your character name, the data itself is whispered invisibly, and only a short code is stored. You can switch sharing, or just the channel, off in the settings; then the note is left out or shortened.
 
 In explorer mode, a short **tour** follows the first time you open the window: speech bubbles show you where the beasts, the checkboxes, the map and your progress are, and what the other tabs are for. Close it any time with the X or Esc. It comes once per account; `/fhp tour` shows it again.
 

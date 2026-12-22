@@ -14,7 +14,8 @@ function CreateFrame(...)
   made[#made + 1] = f
   return f
 end
-local START = "To find other players of the addon, it joins the channel ForeverHunterPetsNet. Others there see your character name, the data itself is whispered invisibly, and only a short code is stored."
+local START = "To find other players, the addon joins the channel ForeverHunterPetsNet. Your character name is visible there; the data is whispered invisibly, and only a short code is stored."
+local BOTH, ONE = "You can switch off both in the settings.", "You can switch this off in the settings."
 local SHARING = "Teilen ist an:"   -- Anfang des Absatzes zum Teilen (deutscher Client im Test)
 local function shareText()
   for _, f in ipairs(made) do
@@ -22,7 +23,7 @@ local function shareText()
   end
 end
 
-ok(de[START] ~= nil and de["Also share via the channel"] == "Auch über den Kanal teilen",
+ok(de[START] ~= nil and de[BOTH] ~= nil and de[ONE] ~= nil and de["Also share via the channel"] == "Auch über den Kanal teilen",
   "Texte zum Kanal übersetzt")
 
 CHANNELS = { { 1, "Allgemein", 1 }, { 2, "Handel", 2 }, { 3, "LokaleVerteidigung", 22 }, { 4, "Handel (lokal)", 46 } }
@@ -41,6 +42,7 @@ ok(joins() == 1 and GetChannelName(CH) == 5, "mit beiden Haken beigetreten")
 NS.ShowModeDialog()
 local text = shareText()
 ok(text and text:find(L[START], 1, true), "Start-Fenster nennt den Kanal")
+ok(text:find(L[BOTH], 1, true) and not text:find(L[ONE], 1, true), "Kanal an: „Beides“ lässt sich ausschalten (#303)")
 
 -- Kanal aus: sofort verlassen, Wartendes aus dem Kanal fällt weg, keine Sperre für die Sitzung
 FireEvent("CHAT_MSG_CHANNEL_NOTICE", "YOU_CHANGED", "", "", "5. " .. CH, "", "", 0, 5, CH)
@@ -62,6 +64,7 @@ ok(joins() == 1, "Kanal aus: kein neuer Beitritt")
 NS.ShowModeDialog()
 text = shareText()
 ok(text and not text:find(L[START], 1, true), "Start-Fenster ohne den Satz zum Kanal")
+ok(text and text:find(L[ONE], 1, true) and not text:find(L[BOTH], 1, true), "Kanal aus: „Das“ lässt sich ausschalten (#303)")
 
 -- wieder an: tritt nach denselben Regeln bei (die Wartezeit seit dem Login ist um)
 db.ui.shareChannel = true
