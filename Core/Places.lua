@@ -376,6 +376,20 @@ local function shownCells(npc, map, ownOnly)
   return out, own ~= nil or foreign ~= ""
 end
 
+-- Wie viele Fundorte eines Tiers sind auf einer Karte allgemein bekannt (#300)? Stammdaten und fremde Zellen ab der
+-- Schwelle, jede Zelle einmal. Eigene Zellen zählen nicht: Ein Tier soll in „Gebiet“ nicht die Gruppe wechseln, nur
+-- weil man ihm nachläuft. Kennt sonst niemand einen Fundort, zählen die eigenen.
+function ns.KnownSpots(npc, map)
+  local packed = ns.Data.coords[npc] and ns.Data.coords[npc][map]
+  local n = #(packed or "") / 6
+  local foreign = foreignCells(npc, map)
+  for i = 1, #foreign - 1, 2 do
+    if not inData(npc, map, foreign:sub(i, i + 1)) then n = n + 1 end
+  end
+  if n > 0 then return n end
+  return #(shownCells(npc, map, false))
+end
+
 -- Mittelpunkte der Zellen eines Tiers auf einer Karte, in Prozent: { {x, y}, … }; ohne ownOnly nur die, die die
 -- Daten nicht haben (ns.Coords hängt sie an die Punkte der Daten)
 function ns.CellPoints(npc, map, ownOnly)
