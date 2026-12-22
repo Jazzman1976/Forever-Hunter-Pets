@@ -30,8 +30,7 @@ local ZOOM_H = 18   -- Zeile mit dem Kameraabstand im Editiermodus (#298)
 -- Gruppenansicht im Editiermodus (#298): höchstens GRP_MAX Modelle zugleich (Grafikspeicher, Befund aus #185), GRP_COLS je
 -- Reihe, bei mehr Nummern blättern
 local GRP_MAX, GRP_COLS, GRP_IMG_H = 8, 4, 100
-local MAX_HIDDEN = 2   -- Zeilen „verborgenes Tier“ je Kachel höchstens, die letzte dann „und n weitere“
-local ICON_UNKNOWN = "Interface\\Icons\\INV_Misc_QuestionMark"
+local ICON_UNKNOWN = W.ICON_UNKNOWN
 local MARK_OPEN = "|TInterface\\RAIDFRAME\\ReadyCheck-Ready:12:12|t "
 local ICON_DONE = "Interface\\RAIDFRAME\\ReadyCheck-Ready"   -- Gebiet mit allen Trophäen offen, wie im Reiter „Gebiet“
 local MARK_HIDDEN = "|TInterface\\Icons\\INV_Misc_QuestionMark:12:12|t "
@@ -451,8 +450,9 @@ function ns.BuildTrophies(parent)
         GameTooltip:AddLine(L["Click: show on the map"], 0.4, 0.8, 1)
       else
         -- ohne Namen: er verriete, was die Wand verbirgt
-        GameTooltip:SetText(L["hidden beast"])
-        hint((L["Tame this beast or look at it with “%s”."]):format(ns.BeastLoreName()))
+        GameTooltip:SetText(W.HiddenBeasts(self.n))
+        hint((self.n == 1 and L["Tame this beast or look at it with “%s”."]
+          or L["Tame one of these beasts or look at it with “%s”."]):format(ns.BeastLoreName()))
       end
       GameTooltip:Show()
     end)
@@ -463,17 +463,17 @@ function ns.BuildTrophies(parent)
     return b
   end)
 
-  -- Zeile unter einer Kachel; e = { npc, open, … } aus ns.TrophyView, nil für „und n weitere“
-  local function line(tile, y, e, disp, text, discover)
+  -- Zeile unter einer Kachel; e = { npc, open, … } aus ns.TrophyView, nil für die n verborgenen Tiere zusammen
+  local function line(tile, y, e, disp, discover, n)
     local b = lines:Get()
     b:ClearAllPoints()
     b:SetPoint("TOPLEFT", tile, "TOPLEFT", PAD, -y)
-    b.npc, b.open, b.disp = e and e.npc, e and e.open, disp
-    if e and e.open then
+    b.npc, b.open, b.disp, b.n = e and e.npc, e ~= nil, disp, n
+    if e then
       b.text:SetText((discover and MARK_OPEN or "") .. e.name)
       b.level:SetText(ns.LevelText(ns.BeastInfo(e.npc) or {}))
     else
-      b.text:SetText(MARK_HIDDEN .. text)
+      b.text:SetText(MARK_HIDDEN .. W.HiddenBeasts(n))
       b.level:SetText("")
     end
     return y + LINE_H
@@ -537,15 +537,10 @@ function ns.BuildTrophies(parent)
     if title ~= "" then y = y + math.max(LINE_H, math.ceil(t.title:GetStringHeight())) end
     local hidden = 0
     for _, e in ipairs(tile.beasts) do
-      if e.open then y = line(t, y, e, e.disp or tile.disp, nil, discover) else hidden = hidden + 1 end
+      if e.open then y = line(t, y, e, e.disp or tile.disp, discover) else hidden = hidden + 1 end
     end
-    -- verborgene Tiere: höchstens MAX_HIDDEN Zeilen, die letzte fasst den Rest zusammen (wie „Fähigkeiten“)
-    for i = 1, math.min(hidden, MAX_HIDDEN) do
-      local more = i == MAX_HIDDEN and hidden > MAX_HIDDEN
-      local e = { open = false }
-      y = line(t, y, e, tile.disp,
-        more and (L["and %d more hidden beasts"]):format(hidden - MAX_HIDDEN + 1) or L["hidden beast"], discover)
-    end
+    -- alle verborgenen Tiere in einer Zeile, wie in „Fähigkeiten“ (#295)
+    if hidden > 0 then y = line(t, y, nil, tile.disp, discover, hidden) end
     return y + PAD
   end
 

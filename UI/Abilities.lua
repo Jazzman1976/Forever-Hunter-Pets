@@ -11,7 +11,6 @@ local SOURCE_COLOR = { tame = "9fd45f", trainer = "66ccff", unknown = "9aa3b5", 
 
 local BEAST_H = 36
 local EFFORT_COLOR = { easy = { 0.62, 0.83, 0.37 }, medium = { 1, 0.82, 0 }, hard = { 1, 0.45, 0.35 } }
-local MAX_OPEN = 8   -- „verborgenes Tier“-Zeilen höchstens, dann „und n weitere“
 local CONF_HEAD = { [2] = "Uncertain – reported by fewer than %d other characters", [3] = "Unproven – estimated, not seen yet" }
 
 local function zonesText(id, b)
@@ -361,6 +360,13 @@ function ns.BuildAbilities(parent)
     return t
   end)
 
+  -- Entdeckermodus: eine Zeile für alle verborgenen Lehrtiere (#295), Schrift wie der Name eines bekannten Tiers
+  -- (b.name unten), das rote Fragezeichen der Trophäen an der Stelle des farbigen Quadrats
+  local hiddenMark = dc:CreateTexture(nil, "ARTWORK")
+  hiddenMark:SetTexture(W.ICON_UNKNOWN)
+  hiddenMark:SetSize(12, 12)
+  local hiddenText = W.Text(dc, "GameFontHighlight")
+
   local beastRows = W.Pool(function()
     local b = CreateFrame("Button", nil, dc)
     b:SetSize(DW, BEAST_H)
@@ -452,19 +458,20 @@ function ns.BuildAbilities(parent)
     rules:Reset()
     local level = playerLevel()
     local sections = { {}, {} }
+    local function rule()
+      local line = rules:Get()
+      line:ClearAllPoints()
+      line:SetPoint("TOPLEFT", dc, "TOPLEFT", 0, -(y + 8))
+      line:SetSize(DW, 1)
+      y = y + 12
+    end
     for _, t in ipairs(e.teachers) do
       local now = not level or (t.beast.min or 0) <= level
       table.insert(sections[now and 1 or 2], t)
     end
     for s, list in ipairs(sections) do
       if #list > 0 then
-        if s == 2 and #sections[1] > 0 then
-          local rule = rules:Get()
-          rule:ClearAllPoints()
-          rule:SetPoint("TOPLEFT", dc, "TOPLEFT", 0, -(y + 8))
-          rule:SetSize(DW, 1)
-          y = y + 12
-        end
+        if s == 2 and #sections[1] > 0 then rule() end
         local head = sectionHeads:Get()
         head:ClearAllPoints()
         head:SetPoint("TOPLEFT", dc, "TOPLEFT", 0, -(y + 6))
@@ -495,16 +502,19 @@ function ns.BuildAbilities(parent)
         end
       end
     end
-    -- Entdeckermodus: je weiterem, bekanntem Lehrtier eine Zeile „verborgenes Tier“, ohne Familie und Stufe
+    -- Entdeckermodus: die übrigen Lehrtiere in einer Zeile (#295), ohne Familie und Stufe. Sie gilt für die ganze Liste:
+    -- Je Bereich verriete sie die Stufe. Die Linie trennt sie vom letzten Bereich, zu dem sie nicht gehört.
     local open = e.teachers.undiscovered or 0
-    for i = 1, math.min(open, MAX_OPEN) do
-      local line = groupHeads:Get()
-      line:ClearAllPoints()
-      line:SetPoint("TOPLEFT", dc, "TOPLEFT", 16, -(y + 4))
-      line:SetWidth(DW - 16)
-      line:SetText(i == MAX_OPEN and open > MAX_OPEN and (L["and %d more hidden beasts"]):format(open - MAX_OPEN + 1)
-        or L["hidden beast"])
-      y = y + line:GetStringHeight() + 8
+    hiddenMark:SetShown(open > 0)
+    hiddenText:SetShown(open > 0)
+    if open > 0 then
+      if #e.teachers > 0 then rule() end
+      hiddenMark:ClearAllPoints()
+      hiddenMark:SetPoint("TOPLEFT", dc, "TOPLEFT", 0, -(y + 7))
+      hiddenText:ClearAllPoints()
+      hiddenText:SetPoint("TOPLEFT", dc, "TOPLEFT", 16, -(y + 6))
+      hiddenText:SetText(W.HiddenBeasts(open))
+      y = y + hiddenText:GetStringHeight() + 14
     end
     detail:SetContentHeight(y + 8)
   end
