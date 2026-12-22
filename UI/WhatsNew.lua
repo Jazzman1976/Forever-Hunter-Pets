@@ -19,6 +19,12 @@ local W = ns.W
 
 -- neueste zuerst
 local NEWS = {
+  { v = "1.9.0", items = {
+    "New tab: Trophies. Every look a beast can have, family by family, as a 3D model. In explorer mode you reveal a trophy by studying one of its beasts – taming it or casting Beast Lore on it.",
+    "Special beasts have their own group in the Zone tab: rare and elite beasts and those with hardly any known spawn points. The frame around the icon shows the classification.",
+    "One page for every beast, with its model, what it teaches, and the specialization and diet of its family.",
+    "Almost 100 new pairs of beast and rank, four new ranks and more than 2300 new spawn points, shared by hunters like you through the addon.",
+  } },
   { v = "1.8.0", items = {
     "In explorer mode, Beast Lore now shows you what a beast teaches: cast it on a wild beast and see its abilities, without taming it and giving up your pet.",
     "An orange “!” warns you when your pet knows a rank you lack – in the lists, on its spells and next to releasing it in the pet's menu.",

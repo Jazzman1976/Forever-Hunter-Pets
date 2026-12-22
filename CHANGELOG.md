@@ -1,5 +1,24 @@
 # Changelog
 
+## 1.9.0 – 2026-12-22
+
+A trophy wall for your hunt: the new *Trophies* tab collects every look a beast can have. On top of that, special beasts get a group of their own, every beast has one page with all there is to know, and there is a lot of new data that you shared. A full release, straight without a beta.
+
+**Please restart the game** after updating – this version brings new files, and `/reload` is not enough.
+
+- **New tab: Trophies.** Family by family, every look a beast can have hangs on the wall as a 3D model, with the beasts that wear it below. Pick a zone to see only what lives there.
+  - In explorer mode a trophy has to be earned: it stays hidden until you have studied one of its beasts – by taming it or with *Beast Lore*. Counters per family and per zone show how far you are.
+  - In complete mode the whole wall is open.
+  - The wall grows as you play: beasts you find and beasts other hunters share show up even if the addon's data doesn't know them yet.
+- **Special beasts in the *Zone* tab:** rare, elite and boss beasts and those with hardly any known spawn points now have their own group, so you know which ones may take a while to find. Beast icons are round, and their frame shows the classification – a silver dragon for rare, a golden one for elite and boss.
+- **One page for every beast:** click a beast in *Abilities* or *Trophies* for its model, what it teaches, its spawn points, and the specialization and diet of its family. Eight families are known so far; cast *Beast Lore* on a beast to read the others yourself.
+- **Tidier lists and start view:** hidden beasts take a single line that counts them, ability icons look the same in every tab, scroll bars can be dragged, and the start view explains both modes in fewer words.
+- **Fixes:**
+  - A beast you tamed no longer shows up in zones where you had only seen it from across the border.
+  - Beast names with umlauts are sorted correctly in the German client.
+  - Checkboxes always show their full frame.
+- **More data from the game:** 600 beasts (1.8.0: 586), 10579 spawn points (1.8.0: 8225) and 98 new pairs of beast and rank. New ranks: Scorpid Poison 4, Lightning Breath 5, Thunderstomp 3 and rank 3 of an ability of birds of prey that is new in WoW Forever. Bats learn Bite and Cower. Three mounts that can't be tamed no longer show up.
+
 ## 1.8.0 – 2026-12-18
 
 Beast Lore now reveals what a beast teaches – before you tame it. On top of that: a warning before you release a pet that knows more than you, a key to open the addon, several fixes and a lot of new data that you shared. A full release, straight without a beta.
