@@ -8,7 +8,7 @@ function CreateFrame(kind, name, ...)
   local h, vs = 0, 0
   f.SetHeight = function(_, v) h = v end
   f.SetSize = function(_, _, v) h = v end
-  f.GetHeight = function() return h end
+  f.GetHeight = function() return h + 0.0003 end   -- der Client rundet auf Pixel
   f.GetStringHeight = function() return TEXT end
   f.SetVerticalScroll = function(_, v) vs = v end
   f.GetVerticalScroll = function() return vs end

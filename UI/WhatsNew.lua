@@ -122,7 +122,7 @@ local function create()
   f.scroll = scroll   -- für die Prüfung ohne Spiel
   local more = W.Text(f, "GameFontDisable", true)
   more:SetWidth(DW - 32)
-  more:SetText(L["That's not all: every change is listed on the project page, %s"]:format(PAGE))
+  more:SetText(L["That's not all. Every change is listed on the project page:"] .. "\n" .. PAGE)
   f.more = more
 
   -- Zeilen werden je Zeigen neu belegt: Überschrift je Version, darunter die Punkte
@@ -181,7 +181,6 @@ local function create()
     end
     more:SetShown(total > f.items)
     local hint = total > f.items and more:GetStringHeight() + 14 or 0
-    -- ganze Zahlen, sonst zeigt eine Rundung im Client eine Leiste ohne etwas zu scrollen
     local height = math.ceil(-y)
     local view = math.max(60, math.min(height, math.floor(UIParent:GetHeight() - SCREEN_GAP - HEAD - hint - FOOT)))
     scroll:SetContentHeight(height)
