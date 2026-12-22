@@ -519,6 +519,7 @@ function ns.BuildArea(parent)
       end
       if not e.hidden then
         e.name = ns.BeastName(npc)
+        e.key = W.SortKey(e.name)   -- „König“ vor „Kurzens“, wie in den anderen Reitern
         -- nur durch unsichere fremde Fundorte in dieser Zone (#136): „?“ hinter dem Namen, einmal
         if e.unsure and e.name:sub(-1) ~= "?" then e.name = e.name .. ns.ConfMark(ns.CONF_UNSURE) end
       end
@@ -527,7 +528,7 @@ function ns.BuildArea(parent)
     table.sort(entries, function(a, b)
       if (a.why == nil) ~= (b.why == nil) then return a.why == nil end
       if a.order ~= b.order then return a.order < b.order end
-      if a.name and b.name and a.name ~= b.name then return a.name < b.name end
+      if a.key and b.key and a.key ~= b.key then return a.key < b.key end
       return a.npc < b.npc
     end)
     -- Sobald es in der Zone etwas anzuklicken gibt, ist immer ein Tier gewählt (Wunsch des Nutzers: sonst

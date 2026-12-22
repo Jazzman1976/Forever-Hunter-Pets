@@ -14,6 +14,7 @@ local function beast(npc, cls, map, n)
   D.coords[npc] = { [map] = spots(n) }
 end
 for npc = 990311, 990315 do beast(npc, 0, MAP, 10) end
+D.beasts[990313].de, D.beasts[990314].de = "Kurzens Tier", "König Tier"   -- gegen die Reihenfolge der Bytes
 beast(990316, 1, MAP, 10)     -- Elite, viele Fundorte: besonders
 beast(990321, 4, MAP, 20)     -- rar, viele Fundorte
 beast(990322, 0, MAP, 2)      -- wenige Fundorte
@@ -103,6 +104,17 @@ NS.char.discover = false
 choose(MAP)
 h, r = heads(), rows()
 ok(h[1].count.text == "5" and h[2].count.text == "3", "Komplettmodus: nur die Zahl der Tiere")
+local pos = {}
+for i, row in ipairs(r) do pos[row.npc] = i end
+ok(pos[990314] < pos[990313], "Umlaute eingeordnet: „König“ vor „Kurzens“")
+for i = 1, 7 do
+  local a, b = r[i], r[i + 1]
+  if (a.why == nil) == (b.why == nil) and a.st == b.st then
+    local ta, tb = NS.TeachInfo(a.npc, false) ~= nil, NS.TeachInfo(b.npc, false) ~= nil
+    ok(ta or not tb, "in beiden Gruppen: bekannte Lehre zuerst, Zeile " .. i)
+    if ta == tb then ok(W.SortKey(NS.BeastName(a.npc)) <= W.SortKey(NS.BeastName(b.npc)), "dann nach Namen, Zeile " .. i) end
+  end
+end
 ok(r[7].why and r[8].why and r[8].name.text:find("Geheimname", 1, true), "Komplettmodus: Gruppen, alle mit Namen")
 ok(counter("Tieren ist bekannt") and not counter("Tieren ist bekannt"):find("besonder", 1, true),
   "Komplettmodus: Zähler wie bisher")
