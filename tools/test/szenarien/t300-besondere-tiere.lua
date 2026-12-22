@@ -65,3 +65,17 @@ ok(p.special == 4 and p.specialKnown == 2, "besondere: " .. p.specialKnown .. " 
 ok(p.beastsKnown == 4, "gefunden insgesamt, wie bisher: " .. p.beastsKnown)
 local t = NS.ZoneTallies({ MAP })
 ok(t[MAP].found == 4 and t[MAP].beasts == 11, "Haken und Jägerrang zählen weiter alle Tiere")
+
+-- ---- Hinweise ----
+ok(NS.SpecialHint("rare", MAP) == "Es zeigt sich nur selten.", "Zeile: rar")
+ok(NS.SpecialHint("few", MAP) == "Nur an wenigen Orten gesehen.", "Zeile: wenige Fundorte")
+ok(NS.SpecialHint(nil, MAP) == nil, "Zeile: allgemeines Tier ohne besonderen Hinweis")
+ok(NS.SpecialHint("rare", INST) == nil, "Instanz: der heutige Hinweis bleibt")
+local plain, few, rare = NS.MapHint("unknown", TWO), NS.MapHint("unknown", TWO, "few"), NS.MapHint("unknown", TWO, "rare")
+ok(few:find("Quest", 1, true) and few:find("Vielleicht", 1, true), "Karte: wenige Fundorte, nur vielleicht eine Quest")
+ok(rare:find("rare Tier", 1, true) and not rare:find("wenigen Orten", 1, true), "Karte: rar, nicht „an wenigen Orten“")
+ok(plain ~= few and plain ~= rare, "Karte: allgemeines Tier wie bisher")
+ok(NS.ClassWord(4) == "Rar" and NS.ClassWord(2) == "Rar-Elite" and NS.ClassWord(1) == "Elite" and NS.ClassWord(0) == nil,
+  "Wort der Einstufung")
+NS.char.discover = false
+ok(NS.SpecialHint("rare", MAP) == nil and NS.MapHint("unknown", TWO, "few") == nil, "Komplettmodus: keine Hinweise")

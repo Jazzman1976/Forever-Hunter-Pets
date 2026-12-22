@@ -350,12 +350,25 @@ function ns.StatusHint(st, zone, npc)
   return nil
 end
 
+-- Besondere Tiere (#300): kurzer Satz, warum ein noch nie gesehenes Tier schwer zu finden ist. why aus
+-- ns.SpecialBeasts. Nicht in Instanzen: Dort hilft nur Zähmen, und das sagt schon ns.StatusHint.
+function ns.SpecialHint(why, zone)
+  if not why or not ns.Discovering() or (ns.IsInstanceZone and ns.IsInstanceZone(zone)) then return nil end
+  return why == "rare" and ns.L["It rarely shows itself."] or ns.L["Seen in only a few places."]
+end
+
 -- Satz für die Karte, solange sie für das Tier keinen Fundort zeigt; nil im Komplettmodus und ab „Tier gefunden“
 -- (dann stehen die eigenen Fundorte da). Bei „Noch nie gesehen“ ohne Namen: Der Name verriete, was die Liste verbirgt.
-function ns.MapHint(st, npc)
+-- Bei besonderen Tieren (why, #300) sagt er, dass die Suche dauern kann; „vielleicht“, weil das Addon Quest-Tiere
+-- nicht als solche erkennt.
+function ns.MapHint(st, npc, why)
   if not ns.Discovering() then return nil end
   local L = ns.L
-  if st == "unknown" then
+  if st == "unknown" and why == "rare" then
+    return L["Somewhere in this zone this rare beast lives. It rarely shows itself, so keep looking out for it."]
+  elseif st == "unknown" and why then
+    return L["This beast has been seen in only a few places. Perhaps it appears rarely or only through a quest."]
+  elseif st == "unknown" then
     return L["Somewhere in this zone this beast is hiding. You have just never seen it."]
   elseif st == "track" then
     return (L["You have already picked up the trail of %s, but you can only tell where exactly it lives once you get closer."])

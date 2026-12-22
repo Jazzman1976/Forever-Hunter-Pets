@@ -256,6 +256,16 @@ ns.Locales.deDE = {
   ["Teaching beasts"] = "Lehrtiere",
   -- Zähler im Reiter „Gebiet“ als ganze Sätze (#176), je Modus
   ["You have found %d of %d beasts"] = "Du hast %d von %d Tieren gefunden",
+  -- besondere Tiere (#300)
+  ["You have found %d of %d beasts, %d of them special"] = "Du hast %d von %d Tieren gefunden, darunter %d besondere",
+  ["You have found %d of %d beasts, one of them special"] = "Du hast %d von %d Tieren gefunden, darunter 1 besonderes",
+  ["Common beasts"] = "Allgemeine Tiere",
+  ["Special beasts"] = "Besondere Tiere",
+  ["Special beasts are rare or have been seen in only a few places in this zone. They are hard to find."] = "Besondere Tiere sind rar oder wurden in diesem Gebiet nur an wenigen Orten gesehen. Sie sind schwer zu finden.",
+  ["It rarely shows itself."] = "Es zeigt sich nur selten.",
+  ["Seen in only a few places."] = "Nur an wenigen Orten gesehen.",
+  ["Somewhere in this zone this rare beast lives. It rarely shows itself, so keep looking out for it."] = "Irgendwo in diesem Gebiet lebt dieses rare Tier. Es zeigt sich nur selten, halte immer wieder Ausschau.",
+  ["This beast has been seen in only a few places. Perhaps it appears rarely or only through a quest."] = "Dieses Tier wurde nur an wenigen Orten gesehen. Vielleicht erscheint es selten oder nur durch eine Quest.",
   ["You have studied %d of %d teaching beasts"] = "Du hast %d von %d Lehrtieren studiert",
   ["Doing so, you have discovered %d of %d ranks"] = "Dabei hast du %d von %d Rängen entdeckt",
   ["For %d of %d beasts it is known what they teach"] = "Bei %d von %d Tieren ist bekannt, was sie lehren",
