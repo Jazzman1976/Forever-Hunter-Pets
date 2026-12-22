@@ -31,6 +31,8 @@ The addon is available in English and German and follows the language of your cl
 
 ![The Zone tab in explorer mode: the beasts of Loch Modan with their status, the selected beast's spawn points on the map, and your progress in the zone (German client)](docs/images/area.jpg)
 
+![The Trophies tab in explorer mode: the spiders of Duskwood, three skins revealed as 3D models and one still hidden (German client)](docs/images/trophies.jpg)
+
 More screenshots in the [User Guide](https://github.com/Jazzman1976/Forever-Hunter-Pets/blob/main/docs/guide/guide.md).
 
 **Full documentation: [User Guide](https://github.com/Jazzman1976/Forever-Hunter-Pets/blob/main/docs/guide/guide.md)** – modes, every view, how the addon learns, sharing, settings, commands.

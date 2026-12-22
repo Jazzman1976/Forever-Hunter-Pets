@@ -100,7 +100,7 @@ Hover over it to see how many beasts you have found and from how many you reach 
 
 Every pet ability, rank by rank, and the beasts that teach it.
 
-![Abilities tab in explorer mode: ranks with pet level, training points, teaching beasts and how many are not studied yet on the left; the selected rank on the right with the beasts you have studied, the easiest one starred, and the hidden beasts still to find (German client)](../images/abilities.jpg)
+![Abilities tab in explorer mode: ranks with pet level, training points, teaching beasts and how many are not studied yet on the left; the selected rank on the right with the beast you have studied and, below a line, how many beasts are still hidden (German client)](../images/abilities.jpg)
 
 **The list (left).** One row per rank: name, rank, from which pet level, training point cost, and how many beasts teach it (*3 beasts*). In explorer mode, beasts you have not studied yet are counted instead (*2 not studied yet*). A red ✖ with *No data* means nobody has found a beast for this rank yet. The checkbox shows whether **you, the hunter,** have learned the rank (see [learning progress](#your-learning-progress)); its tooltip says *You have it* or *You lack it*. An orange **! your pet has it** after the rank marks ranks your current pet has, but you don't have yet – don't release that pet too early.
 
@@ -171,6 +171,8 @@ All three counters always read *X of Y*, even when everything is known. In compl
 ## Trophies
 
 Every beast by family and skin – a collection to complete. At the top left you choose the zone, as in the *Zone* tab: *Current zone* (selected at first, follows you), *All zones*, or any single zone. With a zone selected, the list, the counters and the tiles show only the beasts of that zone; families and skins without a beast there disappear. On the left the families, each with a second line such as *15 different skins from 21 known beasts* and, in explorer mode, how many of its skins you have revealed (*4 / 6*). On the right the selected family: its name, *X of Y skins revealed*, its specialization and diet, and one tile per skin, two in a row, each showing the beast at rest with the beasts of that skin below it.
+
+![Trophies tab in explorer mode: the spiders of Duskwood with three revealed skins, each as a 3D model with its beasts and their levels below, and one hidden skin with a question mark; the families of the zone with their counters on the left (German client)](../images/trophies.jpg)
 
 - In explorer mode a skin and its beasts reveal themselves once you have **studied** one of them (tamed it or looked at it with *Beast Lore*) – a trophy has to be earned. Until then the tile shows a question mark and *hidden skin*; its beasts are not named, a single line counts them (*3 hidden beasts*). Hover for what to do.
 - Revealed skins come first, then hidden ones. A last tile *skin unknown* lists the beasts whose skin nobody has recorded yet, without a picture.
