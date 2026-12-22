@@ -3,7 +3,7 @@
 -- sie gehören Blizzard Entertainment – siehe NOTICE.md.
 local _, ns = ...
 ns.Data = {
-  generatedAt = "2026-12-22T19:40:22.313Z",
+  generatedAt = "2026-12-22T19:47:25.475Z",
   families = {
     [1] = { de = "Wolf", icon = 132203, diet = { "Meat" }, specDe = "Standard" },
     [2] = { de = "Katze", icon = 132185, diet = { "Meat", "Fish" }, specDe = "Standard" },
@@ -567,7 +567,7 @@ ns.Data = {
     [249493] = { de = "Nachtsäblerwächter", en = "Nightsaber Guardian", fam = 2, min = 57, max = 59, cls = 0, disp = 144996, zones = { 2482 } },
     [250868] = { de = "Vuldren", en = "Vuldren", fam = 319, min = 6, max = 6, cls = 0, disp = 136536, zones = { 2521 } },
     [250873] = { de = "Junger Vuldren", en = "Juvenile Vuldren", fam = 319, min = 1, max = 1, cls = 0, disp = 136536, zones = { 2521 } },
-    [250874] = { de = "Vuldrenalpha", fam = 319, min = 10, max = 10, cls = 0, disp = 136537, zones = {  } },
+    [250874] = { de = "Vuldrenalpha", fam = 319, min = 10, max = 10, cls = 0, disp = 136537, zones = { 2521 } },
     [250926] = { de = "Magerer Ursera", en = "Scrawny Ursera", fam = 4, min = 3, max = 4, cls = 0, disp = 136608, zones = { 2521 } },
     [250927] = { de = "Schattenwindursera", en = "Shadowgale Ursera", fam = 4, min = 10, max = 11, cls = 0, disp = 136605, zones = { 2521 } },
     [250928] = { de = "Hochlandursera", en = "Highlands Ursera", fam = 4, min = 7, max = 8, cls = 0, disp = 136604, zones = { 2521 } },
@@ -1103,6 +1103,7 @@ ns.Data = {
     [249493] = { [2482] = "770330770410790410750430710450730390730290710270710370710330730410730430730270730370710350790390750310" },
     [250868] = { [2521] = "370470430370450370430470450570470530410630430510450670390510430350430530410510450590470690450550550590470370410550430410390430390450410350430490570610470410450390470390" },
     [250873] = { [2521] = "430250430270470230470250470270450290470290450270450230430290450250410290450210430210430230470210" },
+    [250874] = { [2521] = "550750530810570670590650" },
     [250926] = { [2521] = "410250410270430270390270370270370250410290390290430250410310390310370290370310" },
     [250927] = { [2521] = "550450590430570430570310550430530410590330570330630370610370530430550370610330" },
     [250928] = { [2521] = "570570590570570630550570470590" },

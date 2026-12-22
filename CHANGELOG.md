@@ -19,7 +19,7 @@ A trophy wall for your hunt: the new *Trophies* tab collects every look a beast 
   - Beast names with umlauts are sorted correctly in the German client.
   - Checkboxes always show their full frame.
   - A beast that somebody has tamed is no longer ruled out just because an NPC keeps one of the same kind, like the Vuldren Alpha.
-- **More data from the game:** 593 beasts (1.8.0: 586), 10579 spawn points (1.8.0: 8225) and 98 new pairs of beast and rank. New ranks: Scorpid Poison 4, Lightning Breath 5, Thunderstomp 3 and rank 3 of an ability of birds of prey that is new in WoW Forever. Bats learn Bite and Cower. Three mounts that can't be tamed no longer show up.
+- **More data from the game:** 593 beasts (1.8.0: 586), 10583 spawn points (1.8.0: 8225) and 98 new pairs of beast and rank. New ranks: Scorpid Poison 4, Lightning Breath 5, Thunderstomp 3 and rank 3 of an ability of birds of prey that is new in WoW Forever. Bats learn Bite and Cower. Three mounts that can't be tamed no longer show up.
 
 ## 1.8.0 – 2026-12-18
 
