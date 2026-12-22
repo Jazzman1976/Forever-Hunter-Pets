@@ -268,7 +268,10 @@ function W.Scroll(parent, width, height)
   sf.grip, sf.thumb = grip, thumb   -- für die Prüfung ohne Spiel
 
   function sf:MaxScroll()
-    return math.max(0, content:GetHeight() - height)
+    -- unter einer Einheit ist es nur Rundung: Der Client gibt Höhen auf Pixel umgerechnet zurück, sonst stünde neben
+    -- passendem Text eine Leiste über die volle Höhe (Maintainer beim Test, 22.12.2026, #305)
+    local over = content:GetHeight() - height
+    return over < 1 and 0 or over
   end
   local th = 24
   function sf:UpdateThumb()

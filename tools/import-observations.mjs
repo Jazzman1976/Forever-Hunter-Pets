@@ -168,6 +168,19 @@ if (foreign.length && !flags.includes('--neues-konto')) {
     '\nEingelesen werden nur die eigenen SavedVariables. Ist es ein weiteres eigenes Konto: --neues-konto.');
   process.exit(1);
 }
+// Sicherung, bevor irgendetwas geschrieben wird: Was seit dem letzten Import nur in den SavedVariables steht, wäre bei
+// einer kaputten Datei weg. Privat nach .ignore/sv-backup/<Datum>/, benannt nach Kontoordner und Zeitstempel der Datei;
+// derselbe Stand wird nicht noch einmal kopiert.
+const pad = (n) => String(n).padStart(2, '0');
+const now = new Date();
+const backupDir = path.join(HERE, '..', '.ignore', 'sv-backup', `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`);
+fs.mkdirSync(backupDir, { recursive: true });
+for (const f of files) {
+  const stamp = fs.statSync(f).mtime.toISOString().replace(/[:.]/g, '-');
+  const target = path.join(backupDir, `${accountOf(f)}_${stamp}.lua`);
+  if (!fs.existsSync(target)) fs.copyFileSync(f, target);
+}
+console.log(`Sicherung: ${files.length} SavedVariables → ${path.relative(process.cwd(), backupDir)}`);
 for (const f of files) accounts.add(accountOf(f));
 fs.mkdirSync(path.dirname(ACCOUNTS_FILE), { recursive: true });
 fs.writeFileSync(ACCOUNTS_FILE, JSON.stringify([...accounts].sort()) + '\n');
@@ -230,6 +243,9 @@ const DATA_FILE = path.join(HERE, 'data.json');
 const stamm = fs.existsSync(DATA_FILE) ? JSON.parse(fs.readFileSync(DATA_FILE, 'utf8')) : { beasts: {}, coords: {} };
 const inData = (npc, map) => stamm.beasts?.[npc] != null && stamm.coords?.[npc]?.[map] != null;
 let blockSkipped = 0;
+// Ein Tier, das schon jemand gezähmt hat, gibt es auch wild: Der Treffer zählt nicht (#305, wie tamedOnce im Addon)
+const tamedOnce = new Set(list.map((r) => r.npc));
+let blockTamed = 0;
 for (const f of files) {
   let owned;
   try {
@@ -242,6 +258,7 @@ for (const f of files) {
       const map = Number(mapRaw);
       if (!Number.isInteger(map) || map < 1 || typeof t !== 'number' || t < MIN_TIME || blocked(npc, map)) continue;
       if (inData(npc, map)) { blockSkipped++; continue; }
+      if (tamedOnce.has(npc)) { blockTamed++; continue; }
       const datum = day(t);
       let e = blockList.find((x) => x.npc === npc && x.grund === 'besitzer' && x.karten && x.stufen == null);
       if (!e) {
@@ -258,7 +275,8 @@ for (const f of files) {
 blockList.sort((x, y) => x.npc - y.npc);
 fs.writeFileSync(BLOCK_OUT, '[\n' + blockList.map((e) => '  ' + JSON.stringify(e)).join(',\n') + '\n]\n');
 console.log(`${blockNew} neue Karten nicht zähmbarer Tiere → tools/eigene/nicht-zaehmbar.json (${blockList.length} Einträge)`
-  + (blockSkipped ? `, ${blockSkipped} übergangen: Tier steht auf der Karte in den Stammdaten` : ''));
+  + (blockSkipped ? `, ${blockSkipped} übergangen: Tier steht auf der Karte in den Stammdaten` : '')
+  + (blockTamed ? `, ${blockTamed} übergangen: Tier wurde schon gezähmt` : ''));
 
 // ---- Sichtungen (Core/Sightings.lua) → tools/eigene/sichtungen.json ----
 // „npc;stufe;einstufung;familie;sprache;name;zeit;melder[;tempo]“, je Tier, Stufe, Sprache und Melder eine

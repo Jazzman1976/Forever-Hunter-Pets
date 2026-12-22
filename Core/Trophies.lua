@@ -23,8 +23,11 @@ function ns.ResetTrophies() index = nil end
 -- ---- Welche Tiere auf die Wand kommen (#294) ----
 -- Die der Daten und dazu die, die das Addon auch sonst zeigt, damit die Wand zwischen zwei Releases mitwächst
 -- (Grundsatz „Läuft von allein“): Tiere mit Fundort-Zelle (eigene sofort, fremde ab der Schwelle; ns.CellMaps nennt
--- nur, was gilt), mit Sichtung (ns.TrustedSighting: eigene sofort, fremde ab 3 Meldern, mit „Unsichere Angaben zeigen“
--- früher), mit Fährte (seenIn, wie im Reiter „Gebiet“) und eigene Zähmungen (tameFams). Nur mit Familie
+-- nur, was gilt), eigene Zähmungen (tameFams) und Tiere mit Sichtung (ns.TrustedSighting: eigene sofort, fremde ab
+-- 3 Meldern, mit „Unsichere Angaben zeigen“ früher) oder Fährte (seenIn), wenn es dazu einen Nachweis gibt: irgendeine
+-- Zähmung (db.obs) oder Fundort-Zelle, egal von wem und auch unter der Schwelle. Nur gesichtet reicht nicht, sonst
+-- hingen Trophäen an der Wand, die niemand holen kann (Maintainer, 22.12.2026, #305; dieselbe Regel in
+-- tools/build-data.mjs). Gesammelt wird weiter, mit dem ersten Nachweis steht das Tier da. Nur mit Familie
 -- (ns.BeastFamily), wie bisher. Die Sperrliste gilt wie für Sichtungen (ns.BlockedSighting); Zellen auf gesperrten
 -- Karten speichert das Addon gar nicht erst. { [npc] = true }
 function ns.TrophyBeasts()
@@ -32,7 +35,16 @@ function ns.TrophyBeasts()
   for npc in pairs(D.beasts) do out[npc] = true end
   local db = ns.db or {}
   local tamed, seenIn = db.tameFams or {}, db.seenIn or {}
-  local cand = {}
+  local cand, proof = {}, {}
+  for _, s in ipairs(db.obs or {}) do
+    local npc = type(s) == "string" and tonumber(s:match("^(%d+);"))
+    if npc then proof[npc] = true end
+  end
+  for _, t in ipairs({ db.loc or {}, db.locIn or {} }) do
+    for npc, maps in pairs(t) do
+      if type(maps) == "table" and next(maps) ~= nil then proof[npc] = true end
+    end
+  end
   for _, t in ipairs({ db.loc or {}, db.locIn or {}, seenIn, tamed, ns.SightedBeasts and ns.SightedBeasts() or {} }) do
     for npc in pairs(t) do
       if type(npc) == "number" and not out[npc] then cand[npc] = true end
@@ -40,7 +52,7 @@ function ns.TrophyBeasts()
   end
   for npc in pairs(cand) do
     local known = (ns.CellMaps and next(ns.CellMaps(npc)) ~= nil)
-      or (not ns.BlockedSighting(npc) and (tamed[npc] or seenIn[npc] or ns.TrustedSighting(npc)) and true)
+      or (not ns.BlockedSighting(npc) and (tamed[npc] or proof[npc] and (seenIn[npc] or ns.TrustedSighting(npc))) and true)
     if known and ns.BeastFamily(npc) then out[npc] = true end
   end
   return out

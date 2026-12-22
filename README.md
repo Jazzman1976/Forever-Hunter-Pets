@@ -10,8 +10,8 @@ Nothing is copied from websites or databases: everything the addon knows was fou
 
 The first time a character opens the addon, it asks how you want to play:
 
-- **Explorer mode** – the hunt is yours: the world is full of beasts and their secrets. The more you discover, the more you unlock – from the first glimpse to what a beast teaches. A short tour shows you around, and your hunter rank grows as you go.
-- **Complete mode** – here the addon merely serves as a reference book: what you could find out yourself in explorer mode, you can look up here. In return you may get spoiled, and there is no collecting game, no progress per zone and no hunter rank.
+- **Explorer mode** – the hunt is yours: the world is full of beasts and their secrets. The more you discover, the more you unlock – from the first glimpse to what a beast teaches. Fill your trophy wall and raise your hunter rank! A short tour shows you around.
+- **Complete mode** – the addon serves as a reference book: what is known about the beasts, you can look up here. In return there is nothing to discover, no progress of your own and no hunter rank.
 
 ![The start view: explorer mode and complete mode side by side (German client)](docs/images/start.jpg)
 
@@ -20,7 +20,9 @@ Both modes rest on the same data and collect and share the same way. Switch any 
 ## What it does
 
 - **Abilities** – every rank, the beasts that teach it, their spawn points on the zone map, and which ranks you have learned.
-- **Zone** – a progress book per zone: which beasts live here, what they teach, and how many you know – in explorer mode with your progress per zone in the zone list.
+- **Zone** – a progress book per zone: which beasts live here, what they teach, and how many you know – in explorer mode with your progress per zone in the zone list. Rare, elite and rarely seen beasts have a group of their own.
+- **Trophies** – every look a beast can have, family by family, as a 3D model. In explorer mode you earn each trophy by studying one of its beasts – taming it or casting *Beast Lore* on it.
+- **A page for every beast** – its model, what it teaches, its spawn points, and the specialization and diet of its family.
 - **Training** – what your active pet can learn right now, like the classic training window.
 - **Beast tooltips** – what a beast teaches and whether you know it already, as you hover over it.
 - **Collects as you play** – targeting, hovering, nameplates, taming and *Beast Training* all feed the catalogue, and players of the addon share with each other in the game.
@@ -28,6 +30,8 @@ Both modes rest on the same data and collect and share the same way. Switch any 
 The addon is available in English and German and follows the language of your client.
 
 ![The Zone tab in explorer mode: the beasts of Loch Modan with their status, the selected beast's spawn points on the map, and your progress in the zone (German client)](docs/images/area.jpg)
+
+![The Trophies tab in explorer mode: the spiders of Duskwood, three skins revealed as 3D models and one still hidden (German client)](docs/images/trophies.jpg)
 
 More screenshots in the [User Guide](https://github.com/Jazzman1976/Forever-Hunter-Pets/blob/main/docs/guide/guide.md).
 

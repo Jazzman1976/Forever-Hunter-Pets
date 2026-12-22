@@ -52,7 +52,7 @@ ok(NS.Studied(2323), "Wildtierkunde: studiert")
 ok(famInfo() and famInfo().diet == "Meat,Fruit" and famInfo().spec.deDE == "Standard", "Ernährung und Spezialisierung gespeichert")
 local info = NS.FamilyInfo(12)
 ok(info.diet == de["Meat"] .. ", " .. de["Fruit"] and info.spec == "Standard", "angezeigt in der Sprache des Spielers: " .. tostring(info.diet))
-ok(NS.FamilyInfo(4).diet == nil and NS.FamilyInfo(nil).spec == nil, "ohne Lesung: nichts (die Ansicht zeigt „unbekannt“)")
+ok(NS.FamilyInfo(9999).diet == nil and NS.FamilyInfo(nil).spec == nil, "ohne Lesung: nichts (die Ansicht zeigt „unbekannt“)")
 
 -- wie im Spiel: Bezeichnungen gelb gefärbt, dazu Quest-Zeilen und Zeilen anderer Addons (Befund des Maintainers,
 -- 20.12.2026: mit Farbcodes wurde nie etwas gespeichert)
