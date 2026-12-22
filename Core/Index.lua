@@ -275,8 +275,52 @@ function ns.LevelText(b)
   return b.min .. "-" .. b.max .. mark
 end
 
+-- Skin-Nummern (displayID) eines Tiers, aufsteigend, immer eine Liste, leer, solange keine erfasst ist (#289). In den
+-- Daten steht disp als Zahl (ein Skin) oder Liste (mehrere, tools/build-addon.mjs); dazu kommt, was der Maintainer mit
+-- /fhp skins selbst erhoben hat (ForeverHunterPetsDB.skins, Core/Skins.lua), bis es über den Import in den Daten steht.
+function ns.BeastSkins(id)
+  local b = D.beasts[id]
+  local d = b and b.disp
+  local out, have = {}, {}
+  local function add(x)
+    if type(x) == "number" and x > 0 and not have[x] then have[x] = true; out[#out + 1] = x end
+  end
+  if type(d) == "table" then for _, x in ipairs(d) do add(x) end else add(d) end
+  add(ns.db and type(ns.db.skins) == "table" and ns.db.skins[id] or nil)
+  table.sort(out)
+  return out
+end
+
+-- Gleiches Aussehen (#185): Mehrere Skin-Nummern zeigen oft dasselbe Modell mit derselben Textur und unterscheiden sich
+-- nur in Größe oder Geräuschen; die API nennt die Textur nicht. Die Stammdaten geben eine Gruppierung vor (D.sameSkin,
+-- der Standard). Eine eigene Gruppierung (ForeverHunterPetsDB.skinSame[Nummer] = Haupt-Nummer, Entwicklerbefehle
+-- /fhp skins edit, Core/Trophies.lua) ersetzt ihn ganz, nie gemischt; fehlt sie, gilt der Standard. Die des
+-- Maintainers wird mit dem Import zum neuen Standard. ns.SkinMain(d) liefert die Nummer, unter der d auf der Wand steht,
+-- Ketten bis zum Ende, Schleifen enden.
+function ns.SkinMain(d)
+  local map = ns.db and type(ns.db.skinSame) == "table" and ns.db.skinSame or D.sameSkin
+  if not map then return d end
+  local seen = {}
+  while type(d) == "number" and not seen[d] do
+    seen[d] = true
+    local nxt = map[d]
+    if type(nxt) ~= "number" or nxt == d then return d end
+    d = nxt
+  end
+  return d
+end
+
 -- Einstufung: 1 Elite, 2 Rar-Elite, 3 Boss, 4 Rar
 function ns.IsRare(b) return b.cls == 2 or b.cls == 4 end
+
+-- Wort der Einstufung („Rar“, „Elite“ …), nil bei normalen Tieren; ns.ClassMark hängt es orange hinter einen Namen,
+-- in „Fähigkeiten“ und „Gebiet“ gleich (#300)
+local CLS_LABEL = { [1] = "Elite", [2] = "Rare elite", [3] = "Boss", [4] = "Rare" }
+function ns.ClassWord(cls) return CLS_LABEL[cls] and ns.L[CLS_LABEL[cls]] or nil end
+function ns.ClassMark(cls)
+  local word = ns.ClassWord(cls)
+  return word and ("  |cffffa633" .. word .. "|r") or ""
+end
 
 -- ---- Fundorte: in den Daten sechs Ziffern je Punkt, hier { {x, y}, … } in Prozent ----
 -- Dazu die im Spiel gesammelten Zellen (Core/Places.lua), als Mittelpunkt der Zelle, jede einmal und nur, wenn die
@@ -333,13 +377,12 @@ function ns.ZoneCounts(npcId, full)
   return out
 end
 
--- Zonen eines Tiers, wie sie gezeigt werden: aus den Daten, dazu die, in denen Zellen liegen oder in denen man es
--- selbst gezähmt hat (ns.TamedZones, Core/Discover.lua). Im Entdeckermodus nur eigene Zellen und Zähmungen.
+-- Zonen eines Tiers, wie sie gezeigt werden: aus den Daten, dazu die, in denen Zellen liegen. Im Entdeckermodus nur
+-- eigene Zellen; eine eigene Zähmung bringt ihre Zelle mit (#285).
 function ns.BeastZones(npcId)
   if ns.Discovering and ns.Discovering() then
     local set = {}
     for z in pairs(ns.CellMaps and ns.CellMaps(npcId, true) or {}) do set[z] = true end
-    for z in pairs(ns.TamedZones and ns.TamedZones(npcId) or {}) do set[z] = true end
     local out = {}
     for z in pairs(set) do out[#out + 1] = z end
     table.sort(out)
@@ -354,7 +397,6 @@ function ns.BeastZonesAll(npcId)
   local b = D.beasts[npcId]
   local cells = {}
   for z in pairs(ns.CellMaps and ns.CellMaps(npcId) or {}) do cells[z] = true end
-  for z in pairs(ns.TamedZones and ns.TamedZones(npcId) or {}) do cells[z] = true end
   if not next(cells) then return (b and b.zones) or {} end
   local out, have = {}, {}
   for _, z in ipairs((b and b.zones) or {}) do out[#out + 1] = z; have[z] = true end

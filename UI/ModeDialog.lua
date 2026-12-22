@@ -1,7 +1,7 @@
 -- Forever Hunter Pets · Startdialog: Komplett- oder Entdeckermodus (Meilenstein M2, Inkrement E2).
 -- Erscheint, wenn ein Charakter das Addon öffnet, der noch keinen Modus gewählt hat – jeder Charakter wird
 -- einmal gefragt. Bis zur Wahl zeigt das Addon nichts, was spoilern könnte. Beide Modi stehen nebeneinander, je
--- mit Icon, Beschreibung und Knopf, ohne Empfehlung (#177). Wer den Dialog ohne Wahl schließt (ESC), bekommt den
+-- mit Icon, Beschreibung und Knopf, ohne Empfehlung (#177); darunter, nach einer Linie, Hinweise mit Stichwort (#303). Wer den Dialog ohne Wahl schließt (ESC), bekommt den
 -- Entdeckermodus, den Standard (#42). Zeigt /fhp start den Dialog bei schon gewähltem Modus, ändert Schließen nichts.
 local _, ns = ...
 local L = ns.L
@@ -14,8 +14,10 @@ local LOGO = "Interface\\AddOns\\Forever-Hunter-Pets\\media\\logo"
 -- Icons aus dem Client: Fernrohr für die eigene Suche, Buch für das komplette Wissen
 local SPYGLASS = "Interface\\Icons\\INV_Misc_Spyglass_02"
 local BOOK = "Interface\\Icons\\INV_Misc_Book_09"
-local MASK = "Interface\\CharacterFrame\\TempPortraitAlphaMask"
 local dialog, after
+
+-- goldenes Stichwort am Anfang eines Absatzes (#303), in der Farbe der Überschriften
+local function lead(word, text) return "|cffffd100" .. word .. "|r " .. text end
 
 local function choose(discover)
   ns.SetMode(discover)
@@ -66,23 +68,16 @@ local function create()
   -- zwei Spalten nebeneinander: Icon, Name, Beschreibung, Knopf. Die Knöpfe stehen auf einer Höhe, deshalb
   -- richten sich beide Spalten nach der längeren Beschreibung.
   local cols = {
-    { true, SPYGLASS, L["Explorer mode"], L["The hunt is yours: the world is full of beasts and their secrets. The more you discover, the more you unlock – from the first glimpse to what a beast teaches. Your hunter rank grows as you go. Can you uncover all their secrets?"] },
-    { false, BOOK, L["Complete mode"], L["Here the addon merely serves as a reference book: what you could find out yourself in explorer mode, you can look up here. In return you may get spoiled, and there is no collecting game, no progress per zone and no hunter rank."] },
+    { true, SPYGLASS, L["Explorer mode"], L["The hunt is yours: the world is full of beasts and their secrets. The more you discover, the more you unlock – from the first glimpse to what a beast teaches. Fill your trophy wall and raise your hunter rank!"] },
+    { false, BOOK, L["Complete mode"], L["The addon serves as a reference book: what is known about the beasts, you can look up here. In return there is nothing to discover, no progress of your own and no hunter rank."] },
   }
   local top, bottom = y, y
   for i, c in ipairs(cols) do
     local x = 16 + (i - 1) * (COL + GAP)
-    local icon = f:CreateTexture(nil, "ARTWORK")
-    icon:SetSize(ICON, ICON)
+    -- eckig mit feinem Rand wie die Fähigkeiten: Rund heißt Tier (#300, #303)
+    local icon = W.AbilityIcon(f, ICON)
     icon:SetPoint("TOP", f, "TOPLEFT", x + COL / 2, top)
     icon:SetTexture(c[2])
-    -- rund ausschneiden wie der Knopf an der Minikarte, wo der Client Masken kennt
-    pcall(function()
-      local mask = f:CreateMaskTexture()
-      mask:SetTexture(MASK, "CLAMPTOBLACKADDITIVE", "CLAMPTOBLACKADDITIVE")
-      mask:SetAllPoints(icon)
-      icon:AddMaskTexture(mask)
-    end)
     local name = W.Text(f, "GameFontNormalLarge")
     name:SetPoint("TOP", icon, "BOTTOM", 0, -8)
     name:SetText(c[3])
@@ -100,37 +95,51 @@ local function create()
     b:SetText(c[3])
     b:SetScript("OnClick", function() ns.SafeCall("mode", choose, c[1]) end)
   end
-  y = bottom - 12 - 26 - 18
+  y = bottom - 12 - 26 - 16
+
+  -- Linie zwischen der Wahl und den Hinweisen (#303)
+  local line = f:CreateTexture(nil, "ARTWORK")
+  line:SetColorTexture(1, 1, 1, 0.15)
+  line:SetHeight(1)
+  line:SetPoint("TOPLEFT", 16, y)
+  line:SetPoint("TOPRIGHT", -16, y)
+  y = y - 14
 
   -- die Daten wachsen noch (#177): damit niemand eine Lücke für einen Fehler hält
   local data = W.Text(f, "GameFontHighlightSmall", true)
   data:SetPoint("TOPLEFT", 16, y)
   data:SetWidth(DW - 32)
-  data:SetText(L["The data is still being collected and grows more complete over time. So don't be surprised if something is still missing."])
+  data:SetText(lead(L["Data:"], L["It is still growing. Don't be surprised if something is missing."]))
   y = y - data:GetStringHeight() - 10
 
   local chars = W.Text(f, "GameFontHighlightSmall", true)
   chars:SetPoint("TOPLEFT", 16, y)
   chars:SetWidth(DW - 32)
-  chars:SetText(L["Each character discovers on its own. In the settings you can show what your other characters have found."])
+  chars:SetText(lead(L["Characters:"], L["Each character discovers on its own. In the settings you can show what your other characters have found."]))
   y = y - chars:GetStringHeight() - 10
 
   -- Hinweis zum Teilen und zur Veröffentlichung (#49); fehlt, wenn Teilen schon aus ist
   local share = W.Text(f, "GameFontHighlightSmall", true)
   share:SetPoint("TOPLEFT", 16, y)
   share:SetWidth(DW - 32)
-  share:SetText(L["Sharing is on: what you see and tame is shared with other players of the addon, and once enough of them have confirmed it, it becomes part of the addon's data under the MIT license. You can switch this off in the settings."])
 
   local note = W.Text(f, "GameFontDisableSmall", true)
   note:SetWidth(DW - 32)
   note:SetText(L["You can change this for this character at any time in the settings."])
 
-  -- beim Zeigen: Teilen kann sich seit dem letzten Mal geändert haben; der Satz zum Kanal (#241) nur, wenn er an ist
-  local shareText = share:GetText() or ""
+  -- beim Zeigen: Teilen kann sich seit dem letzten Mal geändert haben; der Satz zum Kanal (#241) nur, wenn er an ist.
+  -- Danach richtet sich auch der letzte Satz: „Beides“ oder „Das“ kannst du ausschalten (#303).
   function f.Layout()
     local on = not (ns.db and ns.db.ui and ns.db.ui.share == false)
     local chanOn = on and not (ns.db and ns.db.ui and ns.db.ui.shareChannel == false)
-    share:SetText(chanOn and shareText .. " " .. L["To find other players of the addon, it joins the channel ForeverHunterPetsNet. Others there see your character name, the data itself is whispered invisibly, and only a short code is stored."] or shareText)
+    local text = lead(L["Sharing is on:"], L["The addon shares what you see, tame and read in Beast Training with other players. Once enough of them have confirmed it, it becomes part of the addon's data under the MIT license."])
+    if chanOn then
+      text = text .. " " .. L["To find other players, the addon joins the channel ForeverHunterPetsNet. Your character name is visible there; the data is whispered invisibly, and only a short code is stored."]
+        .. " " .. L["You can switch off both in the settings."]
+    else
+      text = text .. " " .. L["You can switch this off in the settings."]
+    end
+    share:SetText(text)
     share:SetShown(on)
     local ny = on and y - share:GetStringHeight() - 10 or y
     note:ClearAllPoints()

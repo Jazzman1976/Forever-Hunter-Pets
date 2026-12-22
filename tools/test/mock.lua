@@ -23,6 +23,12 @@ local frameMT = { __index = function(t, k)
   if k:sub(1, 6) == "Create" then return function() return CreateFrame() end end
   return function(self, ...)
     if k == "SetScript" then local s, fn = ...; self.scripts[s] = fn end
+    -- HookScript hängt sich hinter ein vorhandenes Skript (#294)
+    if k == "HookScript" then
+      local s, fn = ...
+      local old = self.scripts[s]
+      self.scripts[s] = old and function(...) old(...); fn(...) end or fn
+    end
     if k == "RegisterEvent" then local e = ...; self.events[e] = true end
     if k == "Show" then self.shown = true end
     if k == "Hide" then self.shown = false end
@@ -31,10 +37,48 @@ local frameMT = { __index = function(t, k)
     if k == "SetValue" then self.value = ... end
     if k == "SetText" then self.text = ... end
     if k == "GetText" then return self.text end
+    if k == "SetAlpha" then self.alpha = ... end
+    if k == "GetAlpha" then return self.alpha or 1 end
+    if k == "GetFrameLevel" then return 1 end
     -- Maße für Dialoge, deren Höhe den Texten folgt (#177): ohne Schrift im Test immer 0
     if k:match("^Get.*Height$") or k:match("^Get.*Width$") then return 0 end
   end end }
-function CreateFrame() local f = setmetatable({ scripts = {}, events = {} }, frameMT); frames[#frames + 1] = f; return f end
+-- Modellrahmen (#289, #291): CREATURES[NPC-ID] = displayID, die der Client zu einer NPC-ID kennt; fehlt sie, lädt
+-- SetCreature nichts (Tier nicht im Kreaturen-Cache). Geladen wird erst mit LoadModels(), wie im Client mit Verzögerung:
+-- dann stehen Nummer und Modelldatei im Rahmen, und OnModelLoaded feuert. Ohne Laden nennt GetDisplayInfo 0 bzw. die
+-- Nummer des vorigen Modells. MODELS zählt die angelegten Rahmen.
+CREATURES, MODELS = {}, {}
+local loading = {}
+local function playerModel(f)
+  f.disp, f.file = 0, 0
+  MODELS[#MODELS + 1] = f
+  f.GetDisplayInfo = function(self) return self.disp end
+  f.GetModelFileID = function(self) return self.file end
+  f.SetCreature = function(self, id)
+    if CREATURES[id] then loading[#loading + 1] = { self, CREATURES[id] } end
+  end
+  f.SetDisplayInfo = function(self, d) loading[#loading + 1] = { self, d } end
+  f.SetFacing = function(self, v) self.facing = v end
+  f.SetCamDistanceScale = function(self, v) self.cam = v end
+  f.FreezeAnimation = function(self) self.frozen = true end
+  f.SetPaused = function(self, on) self.paused = on end
+  f.ClearModel = function() end
+end
+function LoadModels()
+  local l = loading
+  loading = {}
+  for _, x in ipairs(l) do
+    local f, d = x[1], x[2]
+    f.disp, f.file = d, 100000 + d
+    if f.scripts.OnModelLoaded then f.scripts.OnModelLoaded(f) end
+  end
+end
+function CreateFrame(kind)
+  local f = setmetatable({ scripts = {}, events = {} }, frameMT)
+  frames[#frames + 1] = f
+  if kind == "PlayerModel" then playerModel(f) end
+  return f
+end
 UIParent = CreateFrame()
 UISpecialFrames = {}   -- Fenster, die ESC schließt
 function FireEvent(e, ...)

@@ -22,9 +22,17 @@ end
 for key, text in pairs(de) do
   ok(not text:find("Empfohlen%.") and not text:find("empfohlen"), "keine Empfehlung: " .. key:sub(1, 40))
 end
-ok(de["The data is still being collected and grows more complete over time. So don't be surprised if something is still missing."] ~= nil, "Hinweis zu den Daten übersetzt")
+ok(de["It is still growing. Don't be surprised if something is missing."] ~= nil, "Hinweis zu den Daten übersetzt")
 ok(de["You are in explorer mode. If you would rather see all details right away, switch explorer mode off in the settings."] ~= nil, "Tooltip Entdeckermodus ohne Empfehlung übersetzt")
 ok(de["You are in complete mode. There are no challenges here and no hunt of your own, but you see all details. Why not give explorer mode a try?"]:find("Probier doch mal"), "Komplettmodus wirbt weiter")
+
+-- #303: die neuen Texte sind übersetzt; der Komplettmodus bleibt nüchtern, ohne „sofort“ und „alles“ (#219)
+ok((de["The hunt is yours: the world is full of beasts and their secrets. The more you discover, the more you unlock – from the first glimpse to what a beast teaches. Fill your trophy wall and raise your hunter rank!"] or ""):find("Trophäenwand"), "Entdeckermodus nennt die Trophäenwand")
+local completeText = de["The addon serves as a reference book: what is known about the beasts, you can look up here. In return there is nothing to discover, no progress of your own and no hunter rank."]
+ok(completeText and not completeText:find("sofort") and not completeText:find("alles"), "Komplettmodus nüchtern beschrieben")
+ok(de["Data:"] == "Daten:" and de["Characters:"] == "Charaktere:" and de["Sharing is on:"] == "Teilen ist an:", "Stichwörter übersetzt")
+local icons, plainAbilityIcon = 0, NS.W.AbilityIcon
+NS.W.AbilityIcon = function(...) icons = icons + 1; return plainAbilityIcon(...) end
 
 -- frischer Charakter: Komplettmodus wählen, danach läuft die Folgeaktion
 ForeverHunterPetsCharDB = {}
@@ -33,6 +41,7 @@ ok(not NS.ModeChosen(), "noch kein Modus gewählt")
 local opened = 0
 NS.ShowModeDialog(function() opened = opened + 1 end)
 ok(dialog ~= nil and dialog:IsShown(), "Startansicht offen")
+ok(icons == 2, "beide Modi mit eckigem Icon und feinem Rand (" .. icons .. ")")
 ok(table.concat(UISpecialFrames, ","):find("ForeverHunterPetsModeDialog"), "ESC schließt die Startansicht")
 local explorer, complete = button(L["Explorer mode"]), button(L["Complete mode"])
 ok(explorer ~= nil and complete ~= nil, "je Modus ein Knopf")

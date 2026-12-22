@@ -118,7 +118,7 @@ function ns.BuildTraining(parent)
   local iconBtn = CreateFrame("Button", nil, detail)
   iconBtn:SetSize(44, 44)
   iconBtn:SetPoint("TOPLEFT")
-  local icon = W.Icon(iconBtn, 44)
+  local icon = W.AbilityIcon(iconBtn, 41)   -- mit Rand 44
   icon:SetPoint("CENTER")
   iconBtn:SetScript("OnEnter", function(self)
     if not v.selected then return end

@@ -5,7 +5,9 @@
 // fremder Melder nach tools/eigene/melder-wege.json, die
 // Erhebung der Fähigkeiten aus Wildtierausbildung, Tierausbilder und Zauberbuch (Core/Survey.lua)
 // nach tools/eigene/erhebung.json und Name und Rang unbekannter Zauber aus fremden Zähmungen (Core/ForeignRanks.lua,
-// #103) nach tools/eigene/fremde-raenge.json.
+// #103) nach tools/eigene/fremde-raenge.json, die Skin-Nummern aus /fhp skins (Core/Skins.lua, #289) nach
+// tools/eigene/aussehen.json, gleiches Aussehen (/fhp skins edit, ersetzt den Standard) nach tools/eigene/aussehen-gleich.json und Spezialisierung und Ernährung der Familien (Core/Trophies.lua, #292) nach
+// tools/eigene/familien.json.
 // Eingelesen werden nur die eigenen SavedVariables (#104): Darin steht, was man selbst gesehen hat, und alles, was
 // andere im Spiel geteilt haben. Fremde Daten kommen über die Kanäle im Addon herein, nicht als fremde Datei.
 // Aufruf: node tools/import-observations.mjs [Schalter] <Pfad> [<Pfad> …]
@@ -33,6 +35,10 @@ const FOREIGN_CELLS_OUT = path.join(HERE, 'eigene', 'zellen-fremd.json');
 const WAYS_OUT = path.join(HERE, 'eigene', 'melder-wege.json');
 const INSTANCES_OUT = path.join(HERE, 'eigene', 'instanzen.json');
 const NAMES_OUT = path.join(HERE, 'eigene', 'namen.json');
+const SKINS_OUT = path.join(HERE, 'eigene', 'aussehen.json');
+const SAME_OUT = path.join(HERE, 'eigene', 'aussehen-gleich.json');
+const FAMILIES_OUT = path.join(HERE, 'eigene', 'familien.json');
+const CAM_OUT = path.join(HERE, 'eigene', 'kamera.json');
 // Namen der eigenen Kontoordner (#104, #62): privat wie das Salz, weil ein Hash des Namens sich zurückrechnen ließe
 const ACCOUNTS_FILE = path.join(HERE, '..', '.ignore', 'eigene-konten.json');
 const BLOCK_OUT = path.join(HERE, 'eigene', 'nicht-zaehmbar.json');
@@ -162,6 +168,19 @@ if (foreign.length && !flags.includes('--neues-konto')) {
     '\nEingelesen werden nur die eigenen SavedVariables. Ist es ein weiteres eigenes Konto: --neues-konto.');
   process.exit(1);
 }
+// Sicherung, bevor irgendetwas geschrieben wird: Was seit dem letzten Import nur in den SavedVariables steht, wäre bei
+// einer kaputten Datei weg. Privat nach .ignore/sv-backup/<Datum>/, benannt nach Kontoordner und Zeitstempel der Datei;
+// derselbe Stand wird nicht noch einmal kopiert.
+const pad = (n) => String(n).padStart(2, '0');
+const now = new Date();
+const backupDir = path.join(HERE, '..', '.ignore', 'sv-backup', `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`);
+fs.mkdirSync(backupDir, { recursive: true });
+for (const f of files) {
+  const stamp = fs.statSync(f).mtime.toISOString().replace(/[:.]/g, '-');
+  const target = path.join(backupDir, `${accountOf(f)}_${stamp}.lua`);
+  if (!fs.existsSync(target)) fs.copyFileSync(f, target);
+}
+console.log(`Sicherung: ${files.length} SavedVariables → ${path.relative(process.cwd(), backupDir)}`);
 for (const f of files) accounts.add(accountOf(f));
 fs.mkdirSync(path.dirname(ACCOUNTS_FILE), { recursive: true });
 fs.writeFileSync(ACCOUNTS_FILE, JSON.stringify([...accounts].sort()) + '\n');
@@ -224,6 +243,9 @@ const DATA_FILE = path.join(HERE, 'data.json');
 const stamm = fs.existsSync(DATA_FILE) ? JSON.parse(fs.readFileSync(DATA_FILE, 'utf8')) : { beasts: {}, coords: {} };
 const inData = (npc, map) => stamm.beasts?.[npc] != null && stamm.coords?.[npc]?.[map] != null;
 let blockSkipped = 0;
+// Ein Tier, das schon jemand gezähmt hat, gibt es auch wild: Der Treffer zählt nicht (#305, wie tamedOnce im Addon)
+const tamedOnce = new Set(list.map((r) => r.npc));
+let blockTamed = 0;
 for (const f of files) {
   let owned;
   try {
@@ -236,6 +258,7 @@ for (const f of files) {
       const map = Number(mapRaw);
       if (!Number.isInteger(map) || map < 1 || typeof t !== 'number' || t < MIN_TIME || blocked(npc, map)) continue;
       if (inData(npc, map)) { blockSkipped++; continue; }
+      if (tamedOnce.has(npc)) { blockTamed++; continue; }
       const datum = day(t);
       let e = blockList.find((x) => x.npc === npc && x.grund === 'besitzer' && x.karten && x.stufen == null);
       if (!e) {
@@ -252,7 +275,8 @@ for (const f of files) {
 blockList.sort((x, y) => x.npc - y.npc);
 fs.writeFileSync(BLOCK_OUT, '[\n' + blockList.map((e) => '  ' + JSON.stringify(e)).join(',\n') + '\n]\n');
 console.log(`${blockNew} neue Karten nicht zähmbarer Tiere → tools/eigene/nicht-zaehmbar.json (${blockList.length} Einträge)`
-  + (blockSkipped ? `, ${blockSkipped} übergangen: Tier steht auf der Karte in den Stammdaten` : ''));
+  + (blockSkipped ? `, ${blockSkipped} übergangen: Tier steht auf der Karte in den Stammdaten` : '')
+  + (blockTamed ? `, ${blockTamed} übergangen: Tier wurde schon gezähmt` : ''));
 
 // ---- Sichtungen (Core/Sightings.lua) → tools/eigene/sichtungen.json ----
 // „npc;stufe;einstufung;familie;sprache;name;zeit;melder[;tempo]“, je Tier, Stufe, Sprache und Melder eine
@@ -415,6 +439,140 @@ if (Object.keys(namesOut).length) {
   fs.writeFileSync(NAMES_OUT, '{\n' + Object.entries(sortedNames).map(([id, e]) => `  ${JSON.stringify(id)}: ${JSON.stringify(e)}`).join(',\n') + '\n}\n');
   console.log(`${namesNew} neue Namen und Familien vom Client → tools/eigene/namen.json (${Object.keys(sortedNames).length} Tiere)`);
 }
+
+// ---- Skin-Nummern (Core/Skins.lua, #289) → tools/eigene/aussehen.json ----
+// { NPC-ID: { disp: [Nummern], quelle, datum } }, aus ForeverHunterPetsDB.skins (je NPC-ID die Nummer, die der eigene
+// Client mit /fhp skins oder beim Lesen im Reiter „Trophäen“ nannte, #294; auch für Tiere außerhalb der Stammdaten). Eine NPC-ID kann mehrere Skins haben: Neue Nummern kommen in die Liste, Vorhandenes
+// bleibt; die Datei entsteht erst mit dem ersten Eintrag.
+const skinsOut = fs.existsSync(SKINS_OUT) ? JSON.parse(fs.readFileSync(SKINS_OUT, 'utf8')) : {};
+let skinsNew = 0;
+for (const f of files) {
+  let skins;
+  try {
+    skins = parseSavedVariables(fs.readFileSync(f, 'utf8')).ForeverHunterPetsDB?.skins;
+  } catch { continue; }
+  for (const [npc, disp] of Object.entries(skins || {})) {
+    if (!/^\d{1,7}$/.test(npc) || !Number.isInteger(disp) || disp < 1 || disp > 9999999) continue;
+    const e = (skinsOut[npc] ??= { disp: [], quelle: 'SetCreature und GetDisplayInfo im Spiel, /fhp skins oder Reiter Trophäen (SavedVariables)', datum: new Date().toISOString().slice(0, 10) });
+    if (e.disp.includes(disp)) continue;
+    e.disp = [...e.disp, disp].sort((a, b) => a - b);
+    skinsNew++;
+  }
+}
+if (Object.keys(skinsOut).length) {
+  const sortedSkins = Object.fromEntries(Object.entries(skinsOut).sort(([a], [b]) => a - b));
+  fs.writeFileSync(SKINS_OUT, '{\n' + Object.entries(sortedSkins).map(([id, e]) => `  ${JSON.stringify(id)}: ${JSON.stringify(e)}`).join(',\n') + '\n}\n');
+  console.log(`${skinsNew} neue Skin-Nummern → tools/eigene/aussehen.json (${Object.keys(sortedSkins).length} Tiere)`);
+}
+
+// ---- Gleiches Aussehen (/fhp skins edit, Core/Trophies.lua, #185) → tools/eigene/aussehen-gleich.json ----
+// { Nummer: { wie: Haupt-Nummer, quelle, datum } }. Die eigene Gruppierung des Maintainers (ForeverHunterPetsDB.skinSame)
+// ersetzt den Standard ganz, sie ergänzt ihn nicht: Sie begann als Kopie des Standards, Getrenntes fehlt darin. Ohne
+// eigene Gruppierung (es gilt der Standard) bleibt die Datei unverändert. Ein Eintrag, der sich nicht ändert, behält
+// sein Datum.
+{
+  const groups = [];
+  for (const f of files) {
+    try {
+      const same = parseSavedVariables(fs.readFileSync(f, 'utf8')).ForeverHunterPetsDB?.skinSame;
+      if (same && typeof same === 'object') groups.push([f, same]);
+    } catch { /* unlesbar: übergehen */ }
+  }
+  if (groups.length > 1) console.warn(`Achtung: ${groups.length} SavedVariables mit eigener Gruppierung, genommen wird ${groups[0][0]}`);
+  if (groups.length) {
+    const old = fs.existsSync(SAME_OUT) ? JSON.parse(fs.readFileSync(SAME_OUT, 'utf8')) : {};
+    const out = {};
+    for (const [d, wie] of Object.entries(groups[0][1])) {
+      if (!/^\d{1,7}$/.test(d) || !Number.isInteger(wie) || wie < 1 || wie > 9999999 || String(wie) === d) continue;
+      out[d] = old[d]?.wie === wie ? old[d]
+        : { wie, quelle: 'Befund im Spiel, Trophäenwand, /fhp skins edit (SavedVariables)', datum: new Date().toISOString().slice(0, 10) };
+    }
+    const added = Object.keys(out).filter((d) => !old[d] || old[d].wie !== out[d].wie).length;
+    const dropped = Object.keys(old).filter((d) => !out[d]).length;
+    const sorted = Object.fromEntries(Object.entries(out).sort(([x], [y]) => x - y));
+    fs.writeFileSync(SAME_OUT, '{\n' + Object.entries(sorted).map(([id, e]) => `  ${JSON.stringify(id)}: ${JSON.stringify(e)}`).join(',\n') + (Object.keys(sorted).length ? '\n' : '') + '}\n');
+    console.log(`Gruppierung: ${added} neu oder geändert, ${dropped} getrennt → tools/eigene/aussehen-gleich.json (${Object.keys(sorted).length} Einträge, ersetzt den Standard)`);
+  }
+}
+
+// ---- Kameraabstand der Trophäenwand (/fhp skins edit, #298) → tools/eigene/kamera.json ----
+// { familien: { Familien-ID: { abstand, quelle, datum } }, skins: { Skin-Nummer: { abstand, quelle, datum } } }. Die
+// eigenen Werte des Maintainers (ForeverHunterPetsDB.camFam, camSkin) ergänzen die Datei Eintrag für Eintrag, anders
+// als die Gruppierung: Ein eigener Wert ersetzt seinen Eintrag, alles andere bleibt. Ein unveränderter Eintrag behält
+// sein Datum. Genommen wird die erste SavedVariables-Datei mit eigenen Werten.
+{
+  const found = [];
+  for (const f of files) {
+    try {
+      const db = parseSavedVariables(fs.readFileSync(f, 'utf8')).ForeverHunterPetsDB;
+      if (db && (typeof db.camFam === 'object' || typeof db.camSkin === 'object')) found.push([f, db]);
+    } catch { /* unlesbar: übergehen */ }
+  }
+  if (found.length > 1) console.warn(`Achtung: ${found.length} SavedVariables mit eigenen Kameraabständen, genommen wird ${found[0][0]}`);
+  if (found.length) {
+    const out = fs.existsSync(CAM_OUT) ? JSON.parse(fs.readFileSync(CAM_OUT, 'utf8')) : {};
+    let changed = 0;
+    for (const [part, field, key] of [['familien', 'camFam', /^\d{1,4}$/], ['skins', 'camSkin', /^\d{1,7}$/]]) {
+      const own = found[0][1][field];
+      const t = (out[part] ??= {});
+      for (const [k, v] of Object.entries(own && typeof own === 'object' ? own : {})) {
+        if (!key.test(k) || typeof v !== 'number' || !(v >= 0.3 && v <= 3)) continue;
+        if (t[k]?.abstand === v) continue;
+        t[k] = { abstand: v, quelle: 'Augenmaß des Maintainers im Spiel, Trophäenwand, /fhp skins edit (SavedVariables)', datum: new Date().toISOString().slice(0, 10) };
+        changed++;
+      }
+      out[part] = Object.fromEntries(Object.entries(t).sort(([x], [y]) => x - y));
+    }
+    const block = (o) => '{\n' + Object.entries(o).map(([k, e]) => `    ${JSON.stringify(k)}: ${JSON.stringify(e)}`).join(',\n') + (Object.keys(o).length ? '\n' : '') + '  }';
+    fs.writeFileSync(CAM_OUT, `{\n  "familien": ${block(out.familien)},\n  "skins": ${block(out.skins)}\n}\n`);
+    console.log(`Kameraabstand: ${changed} neu oder geändert → tools/eigene/kamera.json`);
+  }
+}
+
+// ---- Spezialisierung und Ernährung der Familien (Core/Trophies.lua, #292) → tools/eigene/familien.json ----
+// Aus ForeverHunterPetsDB.famInfo (je Familie die eigene Lesung des Tooltips nach Wildtierkunde): diet „Meat,Fish“
+// (englische Namen als Schlüssel) und spec { Sprache: Text }. In familien.json als ernaehrung [Schlüssel] und
+// spezialisierung { Sprache: Text } mit quelle und datum; Namen und Icon dort (von Hand) bleiben. Was schon steht,
+// bleibt; nur Fehlendes kommt dazu. Ein Wort, das keine bekannte Nahrungsart ist, wird gemeldet (feste Übersetzung im
+// Addon nachtragen).
+const FOODS = new Set(['Meat', 'Fish', 'Fruit', 'Fungus', 'Bread', 'Cheese', 'Raw Meat', 'Raw Fish']);
+const familiesOut = fs.existsSync(FAMILIES_OUT) ? JSON.parse(fs.readFileSync(FAMILIES_OUT, 'utf8')) : {};
+let famInfoNew = 0;
+const unknownFood = new Set();
+for (const f of files) {
+  let info;
+  try {
+    info = parseSavedVariables(fs.readFileSync(f, 'utf8')).ForeverHunterPetsDB?.famInfo;
+  } catch { continue; }
+  for (const [fam, e] of Object.entries(info || {})) {
+    if (!/^\d{1,4}$/.test(fam) || DEMON_FAMILY.has(+fam) || !e || typeof e !== 'object') continue;
+    const out = (familiesOut[fam] ??= {});
+    const stamp = () => { out.quelle ??= 'Tooltip nach Wildtierkunde im Spiel (SavedVariables)'; out.datum ??= new Date().toISOString().slice(0, 10); };
+    if (!out.ernaehrung && typeof e.diet === 'string' && e.diet.trim()) {
+      const diet = e.diet.split(',').map((w) => w.trim()).filter((w) => w && w.length <= 40);
+      if (diet.length) {
+        out.ernaehrung = diet;
+        diet.filter((w) => !FOODS.has(w)).forEach((w) => unknownFood.add(w));
+        stamp();
+        famInfoNew++;
+      }
+    }
+    for (const [lang, text] of Object.entries(e.spec && typeof e.spec === 'object' ? e.spec : {})) {
+      if (!/^[a-z]{2}[A-Z]{2}$/.test(lang) || typeof text !== 'string' || !text.trim() || text.length > 40) continue;
+      out.spezialisierung ??= {};
+      if (out.spezialisierung[lang]) continue;
+      out.spezialisierung[lang] = text.trim();
+      stamp();
+      famInfoNew++;
+    }
+  }
+}
+if (famInfoNew) {
+  const sortedFam = Object.fromEntries(Object.entries(familiesOut).sort(([a], [b]) => a - b));
+  fs.writeFileSync(FAMILIES_OUT, '{\n' + Object.entries(sortedFam).map(([id, e]) => `  ${JSON.stringify(id)}: ${JSON.stringify(e)}`).join(',\n') + '\n}\n');
+  console.log(`${famInfoNew} neue Angaben zu Spezialisierung und Ernährung → tools/eigene/familien.json`);
+}
+if (unknownFood.size) console.log(`Unbekannte Nahrungsarten (in Core/Trophies.lua und Locales/deDE.lua nachtragen): ${[...unknownFood].join(', ')}`);
 
 // ---- Herkunft fremder Kürzel (Core/Comm.lua, #15) → tools/eigene/melder-wege.json ----
 // { melder: [absender, …] }, aus ForeverHunterPetsDB.via (je Melder „abs1abs2…“), nur Kürzel. Über alle Dateien

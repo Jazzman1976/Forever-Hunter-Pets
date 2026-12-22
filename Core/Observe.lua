@@ -763,7 +763,24 @@ ns.On("UNIT_SPELLCAST_SUCCEEDED", function(unit, _, spellID)
     local okT, now = pcall(UnitGUID, "target")
     if not okT or ns.clean(now) ~= guid then return end   -- anderes Ziel: lieber nichts
     if loreAura("target") then
+      -- Spezialisierung und Ernährung der Familie aus dem Tooltip des Ziels (#292, Core/Trophies.lua); vor dem
+      -- Studieren, denn das zeichnet die Reiter sofort neu, sonst bliebe „Ernährung: unbekannt“ stehen. Fehlen die
+      -- Zeilen noch (der Tooltip kommt womöglich nach der Aura), wird kurz danach noch einmal gelesen und dann neu
+      -- gezeichnet, nur solange dasselbe Tier im Ziel ist.
+      local fam = ns.WildBeast("target") or ns.BeastFamily(npc)
+      local got = ns.NoteFamilyLore and ns.NoteFamilyLore("target", fam)
       ns.StudyByLore(npc, map, cell)
+      if ns.NoteFamilyLore and not got then
+        for _, delay in ipairs(LORE_RETRY) do
+          ns.After(delay, function() ns.SafeCall("lore", function()
+            if got or ns.Quiet() then return end
+            local okN, cur = pcall(UnitGUID, "target")
+            if not okN or ns.clean(cur) ~= guid then return end
+            got = ns.NoteFamilyLore("target", fam)
+            if got and ns.ShowConfChanged then ns.ShowConfChanged() end
+          end) end)
+        end
+      end
     elseif LORE_RETRY[tries] then
       ns.After(LORE_RETRY[tries], function() ns.SafeCall("lore", check) end)
     end

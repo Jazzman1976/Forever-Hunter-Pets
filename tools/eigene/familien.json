@@ -1,1 +1,10 @@
-{}
+{
+  "1": {"ernaehrung":["Meat"],"quelle":"Tooltip nach Wildtierkunde im Spiel (SavedVariables)","datum":"2026-12-22","spezialisierung":{"deDE":"Standard"}},
+  "2": {"ernaehrung":["Meat","Fish"],"quelle":"Tooltip nach Wildtierkunde im Spiel (SavedVariables)","datum":"2026-12-22","spezialisierung":{"deDE":"Standard"}},
+  "3": {"ernaehrung":["Meat"],"quelle":"Tooltip nach Wildtierkunde im Spiel (SavedVariables)","datum":"2026-12-22","spezialisierung":{"deDE":"Standard"}},
+  "4": {"ernaehrung":["Meat","Fish","Cheese","Bread","Fungus","Fruit"],"quelle":"Tooltip nach Wildtierkunde im Spiel (SavedVariables)","datum":"2026-12-22","spezialisierung":{"deDE":"Standard"}},
+  "6": {"ernaehrung":["Meat","Fish"],"quelle":"Tooltip nach Wildtierkunde im Spiel (SavedVariables)","datum":"2026-12-22","spezialisierung":{"deDE":"Standard"}},
+  "11": {"ernaehrung":["Meat"],"quelle":"Tooltip nach Wildtierkunde im Spiel (SavedVariables)","datum":"2026-12-22","spezialisierung":{"deDE":"Standard"}},
+  "21": {"ernaehrung":["Fish","Fungus","Fruit","Raw Fish"],"quelle":"Tooltip nach Wildtierkunde im Spiel (SavedVariables)","datum":"2026-12-22","spezialisierung":{"deDE":"Standard"}},
+  "24": {"ernaehrung":["Fungus","Fruit"],"quelle":"Tooltip nach Wildtierkunde im Spiel (SavedVariables)","datum":"2026-12-22","spezialisierung":{"deDE":"Standard"}}
+}

@@ -71,6 +71,136 @@ function W.Icon(parent, size)
   return t
 end
 
+-- Rundes Icon eines Tiers oder einer Familie (#300): rund ausgeschnitten mit feinem goldenem Rand, darüber
+-- bei seltenen und starken Tieren der Drache, den der Client um ihr Porträt legt. Fähigkeiten sind eckig
+-- (W.AbilityIcon), wie im Spiel. size ist der Durchmesser des Bilds ohne Rand.
+-- Der Rand ist selbst gezeichnet: eine goldene Scheibe hinter dem Bild, gleiche Form, gleiche Mitte. Der Rand des
+-- Knopfs an der Minikarte war zu wuchtig und sitzt in seinem Bild nicht mittig (Maintainer beim Test, 22.12.2026);
+-- auch bei den übrigen Ringen des Clients steckt die Dicke fest im Bild.
+-- icon:SetClass(cls) stellt den Rahmen: Einstufung wie in den Daten (nil und 0 = nur der Rand), false = gar keiner.
+-- Zeilen und Kacheln werden wiederverwendet, deshalb setzt es ihn jedes Mal ganz neu.
+-- icon:SetFace(datei) setzt das Bild, ohne Datei das rote Fragezeichen. Das füllt sein Bild bis zum Rand und würde vom
+-- Kreis oben und unten beschnitten (Maintainer beim Test, 22.12.2026); es steht deshalb kleiner auf dunklem Grund.
+-- In seinem Bild sitzt das Zeichen etwas links und zu hoch (am Bildschirmfoto gemessen), das gleicht UNKNOWN_X/Y aus.
+-- Rahmen, Versatz und Porträt (58 groß, Mitte 55 links und 48 unter der Ecke oben rechts) wie im Client
+-- (GetBossPortraitFrameData und TargetFrame.xml, 1.60.1): Rar und Rar-Elite tragen dort denselben Rahmen.
+local FRAME = "UI-HUD-UnitFrame-Target-PortraitOn-Boss-"
+local DRAGON = {
+  [1] = { FRAME .. "Gold", 0, 1 },
+  [2] = { FRAME .. "Rare-Silver-Winged", 8, -7 },
+  [3] = { FRAME .. "Gold-Winged", 11, -4 },
+  [4] = { FRAME .. "Rare-Silver-Winged", 8, -7 },
+}
+local PORTRAIT_X, PORTRAIT_Y = 55, 48
+local DRAGON_FACE = 54   -- so groß ist das Bild, um das der Drache in voller Größe passt
+local UNKNOWN = "Interface\\Icons\\INV_Misc_QuestionMark"
+W.ICON_UNKNOWN = UNKNOWN
+local UNKNOWN_PART = 0.74   -- Größe und Versatz als Anteil am Durchmesser
+local UNKNOWN_X, UNKNOWN_Y = 0.01, -0.025
+local CROP = 0.02        -- so wenig schneidet der Kreis vom Bild ab; eckig sind es 0.08 (Maintainer beim Test: mehr vom Tier zeigen)
+local RING = 1.5         -- Dicke des Rands
+local RING_COLOR = { 0.82, 0.66, 0.32 }
+
+-- nicht auf ganze Pixel runden: Sonst rücken Bild und Rand je nach Fenstergröße gegeneinander, und der Rand wird
+-- auf einer Seite dicker
+local function noSnap(tex)
+  if tex.SetSnapToPixelGrid then
+    tex:SetSnapToPixelGrid(false)
+    tex:SetTexelSnappingBias(0)
+  end
+end
+
+function W.BeastIcon(parent, size)
+  local icon = W.Icon(parent, size)
+  local rim, dragon, mark
+  -- wo der Client keine Masken kennt, bleibt es beim eckigen Icon ohne Rahmen
+  local round = pcall(function()
+    local mask = parent:CreateMaskTexture()
+    mask:SetTexture(W.DISK, "CLAMPTOBLACKADDITIVE", "CLAMPTOBLACKADDITIVE")
+    mask:SetAllPoints(icon)
+    icon:AddMaskTexture(mask)
+    mark = W.Icon(parent, size * UNKNOWN_PART)
+    mark:SetDrawLayer("ARTWORK", 1)
+    mark:SetTexture(UNKNOWN)
+    mark:SetPoint("CENTER", icon, "CENTER", size * UNKNOWN_X, size * UNKNOWN_Y)
+    mark:AddMaskTexture(mask)
+    mark:Hide()
+  end)
+  if round then
+    icon:SetTexCoord(CROP, 1 - CROP, CROP, 1 - CROP)
+    rim = parent:CreateTexture(nil, "BORDER")   -- unter dem Bild (ARTWORK)
+    rim:SetTexture(W.DISK)
+    rim:SetVertexColor(RING_COLOR[1], RING_COLOR[2], RING_COLOR[3], 1)
+    rim:SetSize(size + 2 * RING, size + 2 * RING)
+    rim:SetPoint("CENTER", icon, "CENTER")
+    noSnap(rim)
+    noSnap(icon)
+    dragon = parent:CreateTexture(nil, "OVERLAY", nil, 2)
+    dragon:Hide()
+  end
+  function icon:SetFace(file)
+    if not round then self:SetTexture(file or UNKNOWN) return end
+    -- ohne Bild ist das Icon selbst der dunkle Grund, darauf liegt das Fragezeichen
+    local v = file and 1 or 0.03
+    self:SetTexture(file or W.DISK)
+    self:SetVertexColor(v, v, v, 1)
+    mark:SetShown(not file)
+  end
+  function icon:SetClass(cls)
+    if not round then return end
+    rim:SetShown(cls ~= false)
+    if cls == false then mark:Hide() end
+    dragon:Hide()
+    local d = cls and DRAGON[cls]
+    if not d then return end
+    -- Maße vom Client; kennt er den Rahmen nicht, bleibt es beim einfachen Rand
+    local ok, w, h = pcall(function()
+      dragon:SetAtlas(d[1], true)
+      return dragon:GetWidth(), dragon:GetHeight()
+    end)
+    w, h = ok and tonumber(ns.clean(w)) or 0, ok and tonumber(ns.clean(h)) or 0
+    if w <= 0 or h <= 0 then return end
+    local s = size / DRAGON_FACE
+    dragon:SetSize(w * s, h * s)
+    dragon:ClearAllPoints()
+    dragon:SetPoint("TOPRIGHT", icon, "CENTER", (PORTRAIT_X + d[2]) * s, (PORTRAIT_Y + d[3]) * s)
+    dragon:Show()
+  end
+  return icon
+end
+
+-- Eckiges Icon einer Fähigkeit mit demselben feinen Rand und leicht abgerundeten Ecken (Maintainer, 22.12.2026, #300).
+-- Rund heißt Tier, eckig heißt Fähigkeit, auch bei passiven (die zeigt der Client rund). size ist das Bild ohne Rand;
+-- der Rand ist icon.rim. Die Ecken schneidet die Maske der Aktionsleiste: 64 groß für ein Icon von 45. Kennt der Client
+-- sie nicht, bleiben die Ecken gerade.
+local CORNERS, CORNERS_SCALE = "UI-HUD-ActionBar-IconFrame-Mask", 64 / 45
+
+function W.AbilityIcon(parent, size)
+  local icon = W.Icon(parent, size)
+  local rim = parent:CreateTexture(nil, "BORDER")   -- unter dem Bild (ARTWORK)
+  rim:SetTexture("Interface\\Buttons\\WHITE8X8")
+  rim:SetVertexColor(RING_COLOR[1], RING_COLOR[2], RING_COLOR[3], 1)
+  rim:SetSize(size + 2 * RING, size + 2 * RING)
+  rim:SetPoint("CENTER", icon, "CENTER")
+  noSnap(rim)
+  noSnap(icon)
+  local function round(tex, edge)
+    local mask = parent:CreateMaskTexture()
+    mask:SetAtlas(CORNERS)
+    mask:SetSize(edge * CORNERS_SCALE, edge * CORNERS_SCALE)
+    mask:SetPoint("CENTER", icon, "CENTER")
+    tex:AddMaskTexture(mask)
+  end
+  if C_Texture and C_Texture.GetAtlasInfo and C_Texture.GetAtlasInfo(CORNERS) then
+    pcall(function()
+      round(icon, size)
+      round(rim, size + 2 * RING)
+    end)
+  end
+  icon.rim = rim
+  return icon
+end
+
 -- Kästchen für einen Haken: ein Knopf, der Haken liegt in box.check
 function W.CheckBox(parent)
   local box = CreateFrame("Button", nil, parent)
@@ -80,9 +210,22 @@ function W.CheckBox(parent)
   box.rim:SetAllPoints()
   box.rim:SetColorTexture(1, 1, 1, 0.15)
   box.inner = box:CreateTexture(nil, "ARTWORK")
-  box.inner:SetPoint("TOPLEFT", 1, -1)
-  box.inner:SetPoint("BOTTOMRIGHT", -1, 1)
   box.inner:SetColorTexture(0.05, 0.05, 0.06, 1)
+  -- Der Rand ist, was von rim um inner herum frei bleibt. Der Client rundet beide einzeln auf ganze Pixel, dabei
+  -- verschwand je nach Lage der Zeile die untere Linie (#295, am Bildschirmfoto gemessen). Deshalb beide ohne Runden
+  -- und der Abstand genau so groß wie ganze Pixel, mindestens einer; beim Einblenden neu, falls sich die Skalierung
+  -- geändert hat.
+  noSnap(box.rim)
+  noSnap(box.inner)
+  local function edge()
+    local scale = tonumber(ns.clean(box:GetEffectiveScale()))
+    local px = PixelUtil and scale and scale > 0 and PixelUtil.GetNearestPixelSize(1, scale, 1) or 1
+    box.inner:ClearAllPoints()
+    box.inner:SetPoint("TOPLEFT", px, -px)
+    box.inner:SetPoint("BOTTOMRIGHT", -px, px)
+  end
+  edge()
+  box:SetScript("OnShow", edge)
   box.check = box:CreateTexture(nil, "OVERLAY")
   box.check:SetSize(22, 22)
   box.check:SetPoint("CENTER", 1, 1)
@@ -101,32 +244,71 @@ end
 
 -- Scrollbereich fester Größe mit schmalem Balken. Inhalt an sf.content hängen und die Höhe
 -- über sf:SetContentHeight melden.
-local BAR_W = 4
+-- Der Balken lässt sich mit der Maus greifen und ziehen (Maintainer, 19.12.2026; vorher nur eine Fläche ohne Maus, der
+-- Klick ging durch und zog das ganze Fenster). Die Griff-Fläche ist so breit wie der freie Rand neben dem Inhalt, damit
+-- man sie trifft; sichtbar bleibt der schmale Balken, beim Darüberfahren heller.
+local BAR_W, GRIP_W = 4, 10
 function W.Scroll(parent, width, height)
   local sf = CreateFrame("ScrollFrame", nil, parent)
   sf:SetSize(width, height)
   local content = CreateFrame("Frame", nil, sf)
-  content:SetSize(width - BAR_W - 6, 10)
+  content:SetSize(width - GRIP_W, 10)
   sf:SetScrollChild(content)
   sf.content = content
-  sf.contentWidth = width - BAR_W - 6
+  sf.contentWidth = width - GRIP_W
 
-  local thumb = sf:CreateTexture(nil, "OVERLAY")
+  local grip = CreateFrame("Button", nil, sf)
+  grip:SetWidth(GRIP_W)
+  grip:SetFrameLevel(sf:GetFrameLevel() + 5)
+  local thumb = grip:CreateTexture(nil, "OVERLAY")
   thumb:SetColorTexture(1, 1, 1, 0.25)
   thumb:SetWidth(BAR_W)
+  thumb:SetPoint("TOPRIGHT")
+  thumb:SetPoint("BOTTOMRIGHT")
+  sf.grip, sf.thumb = grip, thumb   -- für die Prüfung ohne Spiel
 
   function sf:MaxScroll()
-    return math.max(0, content:GetHeight() - height)
+    -- unter einer Einheit ist es nur Rundung: Der Client gibt Höhen auf Pixel umgerechnet zurück, sonst stünde neben
+    -- passendem Text eine Leiste über die volle Höhe (Maintainer beim Test, 22.12.2026, #305)
+    local over = content:GetHeight() - height
+    return over < 1 and 0 or over
   end
+  local th = 24
   function sf:UpdateThumb()
     local max = self:MaxScroll()
-    if max <= 0 then thumb:Hide(); return end
-    local th = math.max(24, height * height / content:GetHeight())
-    thumb:SetHeight(th)
-    thumb:ClearAllPoints()
-    thumb:SetPoint("TOPRIGHT", self, "TOPRIGHT", 0, -(self:GetVerticalScroll() / max) * (height - th))
-    thumb:Show()
+    if max <= 0 then grip:Hide(); return end
+    th = math.max(24, height * height / content:GetHeight())
+    grip:SetHeight(th)
+    grip:ClearAllPoints()
+    grip:SetPoint("TOPRIGHT", self, "TOPRIGHT", 0, -(self:GetVerticalScroll() / max) * (height - th))
+    grip:Show()
   end
+
+  -- Ziehen: Abstand des Mauszeigers seit dem Greifen, umgerechnet in Bildlauf
+  local function cursorY()
+    local _, y = GetCursorPosition()
+    return y / sf:GetEffectiveScale()
+  end
+  local startY, startScroll
+  local function stopDrag()
+    grip:SetScript("OnUpdate", nil)
+    startY = nil
+    thumb:SetColorTexture(1, 1, 1, grip:IsMouseOver() and 0.45 or 0.25)
+  end
+  grip:SetScript("OnMouseDown", function(_, button)
+    if button ~= "LeftButton" then return end
+    startY, startScroll = cursorY(), sf:GetVerticalScroll()
+    thumb:SetColorTexture(1, 1, 1, 0.6)
+    grip:SetScript("OnUpdate", function()
+      local track = height - th
+      if track <= 0 or not startY then return end
+      sf:ScrollTo(startScroll + (startY - cursorY()) * sf:MaxScroll() / track)
+    end)
+  end)
+  grip:SetScript("OnMouseUp", stopDrag)
+  grip:SetScript("OnHide", function() if startY then stopDrag() end end)
+  grip:SetScript("OnEnter", function() if not startY then thumb:SetColorTexture(1, 1, 1, 0.45) end end)
+  grip:SetScript("OnLeave", function() if not startY then thumb:SetColorTexture(1, 1, 1, 0.25) end end)
   function sf:ScrollTo(v)
     self:SetVerticalScroll(math.max(0, math.min(self:MaxScroll(), v or 0)))
     self:UpdateThumb()
@@ -370,6 +552,11 @@ function W.SortKey(s)
 end
 
 -- Wiederverwendbare Rahmen: Reset() gibt alle zurück, Get() liefert den nächsten freien
+-- Entdeckermodus: alle verborgenen Tiere einer Liste in einer Zeile, in „Fähigkeiten“ und „Trophäen“ gleich (#295)
+function W.HiddenBeasts(n)
+  return n == 1 and ns.L["hidden beast"] or (ns.L["%d hidden beasts"]):format(n)
+end
+
 function W.Pool(create)
   local pool = { items = {}, used = 0 }
   function pool:Reset()

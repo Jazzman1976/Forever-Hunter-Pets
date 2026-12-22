@@ -134,11 +134,12 @@ local function create()
     p:SetAllPoints()
     return p
   end
-  local abilitiesPane, trainingPane, areaPane = pane(), pane(), pane()
+  local abilitiesPane, trainingPane, areaPane, trophiesPane = pane(), pane(), pane(), pane()
 
   f.abilities = ns.BuildAbilities(abilitiesPane)
   f.training = ns.BuildTraining(trainingPane)
   f.area = ns.BuildArea(areaPane)
+  f.trophies = ns.BuildTrophies(trophiesPane)
 
   -- Reiter links in der Titelzeile; die Filter gehören der Ansicht „Fähigkeiten“ und sitzen dort
   local tabs = {}
@@ -147,6 +148,7 @@ local function create()
     abilitiesPane:SetShown(key == "abilities")
     trainingPane:SetShown(key == "training")
     areaPane:SetShown(key == "area")
+    trophiesPane:SetShown(key == "trophies")
     for k, tab in pairs(tabs) do
       local on = k == key
       if on then tab.bg:SetColorTexture(0.62, 0.83, 0.37, 0.35) else tab.bg:SetColorTexture(1, 1, 1, 0.06) end
@@ -155,10 +157,12 @@ local function create()
     end
     if key == "training" then f.training:Render() end
     if key == "area" then f.area:Render() end
+    if key == "trophies" then f.trophies:Render() end
   end
   local x = 8
-  -- Reihenfolge: Fähigkeiten, Gebiet, Ausbildung (Wunsch des Nutzers, 16.10.2026)
-  for _, t in ipairs({ { "abilities", L["Abilities"] }, { "area", L["Zone"] }, { "training", L["Training"] } }) do
+  -- Reihenfolge: Fähigkeiten, Gebiet, Trophäen, Ausbildung (Wunsch des Nutzers, 16.10.2026; Trophäen seit #291)
+  for _, t in ipairs({ { "abilities", L["Abilities"] }, { "area", L["Zone"] }, { "trophies", L["Trophies"] },
+    { "training", L["Training"] } }) do
     local tab = CreateFrame("Button", nil, f)
     tab.bg = ns.W.Fill(tab, 1, 1, 1, 0.06)
     tab.hl = tab:CreateTexture(nil, "HIGHLIGHT")
@@ -183,6 +187,7 @@ local function create()
 
   f:SetScript("OnShow", function()
     if trainingPane:IsShown() then f.training:Render() end
+    if trophiesPane:IsShown() then f.trophies:Render() end
     -- der Reiter „Gebiet“ zählt ohnehin und setzt dabei den Jägerrang (#181); sonst einmal hier zählen
     if areaPane:IsShown() then f.area:Render() else ns.ShowHunterRank() end
   end)
@@ -195,7 +200,7 @@ local function create()
   f.ShowView, f.tabs = show, tabs
 
   local view = ns.db.ui.view
-  show((view == "training" or view == "area") and view or "abilities")
+  show((view == "training" or view == "area" or view == "trophies") and view or "abilities")
   return f
 end
 

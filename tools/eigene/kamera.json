@@ -1,0 +1,23 @@
+{
+  "familien": {
+    "1": {"abstand":1.4,"quelle":"Augenmaß des Maintainers im Spiel, Trophäenwand, /fhp skins edit (SavedVariables)","datum":"2026-12-22"},
+    "2": {"abstand":1.2,"quelle":"Augenmaß des Maintainers im Spiel, Trophäenwand, /fhp skins edit (SavedVariables)","datum":"2026-12-22"},
+    "3": {"abstand":1.2,"quelle":"Augenmaß des Maintainers im Spiel, Trophäenwand, /fhp skins edit (SavedVariables)","datum":"2026-12-22"},
+    "5": {"abstand":1.4,"quelle":"Augenmaß des Maintainers im Spiel, Trophäenwand, /fhp skins edit (SavedVariables)","datum":"2026-12-22"},
+    "7": {"abstand":2.2,"quelle":"Augenmaß des Maintainers im Spiel, Trophäenwand, /fhp skins edit (SavedVariables)","datum":"2026-12-22"},
+    "8": {"abstand":0.8,"quelle":"Augenmaß des Maintainers im Spiel, Trophäenwand (bis #298 im Code)","datum":"2026-12-19"},
+    "9": {"abstand":1.4,"quelle":"Augenmaß des Maintainers im Spiel, Trophäenwand, /fhp skins edit (SavedVariables)","datum":"2026-12-22"},
+    "11": {"abstand":1,"quelle":"Augenmaß des Maintainers im Spiel, Trophäenwand (bis #298 im Code)","datum":"2026-12-19"},
+    "12": {"abstand":1.2,"quelle":"Augenmaß des Maintainers im Spiel, Trophäenwand (bis #298 im Code)","datum":"2026-12-19"},
+    "21": {"abstand":1,"quelle":"Augenmaß des Maintainers im Spiel, Trophäenwand (bis #298 im Code)","datum":"2026-12-19"},
+    "24": {"abstand":0.8,"quelle":"Augenmaß des Maintainers im Spiel, Trophäenwand, /fhp skins edit (SavedVariables)","datum":"2026-12-22"},
+    "25": {"abstand":1.4,"quelle":"Augenmaß des Maintainers im Spiel, Trophäenwand, /fhp skins edit (SavedVariables)","datum":"2026-12-22"},
+    "319": {"abstand":1.4,"quelle":"Augenmaß des Maintainers im Spiel, Trophäenwand, /fhp skins edit (SavedVariables)","datum":"2026-12-22"}
+  },
+  "skins": {
+    "2154": {"abstand":0.4,"quelle":"Augenmaß des Maintainers im Spiel, Trophäenwand, /fhp skins edit (SavedVariables)","datum":"2026-12-22"},
+    "140365": {"abstand":1,"quelle":"Augenmaß des Maintainers im Spiel, Trophäenwand, /fhp skins edit (SavedVariables)","datum":"2026-12-22"},
+    "142089": {"abstand":1,"quelle":"Augenmaß des Maintainers im Spiel, Trophäenwand, /fhp skins edit (SavedVariables)","datum":"2026-12-22"},
+    "143626": {"abstand":0.8,"quelle":"Augenmaß des Maintainers im Spiel, Trophäenwand, /fhp skins edit (SavedVariables)","datum":"2026-12-22"}
+  }
+}
