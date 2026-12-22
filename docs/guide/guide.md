@@ -100,7 +100,7 @@ Hover over it to see how many beasts you have found and from how many you reach 
 
 Every pet ability, rank by rank, and the beasts that teach it.
 
-![Abilities tab in explorer mode: ranks with pet level, training points, teaching beasts and how many are not studied yet on the left; the selected rank on the right with the beast you have studied and, below a line, how many beasts are still hidden (German client)](../images/abilities.jpg)
+![Abilities tab in explorer mode: ranks with pet level, training points, teaching beasts and how many are not studied yet on the left; Bite rank 3 on the right with nine teaching beasts you have studied, from easy to hard, and below a line how many are still hidden (German client)](../images/abilities.jpg)
 
 **The list (left).** One row per rank: name, rank, from which pet level, training point cost, and how many beasts teach it (*3 beasts*). In explorer mode, beasts you have not studied yet are counted instead (*2 not studied yet*). A red ✖ with *No data* means nobody has found a beast for this rank yet. The checkbox shows whether **you, the hunter,** have learned the rank (see [learning progress](#your-learning-progress)); its tooltip says *You have it* or *You lack it*. An orange **! your pet has it** after the rank marks ranks your current pet has, but you don't have yet – don't release that pet too early.
 
@@ -113,13 +113,13 @@ Every pet ability, rank by rank, and the beasts that teach it.
 
 **Beast page.** Click a beast: its level, family and (in explorer mode) status, its 3D model (drag to rotate), a short profile – the family's specialization and diet (known once you or the addon's data have looked at such a beast with *Beast Lore*) and what the beast teaches, with **! your pet has it** – and the zone map with its spawn points (in explorer mode: all known ones in the zones where you found and tamed it). The map is revealed as far as your character has explored the zone, like the world map. Spawn points show the area, not the exact spot (see [spawn points](#spawn-points)).
 
-![Beast page: a boar with its level, family and the rank it teaches, its 3D model, and its spawn points on the map of Loch Modan (German client)](../images/beast.jpg)
+![Beast page: a tarantula with its level, family and status, the specialization and diet of its family, the rank it teaches, its 3D model, and its spawn points on the map of the Redridge Mountains (German client)](../images/beast.jpg)
 
 ## Zone
 
 A progress book for one zone at a time. At the top, *Current zone* is selected: it shows the zone you are in and follows you when you move to another zone. Pick a zone from the list to stay on it, and *Current zone* to follow again. In a zone without known beasts (a capital city, for example) the list says so. A zone you discover appears in the list right away.
 
-![Zone tab for Loch Modan in explorer mode: the beasts of the zone with status, checkbox, family, level and what they teach on the left; the selected studied beast's spawn points and the counters with their tiles on the right; the hunter rank in the title bar (German client)](../images/area.jpg)
+![Zone tab for Dun Morogh in explorer mode, everything found: the beasts of the zone with status, checkbox, family, level and what they teach on the left, the special beasts in a group of their own below; the spawn points of the selected rare bear and the counters with their tiles on the right; the hunter rank in the title bar (German client)](../images/area.jpg)
 
 **Where is the hunt worth it?** In explorer mode, every zone in the list shows how far you are there: *The Barrens 3/12* means you have found 3 of its 12 beasts (the same number as the *Beasts* counter below the map; a track doesn't count yet). A zone where you have found every beast also carries a ✔ tick. At the very top of the list, a line you can't select sums it up: *All zones: 37 of 134 beasts found*. A beast that lives in several zones counts in each of them, but only once in this sum. The zones stay in alphabetical order. In complete mode the list shows just the names.
 
@@ -172,7 +172,7 @@ All three counters always read *X of Y*, even when everything is known. In compl
 
 Every beast by family and skin – a collection to complete. At the top left you choose the zone, as in the *Zone* tab: *Current zone* (selected at first, follows you), *All zones*, or any single zone. With a zone selected, the list, the counters and the tiles show only the beasts of that zone; families and skins without a beast there disappear. On the left the families, each with a second line such as *15 different skins from 21 known beasts* and, in explorer mode, how many of its skins you have revealed (*4 / 6*). On the right the selected family: its name, *X of Y skins revealed*, its specialization and diet, and one tile per skin, two in a row, each showing the beast at rest with the beasts of that skin below it.
 
-![Trophies tab in explorer mode: the spiders of Duskwood with three revealed skins, each as a 3D model with its beasts and their levels below, and one hidden skin with a question mark; the families of the zone with their counters on the left (German client)](../images/trophies.jpg)
+![Trophies tab in explorer mode for all zones: the families with their counters on the left; the bears on the right with their specialization and diet, each revealed skin as a 3D model with its beasts and their levels below, and a line that counts the hidden beasts (German client)](../images/trophies.jpg)
 
 - In explorer mode a skin and its beasts reveal themselves once you have **studied** one of them (tamed it or looked at it with *Beast Lore*) – a trophy has to be earned. Until then the tile shows a question mark and *hidden skin*; its beasts are not named, a single line counts them (*3 hidden beasts*). Hover for what to do.
 - Revealed skins come first, then hidden ones. A last tile *skin unknown* lists the beasts whose skin nobody has recorded yet, without a picture.
@@ -185,7 +185,7 @@ Every beast by family and skin – a collection to complete. At the top left you
 
 Your learning progress as a list for your **active pet**, coloured like the game's own window – and always with a word, never by colour alone: **learnable** (green), **not enough TP** (yellow), **pet level too low** (red), **your pet has it** and **for other families** (grey). Hover for the reason. Training points: only the difference counts – if your pet has *Bite 3*, *Bite 4* costs only the difference. **Show** hides any of these states.
 
-![Training tab for a boar: every rank with its state and cost on the left, the selected rank with the pet level it needs, its cost and the families that can learn it on the right (German client)](../images/training.jpg)
+![Training tab for a raptor: every rank with its state and cost on the left, the selected rank with the pet level it needs, its cost and the families that can learn it on the right (German client)](../images/training.jpg)
 
 The button **Open Beast Training** opens the game's window. Teaching happens there: the game does not let addons teach.
 
@@ -295,7 +295,7 @@ Both can be switched off in the settings, one by one or together (*Pet frame add
 
 Game options → **AddOns → Forever Hunter Pets**, or the gear in the window.
 
-![Settings page with the logo and all options, from explorer mode to Share observations (German client)](../images/settings.jpg)
+![Settings page with the logo and all options, from explorer mode to sharing via the channel (German client)](../images/settings.jpg)
 
 | Setting | Default | What it does |
 | --- | --- | --- |
