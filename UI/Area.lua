@@ -392,14 +392,14 @@ function ns.BuildArea(parent)
     -- der Drache ragt über seine Kachel hinaus und liegt vor den Nachbarn
     b:SetFrameLevel(right:GetFrameLevel() + (ns.ClassWord(cls) and 3 or 2))
     if item.known then
-      b.icon:SetTexture((ns.FamilyIcon(ns.BeastFamily(item.npc))) or ICON_UNKNOWN)
+      b.icon:SetFace((ns.FamilyIcon(ns.BeastFamily(item.npc))))
       b.tip = function(self) teachTooltip(self, item.npc) end
       b.click = function()
         selected = item.npc
         v:Render()
       end
     else
-      b.icon:SetTexture(ICON_UNKNOWN)
+      b.icon:SetFace(nil)
       b.tip = simpleTip(L["teaching beast not studied yet"] .. classMark(item.npc))
     end
   end
@@ -584,7 +584,7 @@ function ns.BuildArea(parent)
       r.npc, r.st, r.zone, r.why = e.npc, discover and e.st or nil, zone, e.why
       r.icon:SetClass((ns.BeastInfo(e.npc) or {}).cls)   -- auch beim verborgenen Tier (#300)
       if not e.hidden then
-        r.icon:SetTexture((ns.FamilyIcon(fam)))
+        r.icon:SetFace((ns.FamilyIcon(fam)))
         r.name:SetText(e.name .. classMark(e.npc))
         if discover then table.insert(where, 1, ns.StatusWord(e.st)) end   -- Status-Tag nur im Entdeckermodus
         local teach = ns.TeachText(e.npc, r.st)   -- Entdeckermodus: bei der Fährte nichts (#173)
@@ -592,7 +592,7 @@ function ns.BuildArea(parent)
         r.sub:SetText(table.concat(where, " · "))
       else
         -- noch nie gesehen (nur Entdeckermodus): anonym, bis man eine Fährte hat, aber anklickbar (#175)
-        r.icon:SetTexture(ICON_UNKNOWN)
+        r.icon:SetFace(nil)
         r.name:SetText(L["hidden beast"] .. classMark(e.npc))
         -- sonst wirkt es wie eine Lücke in den Daten (#19): man kennt es, muss es aber selbst finden
         -- besondere Tiere (#300): ehrlich sagen, dass die Suche dauern kann

@@ -557,7 +557,7 @@ function ns.BuildTrophies(parent)
       b.fam = fam
       b:ClearAllPoints()
       b:SetPoint("TOPLEFT", 0, -y)
-      b.icon:SetTexture((ns.FamilyIcon(fam)))
+      b.icon:SetFace((ns.FamilyIcon(fam)))
       b.name:SetText(ns.FamilyName(fam))
       local st = ns.TrophyStats(fam, set)
       -- im Komplettmodus steht die Zahl der Tiere schon in der zweiten Zeile
