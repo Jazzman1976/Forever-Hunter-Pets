@@ -1,6 +1,7 @@
 -- #300: W.BeastIcon – rundes Icon mit feinem Rand, dazu der Drache des Clients je Einstufung. Geprüft werden die
 -- Wahl des Rahmens, die Wiederverwendung (kein Drache vom vorigen Tier) und Clients ohne Maske oder ohne den Atlas.
 -- lädt: UI/Widgets.lua
+-- Dazu W.AbilityIcon: eckig, derselbe Rand, abgerundete Ecken nur, wenn der Client die Maske kennt.
 local W = NS.W
 local SILVER = "UI-HUD-UnitFrame-Target-PortraitOn-Boss-Rare-Silver-Winged"
 local GOLD = "UI-HUD-UnitFrame-Target-PortraitOn-Boss-Gold"
@@ -94,3 +95,18 @@ ok(rim == nil and icon.mask == nil, "Client ohne Masken: eckiges Icon, kein Rahm
 icon, rim, dragon = build({ noAtlas = true })
 icon:SetClass(4)
 ok(rim.shown and not dragon.shown, "Client ohne den Atlas: nur der Rand")
+
+-- ---- Fähigkeiten: eckig ----
+local function square(known)
+  C_Texture = { GetAtlasInfo = function(a) return known and a == "UI-HUD-ActionBar-IconFrame-Mask" and {} or nil end }
+  SIZES["UI-HUD-ActionBar-IconFrame-Mask"] = { 64, 64 }
+  return W.AbilityIcon(parent({}), 22)
+end
+local a = square(true)
+ok(a.w == 22 and a.rim.w == 25 and a.rim.point[1] == "CENTER" and a.rim.point[2] == a, "eckig: Rand rundum gleich breit")
+ok(a.mask and a.rim.mask and a.mask ~= a.rim.mask and a.mask.w < a.rim.mask.w, "abgerundete Ecken für Bild und Rand")
+ok(math.abs(a.mask.w - 22 * 64 / 45) < 0.001, "Maske im Verhältnis der Aktionsleiste")
+a = square(false)
+ok(a.mask == nil and a.rim.mask == nil and a.rim.shown, "Client ohne die Maske: gerade Ecken, Rand bleibt")
+C_Texture = nil
+ok(W.AbilityIcon(parent({}), 22).rim, "Client ohne C_Texture: kein Fehler")

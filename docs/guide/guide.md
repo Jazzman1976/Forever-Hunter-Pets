@@ -135,7 +135,7 @@ The list has two groups, in both modes: **Common beasts** and **Special beasts**
 
 In short: every beast with a dragon around its icon, and those hardly anyone has seen. Many of them are hard to find, so don't worry if one of them stays hidden for a long time. The number at the heading is how many of the group you have found (*7/16*), in complete mode how many there are. A zone without special beasts has just the first group. As more spawn points get known, a beast can move from *Special* to *Common*; your own spawn points don't move it.
 
-Icons of beasts and families are round, and the frame shows the classification as on the target frame of the game: a plain ring for normal beasts, a silver dragon for *Rare* and *Rare elite*, a golden one for *Elite* and *Boss*. The word also stands behind the name, for hidden beasts too.
+Icons of beasts and families are round, and the frame shows the classification as on the target frame of the game: a plain ring for normal beasts, a silver dragon for *Rare* and *Rare elite*, a golden one for *Elite* and *Boss*. The word also stands behind the name, for hidden beasts too. Icons of abilities are square with the same fine frame, in all tabs: round means beast, square means ability.
 
 - **Explorer mode:** each beast carries its status, and the checkbox follows it – a different shape at each step, so you can tell them apart without colour:
 

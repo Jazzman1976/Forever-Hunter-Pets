@@ -72,8 +72,8 @@ function W.Icon(parent, size)
 end
 
 -- Rundes Icon eines Tiers oder einer Familie (#300): rund ausgeschnitten mit feinem goldenem Rand, darüber
--- bei seltenen und starken Tieren der Drache, den der Client um ihr Porträt legt. Fähigkeiten bleiben eckig (W.Icon),
--- wie im Spiel. size ist der Durchmesser des Bilds ohne Rand.
+-- bei seltenen und starken Tieren der Drache, den der Client um ihr Porträt legt. Fähigkeiten sind eckig
+-- (W.AbilityIcon), wie im Spiel. size ist der Durchmesser des Bilds ohne Rand.
 -- Der Rand ist selbst gezeichnet: eine goldene Scheibe hinter dem Bild, gleiche Form, gleiche Mitte. Der Rand des
 -- Knopfs an der Minikarte war zu wuchtig und sitzt in seinem Bild nicht mittig (Maintainer beim Test, 22.12.2026);
 -- auch bei den übrigen Ringen des Clients steckt die Dicke fest im Bild.
@@ -165,6 +165,38 @@ function W.BeastIcon(parent, size)
     dragon:SetPoint("TOPRIGHT", icon, "CENTER", (PORTRAIT_X + d[2]) * s, (PORTRAIT_Y + d[3]) * s)
     dragon:Show()
   end
+  return icon
+end
+
+-- Eckiges Icon einer Fähigkeit mit demselben feinen Rand und leicht abgerundeten Ecken (Maintainer, 22.12.2026, #300).
+-- Rund heißt Tier, eckig heißt Fähigkeit, auch bei passiven (die zeigt der Client rund). size ist das Bild ohne Rand;
+-- der Rand ist icon.rim. Die Ecken schneidet die Maske der Aktionsleiste: 64 groß für ein Icon von 45. Kennt der Client
+-- sie nicht, bleiben die Ecken gerade.
+local CORNERS, CORNERS_SCALE = "UI-HUD-ActionBar-IconFrame-Mask", 64 / 45
+
+function W.AbilityIcon(parent, size)
+  local icon = W.Icon(parent, size)
+  local rim = parent:CreateTexture(nil, "BORDER")   -- unter dem Bild (ARTWORK)
+  rim:SetTexture("Interface\\Buttons\\WHITE8X8")
+  rim:SetVertexColor(RING_COLOR[1], RING_COLOR[2], RING_COLOR[3], 1)
+  rim:SetSize(size + 2 * RING, size + 2 * RING)
+  rim:SetPoint("CENTER", icon, "CENTER")
+  noSnap(rim)
+  noSnap(icon)
+  local function round(tex, edge)
+    local mask = parent:CreateMaskTexture()
+    mask:SetAtlas(CORNERS)
+    mask:SetSize(edge * CORNERS_SCALE, edge * CORNERS_SCALE)
+    mask:SetPoint("CENTER", icon, "CENTER")
+    tex:AddMaskTexture(mask)
+  end
+  if C_Texture and C_Texture.GetAtlasInfo and C_Texture.GetAtlasInfo(CORNERS) then
+    pcall(function()
+      round(icon, size)
+      round(rim, size + 2 * RING)
+    end)
+  end
+  icon.rim = rim
   return icon
 end
 

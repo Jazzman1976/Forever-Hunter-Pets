@@ -16,7 +16,8 @@ local D = ns.Data
 
 local LEFT_W, GAP, FILTER_H, COUNT_H = 400, 12, 32, 18   -- wie die Liste in „Fähigkeiten“
 local ROW_H, LABEL_W, BAR_H = 40, 110, 8
-local TILE, TILE_GAP, TILE_LINES = 24, 4, 2   -- Kacheln unter „Lehrtiere“ und „Fähigkeiten“ (#19)
+-- Kacheln unter „Fähigkeiten“ (#19): Platz mit Rand 25, Bild 22 (#300); TILE_LINES gilt auch für die Lehrtiere
+local TILE, TILE_ICON, TILE_GAP, TILE_LINES = 25, 22, 3, 2
 -- Lehrtiere als runde Icons (#300): Bild 22 (zuerst 20, größer mit dem dünneren Ring), Platz mit Ring 30, Abstand
 -- der Mitten 32. Zwei Reihen mit je 11 reichen für alle Gebiete (höchstens 19); mehr Höhe ist unter der Karte nicht frei
 local BEAST_TILE, BEAST_ROOM, BEAST_STEP = 22, 30, 32
@@ -306,7 +307,7 @@ function ns.BuildArea(parent)
 
   -- ---- Kacheln (#19): je Lehrtier und je Rang eine, noch verborgen mit dem Fragezeichen der Liste ----
   -- „Ich muss diese Kachel noch aufdecken“ (Wunsch des Nutzers). Der Tooltip unterscheidet doppelte Icons.
-  -- Lehrtiere rund mit Rahmen (beast, #300), Ränge eckig
+  -- Lehrtiere rund mit Rahmen (beast, #300), Ränge eckig mit demselben Rand
   local function tilePool(beast)
     local room = beast and BEAST_ROOM or TILE
     return W.Pool(function()
@@ -317,8 +318,8 @@ function ns.BuildArea(parent)
         b.icon = W.BeastIcon(b, BEAST_TILE)
         b.icon:SetPoint("CENTER")
       else
-        b.icon = W.Icon(b, TILE)
-        b.icon:SetAllPoints()
+        b.icon = W.AbilityIcon(b, TILE_ICON)
+        b.icon:SetPoint("CENTER")
       end
       b.more = W.Text(b, "GameFontHighlightSmall")
       b.more:SetPoint("CENTER")
@@ -367,6 +368,7 @@ function ns.BuildArea(parent)
       local b = pool:Get()
       b.bg:Hide()
       b.icon:Show()
+      if b.icon.rim then b.icon.rim:Show() end
       b.more:SetText("")
       b.click = nil
       fill(b, items[i])
@@ -377,6 +379,7 @@ function ns.BuildArea(parent)
       b.bg:Show()
       b.icon:Hide()
       if b.icon.SetClass then b.icon:SetClass(false) end
+      if b.icon.rim then b.icon.rim:Hide() end
       b.more:SetText("+" .. (#items - shown))
       b.click = nil
       b.tip = simpleTip((L["%d more"]):format(#items - shown))
