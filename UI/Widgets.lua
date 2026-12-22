@@ -78,6 +78,7 @@ end
 -- Zeilen und Kacheln werden wiederverwendet, deshalb setzt es ihn jedes Mal ganz neu.
 -- icon:SetFace(datei) setzt das Bild, ohne Datei das rote Fragezeichen. Das füllt sein Bild bis zum Rand und würde vom
 -- Kreis oben und unten beschnitten (Maintainer beim Test, 22.12.2026); es steht deshalb kleiner auf dunklem Grund.
+-- In seinem Bild sitzt das Zeichen etwas links und zu hoch (am Bildschirmfoto gemessen), das gleicht UNKNOWN_X/Y aus.
 -- Rahmen, Versatz und Porträt (58 groß, Mitte 55 links und 48 unter der Ecke oben rechts) wie im Client
 -- (GetBossPortraitFrameData und TargetFrame.xml, 1.60.1): Rar und Rar-Elite tragen dort denselben Rahmen.
 local FRAME = "UI-HUD-UnitFrame-Target-PortraitOn-Boss-"
@@ -90,27 +91,27 @@ local DRAGON = {
 local PORTRAIT_X, PORTRAIT_Y = 55, 48
 local DRAGON_FACE = 50   -- so groß ist das Bild, um das der Drache in voller Größe passt
 local UNKNOWN = "Interface\\Icons\\INV_Misc_QuestionMark"
-local UNKNOWN_PART = 0.74   -- Anteil am Durchmesser
+local UNKNOWN_PART = 0.74   -- Größe und Versatz als Anteil am Durchmesser
+local UNKNOWN_X, UNKNOWN_Y = 0.045, -0.035
 local RIM_FACE = 21      -- dasselbe für den Rand in seiner Größe an der Minikarte (54, Mitte bei 15,5)
 
 function W.BeastIcon(parent, size)
   local icon = W.Icon(parent, size)
-  local rim, dragon, ground
+  local rim, dragon, mark
   -- wo der Client keine Masken kennt, bleibt es beim eckigen Icon ohne Rahmen
   local round = pcall(function()
     local mask = parent:CreateMaskTexture()
     mask:SetTexture(W.DISK, "CLAMPTOBLACKADDITIVE", "CLAMPTOBLACKADDITIVE")
-    mask:SetSize(size, size)   -- nicht SetAllPoints: der Kreis bleibt, auch wenn das Fragezeichen kleiner ist
-    mask:SetPoint("CENTER", icon, "CENTER")
+    mask:SetAllPoints(icon)
     icon:AddMaskTexture(mask)
+    mark = W.Icon(parent, size * UNKNOWN_PART)
+    mark:SetDrawLayer("ARTWORK", 1)
+    mark:SetTexture(UNKNOWN)
+    mark:SetPoint("CENTER", icon, "CENTER", size * UNKNOWN_X, size * UNKNOWN_Y)
+    mark:AddMaskTexture(mask)
+    mark:Hide()
   end)
   if round then
-    ground = parent:CreateTexture(nil, "BORDER")
-    ground:SetTexture(W.DISK)
-    ground:SetVertexColor(0.03, 0.03, 0.03, 1)
-    ground:SetSize(size, size)
-    ground:SetPoint("CENTER", icon, "CENTER")
-    ground:Hide()
     local k = size / RIM_FACE
     rim = parent:CreateTexture(nil, "OVERLAY", nil, 1)
     rim:SetTexture("Interface\\Minimap\\MiniMap-TrackingBorder")
@@ -120,16 +121,17 @@ function W.BeastIcon(parent, size)
     dragon:Hide()
   end
   function icon:SetFace(file)
-    self:SetTexture(file or UNKNOWN)
-    if not round then return end
-    local part = file and 1 or UNKNOWN_PART
-    self:SetSize(size * part, size * part)
-    ground:SetShown(not file)
+    if not round then self:SetTexture(file or UNKNOWN) return end
+    -- ohne Bild ist das Icon selbst der dunkle Grund, darauf liegt das Fragezeichen
+    local v = file and 1 or 0.03
+    self:SetTexture(file or W.DISK)
+    self:SetVertexColor(v, v, v, 1)
+    mark:SetShown(not file)
   end
   function icon:SetClass(cls)
     if not round then return end
     rim:SetShown(cls ~= false)
-    if cls == false then ground:Hide() end
+    if cls == false then mark:Hide() end
     dragon:Hide()
     local d = cls and DRAGON[cls]
     if not d then return end

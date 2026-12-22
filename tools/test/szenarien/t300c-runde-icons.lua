@@ -26,7 +26,8 @@ local function parent(opt)
     function t:ClearAllPoints() self.point = nil end
     function t:SetAllPoints() end
     function t:SetTexCoord() end
-    function t:SetVertexColor() end
+    function t:SetVertexColor(c) self.color = c end
+    function t:SetDrawLayer() end
     function t:AddMaskTexture(m) self.mask = m end
     p.made[#p.made + 1] = t
     return t
@@ -41,18 +42,18 @@ end
 local function build(opt)
   local p = parent(opt or {})
   local icon = W.BeastIcon(p, 20)
-  local rim, dragon, ground
+  local rim, dragon, mark
   for _, t in ipairs(p.made) do
     if t.file and tostring(t.file):find("TrackingBorder", 1, true) then rim = t end
   end
   for _, t in ipairs(p.made) do
-    if t ~= icon and t ~= icon.mask and t.file == W.DISK then ground = t end
+    if t ~= icon and t ~= icon.mask and tostring(t.file):find("QuestionMark", 1, true) then mark = t end
     if t ~= icon and t ~= icon.mask and not t.file then dragon = t end
   end
-  return icon, rim, dragon, ground
+  return icon, rim, dragon, mark
 end
 
-local icon, rim, dragon, ground = build()
+local icon, rim, dragon, mark = build()
 ok(icon.mask ~= nil and rim ~= nil and dragon ~= nil, "rund ausgeschnitten, mit Rand")
 ok(not dragon.shown, "ohne Einstufung kein Drache")
 icon:SetClass(0)
@@ -74,17 +75,18 @@ ok(rim.shown, "danach wieder mit Rand")
 
 -- Fragezeichen: ganz im Kreis (kleiner, auf dunklem Grund), danach wieder ein Bild in voller Größe
 icon:SetFace(nil)
-ok(icon.file:find("QuestionMark", 1, true) and icon.w < 16 and ground.shown, "Fragezeichen kleiner auf dunklem Grund")
-ok(icon.mask.w == 20, "der Kreis bleibt gleich groß")
+ok(icon.file == W.DISK and icon.color < 0.1 and mark.shown and mark.w < 16, "Fragezeichen kleiner auf dunklem Grund")
+ok(mark.mask == icon.mask and mark.point[4] > 0 and mark.point[5] < 0, "nach rechts unten in die Mitte gerückt")
+ok(icon.w == 20, "der Kreis bleibt gleich groß")
 icon:SetClass(false)
-ok(not ground.shown, "Kachel „+n“: auch kein Grund")
+ok(not mark.shown, "Kachel „+n“: auch kein Fragezeichen")
 icon:SetFace("Bild")
-ok(icon.file == "Bild" and icon.w == 20 and not ground.shown, "wiederverwendet: Bild in voller Größe")
+ok(icon.file == "Bild" and icon.color == 1 and not mark.shown, "wiederverwendet: Bild in voller Größe")
 
 icon, rim = build({ noMask = true })
 icon:SetClass(4)
 icon:SetFace(nil)
-ok(icon.w == 20, "ohne Masken: Fragezeichen in voller Größe")
+ok(icon.w == 20 and icon.file:find("QuestionMark", 1, true), "ohne Masken: Fragezeichen in voller Größe")
 ok(rim == nil and icon.mask == nil, "Client ohne Masken: eckiges Icon, kein Rahmen, kein Fehler")
 icon, rim, dragon = build({ noAtlas = true })
 icon:SetClass(4)
