@@ -17,6 +17,10 @@ local D = ns.Data
 local LEFT_W, GAP, FILTER_H, COUNT_H = 400, 12, 32, 18   -- wie die Liste in „Fähigkeiten“
 local ROW_H, LABEL_W, BAR_H = 40, 110, 8
 local TILE, TILE_GAP, TILE_LINES = 24, 4, 2   -- Kacheln unter „Lehrtiere“ und „Fähigkeiten“ (#19)
+-- Lehrtiere als runde Icons (#300): Bild 20 (erster Versuch des Maintainers, 22.12.2026), Platz mit Rand 30, Abstand
+-- der Mitten 32. Zwei Reihen mit je 11 reichen für alle Gebiete (höchstens 19); mehr Höhe ist unter der Karte nicht frei
+local BEAST_TILE, BEAST_ROOM, BEAST_STEP = 20, 30, 32
+local LIST_ICON = 24
 local MAX_PINS = 150
 local ICON_UNKNOWN = "Interface\\Icons\\INV_Misc_QuestionMark"
 local ICON_DONE = "Interface\\RAIDFRAME\\ReadyCheck-Ready"   -- Zone, in der alles gefunden ist (#180)
@@ -180,13 +184,13 @@ function ns.BuildArea(parent)
     b.box = W.CheckBox(b)
     b.box:SetPoint("LEFT", 6, 0)
     b.box:EnableMouse(false)
-    b.icon = W.Icon(b, 28)
-    b.icon:SetPoint("LEFT", 32, 0)
+    b.icon = W.BeastIcon(b, LIST_ICON)
+    b.icon:SetPoint("CENTER", b, "LEFT", 46, 0)
     b.name = W.Text(b, "GameFontHighlight")
-    b.name:SetPoint("TOPLEFT", 68, -4)
+    b.name:SetPoint("TOPLEFT", 76, -4)   -- rechts vom Flügel des silbernen Drachen
     b.name:SetPoint("TOPRIGHT", -4, -4)
     b.sub = W.Text(b, "GameFontHighlightSmall")
-    b.sub:SetPoint("TOPLEFT", 68, -22)
+    b.sub:SetPoint("TOPLEFT", 76, -22)
     b.sub:SetPoint("TOPRIGHT", -4, -22)
     b:SetScript("OnEnter", function(self)
       if self.npc then teachTooltip(self, self.npc, self.st, self.zone, self.why) end
@@ -302,26 +306,42 @@ function ns.BuildArea(parent)
 
   -- ---- Kacheln (#19): je Lehrtier und je Rang eine, noch verborgen mit dem Fragezeichen der Liste ----
   -- „Ich muss diese Kachel noch aufdecken“ (Wunsch des Nutzers). Der Tooltip unterscheidet doppelte Icons.
-  local function tilePool()
+  -- Lehrtiere rund mit Rahmen (beast, #300), Ränge eckig
+  local function tilePool(beast)
+    local room = beast and BEAST_ROOM or TILE
     return W.Pool(function()
       local b = CreateFrame("Button", nil, right)
-      b:SetSize(TILE, TILE)
+      b:SetSize(room, room)
       b.bg = W.Fill(b, 1, 1, 1, 0.1)
-      b.icon = W.Icon(b, TILE)
-      b.icon:SetAllPoints()
+      if beast then
+        b.icon = W.BeastIcon(b, BEAST_TILE)
+        b.icon:SetPoint("CENTER")
+      else
+        b.icon = W.Icon(b, TILE)
+        b.icon:SetAllPoints()
+      end
       b.more = W.Text(b, "GameFontHighlightSmall")
       b.more:SetPoint("CENTER")
       local hl = b:CreateTexture(nil, "HIGHLIGHT")
       hl:SetAllPoints()
-      hl:SetColorTexture(1, 1, 1, 0.15)
+      if beast then
+        hl:SetTexture(W.DISK)
+        hl:SetVertexColor(1, 1, 1, 0.15)
+      else
+        hl:SetColorTexture(1, 1, 1, 0.15)
+      end
       b:SetScript("OnEnter", function(self) if self.tip then self.tip(self) end end)
       b:SetScript("OnLeave", function() GameTooltip:Hide() end)
       b:SetScript("OnClick", function(self) if self.click then self.click() end end)
       return b
     end)
   end
-  local teacherTiles, rankTiles = tilePool(), tilePool()
-  local perLine = math.max(1, math.floor((RIGHT_W - LABEL_W + TILE_GAP) / (TILE + TILE_GAP)))
+  local teacherTiles, rankTiles = tilePool(true), tilePool()
+  -- Platz einer Kachel und Abstand von einer zur nächsten, in beide Richtungen
+  local ROUND, SQUARE = { room = BEAST_ROOM, step = BEAST_STEP }, { room = TILE, step = TILE + TILE_GAP }
+  for _, g in ipairs({ ROUND, SQUARE }) do
+    g.perLine = math.max(1, math.floor((RIGHT_W - LABEL_W + g.step - g.room) / g.step))
+  end
 
   local function simpleTip(text)
     return function(self)
@@ -331,16 +351,17 @@ function ns.BuildArea(parent)
     end
   end
 
-  -- Kacheln ab (LABEL_W, top), höchstens TILE_LINES Zeilen; was nicht passt, fasst „+n“ zusammen.
+  -- grid: ROUND oder SQUARE. Kacheln ab (LABEL_W, top), höchstens TILE_LINES Zeilen; was nicht passt, fasst „+n“ zusammen.
   -- Liefert die Zahl der belegten Zeilen.
-  local function drawTiles(pool, items, top, fill)
+  local function drawTiles(pool, items, top, fill, grid)
     pool:Reset()
+    local perLine = grid.perLine
     local max = perLine * TILE_LINES
     local shown = #items > max and max - 1 or #items
     local function place(b, i)
       local col, line = (i - 1) % perLine, math.floor((i - 1) / perLine)
       b:ClearAllPoints()
-      b:SetPoint("TOPLEFT", right, "TOPLEFT", LABEL_W + col * (TILE + TILE_GAP), top - line * (TILE + TILE_GAP))
+      b:SetPoint("TOPLEFT", right, "TOPLEFT", LABEL_W + col * grid.step, top - line * grid.step)
     end
     for i = 1, shown do
       local b = pool:Get()
@@ -355,6 +376,7 @@ function ns.BuildArea(parent)
       local b = pool:Get()
       b.bg:Show()
       b.icon:Hide()
+      if b.icon.SetClass then b.icon:SetClass(false) end
       b.more:SetText("+" .. (#items - shown))
       b.click = nil
       b.tip = simpleTip((L["%d more"]):format(#items - shown))
@@ -365,6 +387,10 @@ function ns.BuildArea(parent)
   end
 
   local function fillTeacher(b, item)
+    local cls = (ns.BeastInfo(item.npc) or {}).cls
+    b.icon:SetClass(cls)
+    -- der Drache ragt über seine Kachel hinaus und liegt vor den Nachbarn
+    b:SetFrameLevel(right:GetFrameLevel() + (ns.ClassWord(cls) and 3 or 2))
     if item.known then
       b.icon:SetTexture((ns.FamilyIcon(ns.BeastFamily(item.npc))) or ICON_UNKNOWN)
       b.tip = function(self) teachTooltip(self, item.npc) end
@@ -436,10 +462,10 @@ function ns.BuildArea(parent)
     top = top - h
     anchor(teachers, top)
     local below = textH(teachers) + 8
-    local lines = drawTiles(teacherTiles, p.teacherList, top - below, fillTeacher)
-    top = top - below - lines * (TILE + TILE_GAP) - (lines > 0 and 8 or 2)
+    local lines = drawTiles(teacherTiles, p.teacherList, top - below, fillTeacher, ROUND)
+    top = top - below - lines * BEAST_STEP - (lines > 0 and 8 or 2)
     anchor(ranks, top)
-    drawTiles(rankTiles, p.rankList, top - (textH(ranks) + 8), fillRank)
+    drawTiles(rankTiles, p.rankList, top - (textH(ranks) + 8), fillRank, SQUARE)
   end
 
   -- ---- Neu in dieser Zone (#66) ----
@@ -556,6 +582,7 @@ function ns.BuildArea(parent)
       r.box.dot:SetShown(e.st == "found")
       r.box.check:SetShown(e.st == "known")
       r.npc, r.st, r.zone, r.why = e.npc, discover and e.st or nil, zone, e.why
+      r.icon:SetClass((ns.BeastInfo(e.npc) or {}).cls)   -- auch beim verborgenen Tier (#300)
       if not e.hidden then
         r.icon:SetTexture((ns.FamilyIcon(fam)))
         r.name:SetText(e.name .. classMark(e.npc))

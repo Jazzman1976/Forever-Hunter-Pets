@@ -71,6 +71,65 @@ function W.Icon(parent, size)
   return t
 end
 
+-- Rundes Icon eines Tiers oder einer Familie (#300): rund ausgeschnitten, darüber der einfache Rand des Knopfs an der
+-- Minikarte, darüber bei seltenen und starken Tieren der Drache, den der Client um ihr Porträt legt. Fähigkeiten
+-- bleiben eckig (W.Icon), wie im Spiel. size ist der Durchmesser des Bilds, mit Rand misst es etwa das Anderthalbfache.
+-- icon:SetClass(cls) stellt den Rahmen: Einstufung wie in den Daten (nil und 0 = nur der Rand), false = gar keiner.
+-- Zeilen und Kacheln werden wiederverwendet, deshalb setzt es ihn jedes Mal ganz neu.
+-- Rahmen, Versatz und Porträt (58 groß, Mitte 55 links und 48 unter der Ecke oben rechts) wie im Client
+-- (GetBossPortraitFrameData und TargetFrame.xml, 1.60.1): Rar und Rar-Elite tragen dort denselben Rahmen.
+local FRAME = "UI-HUD-UnitFrame-Target-PortraitOn-Boss-"
+local DRAGON = {
+  [1] = { FRAME .. "Gold", 0, 1 },
+  [2] = { FRAME .. "Rare-Silver-Winged", 8, -7 },
+  [3] = { FRAME .. "Gold-Winged", 11, -4 },
+  [4] = { FRAME .. "Rare-Silver-Winged", 8, -7 },
+}
+local PORTRAIT_X, PORTRAIT_Y = 55, 48
+local DRAGON_FACE = 50   -- so groß ist das Bild, um das der Drache in voller Größe passt
+local RIM_FACE = 21      -- dasselbe für den Rand in seiner Größe an der Minikarte (54, Mitte bei 15,5)
+
+function W.BeastIcon(parent, size)
+  local icon = W.Icon(parent, size)
+  local rim, dragon
+  -- wo der Client keine Masken kennt, bleibt es beim eckigen Icon ohne Rahmen
+  local round = pcall(function()
+    local mask = parent:CreateMaskTexture()
+    mask:SetTexture(W.DISK, "CLAMPTOBLACKADDITIVE", "CLAMPTOBLACKADDITIVE")
+    mask:SetAllPoints(icon)
+    icon:AddMaskTexture(mask)
+  end)
+  if round then
+    local k = size / RIM_FACE
+    rim = parent:CreateTexture(nil, "OVERLAY", nil, 1)
+    rim:SetTexture("Interface\\Minimap\\MiniMap-TrackingBorder")
+    rim:SetSize(54 * k, 54 * k)
+    rim:SetPoint("TOPLEFT", icon, "CENTER", -15.5 * k, 15.5 * k)
+    dragon = parent:CreateTexture(nil, "OVERLAY", nil, 2)
+    dragon:Hide()
+  end
+  function icon:SetClass(cls)
+    if not round then return end
+    rim:SetShown(cls ~= false)
+    dragon:Hide()
+    local d = cls and DRAGON[cls]
+    if not d then return end
+    -- Maße vom Client; kennt er den Rahmen nicht, bleibt es beim einfachen Rand
+    local ok, w, h = pcall(function()
+      dragon:SetAtlas(d[1], true)
+      return dragon:GetWidth(), dragon:GetHeight()
+    end)
+    w, h = ok and tonumber(ns.clean(w)) or 0, ok and tonumber(ns.clean(h)) or 0
+    if w <= 0 or h <= 0 then return end
+    local s = size / DRAGON_FACE
+    dragon:SetSize(w * s, h * s)
+    dragon:ClearAllPoints()
+    dragon:SetPoint("TOPRIGHT", icon, "CENTER", (PORTRAIT_X + d[2]) * s, (PORTRAIT_Y + d[3]) * s)
+    dragon:Show()
+  end
+  return icon
+end
+
 -- Kästchen für einen Haken: ein Knopf, der Haken liegt in box.check
 function W.CheckBox(parent)
   local box = CreateFrame("Button", nil, parent)

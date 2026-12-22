@@ -1,0 +1,76 @@
+-- #300: W.BeastIcon – rundes Icon mit einfachem Rand, dazu der Drache des Clients je Einstufung. Geprüft werden die
+-- Wahl des Rahmens, die Wiederverwendung (kein Drache vom vorigen Tier) und Clients ohne Maske oder ohne den Atlas.
+-- lädt: UI/Widgets.lua
+local W = NS.W
+local SILVER = "UI-HUD-UnitFrame-Target-PortraitOn-Boss-Rare-Silver-Winged"
+local GOLD = "UI-HUD-UnitFrame-Target-PortraitOn-Boss-Gold"
+local SIZES = { [SILVER] = { 99, 83 }, [GOLD] = { 80, 79 }, [GOLD .. "-Winged"] = { 99, 81 } }
+
+-- Rahmen, der seine Texturen mitschreibt. opt.noMask: Client ohne Masken; opt.noAtlas: Client ohne diese Atlanten
+local function parent(opt)
+  local p = { made = {} }
+  local function texture()
+    local t = { shown = true, w = 0, h = 0 }
+    function t:SetTexture(f) self.file = f end
+    function t:SetSize(w, h) self.w, self.h = w, h end
+    function t:GetWidth() return self.w end
+    function t:GetHeight() return self.h end
+    function t:SetAtlas(a)
+      if opt.noAtlas then self.w, self.h = 0, 0 return end
+      self.atlas, self.w, self.h = a, SIZES[a][1], SIZES[a][2]
+    end
+    function t:Show() self.shown = true end
+    function t:Hide() self.shown = false end
+    function t:SetShown(v) self.shown = v and true or false end
+    function t:SetPoint(...) self.point = { ... } end
+    function t:ClearAllPoints() self.point = nil end
+    function t:SetAllPoints() end
+    function t:SetTexCoord() end
+    function t:AddMaskTexture(m) self.mask = m end
+    p.made[#p.made + 1] = t
+    return t
+  end
+  function p:CreateTexture() return texture() end
+  function p:CreateMaskTexture()
+    if opt.noMask then error("keine Masken") end
+    return texture()
+  end
+  return p
+end
+local function build(opt)
+  local p = parent(opt or {})
+  local icon = W.BeastIcon(p, 20)
+  local rim, dragon
+  for _, t in ipairs(p.made) do
+    if t.file and tostring(t.file):find("TrackingBorder", 1, true) then rim = t end
+  end
+  for _, t in ipairs(p.made) do if t ~= icon and t ~= rim and t ~= icon.mask then dragon = t end end
+  return icon, rim, dragon
+end
+
+local icon, rim, dragon = build()
+ok(icon.mask ~= nil and rim ~= nil and dragon ~= nil, "rund ausgeschnitten, mit Rand")
+ok(not dragon.shown, "ohne Einstufung kein Drache")
+icon:SetClass(0)
+ok(rim.shown and not dragon.shown, "normales Tier: nur der Rand")
+for cls, want in pairs({ [1] = GOLD, [2] = SILVER, [3] = GOLD .. "-Winged", [4] = SILVER }) do
+  icon:SetClass(cls)
+  ok(dragon.shown and dragon.atlas == want and rim.shown, "Einstufung " .. cls .. ": " .. tostring(dragon.atlas))
+  local w = dragon.w
+  icon:SetClass(cls)
+  ok(dragon.w == w and w == SIZES[want][1] * 20 / 50, "zweimal gesetzt, gleich groß: " .. w)
+end
+icon:SetClass(nil)
+ok(rim.shown and not dragon.shown, "wiederverwendet für ein normales Tier: Drache weg")
+icon:SetClass(4)
+icon:SetClass(false)
+ok(not rim.shown and not dragon.shown, "false: gar kein Rahmen (Kachel „+n“)")
+icon:SetClass(0)
+ok(rim.shown, "danach wieder mit Rand")
+
+icon, rim = build({ noMask = true })
+icon:SetClass(4)
+ok(rim == nil and icon.mask == nil, "Client ohne Masken: eckiges Icon, kein Rahmen, kein Fehler")
+icon, rim, dragon = build({ noAtlas = true })
+icon:SetClass(4)
+ok(rim.shown and not dragon.shown, "Client ohne den Atlas: nur der Rand")
