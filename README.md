@@ -29,9 +29,9 @@ Both modes rest on the same data and collect and share the same way. Switch any 
 
 The addon is available in English and German and follows the language of your client.
 
-![The Zone tab in explorer mode: the beasts of Loch Modan with their status, the selected beast's spawn points on the map, and your progress in the zone (German client)](docs/images/area.jpg)
+![The Zone tab in explorer mode: the beasts of Dun Morogh with their status, the special beasts in a group of their own, the spawn points of a rare bear on the map, and your progress in the zone (German client)](docs/images/area.jpg)
 
-![The Trophies tab in explorer mode: the spiders of Duskwood, three skins revealed as 3D models and one still hidden (German client)](docs/images/trophies.jpg)
+![The Trophies tab in explorer mode: every family with its counter, and the skins of the bears as 3D models with the beasts that wear them (German client)](docs/images/trophies.jpg)
 
 More screenshots in the [User Guide](https://github.com/Jazzman1976/Forever-Hunter-Pets/blob/main/docs/guide/guide.md).
 
