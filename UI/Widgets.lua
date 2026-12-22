@@ -71,9 +71,9 @@ function W.Icon(parent, size)
   return t
 end
 
--- Rundes Icon eines Tiers oder einer Familie (#300): rund ausgeschnitten, darüber der einfache Rand des Knopfs an der
+-- Rundes Icon eines Tiers oder einer Familie (#300): rund ausgeschnitten, darunter als Ring der einfache Rand des Knopfs an der
 -- Minikarte, darüber bei seltenen und starken Tieren der Drache, den der Client um ihr Porträt legt. Fähigkeiten
--- bleiben eckig (W.Icon), wie im Spiel. size ist der Durchmesser des Bilds, mit Rand misst es etwa das Anderthalbfache.
+-- bleiben eckig (W.Icon), wie im Spiel. size ist der Durchmesser des Bilds, mit Ring misst es etwa ein Achtel mehr.
 -- icon:SetClass(cls) stellt den Rahmen: Einstufung wie in den Daten (nil und 0 = nur der Rand), false = gar keiner.
 -- Zeilen und Kacheln werden wiederverwendet, deshalb setzt es ihn jedes Mal ganz neu.
 -- icon:SetFace(datei) setzt das Bild, ohne Datei das rote Fragezeichen. Das füllt sein Bild bis zum Rand und würde vom
@@ -89,11 +89,14 @@ local DRAGON = {
   [4] = { FRAME .. "Rare-Silver-Winged", 8, -7 },
 }
 local PORTRAIT_X, PORTRAIT_Y = 55, 48
-local DRAGON_FACE = 50   -- so groß ist das Bild, um das der Drache in voller Größe passt
+local DRAGON_FACE = 54   -- so groß ist das Bild, um das der Drache in voller Größe passt
 local UNKNOWN = "Interface\\Icons\\INV_Misc_QuestionMark"
 local UNKNOWN_PART = 0.74   -- Größe und Versatz als Anteil am Durchmesser
 local UNKNOWN_X, UNKNOWN_Y = 0.045, -0.035
-local RIM_FACE = 21      -- dasselbe für den Rand in seiner Größe an der Minikarte (54, Mitte bei 15,5)
+-- dasselbe für den Rand in seiner Größe an der Minikarte (54, Mitte bei 15,5). Sein Loch misst rund 21; das Bild liegt
+-- darüber und deckt den inneren Teil ab, sonst wirkt der Ring zu wuchtig (Maintainer beim Test, 22.12.2026).
+-- Kleiner = dickerer Ring.
+local RIM_FACE = 23.7
 
 function W.BeastIcon(parent, size)
   local icon = W.Icon(parent, size)
@@ -113,7 +116,7 @@ function W.BeastIcon(parent, size)
   end)
   if round then
     local k = size / RIM_FACE
-    rim = parent:CreateTexture(nil, "OVERLAY", nil, 1)
+    rim = parent:CreateTexture(nil, "BORDER")   -- unter dem Bild (ARTWORK)
     rim:SetTexture("Interface\\Minimap\\MiniMap-TrackingBorder")
     rim:SetSize(54 * k, 54 * k)
     rim:SetPoint("TOPLEFT", icon, "CENTER", -15.5 * k, 15.5 * k)

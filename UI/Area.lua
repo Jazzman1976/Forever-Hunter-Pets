@@ -17,10 +17,10 @@ local D = ns.Data
 local LEFT_W, GAP, FILTER_H, COUNT_H = 400, 12, 32, 18   -- wie die Liste in „Fähigkeiten“
 local ROW_H, LABEL_W, BAR_H = 40, 110, 8
 local TILE, TILE_GAP, TILE_LINES = 24, 4, 2   -- Kacheln unter „Lehrtiere“ und „Fähigkeiten“ (#19)
--- Lehrtiere als runde Icons (#300): Bild 20 (erster Versuch des Maintainers, 22.12.2026), Platz mit Rand 30, Abstand
+-- Lehrtiere als runde Icons (#300): Bild 22 (zuerst 20, größer mit dem dünneren Ring), Platz mit Ring 30, Abstand
 -- der Mitten 32. Zwei Reihen mit je 11 reichen für alle Gebiete (höchstens 19); mehr Höhe ist unter der Karte nicht frei
-local BEAST_TILE, BEAST_ROOM, BEAST_STEP = 20, 30, 32
-local LIST_ICON = 24
+local BEAST_TILE, BEAST_ROOM, BEAST_STEP = 22, 30, 32
+local LIST_ICON = 26
 local MAX_PINS = 150
 local ICON_UNKNOWN = "Interface\\Icons\\INV_Misc_QuestionMark"
 local ICON_DONE = "Interface\\RAIDFRAME\\ReadyCheck-Ready"   -- Zone, in der alles gefunden ist (#180)

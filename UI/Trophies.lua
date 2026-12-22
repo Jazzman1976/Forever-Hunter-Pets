@@ -111,7 +111,7 @@ function ns.BuildTrophies(parent)
     b.hl = b:CreateTexture(nil, "HIGHLIGHT")
     b.hl:SetAllPoints()
     b.hl:SetColorTexture(1, 1, 1, 0.06)
-    b.icon = W.BeastIcon(b, 24)   -- rund wie die Tiere in „Gebiet“ (#300), eine Familie hat keine Einstufung
+    b.icon = W.BeastIcon(b, 26)   -- rund wie die Tiere in „Gebiet“ (#300), eine Familie hat keine Einstufung
     b.icon:SetPoint("CENTER", b, "LEFT", 22, 0)
     b.count = W.Text(b, "GameFontHighlightSmall")
     b.count:SetPoint("TOPRIGHT", -6, -5)

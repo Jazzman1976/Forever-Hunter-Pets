@@ -63,7 +63,7 @@ for cls, want in pairs({ [1] = GOLD, [2] = SILVER, [3] = GOLD .. "-Winged", [4] 
   ok(dragon.shown and dragon.atlas == want and rim.shown, "Einstufung " .. cls .. ": " .. tostring(dragon.atlas))
   local w = dragon.w
   icon:SetClass(cls)
-  ok(dragon.w == w and w == SIZES[want][1] * 20 / 50, "zweimal gesetzt, gleich groß: " .. w)
+  ok(dragon.w == w and math.abs(w - SIZES[want][1] * 20 / 54) < 0.001, "zweimal gesetzt, gleich groß: " .. w)
 end
 icon:SetClass(nil)
 ok(rim.shown and not dragon.shown, "wiederverwendet für ein normales Tier: Drache weg")
