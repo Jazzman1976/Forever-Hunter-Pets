@@ -4,6 +4,7 @@
 -- unbekannt“, und zwar mit Namen wie unter jeder Kachel. Neue Sichtungen kommen beim nächsten Öffnen dazu.
 -- Schritt 2: Solange der Reiter offen ist, liest das Addon die Skin-Nummern dieser Tiere selbst, mit einem einzigen
 -- Rahmen, jedes Tier zweimal gesetzt, nur der zweite Wert zählt, nicht 0 und nicht die Nummer des vorigen Tiers.
+-- Seit #305 braucht eine Sichtung oder Fährte dazu einen Nachweis: irgendeine Zähmung oder Fundort-Zelle, egal von wem.
 -- lädt: UI/Widgets.lua UI/MapCanvas.lua UI/Trophies.lua
 local FRAMES = {}
 local plainCreateFrame = CreateFrame
@@ -23,20 +24,27 @@ function CreateFrame(kind, ...)
 end
 
 local OWN, FOREIGN, NOFAM, CELL, TRACK, TAMED, BLOCKED, LATE = 990001, 990002, 990003, 990004, 990005, 990006, 990007, 990008
+local ONLYSEEN, ONLYTRACK, RAWCELL = 990011, 990012, 990013   -- ohne Nachweis; eine unbestätigte fremde Zelle
 local t = 1792000000
 local function sight(npc, level, fam, name, rep)
   t = t + 1
   return ("%d;%d;0;%d;deDE;%s;%d;%s"):format(npc, level, fam, name, t, rep)
 end
+local function tame(npc) return ("%d;12;;2.0;%d;d0000001"):format(npc, t) end
 Login({
   sights = {
     sight(OWN, 12, 7, "Eigener Geier", ""),
     sight(FOREIGN, 20, 7, "Fremder Kondor", "a0000001"),
     sight(FOREIGN, 20, 7, "Fremder Kondor", "a0000002"),
     sight(BLOCKED, 15, 7, "Wachgeier", ""),
+    sight(ONLYSEEN, 10, 8, "Stallkrebs", ""),
+    sight(RAWCELL, 10, 8, "Uferkrebs", ""),
   },
-  seenIn = { [NOFAM] = "1413", [TRACK] = "1440" },
-  trackNames = { [TRACK] = "7;Ferner Bussard" },
+  -- Nachweis: je eine fremde Zähmung, nur ein Melder
+  obs = { tame(OWN), tame(FOREIGN), tame(TRACK), tame(LATE), tame(BLOCKED) },
+  locIn = { [RAWCELL] = { [1413] = { e0000001 = "QQ" } } },
+  seenIn = { [NOFAM] = "1413", [TRACK] = "1440", [ONLYTRACK] = "1440" },
+  trackNames = { [TRACK] = "7;Ferner Bussard", [ONLYTRACK] = "7;Käfigbussard" },
   loc = { [CELL] = { [1413] = "PP" } },
   tameFams = { [TAMED] = 4 },
   owned = { [BLOCKED] = { name = "Wachgeier", maps = { [1413] = 1792000000 } } },
@@ -63,6 +71,17 @@ ok(not all[CELL], "eigene Zelle ohne Familie: fehlt")
 ok(all[TRACK], "Fährte mit Familie (Name von weitem): auf der Wand")
 ok(all[TAMED], "eigene Zähmung: auf der Wand")
 ok(not all[BLOCKED], "gesperrtes Tier: fehlt, auch mit eigener Sichtung")
+
+ok(not all[ONLYSEEN], "nur gesichtet, ohne Zähmung und Fundort: fehlt")
+ok(not all[ONLYTRACK], "nur Fährte, ohne Zähmung und Fundort: fehlt")
+ok(all[RAWCELL], "gesichtet und eine fremde, unbestätigte Zelle: auf der Wand")
+NS.db.loc[ONLYSEEN] = { [1440] = "RR" }
+NS.ResetTrophies()
+ok(NS.TrophyIndex().all[ONLYSEEN], "mit dem ersten Fundort: von selbst auf der Wand")
+NS.db.loc[ONLYSEEN], NS.db.locIn[RAWCELL] = nil, nil
+NS.db.sights = (function(l) local o = {} for _, s in ipairs(l) do if not s:find("krebs", 1, true) then o[#o + 1] = s end end return o end)(NS.db.sights)
+NS.SightingsChanged()
+NS.ResetTrophies()
 
 -- „Unsichere Angaben zeigen“: fremde ab 2 Meldern, unsicher
 NS.db.ui.showUncertain = true

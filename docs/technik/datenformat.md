@@ -37,6 +37,8 @@ tools/eigene/*.json  ──>  tools/build-data.mjs  ──>  tools/data.json  �
 
 **Keine Dämonen (#80):** Sichtungen mit einer Dämonen-Familie (15, 16, 17, 19, 23, wie `ns.DEMON_FAMILY` in `Core/Sightings.lua`) übernimmt der Import nicht und entfernt sie aus dem Bestand, dazu die Zellen dieser Tiere in `zellen.json` und `zellen-fremd.json` und die Familien in `erhebung.json`.
 
+**Nur gesichtet reicht nicht (#305):** Ein Tier, das nur aus Sichtungen bekannt ist, kommt erst in `beasts`, wenn es dazu irgendeine Zähmung (`beobachtungen.json`) oder Fundort-Zelle (`zellen.json`, `zellen-fremd.json`) gibt, egal von wem und auch unter der Melder-Schwelle. `build-data.mjs` nennt die weggelassenen Tiere bei jedem Lauf. Gesperrt wird nichts: Die Sichtungen bleiben im Bestand, mit dem ersten Nachweis ist das Tier wieder da.
+
 **Keine gesperrten Tiere (#90):** Was unter `nicht-zaehmbar.json` fällt, übernimmt der Import nicht und entfernt es aus dem Bestand: Zellen in `zellen.json` und `zellen-fremd.json` je gesperrter Karte, Sichtungen (sie kennen keine Karte) nur bei Einträgen ohne `karten`. `build-data.mjs` lässt dieselben Fundorte, Zellen und Sichtungen weg; ein gesperrtes Tier, dem danach kein Fundort und kein Lehrtier-Paar bleibt, fällt ganz aus `beasts` (von Hand Gepflegtes in `tiere.json` bleibt).
 
 Ein Melder ist ein Kürzel aus acht Hexziffern, der djb2-Hash des vollen Charakternamens; Namen werden nirgends gespeichert.
@@ -55,7 +57,7 @@ Ein Melder ist ein Kürzel aus acht Hexziffern, der djb2-Hash des vollen Charakt
 | `beasts` | `{ NPC-ID: { de, en, fam, min, max, cls, disp? } }`; `disp` die Skin-Nummern aus `aussehen.json`, sortiert (#289); `cls` ist die Einstufung: 0 normal, 1 Elite, 2 Rar-Elite, 3 Boss, 4 Rar |
 | `coords` | `{ NPC-ID: { uiMapID: [x, y, x, y, …] } }` in Promille der Karte |
 | `instances` | `{ Instanz-ID: { typ } }` aus `instanzen.json` (#231) |
-| `sameSkin` | `{ Skin-Nummer: Haupt-Nummer }` aus `aussehen-gleich.json`, Ketten aufgelöst (#185) |
+| `sameSkin` | `{ Skin-Nummer: Haupt-Nummer }` aus `aussehen-gleich.json`, Ketten aufgelöst (#185); auch für Nummern, deren Tier nicht in `beasts` steht, damit eine Gruppe nicht zerfällt (#305) |
 | `camFam`, `camSkin` | `{ Familien-ID: Abstand }` und `{ Skin-Nummer: Abstand }` aus `kamera.json` (#298) |
 | `nichtZaehmbar[]` | `{ npc, karten, stufen }` aus `nicht-zaehmbar.json`, ohne Name und Beleg; `null`, wo ein Feld fehlt |
 | `abilities[]` | `{ en, de, icon, kind, source, speed, families, ranks: [{ id, rank, level, tp }], teach: [{ id, rank, conf }] }`; `tp` ist leer (`null`), solange kein Preis belegt ist – eine 0 nur aus einer einzigen Familie reicht nicht (#4) |

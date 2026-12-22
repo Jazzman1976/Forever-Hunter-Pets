@@ -682,12 +682,30 @@ const sightedNames = new Map(); // NPC-ID → { de, en }
 // Ein gesperrtes Tier ohne Fundort und ohne Lehre fällt ganz heraus (#90): Von ihm weiß man nur, dass es nicht
 // zähmbar ist. Von Hand Gepflegtes bleibt.
 const teachers = new Set(abilities.flatMap((a) => a.teach.map((t) => t.id)));
+// Nachweis (#305): Nur gesichtet reicht nicht. Ein Tier braucht dazu eine Zähmung oder eine Fundort-Zelle, egal von wem
+// und auch unter der Melder-Schwelle; sonst ist offen, ob man es überhaupt finden und zähmen kann (oft Tiere von NPCs
+// aus der Zeit vor dem Filter #229). Gesperrt wird nichts: Es wird weiter gesammelt, mit dem ersten Nachweis ist es da.
+const proven = new Set(observations.map((o) => o.npc));
+for (const src of [cells, foreignCells]) {
+  for (const [npc, maps] of Object.entries(src)) {
+    if (Object.keys(maps).some((map) => !blocked(npc, map))) proven.add(Number(npc));
+  }
+}
+const unproven = [];
 const beastIds = new Set([
   ...Object.keys(beastsIn).map(Number),
   ...Object.keys(coords).map(Number),
   ...teachers,
-  ...[...sighted.keys()].filter((id) => !(blocks.has(id) && !coords[id] && !teachers.has(id))),
+  ...[...sighted.keys()].filter((id) => !(blocks.has(id) && !coords[id] && !teachers.has(id)))
+    .filter((id) => proven.has(id) || coords[id] || (unproven.push(id), false)),
 ]);
+{
+  const out = unproven.filter((id) => !beastIds.has(id)).sort((x, y) => x - y);
+  if (out.length) {
+    console.log(`${out.length} Tiere nur gesichtet, ohne Zähmung und ohne Fundort – noch nicht übernommen: `
+      + out.map((id) => `${sightedNames.get(id)?.de || sightedNames.get(id)?.en || '?'} (${id})`).join(', '));
+  }
+}
 const beasts = {};
 for (const id of [...beastIds].sort((x, y) => x - y)) {
   const b = beastsIn[id] || {};
@@ -734,7 +752,9 @@ const nichtZaehmbar = blockList.map((e) => ({
 })).sort((x, y) => x.npc - y.npc);
 if (blockedOut) console.log(`${blockedOut} gesperrte Einträge (Sichtungen, Fundorte, Zellen je Karte) nicht übernommen (Sperrliste)`);
 
-// gleiches Aussehen: Nummer → Haupt-Nummer, Ketten aufgelöst, Schleifen und Unbekanntes fallen weg
+// gleiches Aussehen: Nummer → Haupt-Nummer, Ketten aufgelöst, Schleifen fallen weg. Nummern, deren Tier (noch) nicht in
+// den Daten steht, bleiben (#305): Sonst zerfiele eine Gruppe, sobald das Tier ihrer Haupt-Nummer fehlt, und ein Tier, das
+// zur Laufzeit dazukommt, stünde bis zum nächsten Release auf einer eigenen Kachel.
 const knownDisp = new Set(Object.values(beasts).flatMap((b) => b.disp || []));
 const sameRaw = {};
 for (const [d, e] of Object.entries(sameIn)) {
@@ -744,14 +764,13 @@ for (const [d, e] of Object.entries(sameIn)) {
 }
 const sameSkin = {};
 for (const d of Object.keys(sameRaw)) {
-  if (!knownDisp.has(Number(d))) { warnings.push(`Gleiches Aussehen: Skin-Nummer ${d} gehört zu keinem Tier – nicht übernommen`); continue; }
   let main = sameRaw[d];
   const seen = new Set([Number(d)]);
   while (sameRaw[main] !== undefined && !seen.has(main)) { seen.add(main); main = sameRaw[main]; }
   if (seen.has(main)) { warnings.push(`Gleiches Aussehen: Schleife bei ${d} – nicht übernommen`); continue; }
-  if (!knownDisp.has(main)) { warnings.push(`Gleiches Aussehen: Haupt-Nummer ${main} (zu ${d}) gehört zu keinem Tier – nicht übernommen`); continue; }
   sameSkin[d] = main;
 }
+for (const [d, main] of Object.entries(sameSkin)) { knownDisp.add(Number(d)); knownDisp.add(main); }   // Kameraabstände gelten auch für sie
 
 // Kameraabstand je Familie und je Skin-Nummer (#298): ohne Beleg, außerhalb von 0,3 bis 3,0, zu einer unbekannten
 // Familie oder einer Nummer ohne Tier nicht übernommen
