@@ -13,6 +13,8 @@
 -- 05.12.2026); die Versionen anderer Spieler aus dem Gruß spielen hier keine Rolle.
 -- Der Inhalt (NEWS) wird im Release-Branch mit den Release Notes gepflegt: höchstens fünf kurze Punkte je Version,
 -- englischer Text als Schlüssel, deutsch in Locales/deDE.lua; Versionen ohne Eintrag (Hotfixes) zeigen nichts.
+-- Wer mehrere Versionen überspringt, sieht höchstens die neuesten MAX_ITEMS Punkte und darunter einen Hinweis auf die
+-- Projektseite; was nicht auf den Bildschirm passt, lässt sich scrollen (Maintainer, 22.12.2026, #305).
 local _, ns = ...
 local L = ns.L
 local W = ns.W
@@ -51,6 +53,11 @@ local NEWS = {
 ns.NEWS = NEWS
 
 local DW = 520
+local MAX_ITEMS = 10
+local HEAD = 16 + 64 + 14        -- Logo und Titel mit Abstand
+local FOOT = 4 + 26 + 16         -- Knöpfe mit Abstand
+local SCREEN_GAP = 140           -- so viel bleibt vom Bildschirm mindestens frei (das Fenster steht 60 über der Mitte)
+local PAGE = "curseforge.com/wow/addons/forever-hunter-pets"
 local LOGO = "Interface\\AddOns\\Forever-Hunter-Pets\\media\\logo"
 local dialog
 
@@ -109,12 +116,21 @@ local function create()
   title:SetPoint("LEFT", logo, "RIGHT", 16, 0)
   title:SetText(L["What's new in Forever Hunter Pets"])
 
+  -- Der Text scrollt, wenn er höher ist als der Platz; Hinweis und Knöpfe bleiben immer sichtbar
+  local scroll = W.Scroll(f, DW - 22, 10)
+  scroll:SetPoint("TOPLEFT", 16, -HEAD)
+  f.scroll = scroll   -- für die Prüfung ohne Spiel
+  local more = W.Text(f, "GameFontDisable", true)
+  more:SetWidth(DW - 32)
+  more:SetText(L["That's not all: every change is listed on the project page, %s"]:format(PAGE))
+  f.more = more
+
   -- Zeilen werden je Zeigen neu belegt: Überschrift je Version, darunter die Punkte
   local lines = {}
   local function line(i, font)
     local fs = lines[i]
     if not fs then
-      fs = W.Text(f, font, true)
+      fs = W.Text(scroll.content, font, true)
       fs:SetWidth(DW - 32 - 12)
       lines[i] = fs
     end
@@ -137,31 +153,48 @@ local function create()
 
   function f.Fill(entries)
     f.versions = {}   -- für die Prüfung ohne Spiel
-    for _, e in ipairs(entries) do f.versions[#f.versions + 1] = e.v end
+    f.items = 0
     for _, fs in ipairs(lines) do fs:Hide() end
-    local y, n = -16 - 64 - 14, 0
+    local total = 0
+    for _, e in ipairs(entries) do total = total + #e.items end
+    local y, n = 0, 0
     for _, e in ipairs(entries) do
+      if f.items >= MAX_ITEMS then break end
+      f.versions[#f.versions + 1] = e.v
       n = n + 1
       local head = line(n, "GameFontNormal")
       head:ClearAllPoints()
-      head:SetPoint("TOPLEFT", 16, y)
+      head:SetPoint("TOPLEFT", 0, y)
       head:SetText((L["Version %s"]):format(e.v))
       y = y - head:GetStringHeight() - 6
       for _, item in ipairs(e.items) do
+        if f.items >= MAX_ITEMS then break end
+        f.items = f.items + 1
         n = n + 1
         local fs = line(n, "GameFontHighlight")
         fs:ClearAllPoints()
-        fs:SetPoint("TOPLEFT", 16 + 12, y)
+        fs:SetPoint("TOPLEFT", 12, y)
         fs:SetText("• " .. L[item])
         y = y - fs:GetStringHeight() - 6
       end
       y = y - 8
     end
+    more:SetShown(total > f.items)
+    local hint = total > f.items and more:GetStringHeight() + 14 or 0
+    -- ganze Zahlen, sonst zeigt eine Rundung im Client eine Leiste ohne etwas zu scrollen
+    local height = math.ceil(-y)
+    local view = math.max(60, math.min(height, math.floor(UIParent:GetHeight() - SCREEN_GAP - HEAD - hint - FOOT)))
+    scroll:SetContentHeight(height)
+    scroll:SetViewHeight(view)
+    scroll:ScrollTo(0)
+    more:ClearAllPoints()
+    more:SetPoint("TOPLEFT", 16, -HEAD - view - 6)
+    y = -HEAD - view - hint
     ok:ClearAllPoints()
     ok:SetPoint("TOPRIGHT", f, "TOP", -6, y - 4)
     settings:ClearAllPoints()
     settings:SetPoint("TOPLEFT", f, "TOP", 6, y - 4)
-    f:SetHeight(-y + 4 + 26 + 16)
+    f:SetHeight(-y + FOOT)
   end
   return f
 end

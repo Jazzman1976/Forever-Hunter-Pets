@@ -122,6 +122,15 @@ db = login({ newsSeen = "1.7.0" }, { modeChosen = true }, "1.9.0")
 ok(NS.MaybeNews() == true and shown() == "1.9.0,1.8.0", "1.7.0 → 1.9.0: 1.9.0 und 1.8.0: " .. tostring(shown()))
 close()
 
+-- #305: höchstens 10 Punkte, dann ein Hinweis auf die Projektseite; von 1.7.0 sind es nur 8
+db = login({ newsSeen = "1.5.0" }, { modeChosen = true }, "1.9.0")
+ok(NS.MaybeNews() == true and shown() == "1.9.0,1.8.0,1.7.0" and news.items == 10, "1.5.0 → 1.9.0: 10 Punkte aus drei Versionen: " .. tostring(shown()))
+ok(news.more:IsShown() and news.more:GetText():find("curseforge.com/wow/addons/forever-hunter-pets", 1, true), "mehr als 10: Hinweis auf die Projektseite")
+close()
+db = login({ newsSeen = "1.7.0" }, { modeChosen = true }, "1.9.0")
+ok(NS.MaybeNews() == true and news.items == 8 and not news.more:IsShown(), "1.7.0 → 1.9.0: 8 Punkte, kein Hinweis")
+close()
+
 -- ältere Version ohne Punkte: Chatzeile
 login({}, { modeChosen = true }, "1.4.0")
 PRINTED = {}

@@ -401,6 +401,7 @@ ns.Locales.deDE = {
   ["Received per way:"] = "Empfangen je Weg:",
   ["Newly stored per way:"] = "Davon neu gespeichert je Weg:",
   -- Fenster „Neue Version“ (#242)
+  ["That's not all: every change is listed on the project page, %s"] = "Das ist nicht alles: Jede Änderung steht auf der Projektseite, %s",
   ["What's new in Forever Hunter Pets"] = "Neu in Forever Hunter Pets",
   ["Version %s"] = "Version %s",
   ["Got it"] = "Verstanden",

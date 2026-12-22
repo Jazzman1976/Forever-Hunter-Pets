@@ -55,7 +55,7 @@ The window also tells you that **sharing** is on: what you see, tame and read in
 
 In explorer mode, a short **tour** follows the first time you open the window: speech bubbles show you where the beasts, the checkboxes, the map and your progress are, and what the other tabs are for. Close it any time with the X or Esc. It comes once per account; `/fhp tour` shows it again.
 
-**After an update.** The first time you open the addon after an update, a small *What's new* window lists up to five points about the new version, with the buttons *Got it* and *Settings*. It comes once per account, only for characters that already had the addon before the update – a new character gets the start view instead. It never opens by itself and only tells you about the version you have installed, never about newer versions or betas. `/fhp news` shows it again any time.
+**After an update.** The first time you open the addon after an update, a small *What's new* window lists up to five points about the new version, with the buttons *Got it* and *Settings*. If you skipped several versions, it shows the latest ten points and tells you where to read the rest. It comes once per account, only for characters that already had the addon before the update – a new character gets the start view instead. It never opens by itself and only tells you about the version you have installed, never about newer versions or betas. `/fhp news` shows it again any time.
 
 ![Tour, step 2 of 7: the list of beasts is framed in gold, and a speech bubble explains hidden, tracked, found and studied beasts (German client)](../images/tour.jpg)
 
