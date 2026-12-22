@@ -41,7 +41,7 @@ Login({
     sight(RAWCELL, 10, 8, "Uferkrebs", ""),
   },
   -- Nachweis: je eine fremde Zähmung, nur ein Melder
-  obs = { tame(OWN), tame(FOREIGN), tame(TRACK), tame(LATE), tame(BLOCKED) },
+  obs = { tame(OWN), tame(FOREIGN), tame(TRACK), tame(LATE) },
   locIn = { [RAWCELL] = { [1413] = { e0000001 = "QQ" } } },
   seenIn = { [NOFAM] = "1413", [TRACK] = "1440", [ONLYTRACK] = "1440" },
   trackNames = { [TRACK] = "7;Ferner Bussard", [ONLYTRACK] = "7;Käfigbussard" },

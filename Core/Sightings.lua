@@ -51,6 +51,13 @@ local function inData(npc, map)
 end
 ns.BeastInData = inData
 
+-- Wurde das Tier schon gezähmt, von wem auch immer? Dann gibt es dieselbe NPC auch wild, und ein eigener Treffer am
+-- Tooltip (owned) zählt nicht, auf keiner Karte (Vuldrenalpha, #305): Die Einheit mit Besitzer bleibt für sich
+-- ausgeschlossen, das wilde Tier wird weiter gesammelt. Die Sperrliste der Daten gilt davon unberührt.
+local function tamedOnce(npc)
+  return ns.ObservationsOf ~= nil and #ns.ObservationsOf(npc) > 0
+end
+
 -- Fällt ein Fund unter die Sperre? map und level dürfen fehlen; eine Bedingung ohne Wert trifft nicht zu.
 -- In den Daten je NPC true (überall) oder eine Liste von Bedingungen { maps = { [uiMapID] = true }, min, max }:
 -- Eine gilt, wenn alle Felder, die sie hat, zutreffen.
@@ -65,6 +72,7 @@ function ns.Blocked(npc, map, level)
   end
   local o = map and ns.db and ns.db.owned and ns.db.owned[npc]
   return type(o) == "table" and type(o.maps) == "table" and o.maps[map] ~= nil and not inData(npc, map)
+    and not tamedOnce(npc)
 end
 
 -- Eine Sichtung kennt keine Karte. Sie fällt heraus, wenn das Tier überall gesperrt ist, oder wenn es auf einer
@@ -72,7 +80,7 @@ end
 function ns.BlockedSighting(npc, level)
   if ns.Blocked(npc, nil, level) then return true end
   if D.beasts[npc] then return false end
-  if ns.db and ns.db.owned and ns.db.owned[npc] then return true end
+  if ns.db and ns.db.owned and ns.db.owned[npc] and not tamedOnce(npc) then return true end
   local list = notTameable[npc]
   for _, e in ipairs(type(list) == "table" and list or {}) do
     if e.maps then return true end
@@ -490,10 +498,10 @@ local function dropMap(npc, map)
 end
 
 -- Ein eigener Treffer am Tooltip: merken und gleich aufräumen, was schon gesammelt war. Nicht für Tiere, die die
--- Stammdaten auf dieser Karte führen (#124).
+-- Stammdaten auf dieser Karte führen (#124), und nicht für schon gezähmte (#305).
 local function noteOwned(unit, npc, map)
   local db = ns.db
-  if not (db and map) or inData(npc, map) then return end
+  if not (db and map) or inData(npc, map) or tamedOnce(npc) then return end
   db.owned = db.owned or {}
   local o = db.owned[npc]
   if type(o) ~= "table" then

@@ -21,7 +21,6 @@
   {"npc":10928,"name":"Sukkubusdiener","karten":[1434],"grund":"besitzer","quelle":"Tooltip nennt einen Besitzer (Begleiter eines NPCs), eigener Treffer im Spiel","datum":"2026-12-01"},
   {"npc":11871,"name":"Grinsender Hund","karten":[1454],"grund":"befund","quelle":"Nicht zähmbar, eigener Befund im Spiel (Maintainer, #264)","datum":"2026-12-10"},
   {"npc":248463,"name":"Rumpler","karten":[1429],"grund":"besitzer","quelle":"Tooltip nennt einen Besitzer (Begleiter eines NPCs), eigener Treffer im Spiel","datum":"2026-12-18"},
-  {"npc":250874,"name":"Vuldrenalpha","karten":[2521],"grund":"besitzer","quelle":"Tooltip nennt einen Besitzer (Begleiter eines NPCs), eigener Treffer im Spiel","datum":"2026-11-21"},
   {"npc":256108,"name":"Schattenwindkreischer","karten":[2521],"grund":"zähmen-scheitert","quelle":"Zähmen scheitert mit „Ungültiges Ziel“; Tooltip ohne Besitzerzeile (#227)","datum":"2026-11-22"},
   {"npc":256518,"name":"Raylann","karten":[2521],"grund":"zähmen-scheitert","quelle":"Zähmen scheitert mit „Ungültiges Ziel“; Tooltip nennt einen Besitzer (Zeile vom Typ 0), Besitzer-Probe in #225","datum":"2026-11-21"},
   {"npc":265760,"name":"Schneller umbrabrauner Windschreiter","grund":"befund","quelle":"Reittier, auf der Trophäenwand am Geschirr erkannt, nur geteilte Sichtungen und keine Zähmung; Urteil des Maintainers (#305)","datum":"2026-12-22"},

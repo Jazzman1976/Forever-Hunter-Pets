@@ -83,3 +83,18 @@ FireEvent("UNIT_SPELLCAST_CHANNEL_START", "player", "cast", 1515)
 CLOCK = 2020; FireEvent("UNIT_SPELLCAST_CHANNEL_STOP", "player", "cast", 1515)
 CLOCK = 2020.1; hasPet = true; FireEvent("UNIT_PET", "player")
 ok(NS.db.owned[X3] == nil, "letzte Karte weg: Eintrag ganz entfernt")
+
+-- 4. Schon gezähmt, von wem auch immer (#305, Vuldrenalpha): Der Treffer zählt nicht und wird nicht neu gemerkt. Die
+-- Einheit mit Besitzer selbst bleibt ausgeschlossen, das wilde Tier wird gesammelt.
+local X5, X6 = 990105, 990106
+NS.db.owned = { [X5] = { name = "Doppelt", maps = { [DUN] = 1 } }, [X6] = { name = "Begleiter", maps = { [DUN] = 1 } } }
+ok(NS.Blocked(X5, DUN) and NS.BlockedSighting(X5, 8), "ohne Zähmung: gesperrt")
+table.insert(NS.db.obs, X5 .. ";10;;2.0;1792000000;d0000001")
+NS.ObservationsChanged()
+ok(not NS.Blocked(X5, DUN) and not NS.BlockedSighting(X5, 8), "eine fremde Zähmung: nicht mehr gesperrt")
+ok(NS.Blocked(X6, DUN) and NS.BlockedSighting(X6, 8), "anderes Tier ohne Zähmung: weiter gesperrt")
+ok(NS.AddCells(X5, DUN, "MN") > 0, "eigene Zelle des wilden Tiers wird angenommen")
+NS.db.owned = nil
+owner, controlled, charmed = true, false, false
+ok(NS.Excluded("mouseover", X5, guid(X5)), "die Einheit mit Besitzer bekommt keine Zeilen")
+ok(not (NS.db.owned and NS.db.owned[X5]) and NS.db.loc[X5][DUN], "… wird aber nicht gemerkt, Zellen bleiben")

@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-22T18:55:50.876Z",
+ "generatedAt": "2026-12-22T19:07:40.979Z",
  "families": {
   "1": {
    "de": "Wolf",
@@ -5566,6 +5566,14 @@
    "disp": [
     136536
    ]
+  },
+  "250874": {
+   "de": "Vuldrenalpha",
+   "en": null,
+   "fam": 319,
+   "min": 10,
+   "max": 10,
+   "cls": 0
   },
   "250926": {
    "de": "Magerer Ursera",
@@ -33687,13 +33695,6 @@
    "npc": 248463,
    "karten": [
     1429
-   ],
-   "stufen": null
-  },
-  {
-   "npc": 250874,
-   "karten": [
-    2521
    ],
    "stufen": null
   },
