@@ -130,7 +130,7 @@ A progress book for one zone at a time. At the top, *Current zone* is selected: 
 The list has two groups, in both modes: **Common beasts** and **Special beasts**. Special are
 
 - all **rare** and **rare elite** beasts, and
-- beasts that have been seen in only one or two places, in zones other hunters have explored well. Perhaps they appear rarely, or only through a quest – the addon can't tell.
+- beasts that have been seen in only one or two places, or in three or four spots close together, in zones other hunters have explored well. Perhaps they appear rarely, or only through a quest – the addon can't tell.
 
 They are hard to find, so don't worry if one of them stays hidden for a long time. The number at the heading is how many of the group you have found (*7/16*), in complete mode how many there are. A zone without special beasts has just the first group. As more spawn points get known, a beast can move from *Special* to *Common*; your own spawn points don't move it.
 

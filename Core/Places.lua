@@ -379,15 +379,29 @@ end
 -- Wie viele Fundorte eines Tiers sind auf einer Karte allgemein bekannt (#300)? Stammdaten und fremde Zellen ab der
 -- Schwelle, jede Zelle einmal. Eigene Zellen zählen nicht: Ein Tier soll in „Gebiet“ nicht die Gruppe wechseln, nur
 -- weil man ihm nachläuft. Kennt sonst niemand einen Fundort, zählen die eigenen.
+-- Zweiter Wert: Kantenlänge des kleinsten Felds, in das alle passen, in Zellen (1 = alle in einer Zelle).
 function ns.KnownSpots(npc, map)
   local packed = ns.Data.coords[npc] and ns.Data.coords[npc][map]
-  local n = #(packed or "") / 6
+  local n, x0, x1, y0, y1 = 0, GRID, -1, GRID, -1
+  local function add(cx, cy)
+    n = n + 1
+    x0, x1, y0, y1 = math.min(x0, cx), math.max(x1, cx), math.min(y0, cy), math.max(y1, cy)
+  end
+  local function addCell(cell)
+    add(ALPHA:find(cell:sub(1, 1), 1, true) - 1, ALPHA:find(cell:sub(2, 2), 1, true) - 1)
+  end
+  for i = 1, #(packed or "") - 5, 6 do
+    add(math.floor(tonumber(packed:sub(i, i + 2)) * GRID / 1000), math.floor(tonumber(packed:sub(i + 3, i + 5)) * GRID / 1000))
+  end
   local foreign = foreignCells(npc, map)
   for i = 1, #foreign - 1, 2 do
-    if not inData(npc, map, foreign:sub(i, i + 1)) then n = n + 1 end
+    local cell = foreign:sub(i, i + 1)
+    if not inData(npc, map, cell) then addCell(cell) end
   end
-  if n > 0 then return n end
-  return #(shownCells(npc, map, false))
+  if n == 0 then
+    for _, cell in ipairs((shownCells(npc, map, false))) do addCell(cell) end
+  end
+  return n, n > 0 and math.max(x1 - x0, y1 - y0) + 1 or 0
 end
 
 -- Mittelpunkte der Zellen eines Tiers auf einer Karte, in Prozent: { {x, y}, … }; ohne ownOnly nur die, die die

@@ -115,19 +115,23 @@ end
 -- ---- Besondere Tiere (#300) ----
 -- Tiere, die schwer zu finden sind und in „Gebiet“ eine eigene Gruppe bilden: { [npc] = "rare" oder "few" }.
 --   "rare": Einstufung Rar oder Rar-Elite, immer und überall, auch mit vielen Fundorten (manche wandern weit umher)
---   "few":  höchstens SPECIAL_SPOTS bekannte Fundorte, nur in einem erkundeten Gebiet. Das trifft Einzelgänger und
+--   "few":  höchstens SPECIAL_SPOTS bekannte Fundorte, oder bis CLOSE_SPOTS, wenn alle in ein Feld von CLOSE_FIELD
+--           Zellen Kantenlänge passen (eine Zelle = 2 % der Karte): Verschiedene Melder treffen dasselbe Tier leicht in
+--           benachbarten Zellen (Washte Pawne, Befund des Maintainers beim Test, 22.12.2026). Nur in einem erkundeten
+--           Gebiet. Das trifft Einzelgänger und
 --           Tiere, die nur durch eine Quest erscheinen; ob es eine Quest ist, weiß das Addon nicht.
 -- Erkundet ist ein Gebiet, wenn der Median der Fundorte seiner Tiere mindestens EXPLORED_MEDIAN ist. Sonst hätte in
 -- einem dünn belegten Gebiet fast jedes Tier „wenige“ Fundorte; Instanzen (eine einzige Zelle) fallen so von selbst
 -- heraus. Alles zur Laufzeit aus Stammdaten und Geteiltem, nichts wird gepflegt oder gespeichert.
 -- beasts: Tiere der Zone, falls schon gelesen (ns.BeastsIn).
 local SPECIAL_SPOTS, EXPLORED_MEDIAN = 2, 8
+local CLOSE_SPOTS, CLOSE_FIELD = 4, 4
 
 function ns.SpecialBeasts(map, beasts)
-  local out, spots, sorted = {}, {}, {}
+  local out, spots, field, sorted = {}, {}, {}, {}
   for npc in pairs(beasts or ns.BeastsIn(map)) do
-    local n = ns.KnownSpots(npc, map)
-    spots[npc] = n
+    local n, f = ns.KnownSpots(npc, map)
+    spots[npc], field[npc] = n, f
     sorted[#sorted + 1] = n
   end
   table.sort(sorted)
@@ -135,7 +139,7 @@ function ns.SpecialBeasts(map, beasts)
   for npc, n in pairs(spots) do
     if ns.IsRare(ns.BeastInfo(npc) or {}) then
       out[npc] = "rare"
-    elseif explored and n <= SPECIAL_SPOTS then
+    elseif explored and (n <= SPECIAL_SPOTS or (n <= CLOSE_SPOTS and field[npc] <= CLOSE_FIELD)) then
       out[npc] = "few"
     end
   end
