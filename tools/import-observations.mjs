@@ -168,6 +168,19 @@ if (foreign.length && !flags.includes('--neues-konto')) {
     '\nEingelesen werden nur die eigenen SavedVariables. Ist es ein weiteres eigenes Konto: --neues-konto.');
   process.exit(1);
 }
+// Sicherung, bevor irgendetwas geschrieben wird: Was seit dem letzten Import nur in den SavedVariables steht, wäre bei
+// einer kaputten Datei weg. Privat nach .ignore/sv-backup/<Datum>/, benannt nach Kontoordner und Zeitstempel der Datei;
+// derselbe Stand wird nicht noch einmal kopiert.
+const pad = (n) => String(n).padStart(2, '0');
+const now = new Date();
+const backupDir = path.join(HERE, '..', '.ignore', 'sv-backup', `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`);
+fs.mkdirSync(backupDir, { recursive: true });
+for (const f of files) {
+  const stamp = fs.statSync(f).mtime.toISOString().replace(/[:.]/g, '-');
+  const target = path.join(backupDir, `${accountOf(f)}_${stamp}.lua`);
+  if (!fs.existsSync(target)) fs.copyFileSync(f, target);
+}
+console.log(`Sicherung: ${files.length} SavedVariables → ${path.relative(process.cwd(), backupDir)}`);
 for (const f of files) accounts.add(accountOf(f));
 fs.mkdirSync(path.dirname(ACCOUNTS_FILE), { recursive: true });
 fs.writeFileSync(ACCOUNTS_FILE, JSON.stringify([...accounts].sort()) + '\n');
