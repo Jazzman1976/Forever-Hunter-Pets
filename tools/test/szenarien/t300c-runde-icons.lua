@@ -1,4 +1,4 @@
--- #300: W.BeastIcon – rundes Icon mit einfachem Rand, dazu der Drache des Clients je Einstufung. Geprüft werden die
+-- #300: W.BeastIcon – rundes Icon mit feinem Rand, dazu der Drache des Clients je Einstufung. Geprüft werden die
 -- Wahl des Rahmens, die Wiederverwendung (kein Drache vom vorigen Tier) und Clients ohne Maske oder ohne den Atlas.
 -- lädt: UI/Widgets.lua
 local W = NS.W
@@ -44,7 +44,7 @@ local function build(opt)
   local icon = W.BeastIcon(p, 20)
   local rim, dragon, mark
   for _, t in ipairs(p.made) do
-    if t.file and tostring(t.file):find("TrackingBorder", 1, true) then rim = t end
+    if t ~= icon and t ~= icon.mask and t.file == W.DISK then rim = t end
   end
   for _, t in ipairs(p.made) do
     if t ~= icon and t ~= icon.mask and tostring(t.file):find("QuestionMark", 1, true) then mark = t end
@@ -55,6 +55,8 @@ end
 
 local icon, rim, dragon, mark = build()
 ok(icon.mask ~= nil and rim ~= nil and dragon ~= nil, "rund ausgeschnitten, mit Rand")
+ok(rim.w == 23 and rim.h == 23 and rim.point[1] == "CENTER" and rim.point[2] == icon and not rim.point[4],
+  "Rand: um dieselbe Mitte, rundum gleich breit")
 ok(not dragon.shown, "ohne Einstufung kein Drache")
 icon:SetClass(0)
 ok(rim.shown and not dragon.shown, "normales Tier: nur der Rand")
