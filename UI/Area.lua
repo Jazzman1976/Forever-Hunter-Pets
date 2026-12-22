@@ -296,7 +296,7 @@ function ns.BuildArea(parent)
     else
       GameTooltip:AddLine(L["Known: the data or a taming shows what it teaches."], 0.8, 0.8, 0.8, true)
     end
-    GameTooltip:AddLine(L["Special beasts are rare or have been seen in only a few places in this zone. They are hard to find."],
+    GameTooltip:AddLine(L["Special beasts are rare or elite, or have been seen in only a few places in this zone. Many of them are hard to find."],
       0.8, 0.8, 0.8, true)
     GameTooltip:Show()
   end)

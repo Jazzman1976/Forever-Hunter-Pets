@@ -113,13 +113,15 @@ function ns.BeastsIn(map)
 end
 
 -- ---- Besondere Tiere (#300) ----
--- Tiere, die schwer zu finden sind und in „Gebiet“ eine eigene Gruppe bilden: { [npc] = "rare" oder "few" }.
+-- Tiere, die in „Gebiet“ eine eigene Gruppe bilden: { [npc] = "rare", "few" oder "elite" }, in dieser Reihenfolge.
 --   "rare": Einstufung Rar oder Rar-Elite, immer und überall, auch mit vielen Fundorten (manche wandern weit umher)
 --   "few":  höchstens SPECIAL_SPOTS bekannte Fundorte, oder bis CLOSE_SPOTS, wenn alle in ein Feld von CLOSE_FIELD
 --           Zellen Kantenlänge passen (eine Zelle = 2 % der Karte): Verschiedene Melder treffen dasselbe Tier leicht in
 --           benachbarten Zellen (Washte Pawne, Befund des Maintainers beim Test, 22.12.2026). Nur in einem erkundeten
 --           Gebiet. Das trifft Einzelgänger und
 --           Tiere, die nur durch eine Quest erscheinen; ob es eine Quest ist, weiß das Addon nicht.
+--   "elite": Einstufung Elite oder Boss, auch mit vielen Fundorten: Wer einen Drachen trägt, ist besonders (Maintainer,
+--           22.12.2026, Ulmpfote). Nicht in Instanzen, dort ist fast jedes Tier Elite.
 -- Erkundet ist ein Gebiet, wenn der Median der Fundorte seiner Tiere mindestens EXPLORED_MEDIAN ist. Sonst hätte in
 -- einem dünn belegten Gebiet fast jedes Tier „wenige“ Fundorte; Instanzen (eine einzige Zelle) fallen so von selbst
 -- heraus. Alles zur Laufzeit aus Stammdaten und Geteiltem, nichts wird gepflegt oder gespeichert.
@@ -136,11 +138,15 @@ function ns.SpecialBeasts(map, beasts)
   end
   table.sort(sorted)
   local explored = #sorted > 0 and sorted[math.floor(#sorted / 2) + 1] >= EXPLORED_MEDIAN
+  local instance = ns.IsInstanceZone and ns.IsInstanceZone(map)
   for npc, n in pairs(spots) do
-    if ns.IsRare(ns.BeastInfo(npc) or {}) then
+    local b = ns.BeastInfo(npc) or {}
+    if ns.IsRare(b) then
       out[npc] = "rare"
     elseif explored and (n <= SPECIAL_SPOTS or (n <= CLOSE_SPOTS and field[npc] <= CLOSE_FIELD)) then
       out[npc] = "few"
+    elseif not instance and ns.ClassWord(b.cls) then
+      out[npc] = "elite"
     end
   end
   return out
@@ -354,10 +360,11 @@ function ns.StatusHint(st, zone, npc)
   return nil
 end
 
--- Besondere Tiere (#300): kurzer Satz, warum ein noch nie gesehenes Tier schwer zu finden ist. why aus
+-- Besondere Tiere (#300): kurzer Satz, was an einem noch nie gesehenen Tier besonders ist. why aus
 -- ns.SpecialBeasts. Nicht in Instanzen: Dort hilft nur Zähmen, und das sagt schon ns.StatusHint.
 function ns.SpecialHint(why, zone)
   if not why or not ns.Discovering() or (ns.IsInstanceZone and ns.IsInstanceZone(zone)) then return nil end
+  if why == "elite" then return ns.L["It is stronger than other beasts."] end
   return why == "rare" and ns.L["It rarely shows itself."] or ns.L["Seen in only a few places."]
 end
 
@@ -370,6 +377,8 @@ function ns.MapHint(st, npc, why)
   local L = ns.L
   if st == "unknown" and why == "rare" then
     return L["Somewhere in this zone this rare beast lives. It rarely shows itself, so keep looking out for it."]
+  elseif st == "unknown" and why == "elite" then
+    return L["Somewhere in this zone this strong beast lives. Be careful, it is stronger than others."]
   elseif st == "unknown" and why then
     return L["This beast has been seen in only a few places. Perhaps it appears rarely or only through a quest."]
   elseif st == "unknown" then
