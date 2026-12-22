@@ -6,7 +6,7 @@ local COMMON = { 990311, 990312, 990313, 990314, 990315, 990316, 990317, 990318,
 local RARE_MANY, RARE_ELITE, TWO, THREE, ELITE_TWO = 990321, 990322, 990323, 990324, 990325
 local THIN_A, THIN_RARE, NEW = 990331, 990332, 990341
 local ELITE_MANY, BOSS_THIN, ELITE_INST = 990329, 990333, 990334
-local CLOSE4, CLOSE5, WIDE4 = 990326, 990327, 990328
+local CLOSE3, CLOSE4, CLOSE5, ROW4 = 990335, 990326, 990327, 990328
 
 -- n Fundorte: Mitten verschiedener Zellen, gepackt wie in Data.lua (je drei Ziffern x und y in Promille)
 -- step: Abstand in Zellen, ohne Angabe nebeneinander
@@ -24,9 +24,11 @@ beast(RARE_MANY, 4, MAP, 20)
 beast(RARE_ELITE, 2, MAP, 1)
 beast(TWO, 0, MAP, 2)
 beast(THREE, 0, MAP, 3, 5)
+beast(CLOSE3, 0, MAP, 3)
 beast(CLOSE4, 0, MAP, 4)
+D.coords[CLOSE4][MAP] = "510510530510510530530530"   -- vier Zellen im Quadrat
 beast(CLOSE5, 0, MAP, 5)
-beast(WIDE4, 0, MAP, 4, 2)
+beast(ROW4, 0, MAP, 4)
 beast(ELITE_TWO, 1, MAP, 2)
 beast(ELITE_MANY, 1, MAP, 20)
 beast(BOSS_THIN, 3, THIN, 1)
@@ -49,9 +51,10 @@ ok(s[RARE_MANY] == "rare", "rar mit vielen Fundorten: besonders")
 ok(s[RARE_ELITE] == "rare", "Rar-Elite mit einem Fundort: rar geht vor")
 ok(s[TWO] == "few", "zwei Fundorte: besonders, auch mit fünf eigenen Zellen")
 ok(s[THREE] == nil, "drei Fundorte weit auseinander: allgemein")
-ok(s[CLOSE4] == "few" and select(2, NS.KnownSpots(CLOSE4, MAP)) == 4, "vier Fundorte dicht beieinander: besonders")
+ok(s[CLOSE3] == "few" and select(2, NS.KnownSpots(CLOSE3, MAP)) == 3, "drei Fundorte in 3 × 3 Zellen: besonders")
+ok(s[CLOSE4] == "few" and select(2, NS.KnownSpots(CLOSE4, MAP)) == 2, "vier Fundorte in 3 × 3 Zellen: besonders")
 ok(s[CLOSE5] == nil, "fünf Fundorte: allgemein, auch dicht beieinander")
-ok(s[WIDE4] == nil and select(2, NS.KnownSpots(WIDE4, MAP)) == 7, "vier Fundorte über sieben Zellen: allgemein")
+ok(s[ROW4] == nil and select(2, NS.KnownSpots(ROW4, MAP)) == 4, "vier Fundorte in einer Reihe, über vier Zellen: allgemein")
 ok(s[ELITE_TWO] == "few", "Elite mit zwei Fundorten: der Grund „wenige“ geht vor")
 ok(s[ELITE_MANY] == "elite", "Elite mit vielen Fundorten: besonders")
 ok(NS.KnownSpots(NEW, MAP) == 4 and s[NEW] == nil, "nur selbst gefunden: die eigenen Zellen zählen, hier weit auseinander")
@@ -75,11 +78,11 @@ NS.db.locIn = {}
 
 -- ---- Zähler ----
 local p = NS.ZoneProgress(MAP)
-ok(p.beasts == 19, "neunzehn Tiere: " .. p.beasts)
-ok(p.special == 6 and p.specialKnown == 2, "besondere: " .. p.specialKnown .. " von " .. p.special)
+ok(p.beasts == 20, "zwanzig Tiere: " .. p.beasts)
+ok(p.special == 7 and p.specialKnown == 2, "besondere: " .. p.specialKnown .. " von " .. p.special)
 ok(p.beastsKnown == 4, "gefunden insgesamt, wie bisher: " .. p.beastsKnown)
 local t = NS.ZoneTallies({ MAP })
-ok(t[MAP].found == 4 and t[MAP].beasts == 19, "Haken und Jägerrang zählen weiter alle Tiere")
+ok(t[MAP].found == 4 and t[MAP].beasts == 20, "Haken und Jägerrang zählen weiter alle Tiere")
 
 -- ---- Hinweise ----
 ok(NS.SpecialHint("rare", MAP) == "Es zeigt sich nur selten.", "Zeile: rar")

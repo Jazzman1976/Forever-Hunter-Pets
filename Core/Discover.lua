@@ -117,7 +117,7 @@ end
 --   "rare": Einstufung Rar oder Rar-Elite, immer und überall, auch mit vielen Fundorten (manche wandern weit umher)
 --   "few":  höchstens SPECIAL_SPOTS bekannte Fundorte, oder bis CLOSE_SPOTS, wenn alle in ein Feld von CLOSE_FIELD
 --           Zellen Kantenlänge passen (eine Zelle = 2 % der Karte): Verschiedene Melder treffen dasselbe Tier leicht in
---           benachbarten Zellen (Washte Pawne, Befund des Maintainers beim Test, 22.12.2026). Nur in einem erkundeten
+--           benachbarten Zellen (Maintainer beim Test, 22.12.2026). Nur in einem erkundeten
 --           Gebiet. Das trifft Einzelgänger und
 --           Tiere, die nur durch eine Quest erscheinen; ob es eine Quest ist, weiß das Addon nicht.
 --   "elite": Einstufung Elite oder Boss, auch mit vielen Fundorten: Wer einen Drachen trägt, ist besonders (Maintainer,
@@ -127,7 +127,7 @@ end
 -- heraus. Alles zur Laufzeit aus Stammdaten und Geteiltem, nichts wird gepflegt oder gespeichert.
 -- beasts: Tiere der Zone, falls schon gelesen (ns.BeastsIn).
 local SPECIAL_SPOTS, EXPLORED_MEDIAN = 2, 8
-local CLOSE_SPOTS, CLOSE_FIELD = 4, 4
+local CLOSE_SPOTS, CLOSE_FIELD = 4, 3
 
 function ns.SpecialBeasts(map, beasts)
   local out, spots, field, sorted = {}, {}, {}, {}
