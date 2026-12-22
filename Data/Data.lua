@@ -3,7 +3,7 @@
 -- sie gehören Blizzard Entertainment – siehe NOTICE.md.
 local _, ns = ...
 ns.Data = {
-  generatedAt = "2026-12-22T19:07:40.979Z",
+  generatedAt = "2026-12-22T19:10:29.310Z",
   families = {
     [1] = { de = "Wolf", icon = 132203, diet = { "Meat" }, specDe = "Standard" },
     [2] = { de = "Katze", icon = 132185, diet = { "Meat", "Fish" }, specDe = "Standard" },
@@ -567,7 +567,7 @@ ns.Data = {
     [249493] = { de = "Nachtsäblerwächter", en = "Nightsaber Guardian", fam = 2, min = 57, max = 59, cls = 0, disp = 144996, zones = { 2482 } },
     [250868] = { de = "Vuldren", en = "Vuldren", fam = 319, min = 6, max = 6, cls = 0, disp = 136536, zones = { 2521 } },
     [250873] = { de = "Junger Vuldren", en = "Juvenile Vuldren", fam = 319, min = 1, max = 1, cls = 0, disp = 136536, zones = { 2521 } },
-    [250874] = { de = "Vuldrenalpha", fam = 319, min = 10, max = 10, cls = 0, zones = {  } },
+    [250874] = { de = "Vuldrenalpha", fam = 319, min = 10, max = 10, cls = 0, disp = 136537, zones = {  } },
     [250926] = { de = "Magerer Ursera", en = "Scrawny Ursera", fam = 4, min = 3, max = 4, cls = 0, disp = 136608, zones = { 2521 } },
     [250927] = { de = "Schattenwindursera", en = "Shadowgale Ursera", fam = 4, min = 10, max = 11, cls = 0, disp = 136605, zones = { 2521 } },
     [250928] = { de = "Hochlandursera", en = "Highlands Ursera", fam = 4, min = 7, max = 8, cls = 0, disp = 136604, zones = { 2521 } },
