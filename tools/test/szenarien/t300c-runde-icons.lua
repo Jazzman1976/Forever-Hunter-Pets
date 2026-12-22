@@ -25,7 +25,7 @@ local function parent(opt)
     function t:SetPoint(...) self.point = { ... } end
     function t:ClearAllPoints() self.point = nil end
     function t:SetAllPoints() end
-    function t:SetTexCoord() end
+    function t:SetTexCoord(l) self.crop = l end
     function t:SetVertexColor(c) self.color = c end
     function t:SetDrawLayer() end
     function t:AddMaskTexture(m) self.mask = m end
@@ -58,6 +58,7 @@ ok(icon.mask ~= nil and rim ~= nil and dragon ~= nil, "rund ausgeschnitten, mit 
 ok(rim.w == 23 and rim.h == 23 and rim.point[1] == "CENTER" and rim.point[2] == icon and not rim.point[4],
   "Rand: um dieselbe Mitte, rundum gleich breit")
 ok(not dragon.shown, "ohne Einstufung kein Drache")
+ok(icon.crop < 0.08 and mark.crop == 0.08, "das Tierbild weiter herausgezoomt, das Fragezeichen wie bisher")
 icon:SetClass(0)
 ok(rim.shown and not dragon.shown, "normales Tier: nur der Rand")
 for cls, want in pairs({ [1] = GOLD, [2] = SILVER, [3] = GOLD .. "-Winged", [4] = SILVER }) do

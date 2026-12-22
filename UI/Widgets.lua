@@ -96,6 +96,7 @@ local DRAGON_FACE = 54   -- so groß ist das Bild, um das der Drache in voller G
 local UNKNOWN = "Interface\\Icons\\INV_Misc_QuestionMark"
 local UNKNOWN_PART = 0.74   -- Größe und Versatz als Anteil am Durchmesser
 local UNKNOWN_X, UNKNOWN_Y = 0.01, -0.025
+local CROP = 0.02        -- so wenig schneidet der Kreis vom Bild ab; eckig sind es 0.08 (Maintainer beim Test: mehr vom Tier zeigen)
 local RING = 1.5         -- Dicke des Rands
 local RING_COLOR = { 0.82, 0.66, 0.32 }
 
@@ -125,6 +126,7 @@ function W.BeastIcon(parent, size)
     mark:Hide()
   end)
   if round then
+    icon:SetTexCoord(CROP, 1 - CROP, CROP, 1 - CROP)
     rim = parent:CreateTexture(nil, "BORDER")   -- unter dem Bild (ARTWORK)
     rim:SetTexture(W.DISK)
     rim:SetVertexColor(RING_COLOR[1], RING_COLOR[2], RING_COLOR[3], 1)
