@@ -16,10 +16,16 @@ local D = ns.Data
 
 local LEFT_W, GAP, FILTER_H, COUNT_H = 400, 12, 32, 18   -- wie die Liste in „Fähigkeiten“
 local ROW_H, LABEL_W, BAR_H = 40, 110, 8
-local TILE, TILE_GAP, TILE_LINES = 24, 4, 2   -- Kacheln unter „Lehrtiere“ und „Fähigkeiten“ (#19)
+-- Kacheln unter „Fähigkeiten“ (#19): Platz mit Rand 25, Bild 22 (#300); TILE_LINES gilt auch für die Lehrtiere
+local TILE, TILE_ICON, TILE_GAP, TILE_LINES = 25, 22, 3, 2
+-- Lehrtiere als runde Icons (#300): Bild 22 (zuerst 20, größer mit dem dünneren Ring), Platz mit Ring 30, Abstand
+-- der Mitten 32. Zwei Reihen mit je 11 reichen für alle Gebiete (höchstens 19); mehr Höhe ist unter der Karte nicht frei
+local BEAST_TILE, BEAST_ROOM, BEAST_STEP = 22, 30, 32
+local LIST_ICON = 26
 local MAX_PINS = 150
 local ICON_UNKNOWN = "Interface\\Icons\\INV_Misc_QuestionMark"
 local ICON_DONE = "Interface\\RAIDFRAME\\ReadyCheck-Ready"   -- Zone, in der alles gefunden ist (#180)
+local HEAD_H = 24   -- Überschrift einer Gruppe in der Liste (#300)
 local STATUS = { known = { order = 1 }, found = { order = 2 }, track = { order = 3 } }   -- Entdeckermodus
 
 local CURRENT = "current"   -- Wert der Auswahl „Aktuelle Zone“ (#22), wie in „Fähigkeiten“
@@ -44,16 +50,22 @@ local function famAndLevel(npc)
   return fam, level
 end
 
+local function classMark(npc) return ns.ClassMark((ns.BeastInfo(npc) or {}).cls) end
+
 -- Tooltip einer Zeile: Name, dann je Fähigkeit Icon, Name und Rang – oder „Keine Daten“ bzw. „lehrt nichts“.
 -- Nicht Belegtes mit „?“ bzw. „!“ hinter dem Rang, wie im Tooltip des Tiers (#40).
 -- Entdeckermodus, noch nicht studiert (#173): bei „Tier gefunden“ nur, ob es etwas lehrt (ns.TeachSummary), bei der
 -- Fährte nichts. st: Status in der Zone (nil bei den Kacheln, dort stehen nur studierte Tiere).
 -- Darunter in Gold der Hinweis, was als Nächstes zu tun ist (#175, ns.StatusHint). Ein verborgenes Tier (Noch nie
 -- gesehen) trägt als Titel „verborgenes Tier“ und nur den Hinweis: Name und Lehre verrieten, was die Liste verbirgt.
-local function teachTooltip(owner, npc, st, zone)
+-- Die Einstufung („Rar“) steht auch beim verborgenen Tier, dazu bei besonderen, warum sie schwer zu finden sind (why,
+-- #300; Maintainer, 22.12.2026: Dass ein Tier rar ist, darf man vorher wissen).
+local function teachTooltip(owner, npc, st, zone, why)
   GameTooltip:SetOwner(owner, "ANCHOR_RIGHT")
   local hidden = st == "unknown"
-  GameTooltip:SetText(hidden and L["hidden beast"] or ns.BeastName(npc))
+  GameTooltip:SetText((hidden and L["hidden beast"] or ns.BeastName(npc)) .. classMark(npc))
+  local special = hidden and ns.SpecialHint(why, zone)
+  if special then GameTooltip:AddLine(special, 0.8, 0.8, 0.8, true) end
   local info = not hidden and ns.TeachInfo(npc, ns.Discovering())
   if hidden then   -- nur der Hinweis unten
   elseif ns.Discovering() and not ns.Studied(npc) then
@@ -173,16 +185,16 @@ function ns.BuildArea(parent)
     b.box = W.CheckBox(b)
     b.box:SetPoint("LEFT", 6, 0)
     b.box:EnableMouse(false)
-    b.icon = W.Icon(b, 28)
-    b.icon:SetPoint("LEFT", 32, 0)
+    b.icon = W.BeastIcon(b, LIST_ICON)
+    b.icon:SetPoint("CENTER", b, "LEFT", 46, 0)
     b.name = W.Text(b, "GameFontHighlight")
-    b.name:SetPoint("TOPLEFT", 68, -4)
+    b.name:SetPoint("TOPLEFT", 76, -4)   -- rechts vom Flügel des silbernen Drachen
     b.name:SetPoint("TOPRIGHT", -4, -4)
     b.sub = W.Text(b, "GameFontHighlightSmall")
-    b.sub:SetPoint("TOPLEFT", 68, -22)
+    b.sub:SetPoint("TOPLEFT", 76, -22)
     b.sub:SetPoint("TOPRIGHT", -4, -22)
     b:SetScript("OnEnter", function(self)
-      if self.npc then teachTooltip(self, self.npc, self.st, self.zone) end
+      if self.npc then teachTooltip(self, self.npc, self.st, self.zone, self.why) end
     end)
     b:SetScript("OnLeave", function() GameTooltip:Hide() end)
     b:SetScript("OnClick", function(self)
@@ -191,6 +203,22 @@ function ns.BuildArea(parent)
       v:Render()
     end)
     return b
+  end)
+
+  -- Überschrift einer Gruppe (#300): Name und Zahl, darunter ein Strich
+  local heads = W.Pool(function()
+    local h = CreateFrame("Frame", nil, list.content)
+    h:SetSize(LW, HEAD_H)
+    h.name = W.Text(h, "GameFontNormal")
+    h.name:SetPoint("BOTTOMLEFT", 6, 5)
+    h.count = W.Text(h, "GameFontNormal")
+    h.count:SetPoint("BOTTOMRIGHT", -8, 5)
+    local line = h:CreateTexture(nil, "ARTWORK")
+    line:SetColorTexture(1, 0.82, 0, 0.25)
+    line:SetHeight(1)
+    line:SetPoint("BOTTOMLEFT", 0, 1)
+    line:SetPoint("BOTTOMRIGHT", 0, 1)
+    return h
   end)
 
   -- ---- rechts: oben die Karte, darunter die Zähler ----
@@ -269,6 +297,8 @@ function ns.BuildArea(parent)
     else
       GameTooltip:AddLine(L["Known: the data or a taming shows what it teaches."], 0.8, 0.8, 0.8, true)
     end
+    GameTooltip:AddLine(L["Special beasts are rare or elite, or have been seen in only a few places in this zone. Many of them are hard to find."],
+      0.8, 0.8, 0.8, true)
     GameTooltip:Show()
   end)
   beastsHover:SetScript("OnLeave", function() GameTooltip:Hide() end)
@@ -277,26 +307,42 @@ function ns.BuildArea(parent)
 
   -- ---- Kacheln (#19): je Lehrtier und je Rang eine, noch verborgen mit dem Fragezeichen der Liste ----
   -- „Ich muss diese Kachel noch aufdecken“ (Wunsch des Nutzers). Der Tooltip unterscheidet doppelte Icons.
-  local function tilePool()
+  -- Lehrtiere rund mit Rahmen (beast, #300), Ränge eckig mit demselben Rand
+  local function tilePool(beast)
+    local room = beast and BEAST_ROOM or TILE
     return W.Pool(function()
       local b = CreateFrame("Button", nil, right)
-      b:SetSize(TILE, TILE)
+      b:SetSize(room, room)
       b.bg = W.Fill(b, 1, 1, 1, 0.1)
-      b.icon = W.Icon(b, TILE)
-      b.icon:SetAllPoints()
+      if beast then
+        b.icon = W.BeastIcon(b, BEAST_TILE)
+        b.icon:SetPoint("CENTER")
+      else
+        b.icon = W.AbilityIcon(b, TILE_ICON)
+        b.icon:SetPoint("CENTER")
+      end
       b.more = W.Text(b, "GameFontHighlightSmall")
       b.more:SetPoint("CENTER")
       local hl = b:CreateTexture(nil, "HIGHLIGHT")
       hl:SetAllPoints()
-      hl:SetColorTexture(1, 1, 1, 0.15)
+      if beast then
+        hl:SetTexture(W.DISK)
+        hl:SetVertexColor(1, 1, 1, 0.15)
+      else
+        hl:SetColorTexture(1, 1, 1, 0.15)
+      end
       b:SetScript("OnEnter", function(self) if self.tip then self.tip(self) end end)
       b:SetScript("OnLeave", function() GameTooltip:Hide() end)
       b:SetScript("OnClick", function(self) if self.click then self.click() end end)
       return b
     end)
   end
-  local teacherTiles, rankTiles = tilePool(), tilePool()
-  local perLine = math.max(1, math.floor((RIGHT_W - LABEL_W + TILE_GAP) / (TILE + TILE_GAP)))
+  local teacherTiles, rankTiles = tilePool(true), tilePool()
+  -- Platz einer Kachel und Abstand von einer zur nächsten, in beide Richtungen
+  local ROUND, SQUARE = { room = BEAST_ROOM, step = BEAST_STEP }, { room = TILE, step = TILE + TILE_GAP }
+  for _, g in ipairs({ ROUND, SQUARE }) do
+    g.perLine = math.max(1, math.floor((RIGHT_W - LABEL_W + g.step - g.room) / g.step))
+  end
 
   local function simpleTip(text)
     return function(self)
@@ -306,21 +352,23 @@ function ns.BuildArea(parent)
     end
   end
 
-  -- Kacheln ab (LABEL_W, top), höchstens TILE_LINES Zeilen; was nicht passt, fasst „+n“ zusammen.
+  -- grid: ROUND oder SQUARE. Kacheln ab (LABEL_W, top), höchstens TILE_LINES Zeilen; was nicht passt, fasst „+n“ zusammen.
   -- Liefert die Zahl der belegten Zeilen.
-  local function drawTiles(pool, items, top, fill)
+  local function drawTiles(pool, items, top, fill, grid)
     pool:Reset()
+    local perLine = grid.perLine
     local max = perLine * TILE_LINES
     local shown = #items > max and max - 1 or #items
     local function place(b, i)
       local col, line = (i - 1) % perLine, math.floor((i - 1) / perLine)
       b:ClearAllPoints()
-      b:SetPoint("TOPLEFT", right, "TOPLEFT", LABEL_W + col * (TILE + TILE_GAP), top - line * (TILE + TILE_GAP))
+      b:SetPoint("TOPLEFT", right, "TOPLEFT", LABEL_W + col * grid.step, top - line * grid.step)
     end
     for i = 1, shown do
       local b = pool:Get()
       b.bg:Hide()
       b.icon:Show()
+      if b.icon.rim then b.icon.rim:Show() end
       b.more:SetText("")
       b.click = nil
       fill(b, items[i])
@@ -330,6 +378,8 @@ function ns.BuildArea(parent)
       local b = pool:Get()
       b.bg:Show()
       b.icon:Hide()
+      if b.icon.SetClass then b.icon:SetClass(false) end
+      if b.icon.rim then b.icon.rim:Hide() end
       b.more:SetText("+" .. (#items - shown))
       b.click = nil
       b.tip = simpleTip((L["%d more"]):format(#items - shown))
@@ -340,16 +390,20 @@ function ns.BuildArea(parent)
   end
 
   local function fillTeacher(b, item)
+    local cls = (ns.BeastInfo(item.npc) or {}).cls
+    b.icon:SetClass(cls)
+    -- der Drache ragt über seine Kachel hinaus und liegt vor den Nachbarn
+    b:SetFrameLevel(right:GetFrameLevel() + (ns.ClassWord(cls) and 3 or 2))
     if item.known then
-      b.icon:SetTexture((ns.FamilyIcon(ns.BeastFamily(item.npc))) or ICON_UNKNOWN)
+      b.icon:SetFace((ns.FamilyIcon(ns.BeastFamily(item.npc))))
       b.tip = function(self) teachTooltip(self, item.npc) end
       b.click = function()
         selected = item.npc
         v:Render()
       end
     else
-      b.icon:SetTexture(ICON_UNKNOWN)
-      b.tip = simpleTip(L["teaching beast not studied yet"])
+      b.icon:SetFace(nil)
+      b.tip = simpleTip(L["teaching beast not studied yet"] .. classMark(item.npc))
     end
   end
 
@@ -411,10 +465,10 @@ function ns.BuildArea(parent)
     top = top - h
     anchor(teachers, top)
     local below = textH(teachers) + 8
-    local lines = drawTiles(teacherTiles, p.teacherList, top - below, fillTeacher)
-    top = top - below - lines * (TILE + TILE_GAP) - (lines > 0 and 8 or 2)
+    local lines = drawTiles(teacherTiles, p.teacherList, top - below, fillTeacher, ROUND)
+    top = top - below - lines * BEAST_STEP - (lines > 0 and 8 or 2)
     anchor(ranks, top)
-    drawTiles(rankTiles, p.rankList, top - (textH(ranks) + 8), fillRank)
+    drawTiles(rankTiles, p.rankList, top - (textH(ranks) + 8), fillRank, SQUARE)
   end
 
   -- ---- Neu in dieser Zone (#66) ----
@@ -447,15 +501,17 @@ function ns.BuildArea(parent)
   ns.OnModeChanged(function() newsFor = nil end)
 
   -- ---- Zeichnen ----
-  local function drawList()
+  -- p: ns.ZoneProgress der Zone
+  local function drawList(p)
     rows:Reset()
+    heads:Reset()
     local discover = ns.Discovering()
     -- Einträge: Entdeckermodus nach Status (studiert, gefunden, Fährte, noch nie gesehen), noch nie gesehene anonym,
     -- aber anklickbar (#175: Tooltip und Karte sagen, was zu tun ist); Komplettmodus jedes Tier mit Namen, die mit
-    -- bekannter Lehre zuerst
+    -- bekannter Lehre zuerst. Zwei Gruppen (#300): erst die allgemeinen Tiere, dann die besonderen
     local entries = {}
     for npc, here in pairs(ns.BeastsIn(zone)) do
-      local e = { npc = npc, unsure = here == ns.CONF_UNSURE }
+      local e = { npc = npc, unsure = here == ns.CONF_UNSURE, why = p.specialOf[npc] }
       if discover then
         e.st = ns.BeastStatus(npc, zone)
         e.hidden = STATUS[e.st] == nil
@@ -466,24 +522,28 @@ function ns.BuildArea(parent)
       end
       if not e.hidden then
         e.name = ns.BeastName(npc)
+        e.key = W.SortKey(e.name)   -- „König“ vor „Kurzens“, wie in den anderen Reitern
         -- nur durch unsichere fremde Fundorte in dieser Zone (#136): „?“ hinter dem Namen, einmal
         if e.unsure and e.name:sub(-1) ~= "?" then e.name = e.name .. ns.ConfMark(ns.CONF_UNSURE) end
       end
       entries[#entries + 1] = e
     end
     table.sort(entries, function(a, b)
+      if (a.why == nil) ~= (b.why == nil) then return a.why == nil end
       if a.order ~= b.order then return a.order < b.order end
-      if a.name and b.name and a.name ~= b.name then return a.name < b.name end
+      if a.key and b.key and a.key ~= b.key then return a.key < b.key end
       return a.npc < b.npc
     end)
     -- Sobald es in der Zone etwas anzuklicken gibt, ist immer ein Tier gewählt (Wunsch des Nutzers: sonst
     -- stehen hunderte Punkte auf der Karte). Fehlt die Auswahl in der Liste, nimmt sie das erste Tier – erst die mit
-    -- Status, dann die verborgenen (#175).
-    local keep
+    -- Status, auch wenn es unter den besonderen steht (#300), dann die verborgenen (#175).
+    local keep, first
     for _, e in ipairs(entries) do
       if e.npc == selected then keep = true break end
+      if not first and not e.hidden then first = e end
     end
-    if not keep then selected = entries[1] and entries[1].npc or nil end
+    first = first or entries[1]
+    if not keep then selected = first and first.npc or nil end
     none:SetShown(#entries == 0)
     local ry = 0
     news:SetShown(newsN > 0)
@@ -492,7 +552,26 @@ function ns.BuildArea(parent)
         or (L["+ Since you last looked here, other hunters have discovered %d new beasts – the hunt goes on."]):format(newsN))
       ry = news:GetStringHeight() + 12
     end
+    -- Zahl an der Überschrift: im Entdeckermodus „gefunden/alle“, im Komplettmodus alle
+    local function heading(name, x, total)
+      local h = heads:Get()
+      h:ClearAllPoints()
+      h:SetPoint("TOPLEFT", 0, -ry)
+      h.name:SetText(name)
+      h.count:SetText(discover and (x .. "/" .. total) or tostring(total))
+      ry = ry + HEAD_H
+    end
+    local group
     for _, e in ipairs(entries) do
+      local now = e.why and "special" or "common"
+      if now ~= group then
+        group = now
+        if e.why then
+          heading(L["Special beasts"], p.specialKnown, p.special)
+        else
+          heading(L["Common beasts"], p.beastsKnown - p.specialKnown, p.beasts - p.special)
+        end
+      end
       local r = rows:Get()
       r:ClearAllPoints()
       r:SetPoint("TOPLEFT", 0, -ry)
@@ -506,20 +585,22 @@ function ns.BuildArea(parent)
       r.box:SetShown(not discover or e.st ~= "unknown")
       r.box.dot:SetShown(e.st == "found")
       r.box.check:SetShown(e.st == "known")
-      r.npc, r.st, r.zone = e.npc, discover and e.st or nil, zone
+      r.npc, r.st, r.zone, r.why = e.npc, discover and e.st or nil, zone, e.why
+      r.icon:SetClass((ns.BeastInfo(e.npc) or {}).cls)   -- auch beim verborgenen Tier (#300)
       if not e.hidden then
-        r.icon:SetTexture((ns.FamilyIcon(fam)))
-        r.name:SetText(e.name)
+        r.icon:SetFace((ns.FamilyIcon(fam)))
+        r.name:SetText(e.name .. classMark(e.npc))
         if discover then table.insert(where, 1, ns.StatusWord(e.st)) end   -- Status-Tag nur im Entdeckermodus
         local teach = ns.TeachText(e.npc, r.st)   -- Entdeckermodus: bei der Fährte nichts (#173)
         if teach then where[#where + 1] = teach end
         r.sub:SetText(table.concat(where, " · "))
       else
         -- noch nie gesehen (nur Entdeckermodus): anonym, bis man eine Fährte hat, aber anklickbar (#175)
-        r.icon:SetTexture(ICON_UNKNOWN)
-        r.name:SetText(L["hidden beast"])
+        r.icon:SetFace(nil)
+        r.name:SetText(L["hidden beast"] .. classMark(e.npc))
         -- sonst wirkt es wie eine Lücke in den Daten (#19): man kennt es, muss es aber selbst finden
-        r.sub:SetText(L["Go on the prowl and find it."])
+        -- besondere Tiere (#300): ehrlich sagen, dass die Suche dauern kann
+        r.sub:SetText(ns.SpecialHint(e.why, zone) or L["Go on the prowl and find it."])
       end
       r.sel:SetShown(e.npc == selected)
       ry = ry + ROW_H
@@ -527,15 +608,15 @@ function ns.BuildArea(parent)
     list:SetContentHeight(ry)
   end
 
-  local function drawMap()
+  local function drawMap(p)
     local pts, hint = {}, nil
     if selected then
       pts = ns.Coords(selected, zone)
       local st = ns.Discovering() and ns.BeastStatus(selected, zone)
       -- ein verborgenes Tier ohne Namen, sonst verriete der Titel, was die Liste verbirgt (#175)
-      mapTitle:SetText(st == "unknown" and L["hidden beast"] or ns.BeastName(selected))
+      mapTitle:SetText((st == "unknown" and L["hidden beast"] or ns.BeastName(selected)) .. classMark(selected))
       -- ohne Fundort sagt die Karte im Entdeckermodus, wie es weitergeht (#175)
-      if st and #pts == 0 then hint = ns.MapHint(st, selected) end
+      if st and #pts == 0 then hint = ns.MapHint(st, selected, p.specialOf[selected]) end
     else
       -- nichts anklickbar: leere Karte, in beiden Modi gleich
       mapTitle:SetText(L["No beast found yet"])
@@ -569,12 +650,20 @@ function ns.BuildArea(parent)
     followZone()
     if not zone then return end
     checkNews()
-    drawList()
-    drawMap()
     local p = ns.ZoneProgress(zone)
+    drawList(p)
+    drawMap(p)
     local discover = ns.Discovering()
     showCount(beasts, p.beastsKnown, p.beasts,
       discover and "You have found %d of %d beasts" or "For %d of %d beasts it is known what they teach")
+    -- „…, darunter Z besondere“ (Maintainer, 22.12.2026, #300): die gefundenen; wie viele es gibt, sagt die Überschrift
+    -- in der Liste. Nur im Entdeckermodus, der Satz des Komplettmodus würde damit umbrechen, und der Platz unter der
+    -- Karte reicht nur für eine Zeile.
+    if discover and p.special > 0 then
+      beasts.value:SetText(p.specialKnown == 1
+        and (L["You have found %d of %d beasts, one of them special"]):format(p.beastsKnown, p.beasts)
+        or (L["You have found %d of %d beasts, %d of them special"]):format(p.beastsKnown, p.beasts, p.specialKnown))
+    end
     showCount(teachers, p.teachersKnown, p.teachers,
       discover and "You have studied %d of %d teaching beasts" or "%d of %d teaching beasts are known")
     showCount(ranks, p.ranksFound, p.ranks,

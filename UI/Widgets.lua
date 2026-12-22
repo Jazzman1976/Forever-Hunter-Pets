@@ -71,6 +71,135 @@ function W.Icon(parent, size)
   return t
 end
 
+-- Rundes Icon eines Tiers oder einer Familie (#300): rund ausgeschnitten mit feinem goldenem Rand, darüber
+-- bei seltenen und starken Tieren der Drache, den der Client um ihr Porträt legt. Fähigkeiten sind eckig
+-- (W.AbilityIcon), wie im Spiel. size ist der Durchmesser des Bilds ohne Rand.
+-- Der Rand ist selbst gezeichnet: eine goldene Scheibe hinter dem Bild, gleiche Form, gleiche Mitte. Der Rand des
+-- Knopfs an der Minikarte war zu wuchtig und sitzt in seinem Bild nicht mittig (Maintainer beim Test, 22.12.2026);
+-- auch bei den übrigen Ringen des Clients steckt die Dicke fest im Bild.
+-- icon:SetClass(cls) stellt den Rahmen: Einstufung wie in den Daten (nil und 0 = nur der Rand), false = gar keiner.
+-- Zeilen und Kacheln werden wiederverwendet, deshalb setzt es ihn jedes Mal ganz neu.
+-- icon:SetFace(datei) setzt das Bild, ohne Datei das rote Fragezeichen. Das füllt sein Bild bis zum Rand und würde vom
+-- Kreis oben und unten beschnitten (Maintainer beim Test, 22.12.2026); es steht deshalb kleiner auf dunklem Grund.
+-- In seinem Bild sitzt das Zeichen etwas links und zu hoch (am Bildschirmfoto gemessen), das gleicht UNKNOWN_X/Y aus.
+-- Rahmen, Versatz und Porträt (58 groß, Mitte 55 links und 48 unter der Ecke oben rechts) wie im Client
+-- (GetBossPortraitFrameData und TargetFrame.xml, 1.60.1): Rar und Rar-Elite tragen dort denselben Rahmen.
+local FRAME = "UI-HUD-UnitFrame-Target-PortraitOn-Boss-"
+local DRAGON = {
+  [1] = { FRAME .. "Gold", 0, 1 },
+  [2] = { FRAME .. "Rare-Silver-Winged", 8, -7 },
+  [3] = { FRAME .. "Gold-Winged", 11, -4 },
+  [4] = { FRAME .. "Rare-Silver-Winged", 8, -7 },
+}
+local PORTRAIT_X, PORTRAIT_Y = 55, 48
+local DRAGON_FACE = 54   -- so groß ist das Bild, um das der Drache in voller Größe passt
+local UNKNOWN = "Interface\\Icons\\INV_Misc_QuestionMark"
+local UNKNOWN_PART = 0.74   -- Größe und Versatz als Anteil am Durchmesser
+local UNKNOWN_X, UNKNOWN_Y = 0.01, -0.025
+local CROP = 0.02        -- so wenig schneidet der Kreis vom Bild ab; eckig sind es 0.08 (Maintainer beim Test: mehr vom Tier zeigen)
+local RING = 1.5         -- Dicke des Rands
+local RING_COLOR = { 0.82, 0.66, 0.32 }
+
+-- nicht auf ganze Pixel runden: Sonst rücken Bild und Rand je nach Fenstergröße gegeneinander, und der Rand wird
+-- auf einer Seite dicker
+local function noSnap(tex)
+  if tex.SetSnapToPixelGrid then
+    tex:SetSnapToPixelGrid(false)
+    tex:SetTexelSnappingBias(0)
+  end
+end
+
+function W.BeastIcon(parent, size)
+  local icon = W.Icon(parent, size)
+  local rim, dragon, mark
+  -- wo der Client keine Masken kennt, bleibt es beim eckigen Icon ohne Rahmen
+  local round = pcall(function()
+    local mask = parent:CreateMaskTexture()
+    mask:SetTexture(W.DISK, "CLAMPTOBLACKADDITIVE", "CLAMPTOBLACKADDITIVE")
+    mask:SetAllPoints(icon)
+    icon:AddMaskTexture(mask)
+    mark = W.Icon(parent, size * UNKNOWN_PART)
+    mark:SetDrawLayer("ARTWORK", 1)
+    mark:SetTexture(UNKNOWN)
+    mark:SetPoint("CENTER", icon, "CENTER", size * UNKNOWN_X, size * UNKNOWN_Y)
+    mark:AddMaskTexture(mask)
+    mark:Hide()
+  end)
+  if round then
+    icon:SetTexCoord(CROP, 1 - CROP, CROP, 1 - CROP)
+    rim = parent:CreateTexture(nil, "BORDER")   -- unter dem Bild (ARTWORK)
+    rim:SetTexture(W.DISK)
+    rim:SetVertexColor(RING_COLOR[1], RING_COLOR[2], RING_COLOR[3], 1)
+    rim:SetSize(size + 2 * RING, size + 2 * RING)
+    rim:SetPoint("CENTER", icon, "CENTER")
+    noSnap(rim)
+    noSnap(icon)
+    dragon = parent:CreateTexture(nil, "OVERLAY", nil, 2)
+    dragon:Hide()
+  end
+  function icon:SetFace(file)
+    if not round then self:SetTexture(file or UNKNOWN) return end
+    -- ohne Bild ist das Icon selbst der dunkle Grund, darauf liegt das Fragezeichen
+    local v = file and 1 or 0.03
+    self:SetTexture(file or W.DISK)
+    self:SetVertexColor(v, v, v, 1)
+    mark:SetShown(not file)
+  end
+  function icon:SetClass(cls)
+    if not round then return end
+    rim:SetShown(cls ~= false)
+    if cls == false then mark:Hide() end
+    dragon:Hide()
+    local d = cls and DRAGON[cls]
+    if not d then return end
+    -- Maße vom Client; kennt er den Rahmen nicht, bleibt es beim einfachen Rand
+    local ok, w, h = pcall(function()
+      dragon:SetAtlas(d[1], true)
+      return dragon:GetWidth(), dragon:GetHeight()
+    end)
+    w, h = ok and tonumber(ns.clean(w)) or 0, ok and tonumber(ns.clean(h)) or 0
+    if w <= 0 or h <= 0 then return end
+    local s = size / DRAGON_FACE
+    dragon:SetSize(w * s, h * s)
+    dragon:ClearAllPoints()
+    dragon:SetPoint("TOPRIGHT", icon, "CENTER", (PORTRAIT_X + d[2]) * s, (PORTRAIT_Y + d[3]) * s)
+    dragon:Show()
+  end
+  return icon
+end
+
+-- Eckiges Icon einer Fähigkeit mit demselben feinen Rand und leicht abgerundeten Ecken (Maintainer, 22.12.2026, #300).
+-- Rund heißt Tier, eckig heißt Fähigkeit, auch bei passiven (die zeigt der Client rund). size ist das Bild ohne Rand;
+-- der Rand ist icon.rim. Die Ecken schneidet die Maske der Aktionsleiste: 64 groß für ein Icon von 45. Kennt der Client
+-- sie nicht, bleiben die Ecken gerade.
+local CORNERS, CORNERS_SCALE = "UI-HUD-ActionBar-IconFrame-Mask", 64 / 45
+
+function W.AbilityIcon(parent, size)
+  local icon = W.Icon(parent, size)
+  local rim = parent:CreateTexture(nil, "BORDER")   -- unter dem Bild (ARTWORK)
+  rim:SetTexture("Interface\\Buttons\\WHITE8X8")
+  rim:SetVertexColor(RING_COLOR[1], RING_COLOR[2], RING_COLOR[3], 1)
+  rim:SetSize(size + 2 * RING, size + 2 * RING)
+  rim:SetPoint("CENTER", icon, "CENTER")
+  noSnap(rim)
+  noSnap(icon)
+  local function round(tex, edge)
+    local mask = parent:CreateMaskTexture()
+    mask:SetAtlas(CORNERS)
+    mask:SetSize(edge * CORNERS_SCALE, edge * CORNERS_SCALE)
+    mask:SetPoint("CENTER", icon, "CENTER")
+    tex:AddMaskTexture(mask)
+  end
+  if C_Texture and C_Texture.GetAtlasInfo and C_Texture.GetAtlasInfo(CORNERS) then
+    pcall(function()
+      round(icon, size)
+      round(rim, size + 2 * RING)
+    end)
+  end
+  icon.rim = rim
+  return icon
+end
+
 -- Kästchen für einen Haken: ein Knopf, der Haken liegt in box.check
 function W.CheckBox(parent)
   local box = CreateFrame("Button", nil, parent)

@@ -11,7 +11,6 @@ local SOURCE_COLOR = { tame = "9fd45f", trainer = "66ccff", unknown = "9aa3b5", 
 
 local BEAST_H = 36
 local EFFORT_COLOR = { easy = { 0.62, 0.83, 0.37 }, medium = { 1, 0.82, 0 }, hard = { 1, 0.45, 0.35 } }
-local CLS_LABEL = { [1] = "Elite", [2] = "Rare elite", [3] = "Boss", [4] = "Rare" }
 local MAX_OPEN = 8   -- „verborgenes Tier“-Zeilen höchstens, dann „und n weitere“
 local CONF_HEAD = { [2] = "Uncertain – reported by fewer than %d other characters", [3] = "Unproven – estimated, not seen yet" }
 
@@ -333,7 +332,7 @@ function ns.BuildAbilities(parent)
   local iconBtn = CreateFrame("Button", nil, dc)
   iconBtn:SetSize(44, 44)
   iconBtn:SetPoint("TOPLEFT")
-  local icon = W.Icon(iconBtn, 44)
+  local icon = W.AbilityIcon(iconBtn, 41)   -- mit Rand 44
   icon:SetPoint("CENTER")
   -- Der Tooltip des Zaubers kommt vom Client und ist damit immer in dessen Sprache
   iconBtn:SetScript("OnEnter", function(self)
@@ -382,10 +381,10 @@ function ns.BuildAbilities(parent)
     b:SetScript("OnEnter", function(self)
       local t = self.teacher
       local beast = t.beast
-      local cls = CLS_LABEL[beast.cls]
+      local cls = ns.ClassWord(beast.cls)
       GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
       GameTooltip:SetText(ns.BeastName(t.id))
-      GameTooltip:AddLine((L["Level %s"]):format(ns.LevelText(beast)) .. (cls and (" · " .. L[cls]) or "")
+      GameTooltip:AddLine((L["Level %s"]):format(ns.LevelText(beast)) .. (cls and (" · " .. cls) or "")
         .. " · " .. ns.BeastFamilyText(t.id), 1, 1, 1)
       GameTooltip:AddLine(zonesText(t.id, beast), 0.8, 0.8, 0.8, true)
       local c = EFFORT_COLOR[t.effort.level]
@@ -489,8 +488,7 @@ function ns.BuildAbilities(parent)
           row:SetPoint("TOPLEFT", dc, "TOPLEFT", 0, -y)
           local c = EFFORT_COLOR[t.effort.level]
           row.dot:SetColorTexture(c[1], c[2], c[3], 1)
-          local cls = CLS_LABEL[t.beast.cls]
-          row.name:SetText(ns.BeastName(t.id) .. ns.ConfMark(t.conf) .. (cls and ("  |cffffa633" .. L[cls] .. "|r") or ""))
+          row.name:SetText(ns.BeastName(t.id) .. ns.ConfMark(t.conf) .. ns.ClassMark(t.beast.cls))
           row.level:SetText((L["Level %s"]):format(ns.LevelText(t.beast)))
           row.where:SetText(zonesText(t.id, t.beast) .. " · " .. ns.BeastFamilyText(t.id))
           y = y + BEAST_H
@@ -560,8 +558,8 @@ function ns.BuildAbilities(parent)
       GameTooltip:Show()
     end)
     b.box:SetScript("OnLeave", function() GameTooltip:Hide() end)
-    b.icon = W.Icon(b, 30)
-    b.icon:SetPoint("LEFT", 30, 0)
+    b.icon = W.AbilityIcon(b, 28)
+    b.icon:SetPoint("LEFT", 31, 0)
     b.name = W.Text(b, "GameFontNormal")
     b.name:SetPoint("TOPLEFT", b.icon, "TOPRIGHT", 8, -1)
     b.rank = W.Text(b, "GameFontHighlightSmall")

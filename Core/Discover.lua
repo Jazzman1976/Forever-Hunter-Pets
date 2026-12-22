@@ -112,6 +112,46 @@ function ns.BeastsIn(map)
   return out
 end
 
+-- ---- Besondere Tiere (#300) ----
+-- Tiere, die in „Gebiet“ eine eigene Gruppe bilden: { [npc] = "rare", "few" oder "elite" }, in dieser Reihenfolge.
+--   "rare": Einstufung Rar oder Rar-Elite, immer und überall, auch mit vielen Fundorten (manche wandern weit umher)
+--   "few":  höchstens SPECIAL_SPOTS bekannte Fundorte, oder bis CLOSE_SPOTS, wenn alle in ein Feld von CLOSE_FIELD
+--           Zellen Kantenlänge passen (eine Zelle = 2 % der Karte): Verschiedene Melder treffen dasselbe Tier leicht in
+--           benachbarten Zellen (Maintainer beim Test, 22.12.2026). Nur in einem erkundeten
+--           Gebiet. Das trifft Einzelgänger und
+--           Tiere, die nur durch eine Quest erscheinen; ob es eine Quest ist, weiß das Addon nicht.
+--   "elite": Einstufung Elite oder Boss, auch mit vielen Fundorten: Wer einen Drachen trägt, ist besonders (Maintainer,
+--           22.12.2026, Ulmpfote). Nicht in Instanzen, dort ist fast jedes Tier Elite.
+-- Erkundet ist ein Gebiet, wenn der Median der Fundorte seiner Tiere mindestens EXPLORED_MEDIAN ist. Sonst hätte in
+-- einem dünn belegten Gebiet fast jedes Tier „wenige“ Fundorte; Instanzen (eine einzige Zelle) fallen so von selbst
+-- heraus. Alles zur Laufzeit aus Stammdaten und Geteiltem, nichts wird gepflegt oder gespeichert.
+-- beasts: Tiere der Zone, falls schon gelesen (ns.BeastsIn).
+local SPECIAL_SPOTS, EXPLORED_MEDIAN = 2, 8
+local CLOSE_SPOTS, CLOSE_FIELD = 4, 3
+
+function ns.SpecialBeasts(map, beasts)
+  local out, spots, field, sorted = {}, {}, {}, {}
+  for npc in pairs(beasts or ns.BeastsIn(map)) do
+    local n, f = ns.KnownSpots(npc, map)
+    spots[npc], field[npc] = n, f
+    sorted[#sorted + 1] = n
+  end
+  table.sort(sorted)
+  local explored = #sorted > 0 and sorted[math.floor(#sorted / 2) + 1] >= EXPLORED_MEDIAN
+  local instance = ns.IsInstanceZone and ns.IsInstanceZone(map)
+  for npc, n in pairs(spots) do
+    local b = ns.BeastInfo(npc) or {}
+    if ns.IsRare(b) then
+      out[npc] = "rare"
+    elseif explored and (n <= SPECIAL_SPOTS or (n <= CLOSE_SPOTS and field[npc] <= CLOSE_FIELD)) then
+      out[npc] = "few"
+    elseif not instance and ns.ClassWord(b.cls) then
+      out[npc] = "elite"
+    end
+  end
+  return out
+end
+
 -- Zonen, in denen es überhaupt Tiere gibt (Daten und Zellen), sortiert nach Namen
 function ns.DiscoverZones()
   local set = {}
@@ -320,12 +360,28 @@ function ns.StatusHint(st, zone, npc)
   return nil
 end
 
+-- Besondere Tiere (#300): kurzer Satz, was an einem noch nie gesehenen Tier besonders ist. why aus
+-- ns.SpecialBeasts. Nicht in Instanzen: Dort hilft nur Zähmen, und das sagt schon ns.StatusHint.
+function ns.SpecialHint(why, zone)
+  if not why or not ns.Discovering() or (ns.IsInstanceZone and ns.IsInstanceZone(zone)) then return nil end
+  if why == "elite" then return ns.L["It is stronger than other beasts."] end
+  return why == "rare" and ns.L["It rarely shows itself."] or ns.L["Seen in only a few places."]
+end
+
 -- Satz für die Karte, solange sie für das Tier keinen Fundort zeigt; nil im Komplettmodus und ab „Tier gefunden“
 -- (dann stehen die eigenen Fundorte da). Bei „Noch nie gesehen“ ohne Namen: Der Name verriete, was die Liste verbirgt.
-function ns.MapHint(st, npc)
+-- Bei besonderen Tieren (why, #300) sagt er, dass die Suche dauern kann; „vielleicht“, weil das Addon Quest-Tiere
+-- nicht als solche erkennt.
+function ns.MapHint(st, npc, why)
   if not ns.Discovering() then return nil end
   local L = ns.L
-  if st == "unknown" then
+  if st == "unknown" and why == "rare" then
+    return L["Somewhere in this zone this rare beast lives. It rarely shows itself, so keep looking out for it."]
+  elseif st == "unknown" and why == "elite" then
+    return L["Somewhere in this zone this strong beast lives. Be careful, it is stronger than others."]
+  elseif st == "unknown" and why then
+    return L["This beast has been seen in only a few places. Perhaps it appears rarely or only through a quest."]
+  elseif st == "unknown" then
     return L["Somewhere in this zone this beast is hiding. You have just never seen it."]
   elseif st == "track" then
     return (L["You have already picked up the trail of %s, but you can only tell where exactly it lives once you get closer."])
@@ -465,7 +521,9 @@ end
 function ns.ZoneProgress(map)
   local discover = ns.Discovering()
   local p = { beasts = 0, beastsKnown = 0, track = 0, found = 0, known = 0, teachers = 0, teachersKnown = 0,
-    ranks = 0, ranksFound = 0, cells = 0, points = 0, shown = 0 }
+    ranks = 0, ranksFound = 0, cells = 0, points = 0, shown = 0,
+    special = 0, specialKnown = 0 }   -- besondere Tiere (#300), Teil von beasts und beastsKnown
+  p.specialOf = ns.SpecialBeasts(map)
   local teaches = {}   -- npc → { [r] = Belegung }
   local info = {}      -- npc → ns.TeachInfo(npc, false) (Komplettmodus)
   local abilityOf, order = {}, {}   -- Rang → Fähigkeit und Platz in den Daten, für die Kacheln (#19)
@@ -520,10 +578,12 @@ function ns.ZoneProgress(map)
     p.beasts = p.beasts + 1
     local st = ns.BeastStatus(npc, map)
     if p[st] then p[st] = p[st] + 1 end
-    if discover then
-      if st == "found" or st == "known" then p.beastsKnown = p.beastsKnown + 1 end
-    elseif info[npc] then
-      p.beastsKnown = p.beastsKnown + 1
+    local counts
+    if discover then counts = st == "found" or st == "known" else counts = info[npc] ~= nil end
+    if counts then p.beastsKnown = p.beastsKnown + 1 end
+    if p.specialOf[npc] then
+      p.special = p.special + 1
+      if counts then p.specialKnown = p.specialKnown + 1 end
     end
     p.cells = p.cells + ownCells(npc, map)
     local points = ns.ZoneCounts(npc, true)[map] or 0
