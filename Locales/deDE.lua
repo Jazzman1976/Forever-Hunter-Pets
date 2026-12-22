@@ -238,7 +238,7 @@ ns.Locales.deDE = {
   ["No data"] = "Keine Daten",
   ["No data – nobody has found a beast that teaches it yet."] = "Keine Daten – noch niemand hat ein Tier gefunden, das es beibringt.",
   ["hidden beast"] = "verborgenes Tier",
-  ["and %d more hidden beasts"] = "und %d weitere verborgene Tiere",
+  ["%d hidden beasts"] = "%d verborgene Tiere",
   -- Entdecken: Reiter „Gebiet“ (E4)
   ["Zone"] = "Gebiet",
   ["No beasts known in this zone yet."] = "Noch kein Tier in diesem Gebiet bekannt.",
@@ -457,6 +457,7 @@ ns.Locales.deDE = {
   ["%d skins"] = "%d Trophäen",
   ["No beasts known in this family yet."] = "In dieser Familie sind noch keine Tiere bekannt.",
   ["Tame this beast or look at it with “%s”."] = "Zähme dieses Tier oder betrachte es mit „%s“.",
+  ["Tame one of these beasts or look at it with “%s”."] = "Zähme eines dieser Tiere oder betrachte es mit „%s“.",
   ["Tame a beast with this skin or look at it with “%s”."] = "Zähme ein Tier mit dieser Trophäe oder betrachte es mit „%s“.",
   -- Nahrungsarten (#292), der englische Name ist der Schlüssel
   ["Meat"] = "Fleisch",

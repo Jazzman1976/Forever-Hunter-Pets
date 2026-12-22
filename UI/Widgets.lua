@@ -94,6 +94,7 @@ local DRAGON = {
 local PORTRAIT_X, PORTRAIT_Y = 55, 48
 local DRAGON_FACE = 54   -- so groß ist das Bild, um das der Drache in voller Größe passt
 local UNKNOWN = "Interface\\Icons\\INV_Misc_QuestionMark"
+W.ICON_UNKNOWN = UNKNOWN
 local UNKNOWN_PART = 0.74   -- Größe und Versatz als Anteil am Durchmesser
 local UNKNOWN_X, UNKNOWN_Y = 0.01, -0.025
 local CROP = 0.02        -- so wenig schneidet der Kreis vom Bild ab; eckig sind es 0.08 (Maintainer beim Test: mehr vom Tier zeigen)
@@ -209,9 +210,22 @@ function W.CheckBox(parent)
   box.rim:SetAllPoints()
   box.rim:SetColorTexture(1, 1, 1, 0.15)
   box.inner = box:CreateTexture(nil, "ARTWORK")
-  box.inner:SetPoint("TOPLEFT", 1, -1)
-  box.inner:SetPoint("BOTTOMRIGHT", -1, 1)
   box.inner:SetColorTexture(0.05, 0.05, 0.06, 1)
+  -- Der Rand ist, was von rim um inner herum frei bleibt. Der Client rundet beide einzeln auf ganze Pixel, dabei
+  -- verschwand je nach Lage der Zeile die untere Linie (#295, am Bildschirmfoto gemessen). Deshalb beide ohne Runden
+  -- und der Abstand genau so groß wie ganze Pixel, mindestens einer; beim Einblenden neu, falls sich die Skalierung
+  -- geändert hat.
+  noSnap(box.rim)
+  noSnap(box.inner)
+  local function edge()
+    local scale = tonumber(ns.clean(box:GetEffectiveScale()))
+    local px = PixelUtil and scale and scale > 0 and PixelUtil.GetNearestPixelSize(1, scale, 1) or 1
+    box.inner:ClearAllPoints()
+    box.inner:SetPoint("TOPLEFT", px, -px)
+    box.inner:SetPoint("BOTTOMRIGHT", -px, px)
+  end
+  edge()
+  box:SetScript("OnShow", edge)
   box.check = box:CreateTexture(nil, "OVERLAY")
   box.check:SetSize(22, 22)
   box.check:SetPoint("CENTER", 1, 1)
@@ -535,6 +549,11 @@ function W.SortKey(s)
 end
 
 -- Wiederverwendbare Rahmen: Reset() gibt alle zurück, Get() liefert den nächsten freien
+-- Entdeckermodus: alle verborgenen Tiere einer Liste in einer Zeile, in „Fähigkeiten“ und „Trophäen“ gleich (#295)
+function W.HiddenBeasts(n)
+  return n == 1 and ns.L["hidden beast"] or (ns.L["%d hidden beasts"]):format(n)
+end
+
 function W.Pool(create)
   local pool = { items = {}, used = 0 }
   function pool:Reset()
