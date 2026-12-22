@@ -210,9 +210,22 @@ function W.CheckBox(parent)
   box.rim:SetAllPoints()
   box.rim:SetColorTexture(1, 1, 1, 0.15)
   box.inner = box:CreateTexture(nil, "ARTWORK")
-  box.inner:SetPoint("TOPLEFT", 1, -1)
-  box.inner:SetPoint("BOTTOMRIGHT", -1, 1)
   box.inner:SetColorTexture(0.05, 0.05, 0.06, 1)
+  -- Der Rand ist, was von rim um inner herum frei bleibt. Der Client rundet beide einzeln auf ganze Pixel, dabei
+  -- verschwand je nach Lage der Zeile die untere Linie (#295, am Bildschirmfoto gemessen). Deshalb beide ohne Runden
+  -- und der Abstand genau so groß wie ganze Pixel, mindestens einer; beim Einblenden neu, falls sich die Skalierung
+  -- geändert hat.
+  noSnap(box.rim)
+  noSnap(box.inner)
+  local function edge()
+    local scale = tonumber(ns.clean(box:GetEffectiveScale()))
+    local px = PixelUtil and scale and scale > 0 and PixelUtil.GetNearestPixelSize(1, scale, 1) or 1
+    box.inner:ClearAllPoints()
+    box.inner:SetPoint("TOPLEFT", px, -px)
+    box.inner:SetPoint("BOTTOMRIGHT", -px, px)
+  end
+  edge()
+  box:SetScript("OnShow", edge)
   box.check = box:CreateTexture(nil, "OVERLAY")
   box.check:SetSize(22, 22)
   box.check:SetPoint("CENTER", 1, 1)
