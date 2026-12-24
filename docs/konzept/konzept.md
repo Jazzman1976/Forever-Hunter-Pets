@@ -64,7 +64,7 @@ Wer etwas ändert, prüft hier zuerst, ob es einer Entscheidung widerspricht. En
 | **Fremde Ränge** | eine fremde Zähmung zeigt einen unbekannten Zauber (#103) | Name und Rang vom eigenen Client |
 | **Lernmeldung, Ausbildungsfenster** | „Ihr habt einen neuen Zauber erlernt“, Wildtierausbildung | Lernstand des Jägers |
 
-Wildtierkunde zeigt in Forever keine Fähigkeiten (an Blizzard gemeldet, am 16.12.2026 auch über die API bestätigt) und taugt deshalb nicht zum Sammeln; ihr Icon ist trotzdem das Addon-Icon. Seit #183 ist sie der zweite Weg zu „Tier studiert“ (siehe Status).
+Wildtierkunde zeigt in Forever keine Fähigkeiten (an Blizzard gemeldet, am 16.12.2026 auch über die API bestätigt) und taugt deshalb nicht zum Sammeln von Fähigkeiten; gesammelt und geteilt wird daraus seit #306, ob ein Tier zähmbar ist. Ihr Icon ist trotzdem das Addon-Icon. Seit #183 ist sie der zweite Weg zu „Tier studiert“ (siehe Status).
 
 ### Ablage
 

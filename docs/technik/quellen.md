@@ -57,7 +57,7 @@ Eigene Zähmungen gelten als bewiesen, gesehen wie nicht gesehen, und gehen alle
 - **Fundorte sind „hier ungefähr“.** Der Client nennt nur die Position des Spielers. Gezählt wird nur aus etwa 10 m Nähe, und das Raster rundet auf etwa 60–100 m. Wandernde Tiere ergeben eine Kette von Zellen. An einer Zonengrenze kann deshalb ein Tier aus der Nachbarzone in der eigenen Zone landen. Das verhindern die Sperrliste mit `karten` und die Prüfung auf Grenzfälle in `build-data.mjs` (#285).
 - **TP** fehlen, solange kein Pet die Fähigkeit in der Wildtierausbildung zeigte, das den Rang darunter noch nicht hatte.
 - **Pet-Stufen** der Ränge, die nur der Tierausbilder anbietet und die der Jäger noch nicht kennt, fehlen; bekannt ist dann nur die Jägerstufe.
-- **Wildtierkunde** zeigt in Forever die Fähigkeiten eines Tiers nicht (an Blizzard gemeldet) und taugt deshalb nicht zum Sammeln.
+- **Wildtierkunde** zeigt in Forever die Fähigkeiten eines Tiers nicht (an Blizzard gemeldet) und taugt deshalb nicht zum Sammeln von Fähigkeiten. Gesammelt wird daraus, ob ein Tier zähmbar ist (#306), dazu Ernährung und Spezialisierung der Familie (#292).
 
 ## Rechte und Lizenz
 
