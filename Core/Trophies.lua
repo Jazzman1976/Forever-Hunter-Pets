@@ -317,6 +317,7 @@ local function plain(s)
   return (s:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|cn[^:]*:", ""):gsub("|r", "")
     :gsub("|T.-|t", ""):gsub("|A.-|a", ""):gsub("|H.-|h(.-)|h", "%1"):gsub("\194\160", " "))
 end
+function ns.PlainTooltip(s) return trim(plain(s)) end   -- auch für Core/Tameable.lua (#306)
 
 -- „Fleisch, Fisch und Obst“ → { "Meat", "Fish", "Fruit" }; unbekannte Wörter bleiben, wie sie sind
 function ns.ParseDiet(text)

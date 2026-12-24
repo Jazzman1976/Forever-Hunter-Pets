@@ -693,6 +693,9 @@ end)
 -- geteilt, wie die eigenen Zellen je Charakter (ForeverHunterPetsCharDB) und fürs Konto (ForeverHunterPetsDB);
 -- gelesen über ns.Finds() in ns.Studied. Dazu wie beim Zähmen die Zelle des Spielers und seenIn: Wildtierkunde reicht
 -- 40 m, das Zähmen 30 m, bei Zellen von 60–100 m macht das wenig aus, und ohne Zelle hieße das Tier nicht „gefunden“.
+-- Dazu merkt sich und teilt das Addon, ob der Tooltip „Zähmbar“ oder „Nicht zähmbar“ zeigt (#306, Core/Tameable.lua),
+-- auch bei Tieren der Sperrliste und nicht angreifbaren, die sonst nichts zählen. Ein nicht zähmbares Tier wird nicht
+-- studiert; sonst riefe die Rückmeldung dazu auf, es zu zähmen.
 local LORE_RETRY = { 0.3, 1 }   -- Sekunden nach dem Zauber, wenn die Aura noch fehlt
 
 local function loreName()
@@ -753,7 +756,9 @@ ns.On("UNIT_SPELLCAST_SUCCEEDED", function(unit, _, spellID)
   local okG, guid = pcall(UnitGUID, "target")
   guid = okG and ns.clean(guid)
   local npc = guid and npcFromGuid(guid)
-  if not npc or ns.Excluded("target", npc, guid) then return end
+  if not npc then return end
+  local excluded = ns.Excluded("target", npc, guid)            -- merkt sich Begleiter von NPCs
+  if excluded and ns.HasOwner("target", guid) then return end   -- bei ihnen gilt auch die Zeile „Zähmbar“ nicht
   local map, cell
   if ns.CellHere then map, cell = ns.CellHere() end
   local tries = 0
@@ -768,14 +773,17 @@ ns.On("UNIT_SPELLCAST_SUCCEEDED", function(unit, _, spellID)
       -- Zeilen noch (der Tooltip kommt womöglich nach der Aura), wird kurz danach noch einmal gelesen und dann neu
       -- gezeichnet, nur solange dasselbe Tier im Ziel ist.
       local fam = ns.WildBeast("target") or ns.BeastFamily(npc)
-      local got = ns.NoteFamilyLore and ns.NoteFamilyLore("target", fam)
-      ns.StudyByLore(npc, map, cell)
-      if ns.NoteFamilyLore and not got then
+      local got = excluded or ns.NoteFamilyLore("target", fam)
+      local tameable = ns.NoteTameable("target", npc, guid)
+      if not excluded and tameable ~= false then ns.StudyByLore(npc, map, cell) end
+      if not got or tameable == nil then
         for _, delay in ipairs(LORE_RETRY) do
           ns.After(delay, function() ns.SafeCall("lore", function()
-            if got or ns.Quiet() then return end
+            if got and tameable ~= nil or ns.Quiet() then return end
             local okN, cur = pcall(UnitGUID, "target")
             if not okN or ns.clean(cur) ~= guid then return end
+            if tameable == nil then tameable = ns.NoteTameable("target", npc, guid) end
+            if got then return end
             got = ns.NoteFamilyLore("target", fam)
             if got and ns.ShowConfChanged then ns.ShowConfChanged() end
           end) end)

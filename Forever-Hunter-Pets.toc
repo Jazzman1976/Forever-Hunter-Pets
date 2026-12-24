@@ -24,6 +24,7 @@ Core\Sightings.lua
 Core\Places.lua
 Core\Discover.lua
 Core\Trophies.lua
+Core\Tameable.lua
 Core\Comm.lua
 Core\Channel.lua
 Core\Probe.lua
