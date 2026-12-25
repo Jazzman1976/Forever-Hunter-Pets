@@ -253,3 +253,13 @@ Gemessen wurde mit einem Entwicklerbefehl, den es nur im Branch von #223 gab (ni
 - **Den Rahmen je Einstufung legt `GetBossPortraitFrameData` in der Oberfläche des Clients fest:** Rar und Rar-Elite tragen beide `UI-HUD-UnitFrame-Target-PortraitOn-Boss-Rare-Silver-Winged`, Elite `…-Boss-Gold`, Boss `…-Boss-Gold-Winged`. Beide im Makro geprüften Drachen (silber und gold) gibt es in Forever, auch klein sind sie gut zu erkennen.
 - **Lage:** Das Porträt misst 58 Einheiten, seine Mitte liegt 55 links und 48 unter der Ecke oben rechts des Zielrahmens. Der Drache hängt mit `TOPRIGHT` an dieser Ecke, versetzt um 8/-7 (silber), 0/1 (Elite) und 11/-4 (Boss). Er ist links offen und ragt rechts über das Porträt hinaus.
 - **Größe:** `SetAtlas(name, true)` setzt die Maße des Clients; `W.BeastIcon` liest sie danach und verkleinert sie im Verhältnis zum Icon. Ohne den Atlas bleibt nur der einfache Rand.
+
+## Meldungen des Spiels aus dem Addon (Client-Oberfläche 1.60.1 und Probe des Maintainers per Makro, 25.12.2026, #184)
+
+- **Ein Addon kann das Erfolgsbanner und die Rezeptmeldung mit eigenem Inhalt zeigen:** `AlertFrame:AddQueuedAlertFrameSubSystem(Vorlage, Einrichten, 2, 6)` legt eine eigene Warteschlange an, `:AddAlert(…)` reiht eine Meldung ein. Die Vorlagen heißen `AchievementAlertFrameTemplate` (eckiges Symbol, Kopfzeile, Name, Punkte im Wappen) und `NewRecipeLearnedAlertFrameTemplate` (rundes Symbol, Kopfzeile, Name). Das Erfolgsbanner erscheint auch im Kampf, die Rezeptmeldung ist dort nicht probiert.
+- **Vorher `AchievementFrame_LoadUI()` aufrufen:** Die Vorlage des Erfolgsbanners braucht `AchievementShield_OnLoad`, und das steht in einem Teil der Oberfläche, den der Client erst bei Bedarf lädt (nur im Code gelesen).
+- **Platz:** unten in der Mitte über den Aktionsleisten, höchstens zwei zugleich, übereinander; bis zu sechs weitere warten.
+- **Dauer:** 4 Sekunden, dann 1,5 Sekunden Ausblenden. `AlertFrame_SetDuration(Rahmen, Sekunden)` in der Einrichten-Funktion ändert sie für die eine Meldung; mit 8 geprüft.
+- **Name:** höchstens zwei Zeilen; „Meister aller Reviere von Kalimdor“ passt.
+- **Punkte:** Die Erfolge des Spiels bringen in Forever Vermächtnispunkte, die man ausgeben kann; das Banner des Spiels zeigt sie nicht (ein Bildschirmfoto, dazu der Code). Eine eigene Zahl lässt sich ins Wappen schreiben.
+- **Nicht geprüft:** ob der Aufruf andere Fenster des Clients stört (etwa das der Vermächtnisherausforderungen) und welcher Ton zum Erfolg gehört.
