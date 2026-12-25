@@ -520,6 +520,9 @@ for (const c of corrections) {
 // hat, fällt es heraus. Unter Fremden geht gesehen vor. Jeder Widerspruch wird gemeldet – dann wackelt
 // die Annahme, dass die NPC-ID die Fähigkeiten festlegt. Eine Zähmung mit einer Zauber-ID, die zu keiner
 // erhobenen Fähigkeit gehört, widerlegt nichts: Die ID kann ein höherer Rang sein (#114, wie ns.HasUnknownSpell).
+// Hat das Tier den Rang schon unter dessen Pet-Stufe gezeigt (Ducken 4 ab Pet-Stufe 35 auf Stufe 15), widerspricht eine
+// Zähmung ohne ihn schon ab dieser Stufe (#311). Das wird nur gemeldet: Von selbst entfällt ein Paar erst ab der
+// Pet-Stufe, denn eine einzelne falsche fremde Meldung könnte die Grenze zu weit senken.
 const hasUnknown = (o) => (o.zauber || []).some((id) => !spellRank.has(id));
 for (const [a, pairs] of seen) {
   if (a.kind === 'trait') continue;
@@ -529,10 +532,12 @@ for (const [a, pairs] of seen) {
     // Ein Rang ohne Pet-Stufe (aus einem Zauberbuch oder aus fremden Zähmungen) widerlegt nichts (#103, wie verdict in
     // Core/Observe.lua): Man weiß nicht, ab welcher Stufe er käme.
     if (r.level == null) continue;
-    const against = observations.filter((o) => o.npc === e.npc && o.stufe >= r.level && !hasUnknown(o)
+    const from = Math.min(r.level, ...observations.filter((o) => o.npc === e.npc && (o.zauber || []).includes(r.id))
+      .map((o) => o.stufe));
+    const against = observations.filter((o) => o.npc === e.npc && o.stufe >= from && !hasUnknown(o)
       && !(o.zauber || []).includes(r.id) && !higher.some((id) => (o.zauber || []).includes(id)));
     if (!against.length) continue;
-    const ownAgainst = !e.own && against.some((o) => ownReps.has(o.melder));
+    const ownAgainst = !e.own && against.some((o) => ownReps.has(o.melder) && o.stufe >= r.level);
     if (ownAgainst) refuted.add(`${label(a)}:${e.npc}:${e.rank}`);
     warnings.push(`Widerspruch: NPC ${e.npc} mit ${label(a)} ${e.rank} gesehen, aber ${against.length} Zähmung(en) `
       + `ohne (Stufe ${against.map((o) => o.stufe).join(', ')})`
