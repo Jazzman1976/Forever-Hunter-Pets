@@ -262,4 +262,5 @@ Gemessen wurde mit einem Entwicklerbefehl, den es nur im Branch von #223 gab (ni
 - **Dauer:** 4 Sekunden, dann 1,5 Sekunden Ausblenden. `Rahmen.duration = Sekunden` in der Einrichten-Funktion ändert sie für die eine Meldung (dasselbe setzt `AlertFrame_SetDuration`). Mit 8 gemessen: nach 9,49 Sekunden weg, also 8 und das Ausblenden.
 - **Name:** höchstens zwei Zeilen; „Meister aller Reviere von Kalimdor“ passt.
 - **Punkte:** Die Erfolge des Spiels bringen in Forever Vermächtnispunkte, die man ausgeben kann; das Banner des Spiels zeigt sie nicht (ein Bildschirmfoto, dazu der Code). Eine eigene Zahl lässt sich ins Wappen schreiben.
-- **Nicht geprüft:** ob der Aufruf andere Fenster des Clients stört (etwa das der Vermächtnisherausforderungen) und welcher Ton zum Erfolg gehört.
+- **Ton:** Die Vorlagen spielen selbst keinen. `PlaySound(73277, "Master")` (`SOUNDKIT.UI_WORLDQUEST_COMPLETE`) ist in Forever zu hören; 12891 bleibt stumm.
+- **Nicht geprüft:** ob der Aufruf andere Fenster des Clients stört (etwa das der Vermächtnisherausforderungen).
