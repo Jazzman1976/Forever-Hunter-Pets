@@ -96,6 +96,10 @@ const enough = (reps, n = FOREIGN_SURE) => {
   return false;
 };
 
+// zaehmbar.json: [{ npc, zaehmbar, zeit, melder }], was Wildtierkunde über die Zähmbarkeit zeigt (#306,
+// tools/import-observations.mjs), je Tier und Melder die neueste Angabe
+const tameableIn = fs.existsSync(path.join(OWN, 'zaehmbar.json')) ? read('zaehmbar.json') : [];
+
 const problems = [];
 const need = (cond, msg) => { if (!cond) problems.push(msg); };
 const warnings = [];
@@ -691,6 +695,21 @@ for (const src of [cells, foreignCells]) {
     if (Object.keys(maps).some((map) => !blocked(npc, map))) proven.add(Number(npc));
   }
 }
+// Zähmbarkeit (#306): letzte Zähmung und Angaben aus Wildtierkunde je Tier. „Zähmbar“ gilt mit einer eigenen Angabe
+// sofort, sonst ab FOREIGN_SURE Meldern über zwei Absender. Als Nachweis im Sinn von #305 zählt es nicht: Es belegt
+// nicht, dass man das Tier findet.
+const lastTame = new Map(); // NPC-ID → Zeit
+for (const o of observations) lastTame.set(o.npc, Math.max(lastTame.get(o.npc) ?? 0, o.zeit));
+const lore = new Map(); // NPC-ID → { yes: [Angabe, …], no: [Angabe, …] }
+for (const e of tameableIn) {
+  need(Number.isInteger(e.npc) && typeof e.zaehmbar === 'boolean' && e.zeit && e.melder, `Wildtierkunde: unbrauchbarer Eintrag ${JSON.stringify(e)}`);
+  const l = lore.get(e.npc) ?? lore.set(e.npc, { yes: [], no: [] }).get(e.npc);
+  l[e.zaehmbar ? 'yes' : 'no'].push(e);
+}
+const loreYes = (npc) => {
+  const yes = lore.get(npc)?.yes || [];
+  return yes.some((e) => ownReps.has(e.melder)) || enough(new Set(yes.map((e) => e.melder)));
+};
 const unproven = [];
 const beastIds = new Set([
   ...Object.keys(beastsIn).map(Number),
@@ -727,6 +746,8 @@ for (const id of [...beastIds].sort((x, y) => x - y)) {
   const disp = sk && sk.quelle && sk.datum && Array.isArray(sk.disp)
     ? [...new Set(sk.disp.filter((d) => Number.isInteger(d) && d > 0))].sort((x, y) => x - y) : [];
   if (disp.length) beasts[id].disp = disp;
+  // offen (#306): weder gezähmt noch nach Wildtierkunde zähmbar; das geht im Addon beim Teilen vor (Core/Tameable.lua)
+  if (!lastTame.has(id) && !loreYes(id)) beasts[id].open = true;
 }
 
 const families = {};
@@ -837,6 +858,51 @@ for (const npc of Object.keys(data.coords)) {
 const borderBlocks = blockList.filter((e) => e.grund === 'grenze').flatMap((e) => (e.karten || []).map((z) =>
   `gesperrt: ${beastName(e.npc)} in Zone ${z} seit ${e.datum} – Fundorte ${others(zoneList(e.npc), z)}`));
 
+// ---- Zähmbarkeit zur Durchsicht (#306) ----
+// Drei Listen, die der Maintainer vor jedem Import durchgeht. Nichts wird von selbst gesperrt oder entsperrt.
+// - Verdächtige: von mindestens SUSPECT_SEEN Spielern gesehen (Sichtungen und Fundorte, eigene Charaktere zusammen als
+//   einer), aber nie gezähmt und nicht als zähmbar gezeigt. 30, weil von den so oft gesehenen Tieren nur 6 % ohne
+//   Zähmung waren (24.12.2026).
+// - Vielleicht geändert: Wildtierkunde zeigte „nicht zähmbar“, und danach spricht nichts mehr für zähmbar. Eine ältere
+//   Zähmung verdeckt das nicht, damit eine Änderung durch Blizzard auffällt. Verglichen wird auf den Tag, genauer ist
+//   die Zeit fremder Angaben nicht.
+// - Gesperrt, aber zähmbar: eine Zähmung oder „zähmbar“ zu einem gesperrten Tier, außer Grenzfällen (#285).
+const SUSPECT_SEEN = 30;
+const seenBy = new Map(); // NPC-ID → Set(Melder, eigene als „eigen“)
+const saw = (npc, rep) => (seenBy.get(Number(npc)) ?? seenBy.set(Number(npc), new Set()).get(Number(npc)))
+  .add(ownReps.has(rep) ? 'eigen' : rep);
+for (const s of sightingsAll) saw(s.npc, s.melder);
+for (const npc of Object.keys(cells)) saw(npc, [...ownReps][0]);
+for (const [npc, maps] of Object.entries(foreignCells)) for (const m of Object.values(maps)) for (const rep of Object.keys(m)) saw(npc, rep);
+const dayOf = (t) => new Date(t * 1000).toISOString().slice(0, 10);
+const newest = (l) => Math.max(...l.map((e) => e.zeit));
+const loreText = (l, label) => `${label} laut ${l.length} ${l.length === 1 ? 'Melder' : 'Meldern'}`
+  + `${l.some((e) => ownReps.has(e.melder)) ? ' (auch eigene Angabe)' : ''}, zuletzt ${dayOf(newest(l))}`;
+const tameText = (npc) => (lastTame.has(npc) ? `zuletzt gezähmt ${dayOf(lastTame.get(npc))}` : 'nie gezähmt');
+const CLS_NAME = { 1: 'Elite', 2: 'Rar-Elite', 3: 'Boss', 4: 'Rar' };
+const suspects = [], changed = [];
+for (const npc of Object.keys(beasts).map(Number)) {
+  const b = beasts[npc], l = lore.get(npc), seen = seenBy.get(npc)?.size || 0;
+  if (b.open && seen >= SUSPECT_SEEN) {
+    const lv = b.min == null ? '?' : b.min === b.max ? b.min : `${b.min}-${b.max}`;
+    suspects.push({ seen, text: `${beastName(npc)}, Stufe ${lv}${CLS_NAME[b.cls] ? `, ${CLS_NAME[b.cls]}` : ''}: ${seen} Spieler` });
+  }
+  if (!l?.no.length) continue;
+  const pro = Math.max(lastTame.get(npc) ?? 0, loreYes(npc) ? newest(l.yes) : 0);
+  if (pro && dayOf(pro) > dayOf(newest(l.no))) continue;
+  changed.push(`${beastName(npc)}: ${loreText(l.no, '„nicht zähmbar“')}; `
+    + `${l.yes.length ? `${loreText(l.yes, '„zähmbar“')}; ` : ''}${tameText(npc)}`);
+}
+suspects.sort((a, b) => b.seen - a.seen);
+const unblock = [];
+for (const [npc, list] of blocks) {
+  const hard = list.filter((e) => e.grund !== 'grenze');
+  const yes = lore.get(npc)?.yes || [];
+  if (!hard.length || !(lastTame.has(npc) || yes.length)) continue;
+  unblock.push(`${hard[0].name || beastName(npc)} (${npc}), gesperrt als „${[...new Set(hard.map((e) => e.grund))].join(', ')}“: `
+    + `${yes.length ? `${loreText(yes, '„zähmbar“')}; ` : ''}${tameText(npc)}`);
+}
+
 // ---- Vergleich mit dem Stand in Git (#37) ----
 // Neue, weggefallene und umgezogene Fähigkeiten (Herkunft tame ↔ trainer) brechen ab, bis man sie geprüft hat und
 // mit --neue-faehigkeiten bestätigt: So wären die Jägerzauber aus #34 nicht unbemerkt in die Stammdaten gekommen.
@@ -939,3 +1005,7 @@ if (borderCases.length || borderBlocks.length) {
   console.log(`Grenzfälle zur Durchsicht vor dem Import (${borderCases.length} verdächtig, ${borderBlocks.length} gesperrt; `
     + `Zonen als uiMapID, dahinter die Zahl der Fundorte):\n  ` + [...borderCases.map((c) => c.text), ...borderBlocks].join('\n  '));
 }
+const review = (title, list) => { if (list.length) console.log(`${title} (${list.length}):\n  ` + list.join('\n  ')); };
+review(`Verdächtige zur Durchsicht – ab ${SUSPECT_SEEN} Spielern gesehen, nie gezähmt`, suspects.map((x) => x.text));
+review('Vielleicht geändert – nach Wildtierkunde nicht zähmbar', changed);
+review('Gesperrt, aber zähmbar', unblock);

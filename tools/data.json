@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-22T19:47:25.475Z",
+ "generatedAt": "2026-12-24T14:05:07.076Z",
  "families": {
   "1": {
    "de": "Wolf",
@@ -453,7 +453,8 @@
    "cls": 4,
    "disp": [
     821
-   ]
+   ],
+   "open": true
   },
   "628": {
    "de": "Schwarzer Verheerer",
@@ -596,7 +597,8 @@
    "cls": 0,
    "disp": [
     471
-   ]
+   ],
+   "open": true
   },
   "730": {
    "de": "Tethis",
@@ -761,7 +763,8 @@
    "cls": 0,
    "disp": [
     2571
-   ]
+   ],
+   "open": true
   },
   "858": {
    "de": "Trauerspinner",
@@ -860,7 +863,8 @@
    "cls": 0,
    "disp": [
     673
-   ]
+   ],
+   "open": true
   },
   "1017": {
    "de": "Hochlandsensenklaue",
@@ -1146,7 +1150,8 @@
    "cls": 4,
    "disp": [
     11316
-   ]
+   ],
+   "open": true
   },
   "1150": {
    "de": "Flusskrokilisk",
@@ -1399,7 +1404,8 @@
    "cls": 0,
    "disp": [
     513
-   ]
+   ],
+   "open": true
   },
   "1505": {
    "de": "Nachtweber",
@@ -1410,7 +1416,8 @@
    "cls": 0,
    "disp": [
     30
-   ]
+   ],
+   "open": true
   },
   "1508": {
    "de": "Junger Aasfresser",
@@ -1421,7 +1428,8 @@
    "cls": 0,
    "disp": [
     447
-   ]
+   ],
+   "open": true
   },
   "1509": {
    "de": "Struppiger Aasfresser",
@@ -1432,7 +1440,8 @@
    "cls": 0,
    "disp": [
     604
-   ]
+   ],
+   "open": true
   },
   "1511": {
    "de": "Wütender Silberrücken",
@@ -1443,7 +1452,8 @@
    "cls": 0,
    "disp": [
     837
-   ]
+   ],
+   "open": true
   },
   "1512": {
    "de": "Nachtsauger",
@@ -1454,7 +1464,8 @@
    "cls": 0,
    "disp": [
     4732
-   ]
+   ],
+   "open": true
   },
   "1513": {
    "de": "Räudiger Nachtsauger",
@@ -1465,7 +1476,8 @@
    "cls": 0,
    "disp": [
     9535
-   ]
+   ],
+   "open": true
   },
   "1516": {
    "de": "Konda",
@@ -1476,7 +1488,8 @@
    "cls": 0,
    "disp": [
     839
-   ]
+   ],
+   "open": true
   },
   "1553": {
    "de": "Großer Nachtsauger",
@@ -1509,7 +1522,8 @@
    "cls": 0,
    "disp": [
     368
-   ]
+   ],
+   "open": true
   },
   "1557": {
    "de": "Alter Nebeltalgorilla",
@@ -1531,7 +1545,8 @@
    "cls": 0,
    "disp": [
     844
-   ]
+   ],
+   "open": true
   },
   "1688": {
    "de": null,
@@ -1542,7 +1557,8 @@
    "cls": 0,
    "disp": [
     368
-   ]
+   ],
+   "open": true
   },
   "1689": {
    "de": "Vernarbter Klippeneber",
@@ -1663,7 +1679,8 @@
    "cls": 0,
    "disp": [
     388
-   ]
+   ],
+   "open": true
   },
   "1815": {
    "de": "Kranker Schwarzbär",
@@ -1696,7 +1713,8 @@
    "cls": 0,
    "disp": [
     4124
-   ]
+   ],
+   "open": true
   },
   "1821": {
    "de": "Aaslauerer",
@@ -2026,7 +2044,8 @@
    "cls": 4,
    "disp": [
     38
-   ]
+   ],
+   "open": true
   },
   "2175": {
    "de": "Schattenklaue",
@@ -2125,7 +2144,8 @@
    "cls": 0,
    "disp": [
     855
-   ]
+   ],
+   "open": true
   },
   "2321": {
    "de": "Waldschreiterjunges",
@@ -2290,7 +2310,8 @@
    "cls": 4,
    "disp": [
     831
-   ]
+   ],
+   "open": true
   },
   "2505": {
    "de": "Salzwasserschnappkiefer",
@@ -2312,7 +2333,8 @@
    "cls": 0,
    "disp": [
     809
-   ]
+   ],
+   "open": true
   },
   "2522": {
    "de": "Jagueropirscher",
@@ -2334,7 +2356,8 @@
    "cls": 0,
    "disp": [
     9573
-   ]
+   ],
+   "open": true
   },
   "2559": {
    "de": "Hochlandschreiter",
@@ -2444,7 +2467,8 @@
    "cls": 0,
    "disp": [
     138626
-   ]
+   ],
+   "open": true
   },
   "2681": {
    "de": "Raubwolf der Vilebranch",
@@ -2510,7 +2534,8 @@
    "cls": 0,
    "disp": [
     161
-   ]
+   ],
+   "open": true
   },
   "2731": {
    "de": "Kammpirscher",
@@ -2565,7 +2590,8 @@
    "cls": 0,
    "disp": [
     1105
-   ]
+   ],
+   "open": true
   },
   "2831": {
    "de": "Riesenbussard",
@@ -2598,7 +2624,8 @@
    "cls": 0,
    "disp": [
     11413
-   ]
+   ],
+   "open": true
   },
   "2924": {
    "de": "Silbermähnenwolf",
@@ -2653,7 +2680,8 @@
    "cls": 0,
    "disp": [
     6807
-   ]
+   ],
+   "open": true
   },
   "2955": {
    "de": "Ebenenschreiter",
@@ -2664,7 +2692,8 @@
    "cls": 0,
    "disp": [
     1219
-   ]
+   ],
+   "open": true
   },
   "2956": {
    "de": "Erwachsener Ebenenschreiter",
@@ -2730,7 +2759,8 @@
    "cls": 0,
    "disp": [
     11451
-   ]
+   ],
+   "open": true
   },
   "2966": {
    "de": "Kampfeber",
@@ -3148,7 +3178,8 @@
    "cls": 0,
    "disp": [
     2571
-   ]
+   ],
+   "open": true
   },
   "3281": {
    "de": "Sarkoth",
@@ -3533,7 +3564,8 @@
    "cls": 0,
    "disp": [
     2154
-   ]
+   ],
+   "open": true
   },
   "4040": {
    "de": "Höhlenpirscher",
@@ -3753,7 +3785,8 @@
    "cls": 0,
    "disp": [
     138629
-   ]
+   ],
+   "open": true
   },
   "4264": {
    "de": "Kluftmoosmatriarchin",
@@ -3764,7 +3797,8 @@
    "cls": 0,
    "disp": [
     336
-   ]
+   ],
+   "open": true
   },
   "4316": {
    "de": "Rudelhund der Kolkar",
@@ -3819,7 +3853,8 @@
    "cls": 0,
    "disp": [
     2548
-   ]
+   ],
+   "open": true
   },
   "4345": {
    "de": "Staubsuhlerdolchrachen",
@@ -3830,7 +3865,8 @@
    "cls": 0,
    "disp": [
     807
-   ]
+   ],
+   "open": true
   },
   "4351": {
    "de": "Blutsumpfraptor",
@@ -3852,7 +3888,8 @@
    "cls": 0,
    "disp": [
     1962
-   ]
+   ],
+   "open": true
   },
   "4355": {
    "de": "Blutsumpfsensenklaue",
@@ -3874,7 +3911,8 @@
    "cls": 0,
    "disp": [
     11315
-   ]
+   ],
+   "open": true
   },
   "4357": {
    "de": "Blutsumpfschmetterschwanz",
@@ -3885,7 +3923,8 @@
    "cls": 0,
    "disp": [
     2573
-   ]
+   ],
+   "open": true
   },
   "4376": {
    "de": "Graunebelspinne",
@@ -3896,7 +3935,8 @@
    "cls": 0,
    "disp": [
     545
-   ]
+   ],
+   "open": true
   },
   "4377": {
    "de": "Graunebellauerer",
@@ -3907,7 +3947,8 @@
    "cls": 0,
    "disp": [
     2539
-   ]
+   ],
+   "open": true
   },
   "4378": {
    "de": "Graunebelremit",
@@ -3918,7 +3959,8 @@
    "cls": 0,
    "disp": [
     2538
-   ]
+   ],
+   "open": true
   },
   "4379": {
    "de": "Graunebelseidenspinner",
@@ -3929,7 +3971,8 @@
    "cls": 0,
    "disp": [
     2541
-   ]
+   ],
+   "open": true
   },
   "4396": {
    "de": "Schlammpanzerschildkröte",
@@ -3962,7 +4005,8 @@
    "cls": 0,
    "disp": [
     7837
-   ]
+   ],
+   "open": true
   },
   "4399": {
    "de": "Schlammpanzerbohrer",
@@ -3973,7 +4017,8 @@
    "cls": 0,
    "disp": [
     7840
-   ]
+   ],
+   "open": true
   },
   "4400": {
    "de": "Schlammpanzerschnappkiefer",
@@ -4006,7 +4051,8 @@
    "cls": 0,
    "disp": [
     2546
-   ]
+   ],
+   "open": true
   },
   "4413": {
    "de": "Dunkelzahnspinne",
@@ -4061,7 +4107,8 @@
    "cls": 0,
    "disp": [
     2710
-   ]
+   ],
+   "open": true
   },
   "4662": {
    "de": "Skelettpfote der Magram",
@@ -4072,7 +4119,8 @@
    "cls": 0,
    "disp": [
     2716
-   ]
+   ],
+   "open": true
   },
   "4688": {
    "de": "Skelettpfotenhyäne",
@@ -4094,7 +4142,8 @@
    "cls": 0,
    "disp": [
     2726
-   ]
+   ],
+   "open": true
   },
   "4690": {
    "de": "Tollwütige Skelettpfote",
@@ -4105,7 +4154,8 @@
    "cls": 0,
    "disp": [
     10271
-   ]
+   ],
+   "open": true
   },
   "4692": {
    "de": "Schreckenssturzflieger",
@@ -4149,7 +4199,8 @@
    "cls": 0,
    "disp": [
     10825
-   ]
+   ],
+   "open": true
   },
   "4696": {
    "de": "Skorpashischnapper",
@@ -4215,7 +4266,8 @@
    "cls": 0,
    "disp": [
     2850
-   ]
+   ],
+   "open": true
   },
   "4950": {
    "de": "Spot",
@@ -4226,7 +4278,8 @@
    "cls": 0,
    "disp": [
     138631
-   ]
+   ],
+   "open": true
   },
   "5260": {
    "de": "Groddoc-Affe",
@@ -4410,7 +4463,8 @@
    "cls": 0,
    "disp": [
     2609
-   ]
+   ],
+   "open": true
   },
   "5428": {
    "de": "Roc",
@@ -4454,7 +4508,8 @@
    "cls": 0,
    "disp": [
     7114
-   ]
+   ],
+   "open": true
   },
   "5807": {
    "de": "Der Kratzer",
@@ -4509,7 +4564,8 @@
    "cls": 4,
    "disp": [
     2702
-   ]
+   ],
+   "open": true
   },
   "5842": {
    "de": "Takk der Springer",
@@ -4520,7 +4576,8 @@
    "cls": 2,
    "disp": [
     1337
-   ]
+   ],
+   "open": true
   },
   "5856": {
    "de": "Glasnetzspinne",
@@ -4564,7 +4621,8 @@
    "cls": 0,
    "disp": [
     10824
-   ]
+   ],
+   "open": true
   },
   "5984": {
    "de": "Verhungernder Kicherfang",
@@ -4575,7 +4633,8 @@
    "cls": 0,
    "disp": [
     8050
-   ]
+   ],
+   "open": true
   },
   "5985": {
    "de": "Kicherfanghyäne",
@@ -4619,7 +4678,8 @@
    "cls": 0,
    "disp": [
     1105
-   ]
+   ],
+   "open": true
   },
   "6352": {
    "de": "Korallenpanzerschleicher",
@@ -4630,7 +4690,8 @@
    "cls": 0,
    "disp": [
     10947
-   ]
+   ],
+   "open": true
   },
   "6369": {
    "de": "Korallenpanzerschildkröte",
@@ -4652,7 +4713,8 @@
    "cls": 0,
    "disp": [
     5242
-   ]
+   ],
+   "open": true
   },
   "6506": {
    "de": "Ravasaurusläufer",
@@ -4663,7 +4725,8 @@
    "cls": 0,
    "disp": [
     5290
-   ]
+   ],
+   "open": true
   },
   "6507": {
    "de": "Ravasaurusjäger",
@@ -4674,7 +4737,8 @@
    "cls": 0,
    "disp": [
     5292
-   ]
+   ],
+   "open": true
   },
   "6508": {
    "de": "Gifthautravasaurus",
@@ -4696,7 +4760,8 @@
    "cls": 0,
    "disp": [
     5294
-   ]
+   ],
+   "open": true
   },
   "6514": {
    "de": "Un'Goro-Gorilla",
@@ -4707,7 +4772,8 @@
    "cls": 0,
    "disp": [
     844
-   ]
+   ],
+   "open": true
   },
   "6516": {
    "de": "Un'Goro-Donnerer",
@@ -4927,7 +4993,8 @@
    "cls": 0,
    "disp": [
     2414
-   ]
+   ],
+   "open": true
   },
   "8207": {
    "de": null,
@@ -4938,7 +5005,8 @@
    "cls": 4,
    "disp": [
     7349
-   ]
+   ],
+   "open": true
   },
   "8600": {
    "de": "Seuchenfledermaus",
@@ -4949,7 +5017,8 @@
    "cls": 0,
    "disp": [
     7894
-   ]
+   ],
+   "open": true
   },
   "8601": {
    "de": "Giftige Seuchenfledermaus",
@@ -4971,7 +5040,8 @@
    "cls": 0,
    "disp": [
     7897
-   ]
+   ],
+   "open": true
   },
   "8762": {
    "de": "Baumspinnereremit",
@@ -4982,7 +5052,8 @@
    "cls": 0,
    "disp": [
     8014
-   ]
+   ],
+   "open": true
   },
   "8956": {
    "de": "Wutklauenbär",
@@ -5059,7 +5130,8 @@
    "cls": 0,
    "disp": [
     8844
-   ]
+   ],
+   "open": true
   },
   "9690": {
    "de": "Glutworg",
@@ -5081,7 +5153,8 @@
    "cls": 0,
    "disp": [
     8970
-   ]
+   ],
+   "open": true
   },
   "9694": {
    "de": "Sabbernder Glutworg",
@@ -5114,7 +5187,8 @@
    "cls": 0,
    "disp": [
     9370
-   ]
+   ],
+   "open": true
   },
   "9698": {
    "de": "Feuerschwanzskorpid",
@@ -5147,7 +5221,8 @@
    "cls": 1,
    "disp": [
     9913
-   ]
+   ],
+   "open": true
   },
   "10806": {
    "de": "Ursius",
@@ -5169,7 +5244,8 @@
    "cls": 1,
    "disp": [
     10183
-   ]
+   ],
+   "open": true
   },
   "10992": {
    "de": "Wütender Panther",
@@ -5180,7 +5256,8 @@
    "cls": 1,
    "disp": [
     1095
-   ]
+   ],
+   "open": true
   },
   "11024": {
    "de": "Della",
@@ -5191,7 +5268,8 @@
    "cls": 0,
    "disp": [
     1030
-   ]
+   ],
+   "open": true
   },
   "11735": {
    "de": "Steinpanzerskorpid",
@@ -5202,7 +5280,8 @@
    "cls": 0,
    "disp": [
     15383
-   ]
+   ],
+   "open": true
   },
   "11736": {
    "de": "Steinpanzerzange",
@@ -5246,7 +5325,8 @@
    "cls": 0,
    "disp": [
     138641
-   ]
+   ],
+   "open": true
   },
   "11921": {
    "de": "Besseleth",
@@ -5279,7 +5359,8 @@
    "cls": 4,
    "disp": [
     11413
-   ]
+   ],
+   "open": true
   },
   "12432": {
    "de": "Zwingenkiefer",
@@ -5290,7 +5371,8 @@
    "cls": 4,
    "disp": [
     982
-   ]
+   ],
+   "open": true
   },
   "12433": {
    "de": "Krethis Shadowspinner",
@@ -5301,7 +5383,8 @@
    "cls": 4,
    "disp": [
     368
-   ]
+   ],
+   "open": true
   },
   "14123": {
    "de": "Stahlkieferschnapper",
@@ -5323,7 +5406,8 @@
    "cls": 4,
    "disp": [
     1933
-   ]
+   ],
+   "open": true
   },
   "14228": {
    "de": "Kicherer",
@@ -5345,7 +5429,8 @@
    "cls": 4,
    "disp": [
     788
-   ]
+   ],
+   "open": true
   },
   "14266": {
    "de": "Shanda die Weberin",
@@ -5400,7 +5485,8 @@
    "cls": 1,
    "disp": [
     14935
-   ]
+   ],
+   "open": true
   },
   "16117": {
    "de": "Verseuchtes Schwein",
@@ -5642,7 +5728,8 @@
    "cls": 1,
    "disp": [
     136876
-   ]
+   ],
+   "open": true
   },
   "251245": {
    "de": "Rudelkralle",
@@ -5686,7 +5773,8 @@
    "cls": 0,
    "disp": [
     10278
-   ]
+   ],
+   "open": true
   },
   "253282": {
    "de": "Kreischlingjunges",
@@ -5752,7 +5840,8 @@
    "cls": 0,
    "disp": [
     599
-   ]
+   ],
+   "open": true
   },
   "255683": {
    "de": "Shalla'kal",
@@ -5763,7 +5852,8 @@
    "cls": 0,
    "disp": [
     139029
-   ]
+   ],
+   "open": true
   },
   "255771": {
    "de": "Flüsterfell",
@@ -5774,7 +5864,8 @@
    "cls": 0,
    "disp": [
     139033
-   ]
+   ],
+   "open": true
   },
   "255773": {
    "de": null,
@@ -5785,7 +5876,8 @@
    "cls": 0,
    "disp": [
     139033
-   ]
+   ],
+   "open": true
   },
   "255851": {
    "de": "Ausgewachsener Bleichhauer",
@@ -5873,7 +5965,8 @@
    "cls": 1,
    "disp": [
     140365
-   ]
+   ],
+   "open": true
   },
   "258331": {
    "de": "Junger Bleichhauer",
@@ -5906,7 +5999,8 @@
    "cls": 0,
    "disp": [
     1251
-   ]
+   ],
+   "open": true
   },
   "259046": {
    "de": "Süßwasserkrokilisk",
@@ -5950,7 +6044,8 @@
    "cls": 0,
    "disp": [
     161
-   ]
+   ],
+   "open": true
   },
   "259267": {
    "de": "Ebenenkojote",
@@ -6005,7 +6100,8 @@
    "cls": 0,
    "disp": [
     165
-   ]
+   ],
+   "open": true
   },
   "260235": {
    "de": "Fallenklaue",
@@ -6016,7 +6112,8 @@
    "cls": 0,
    "disp": [
     1939
-   ]
+   ],
+   "open": true
   },
   "260803": {
    "de": "Hochlandspinne",
@@ -6115,7 +6212,8 @@
    "cls": 1,
    "disp": [
     2850
-   ]
+   ],
+   "open": true
   },
   "263615": {
    "de": "Krek der Toxische",
@@ -6137,7 +6235,8 @@
    "cls": 0,
    "disp": [
     707
-   ]
+   ],
+   "open": true
   },
   "264079": {
    "de": "Schlüpfling der Düsteranhöhe",
@@ -6159,7 +6258,8 @@
    "cls": 0,
    "disp": [
     4456
-   ]
+   ],
+   "open": true
   },
   "264082": {
    "de": "Brutmutter Valraxx",
@@ -6170,7 +6270,8 @@
    "cls": 1,
    "disp": [
     118566
-   ]
+   ],
+   "open": true
   },
   "264083": {
    "de": "Soldat der Düsteranhöhe",
@@ -6192,7 +6293,8 @@
    "cls": 0,
    "disp": [
     2328
-   ]
+   ],
+   "open": true
   },
   "265893": {
    "de": null,
@@ -6203,7 +6305,8 @@
    "cls": 0,
    "disp": [
     9562
-   ]
+   ],
+   "open": true
   },
   "266849": {
    "de": "Kammschattenlauerer",
@@ -6258,7 +6361,8 @@
    "cls": 1,
    "disp": [
     144961
-   ]
+   ],
+   "open": true
   },
   "267158": {
    "de": "Jereman",
@@ -6269,7 +6373,8 @@
    "cls": 1,
    "disp": [
     142089
-   ]
+   ],
+   "open": true
   },
   "268231": {
    "de": null,
@@ -6346,7 +6451,8 @@
    "cls": 0,
    "disp": [
     143340
-   ]
+   ],
+   "open": true
   },
   "269254": {
    "de": "Ausgehungerter Schwarzworg",
@@ -6368,7 +6474,8 @@
    "cls": 0,
    "disp": [
     8837
-   ]
+   ],
+   "open": true
   },
   "269276": {
    "de": "Kamuro",
@@ -6379,7 +6486,8 @@
    "cls": 0,
    "disp": [
     8837
-   ]
+   ],
+   "open": true
   },
   "270196": {
    "de": "Jai'vhanel",
@@ -6434,7 +6542,8 @@
    "cls": 0,
    "disp": [
     2713
-   ]
+   ],
+   "open": true
   },
   "271334": {
    "de": "Wahnsinnige Moderklaue",
@@ -6654,7 +6763,8 @@
    "cls": 0,
    "disp": [
     146374
-   ]
+   ],
+   "open": true
   }
  },
  "coords": {
