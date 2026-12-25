@@ -524,7 +524,17 @@ local function effective(npcId, a, r, conf)
   return conf or ns.CONF_SURE
 end
 
--- Lehrtiere eines Rangs, belegte zuerst und darin das leichteste zuerst: { { id, beast, conf, effort }, … }
+-- Ab welcher Stufe der Jäger einen Rang von diesem Tier bekommt (#310): die niedrigste Stufe des Tiers. Sie zählt allein,
+-- denn lernen lässt sich ein Rang auch weit unter seiner Pet-Stufe. Kennt man sie nicht, die Pet-Stufe des Rangs
+-- (Tiere stehen fast immer mindestens auf ihr); fehlt auch die, die Höchststufe – dort ist jedes Tier zähmbar.
+local TOP_LEVEL = 60
+local function teachLevel(b, r)
+  if b.min then return b.min end
+  return r.level and r.level > 0 and r.level or TOP_LEVEL
+end
+
+-- Lehrtiere eines Rangs, belegte zuerst und darin das leichteste zuerst: { { id, beast, conf, effort, from }, … }
+-- from ist die Stufe, ab der der Jäger den Rang von diesem Tier bekommt (teachLevel), immer eine Zahl.
 -- Was nach den Einstellungen nicht gezeigt wird, fehlt; list.hidden sagt, wie viele das sind.
 -- Tiere, die man selbst beim Zähmen mit diesem Rang gesehen hat, kommen dazu, auch wenn die Daten sie
 -- nicht kennen. zone (optional) ist eine Menge von Zonen-IDs { [id] = true } und lässt nur Tiere dieser
@@ -542,7 +552,8 @@ function ns.Teachers(a, r, zone)
     if here and not ns.ShowConf(conf) then
       list.hidden = list.hidden + 1
     elseif here then
-      list[#list + 1] = { id = id, beast = b, conf = conf, effort = ns.Effort(id, conf, r.level or 0, observed), order = order }
+      list[#list + 1] = { id = id, beast = b, conf = conf, effort = ns.Effort(id, conf, r.level or 0, observed), order = order,
+        from = teachLevel(b, r) }
     end
   end
   for i, t in ipairs(a.teach) do
@@ -559,7 +570,7 @@ function ns.Teachers(a, r, zone)
   end
   -- Entdeckermodus: nur Lehrtiere, die man studiert hat, mit der Belegung aus den kompletten Daten (#169; bis 1.2.0
   -- nur, wenn eine eigene Zähmung genau diesen Rang zeigte). Die übrigen zählen als unentdeckt (list.undiscovered),
-  -- damit man weiß, dass es etwas zu finden gibt. Dazu die niedrigste Stufe unter ihnen (list.undiscoveredMin), damit
+  -- damit man weiß, dass es etwas zu finden gibt. Dazu die niedrigste Stufe (from) unter ihnen (list.undiscoveredMin), damit
   -- „fehlt dir, erreichbar“ gleich zählt wie im Komplettmodus (#192); gezeigt wird die Stufe nirgends
   list.undiscovered = 0
   if ns.Discovering and ns.Discovering() then
@@ -569,8 +580,7 @@ function ns.Teachers(a, r, zone)
         own[#own + 1] = t
       else
         own.undiscovered = own.undiscovered + 1
-        local min = t.beast.min or 0
-        if not own.undiscoveredMin or min < own.undiscoveredMin then own.undiscoveredMin = min end
+        if not own.undiscoveredMin or t.from < own.undiscoveredMin then own.undiscoveredMin = t.from end
       end
     end
     list = own

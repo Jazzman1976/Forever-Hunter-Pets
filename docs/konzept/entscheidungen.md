@@ -8,10 +8,12 @@ Jede hier wurde ausdrücklich getroffen. Vor einer Änderung an der betroffenen 
 
 - **Ränge lernt man unabhängig voneinander.** Rang 3 abzuhaken heißt nicht, dass Rang 2 gelernt ist. Die frühere Annahme „ein Haken deckt alle niedrigeren Ränge ab“ war falsch (korrigiert 21.09.2026). Der Lernstand führt deshalb jeden Rang einzeln, je Zauber-ID.
 - **Zähmen geht höchstens auf der eigenen Stufe.** Daran hängt „verfügbar“.
+- **Lernen geht auch unter der Pet-Stufe eines Rangs** (im Spiel beobachtet, 25.12.2026, #310). Sie begrenzt nur, welchem Pet man ihn beibringen kann.
 
 ## Addon
 
 - **„fehlt dir, erreichbar / fehlt dir, außer Reichweite / hast du“ gelten aus Sicht des Jägers**, nicht des Pets (12.10.2026, Wörter seit #77). Was das aktive Pet lernen kann, zeigt nur die Ansicht „Ausbildung“.
+- **Erreichbar, wenn die Stufe des Tiers fehlt** (Maintainer, 25.12.2026, #310). Bisher galt dann Stufe 0, und ein einziges „Unbekanntes Tier“ machte einen Rang für jeden Jäger „erreichbar“. Jetzt zählt die Stufe des Tiers; fehlt sie, die Pet-Stufe des Rangs; fehlt auch die, Stufe 60. Ist die Stufe des Tiers bekannt, zählt sie allein, auch weit unter der Pet-Stufe (Savannenpatriarch, Stufe 15–16, lehrt Ducken 4 ab Pet-Stufe 35). Die Pet-Stufe taugt als Ersatz: In den gesammelten Zähmungen stand das Tier in 98 % der Fälle mindestens auf ihr. Stufe 60, damit auf der Höchststufe nichts nur wegen fehlender Angaben „außer Reichweite“ steht. Verworfen: Tiere ohne Stufe nie zählen; ein eigener Bereich „Stufe unbekannt“ in den Details.
 - **Die Mehrfachauswahl heißt „Anzeigen“, nicht „Filter“** (13.10.2026). Ein Haken bedeutet „wird gezeigt“; „Filter: 1 von 5“ las sich wie das Gegenteil.
 - **Die Quelle ist eine eigene Achse neben dem Status:** „angeboren“ und „Tierausbilder“ blenden ein oder aus, der Status entscheidet zusätzlich.
 - **Karte nur so weit aufgedeckt, wie der Charakter die Zone erkundet hat** (13.10.2026). Eine vollständig aufgedeckte Karte bräuchte eine fremde Overlay-Tabelle; das wurde aus Lizenzgründen abgelehnt. Dass man nur selbst Erkundetes sieht, ist gewollt – es gehört zum Suchen, das zum Tierezähmen dazugehört.
