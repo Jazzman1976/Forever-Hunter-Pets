@@ -16,6 +16,7 @@ end
 function IsInGuild() return true end
 function GetGuildInfo() return "Feierabendhelden" end
 
+local source = "player"   -- wen der Client als Wirker der Aura nennt
 local lines, guid, n, isPlayer, controlled, attack, owner = {}, nil, 0, false, false, true, false
 C_TooltipInfo = { GetUnit = function(unit) if unit == "target" then return { lines = lines } end end }
 function UnitIsPlayer() return isPlayer end
@@ -30,7 +31,8 @@ function UnitGUID(u) return u == "target" and guid or nil end
 function UnitCanAttack() return attack end
 NS.HasOwner = function() return owner end
 C_UnitAuras = { GetAuraDataByIndex = function(unit, i, filter)
-  if unit == "target" and filter == "HARMFUL" and i == 1 then return { spellId = 1462, sourceUnit = "player" } end
+  -- bei einem freundlichen Tier steht die Aura womöglich unter den hilfreichen
+  if unit == "target" and filter == (attack and "HARMFUL" or "HELPFUL") and i == 1 then return { spellId = 1462, sourceUnit = source } end
 end }
 
 ForeverHunterPetsCharDB = { discover = true, modeChosen = true, loc = {}, seenIn = {} }
@@ -108,8 +110,17 @@ ok(NS.TameableClass({ npc = BLOCKED, yes = true }) == "dev" and NS.TameableClass
 attack = false
 tip("Reittier", "Nicht zähmbar")
 lore(990303)
-ok(#stored(990303) == 1 and not NS.Studied(990303), "nicht angreifbar: gemerkt, nicht studiert")
+ok(#stored(990303) == 1 and not NS.Studied(990303), "nicht angreifbar, Aura unter den hilfreichen: gemerkt, nicht studiert")
 attack = true
+
+-- In der Gruppe: der Client nennt den Wirker womöglich als Gruppenmitglied; Wildtierkunde eines anderen zählt nicht
+function UnitIsUnit(a, b) return a == b or (a == "raid3" and b == "player") end
+tip("Gruppentier", "Zähmbar")
+source = "party1"; lore(990309); run()
+ok(#stored(990309) == 0 and not NS.Studied(990309), "Wildtierkunde eines anderen Jägers: nichts")
+source = "raid3"; lore(990309); run()
+ok(#stored(990309) == 1 and NS.Studied(990309), "eigene, als Gruppenmitglied genannt: gemerkt und studiert")
+source = "player"
 
 -- 6. Spieler, Pets und Tiere mit Besitzer zählen nie
 tip("Fremdes Tier", "Zähmbar")

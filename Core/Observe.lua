@@ -708,15 +708,28 @@ local function loreName()
 end
 ns.BeastLoreName = loreName
 
--- Trägt das Ziel Wildtierkunde vom Spieler? Geheimes gilt als nein.
+-- Ist die Einheit der Spieler selbst? In einer Gruppe nennt der Client ihn womöglich als „party…“ oder „raid…“.
+local function isMe(unit)
+  unit = ns.clean(unit)
+  if unit == "player" then return true end
+  if type(unit) ~= "string" or not UnitIsUnit then return false end
+  local ok, same = pcall(UnitIsUnit, unit, "player")
+  return ok and ns.clean(same) == true
+end
+
+-- Trägt das Ziel Wildtierkunde vom Spieler? Geheimes gilt als nein. Gesucht wird unter den schädlichen und den
+-- hilfreichen Auren: Bei einem freundlichen Tier (Reittier beim Reitlehrer) fand sie sich nicht unter den schädlichen
+-- (#306).
 local function loreAura(unit)
   local UA = C_UnitAuras
   if not (UA and UA.GetAuraDataByIndex) then return false end
-  for i = 1, 40 do
-    local ok, a = pcall(UA.GetAuraDataByIndex, unit, i, "HARMFUL")
-    a = ok and ns.clean(a)
-    if type(a) ~= "table" then return false end
-    if ns.clean(a.spellId) == ns.BEAST_LORE and ns.clean(a.sourceUnit) == "player" then return true end
+  for _, filter in ipairs({ "HARMFUL", "HELPFUL" }) do
+    for i = 1, 40 do
+      local ok, a = pcall(UA.GetAuraDataByIndex, unit, i, filter)
+      a = ok and ns.clean(a)
+      if type(a) ~= "table" then break end
+      if ns.clean(a.spellId) == ns.BEAST_LORE and isMe(a.sourceUnit) then return true end
+    end
   end
   return false
 end
