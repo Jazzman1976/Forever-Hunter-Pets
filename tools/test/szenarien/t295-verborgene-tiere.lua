@@ -39,7 +39,7 @@ NS.char.modeChosen, NS.char.discover = true, true
 local v = NS.BuildAbilities(CreateFrame())
 local duck
 for _, a in ipairs(D.abilities) do if a.source == "tame" and a.ranks[1] then duck = a; break end end
-local function known(npc) return { id = npc, conf = NS.CONF_SURE, beast = { min = 5, cls = 0 }, effort = { level = "easy", why = {} } } end
+local function known(npc) return { id = npc, conf = NS.CONF_SURE, beast = { min = 5, cls = 0 }, from = 5, effort = { level = "easy", why = {} } } end
 local known1
 for id in pairs(D.beasts) do known1 = id; break end
 local function render(n, open)
