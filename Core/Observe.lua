@@ -718,8 +718,8 @@ local function isMe(unit)
 end
 
 -- Trägt das Ziel Wildtierkunde vom Spieler? Geheimes gilt als nein. Gesucht wird unter den schädlichen und den
--- hilfreichen Auren: Bei einem freundlichen Tier (Reittier beim Reitlehrer) fand sie sich nicht unter den schädlichen
--- (#306).
+-- hilfreichen Auren: Bei einem freundlichen Tier (Reittier beim Reitlehrer) steht sie unter den hilfreichen (#306, im
+-- Spiel geprüft).
 local function loreAura(unit)
   local UA = C_UnitAuras
   if not (UA and UA.GetAuraDataByIndex) then return false end
