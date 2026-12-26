@@ -1,5 +1,5 @@
 -- Forever Hunter Pets · Tour beim ersten Öffnen im Entdeckermodus (#178, Epic #186).
--- Eine Sprechblase führt in sieben Schritten durch das Fenster; der Teil, um den es geht, bekommt einen hellen
+-- Eine Sprechblase führt Schritt für Schritt durch das Fenster; der Teil, um den es geht, bekommt einen hellen
 -- Rahmen, und die Tour schaltet selbst auf den passenden Reiter. Sie kommt einmal je Account (ns.db.tourSeen,
 -- schon beim Start gesetzt, damit sie nach Abbruch oder /reload nicht wiederkommt) und lässt sich jederzeit mit
 -- dem X, mit ESC oder durch Schließen des Fensters abbrechen. /fhp tour zeigt sie erneut.
@@ -23,9 +23,19 @@ local STEPS = {
   { view = "area", target = area("counters"), side = "LEFT", text = "Here you see your progress in this zone: how many beasts you have found and how many teaching beasts you have studied, and how many ranks you have discovered doing so." },
   { view = "abilities", target = tab("abilities"), side = "BELOW", text = "Here are all abilities and ranks. Which beasts teach them shows up here once you have studied the beasts." },
   { view = "trophies", target = tab("trophies"), side = "BELOW", text = "Here hang your trophies: all beasts by family and skin. A skin and its beasts reveal themselves once you have studied one of them." },   -- #293
+  { view = "feats", target = tab("feats"), side = "BELOW", when = function() return ns.FeatsOn() end,
+    text = "Here are your hunting feats and your hunter rank. The more beasts you find and study, the more you achieve." },   -- #184
   { view = "training", target = tab("training"), side = "BELOW", text = "Here you see what your pet can learn, and you open the Beast Training. Happy hunting!" },
 }
-ns.TOUR_STEPS = #STEPS
+-- die Schritte dieser Tour: ohne den Reiter „Jagderfolge“ entfällt seiner
+local steps = {}
+local function pickSteps()
+  steps = {}
+  for _, s in ipairs(STEPS) do
+    if not s.when or s.when() then steps[#steps + 1] = s end
+  end
+  ns.TOUR_STEPS = #steps
+end
 
 -- heller Rahmen um das Ziel: vier Linien, damit das Ziel selbst sichtbar bleibt
 local function ring()
@@ -102,7 +112,7 @@ local function create()
   b.next:SetSize(100, 22)
   b.next:SetPoint("BOTTOMRIGHT", -PAD, PAD)
   b.next:SetScript("OnClick", function()
-    if step >= #STEPS then ns.SafeCall("tour", stop) else ns.SafeCall("tour", show, step + 1) end
+    if step >= #steps then ns.SafeCall("tour", stop) else ns.SafeCall("tour", show, step + 1) end
   end)
 
   -- ESC blendet die Sprechblase aus: Das beendet die Tour
@@ -114,15 +124,15 @@ end
 function show(i)
   if not (ns.frame and ns.frame:IsShown()) then stop(); return end
   step = i
-  local s = STEPS[i]
+  local s = steps[i]
   ns.frame.ShowView(s.view)
   bubble.text:SetText(L[s.text])
-  bubble.count:SetText((L["Step %d of %d"]):format(i, #STEPS))
+  bubble.count:SetText((L["Step %d of %d"]):format(i, #steps))
   bubble.count:ClearAllPoints()
   bubble.count:SetPoint("TOPLEFT", PAD, -PAD - bubble.text:GetStringHeight() - 8)
   bubble:SetHeight(PAD + bubble.text:GetStringHeight() + 8 + bubble.count:GetStringHeight() + 12 + 22 + PAD)
   bubble.back:SetShown(i > 1)
-  bubble.next:SetText(i == #STEPS and L["Done"] or L["Next"])
+  bubble.next:SetText(i == #steps and L["Done"] or L["Next"])
 
   local target = s.target and s.target()
   bubble:ClearAllPoints()
@@ -153,6 +163,7 @@ function ns.StartTour()
     hooked = true
   end
   ns.db.tourSeen = true
+  pickSteps()
   if not step then prevView = ns.db.ui.view end
   show(1)
 end

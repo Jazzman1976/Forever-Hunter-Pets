@@ -287,7 +287,10 @@ function ns.AddCells(npc, map, cells, foreign)
   local s = store(foreign)
   if not (s and npc and map and ns.ValidCells(cells)) then return 0 end
   if ns.Blocked(npc, map) then return 0 end   -- nicht zähmbar auf dieser Karte (#90)
+  -- erster eigener Fundort des Tiers auf dieser Karte: Damit ist es dort gefunden, also Jagderfolge prüfen (#184)
+  local first = not foreign and ns.char and not ((ns.char.loc or {})[npc] or {})[map]
   local charNew = not foreign and addOwnChar(npc, map, cells)
+  if first and charNew and ns.FeatsTouched then ns.FeatsTouched() end
   local dropped = foreign and countForeign() >= MAX_FOREIGN and dropOldCells()
   s[npc] = s[npc] or {}
   local byRep = foreign and (s[npc][map] or {})

@@ -56,6 +56,16 @@ CLOCK = 3030.9; pet()
 ok(stored(990012), "Pet 9,9 s nach dem Ende, 30,9 s nach Beginn: gespeichert")
 RunTimers()
 
+-- Zähmstab der Klassenquest (#184): Das Tier folgt eine Weile, gewirkt wird aber ein anderer Zauber als „Wildtier
+-- zähmen“. Das ist keine Zähmung, also auch nicht „studiert“
+CLOCK = 3500
+target, hasPet = 990015, false
+FireEvent("UNIT_SPELLCAST_CHANNEL_START", "player", "cast", 19548)
+CLOCK = 3520; FireEvent("UNIT_SPELLCAST_CHANNEL_STOP", "player", "cast", 19548)
+CLOCK = 3520.1; pet()
+RunTimers()
+ok(not stored(990015) and not NS.Studied(990015), "Zähmstab: nicht gezähmt, nicht studiert")
+
 -- kein Ende: Pet nach 31 s
 CLOCK = 4000
 start(990013)

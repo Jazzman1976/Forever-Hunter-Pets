@@ -105,7 +105,7 @@ function ns.BuildArea(parent)
   empty:SetText(L["No zone with beasts known yet."])
   empty:SetShown(#zones == 0)
   if #zones == 0 then
-    function v:Render() if ns.ShowHunterRank then ns.ShowHunterRank() end end   -- Jägerrang (#181)
+    function v:Render() end
     return v
   end
 
@@ -143,8 +143,6 @@ function ns.BuildArea(parent)
     else
       tallies, sum = {}, nil
     end
-    -- dieselbe Summe trägt der Jägerrang in der Titelzeile (#181); im Komplettmodus verbirgt er sich
-    if ns.ShowHunterRank then ns.ShowHunterRank(sum) end
     dd:SetOptions(zoneOptions())
     if not follow then return end
     local here = hereZone()
@@ -159,6 +157,11 @@ function ns.BuildArea(parent)
   end)
   dd:SetPoint("TOPLEFT", 0, 0)
   dd:SetValue(CURRENT)
+  -- ein festes Gebiet wählen, wie über die Auswahl (Klick in „Jagderfolge“, #184); gezeichnet wird beim Öffnen
+  function v:ShowZone(map)
+    follow, zone, selected = false, map, nil
+    dd:SetValue(map)
+  end
 
   -- ---- links: die Tiere der Zone ----
   local list = W.Scroll(parent, LEFT_W, H - COUNT_H)

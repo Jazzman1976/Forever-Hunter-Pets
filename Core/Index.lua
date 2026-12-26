@@ -147,7 +147,8 @@ end
 -- Zonen sind uiMapIDs (die Karte, auf der ein Fundort erfasst wurde); den Namen nennt der Client. Instanzen (#231,
 -- Core/Places.lua) haben keine Karte; ihren Namen nennt GetRealZoneText(Instanz-ID), auch von draußen und für
 -- Instanzen, in denen man nie war (api-befunde.md), sonst „Instanz 43“.
-function ns.ZoneName(id)
+-- ns.ClientZoneName: der Name vom Client oder nil, wenn er keinen nennt.
+function ns.ClientZoneName(id)
   if ns.IsInstanceZone and ns.IsInstanceZone(id) then
     local inst = id - ns.INSTANCE_BASE
     if GetRealZoneText then
@@ -155,7 +156,7 @@ function ns.ZoneName(id)
       name = ok and ns.clean(name)
       if type(name) == "string" and name ~= "" then return name end
     end
-    return (L["Instance %d"]):format(inst)
+    return nil
   end
   if C_Map and C_Map.GetMapInfo then
     local ok, info = pcall(C_Map.GetMapInfo, id)
@@ -163,6 +164,12 @@ function ns.ZoneName(id)
     local name = type(info) == "table" and ns.clean(info.name)
     if type(name) == "string" and name ~= "" then return name end
   end
+  return nil
+end
+function ns.ZoneName(id)
+  local name = ns.ClientZoneName(id)
+  if name then return name end
+  if ns.IsInstanceZone and ns.IsInstanceZone(id) then return (L["Instance %d"]):format(id - ns.INSTANCE_BASE) end
   return (L["Map %d"]):format(id)
 end
 

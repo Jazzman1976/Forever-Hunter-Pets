@@ -25,6 +25,7 @@ Core\Places.lua
 Core\Discover.lua
 Core\Trophies.lua
 Core\Tameable.lua
+Core\Feats.lua
 Core\Comm.lua
 Core\Channel.lua
 Core\Probe.lua
@@ -38,6 +39,8 @@ UI\Abilities.lua
 UI\Training.lua
 UI\Area.lua
 UI\Trophies.lua
+UI\Feats.lua
+UI\FeatAlert.lua
 UI\Main.lua
 UI\ModeDialog.lua
 UI\Tour.lua
