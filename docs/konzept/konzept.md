@@ -182,7 +182,7 @@ Konzept vom Maintainer freigegeben am 26.12.2026, **noch nicht umgesetzt**. Engl
 - **Nur im Entdeckermodus.** Im Komplettmodus gibt es weder „gefunden“ noch „studiert“. „In beiden Modi“ war erwogen und ist verworfen.
 - **„Funde anderer Charaktere“ gilt auch hier.** Schaltet man es aus, zählt wieder nur, was der Charakter selbst geschafft hat. Das ist die Ausnahme von „Ein Erfolg bleibt erreicht“: Wer lieber selbst sammeln will, muss es rückgängig machen können.
 - **Einstellung „Jagderfolge“** (an, je Charakter) unter dem Entdeckermodus. Aus: kein Reiter, keine Meldung, kein Jägerrang; der Stand bleibt gespeichert.
-- **Ansicht:** eigener Reiter ganz rechts, nur im Entdeckermodus. Links Übersicht und fünf Gruppen mit Zähler und Jagdpunkten. Die Übersicht beginnt mit dem Jägerrang als Einleitung, danach Gesamtstand, „Zuletzt geschafft“ und „Bald geschafft“. Je Gebiet eine Karte mit beiden Zielen. Geschafft erkennt man an Haken und Wort.
+- **Ansicht:** eigener Reiter ganz rechts, nur im Entdeckermodus. Links Übersicht und fünf Gruppen mit Zähler und Jagdpunkten. Die Übersicht beginnt mit dem Jägerrang als Einleitung, danach Gesamtstand, „Zuletzt geschafft“ und „Bald geschafft“. Je Gebiet eine Karte mit beiden Zielen. Geschafft erkennt man an Haken und Wort. Jede Gruppe hat ein Symbol aus dem Client, eckig mit feinem Rand, denn rund heißt Tier (#300).
 - **Jägerrang:** neue Schwellen 30, 75, 150 (Großwildjäger, neu) und 250. Sie gelten sofort für alle, auch wenn jemand dadurch einmal zurückfällt; der Rang wird weiter nur berechnet. Er steht nur noch in diesem Reiter, nicht mehr in der Titelzeile.
 
 ## 8 Fundorte
