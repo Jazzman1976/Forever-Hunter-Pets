@@ -28,17 +28,18 @@ local function sourceKey(a)
   return a.kind == "trait" and "trait" or a.source
 end
 
--- Eine Zeile je Fähigkeit und Rang. Im deutschen Client stehen die Daten schon richtig sortiert
--- (Umlaute eingeordnet), sonst nach dem Namen, den der Client nennt.
+-- Die Fähigkeiten in jeder Sprache nach dem Namen, den der Client nennt, auch das Angriffstempo (#316). D.abilities
+-- bleibt unverändert: Danach ordnet der Reiter „Gebiet“ seine Kacheln.
 local function orderedAbilities()
   local abilities = {}
-  for i, a in ipairs(D.abilities) do abilities[i] = { a = a, name = ns.AbilityName(a), order = i } end
-  if ns.lang ~= "de" then
-    table.sort(abilities, function(x, y)
-      if x.name ~= y.name then return x.name < y.name end
-      return x.order < y.order
-    end)
+  for i, a in ipairs(D.abilities) do
+    local name = ns.AbilityName(a)
+    abilities[i] = { a = a, name = name, key = W.SortKey(name), order = i }
   end
+  table.sort(abilities, function(x, y)
+    if x.key ~= y.key then return x.key < y.key end
+    return x.order < y.order
+  end)
   return abilities
 end
 
