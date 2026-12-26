@@ -13,14 +13,14 @@ local W = ns.W
 local LEFT_W, GAP, ROW_H = 400, 12, 40        -- wie in „Trophäen“
 local CARD_H, CARD_GAP, BAR_H = 48, 6, 6
 local ZONE_H, ZONE_ROW = 96, 34
-local SHIELD, SHIELD_RANK = 32, 58            -- überall gleich groß (Maintainer, 26.12.2026), nur beim Jägerrang größer
+local SHIELD, SHIELD_RANK = 32, 80            -- überall gleich groß (Maintainer, 26.12.2026), nur beim Jägerrang größer
 local OVERVIEW = "overview"
 local RECENT, CARDS = 3, 6                    -- „Zuletzt“ höchstens drei, mit „Bald geschafft“ zusammen sechs
 local SHIELD_ATLAS = "ui-achievement-shield-2" -- dasselbe Wappen wie im Banner
 local GREEN = "|cff5fd35f"
 
 -- Wappen mit den Jagdpunkten; offen: grau
-local function shield(parent, size, font)
+local function shield(parent, size)
   size = size or SHIELD
   local s = CreateFrame("Frame", nil, parent)
   s:SetSize(size, size)
@@ -32,7 +32,7 @@ local function shield(parent, size, font)
     if w > 0 and h > 0 then s.icon:SetSize(size * w / math.max(w, h), size * h / math.max(w, h)) else s.icon:SetSize(size, size) end
     s.icon:SetPoint("CENTER")
   end
-  s.points = s:CreateFontString(nil, "OVERLAY", font or "GameFontHighlight")
+  s.points = s:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
   -- Die dunkle Fläche liegt nicht in der Mitte des Wappens, sondern etwas rechts und tiefer (am Bildschirmfoto gemessen)
   s.points:SetPoint("CENTER", size / 32, -1.5 * size / 32)
   function s:Set(points, done)
@@ -188,21 +188,22 @@ function ns.BuildFeats(parent)
   end)
 
   -- Kopf der Übersicht: der Jägerrang als Einleitung, der Balken zeigt den Weg zum nächsten
+  local RANK_X = 88   -- links davon das Wappen
   local rank = CreateFrame("Frame", nil, wc)
   rank:SetSize(WW, 72)
   rank:SetPoint("TOPLEFT")
-  rank.shield = shield(rank, SHIELD_RANK, "GameFontHighlightLarge")
-  rank.shield:SetPoint("LEFT", 0, 0)
+  rank.shield = shield(rank, SHIELD_RANK)   -- so groß, dass auch drei Ziffern in die dunkle Fläche passen
+  rank.shield:SetPoint("CENTER", rank, "TOPLEFT", RANK_X / 2 - 6, -37)
   rank.lead = W.Text(rank, "GameFontHighlightSmall")
-  rank.lead:SetPoint("TOPLEFT", 68, -4)
+  rank.lead:SetPoint("TOPLEFT", RANK_X, -4)
   rank.lead:SetText(L["Your hunter rank"])
   rank.title = W.Text(rank, "GameFontNormalLarge")
-  rank.title:SetPoint("TOPLEFT", 68, -19)
+  rank.title:SetPoint("TOPLEFT", RANK_X, -19)
   rank.text = W.Text(rank, "GameFontHighlightSmall")
-  rank.text:SetPoint("TOPLEFT", 68, -42)
+  rank.text:SetPoint("TOPLEFT", RANK_X, -42)
   rank.text:SetPoint("TOPRIGHT", 0, -42)
   rank.bar = bar(rank)
-  rank.bar:SetPoint("TOPLEFT", 68, -61)
+  rank.bar:SetPoint("TOPLEFT", RANK_X, -61)
   local line = wc:CreateTexture(nil, "ARTWORK")
   line:SetColorTexture(1, 1, 1, 0.13)
   line:SetHeight(1)
@@ -293,7 +294,7 @@ function ns.BuildFeats(parent)
     rank.title:SetText(L[r.name])
     rank.text:SetText(nextRank and (L["Next rank: %s from %d hunting points."]):format(L[nextRank.name], nextRank.at)
       or L["Highest rank reached."])
-    rank.bar:Set(WW - 68, s.points, nextRank and nextRank.at or r.at)
+    rank.bar:Set(WW - RANK_X, s.points, nextRank and nextRank.at or r.at)
     y = 89
     local t = notes:Get()
     t:SetText((L["%d of %d hunting feats achieved"]):format(s.done, s.n))
