@@ -129,6 +129,15 @@ ok(has("Finde 12 rare Tiere · |cff5fd35fGeschafft"), "Zahl von damals")
 feats:Select("zones")
 ok(count("Kundschafter") == 17 and count("Revierkenner") == 17 and has("Zone 1436"), "17 Gebiete mit beiden Zielen")
 ok(has("Weitere Gebiete folgen"), "Hinweis auf weitere Gebiete")
+-- der Name der Gruppe hängt am Reiter selbst, nicht im Bildlauf
+local function titleOwner(text)
+  for _, t in ipairs(texts) do if t.text == text and t.owner == featsPane and visible(t) then return true end end
+  return false
+end
+ok(titleOwner("Gebiete"), "Überschrift rollt nicht mit")
+feats:Select("overview")
+ok(not titleOwner("Gebiete"), "Übersicht ohne diese Überschrift")
+feats:Select("zones")
 ok(has(" von 10 gefunden") and has(" von 10 studiert"), "Stand je Ziel")
 NS.char.featsDone["scout.1436"] = "0;8"
 feats:Render()

@@ -11,6 +11,7 @@ local L = ns.L
 local W = ns.W
 
 local LEFT_W, GAP, ROW_H = 400, 12, 40        -- wie in „Trophäen“
+local TITLE_H = 32                            -- Name der Gruppe über dem Bildlauf, wie FILTER_H in „Trophäen“ und „Gebiet“
 local CARD_H, CARD_GAP, BAR_H = 48, 6, 6
 local ZONE_H, ZONE_ROW = 96, 34
 local SHIELD, SHIELD_RANK = 32, 88            -- überall gleich groß (Maintainer, 26.12.2026), nur beim Jägerrang größer
@@ -106,6 +107,13 @@ function ns.BuildFeats(parent)
   local wall = W.Scroll(parent, RIGHT_W, H)
   wall:SetPoint("TOPLEFT", LEFT_W + GAP, 0)
   local wc, WW = wall.content, wall.contentWidth
+  -- Name der Gruppe: steht fest und rollt nicht mit, Schrift und Abstände wie in „Trophäen“ und „Gebiet“ (Maintainer,
+  -- 26.12.2026). Die Übersicht hat keinen, sie beginnt mit dem Jägerrang
+  local title = W.Text(parent, "GameFontNormal")
+  title:SetPoint("LEFT", parent, "TOPLEFT", LEFT_W + GAP, -12)
+  local sum = W.Text(wc, "GameFontHighlight")   -- wie „6 von 13 Trophäen aufgedeckt“
+  sum:SetPoint("TOPLEFT", 0, 0)
+  sum:SetWidth(WW)
 
   -- Klick auf ein Gebiet: im Reiter „Gebiet“ öffnen
   local function linkZone(b)
@@ -281,11 +289,6 @@ function ns.BuildFeats(parent)
     end
     return s
   end
-  local function sumLine(s)
-    local t = notes:Get()
-    t:SetText((L["%d of %d hunting feats achieved, %d of %d hunting points"]):format(s.done, s.n, s.points, s.all))
-    place(t, 14, 6)
-  end
 
   local function drawOverview(all)
     local s = sums(all)
@@ -329,10 +332,10 @@ function ns.BuildFeats(parent)
   end
 
   local function drawGroup(list, group)
-    y = 2
-    head(L[group.name])
-    sumLine(sums(list))
-    y = y + 2
+    title:SetText(L[group.name])
+    local s = sums(list)
+    sum:SetText((L["%d of %d hunting feats achieved, %d of %d hunting points"]):format(s.done, s.n, s.points, s.all))
+    y = 26
     local i = 1
     while i <= #list do
       local e = list[i]
@@ -371,6 +374,12 @@ function ns.BuildFeats(parent)
     local overview = sel == OVERVIEW
     rank:SetShown(overview)
     line:SetShown(overview)
+    title:SetShown(not overview)
+    sum:SetShown(not overview)
+    local top = overview and 0 or TITLE_H
+    wall:ClearAllPoints()
+    wall:SetPoint("TOPLEFT", LEFT_W + GAP, -top)
+    wall:SetViewHeight(H - top)
     if overview then
       drawOverview(all)
     else
