@@ -134,12 +134,11 @@ local function addLines(tooltip, guid)
       -- „Beißen (Rang 3)“, nicht belegt „Beißen (Rang 3)?“; ohne Rangnummer nur der Name
       local rank = ns.RankLabel(e.a, e.r)
       text = text .. (rank ~= "" and " (" .. rank .. ")" or "") .. ns.ConfMark(e.conf)
-      if not ns.char then
-        tooltip:AddLine(text, 1, 1, 1)
-      elseif ns.IsKnown(e.r) then
-        tooltip:AddLine(text .. " – " .. L["you have it"], 0.6, 0.6, 0.6)
+      local state, red, green, blue = ns.KnownState(e.a, e.r)
+      if state then
+        tooltip:AddLine(text .. " – " .. (state == "known" and L["you have it"] or L["you lack it"]), red, green, blue)
       else
-        tooltip:AddLine(text .. " – " .. L["you lack it"], 0.25, 1, 0.25)
+        tooltip:AddLine(text, 1, 1, 1)
       end
     end
   end

@@ -53,7 +53,8 @@ end
 local function classMark(npc) return ns.ClassMark((ns.BeastInfo(npc) or {}).cls) end
 
 -- Tooltip einer Zeile: Name, dann je Fähigkeit Icon, Name und Rang – oder „Keine Daten“ bzw. „lehrt nichts“.
--- Nicht Belegtes mit „?“ bzw. „!“ hinter dem Rang, wie im Tooltip des Tiers (#40).
+-- Nicht Belegtes mit „?“ bzw. „!“ hinter dem Rang, wie im Tooltip des Tiers (#40); dahinter „– fehlt dir“ (grün) oder
+-- „– hast du“ (grau), ebenfalls wie dort (#314), beim Angriffstempo nichts.
 -- Entdeckermodus, noch nicht studiert (#173): bei „Tier gefunden“ nur, ob es etwas lehrt (ns.TeachSummary), bei der
 -- Fährte nichts. st: Status in der Zone (nil bei den Kacheln, dort stehen nur studierte Tiere).
 -- Darunter in Gold der Hinweis, was als Nächstes zu tun ist (#175, ns.StatusHint). Ein verborgenes Tier (Noch nie
@@ -77,10 +78,13 @@ local function teachTooltip(owner, npc, st, zone, why)
   else
     for _, e in ipairs(info) do
       local rank = ns.RankLabel(e.a, e.r)
+      local state, red, green, blue = ns.KnownState(e.a, e.r)
       -- „! hat dein Pet“ wie in der Liste „Fähigkeiten“ (#278)
       GameTooltip:AddLine(("|T%s:16:16|t %s"):format(ns.AbilityIcon(e.a), ns.AbilityName(e.a))
         .. (rank ~= "" and (" · " .. rank) or "") .. ns.ConfMark(e.conf)
-        .. (e.r and ns.PetAhead(e.a, e.r) and ("  " .. ns.PetAheadMark(L["your pet has it"])) or ""), 1, 1, 1)
+        .. (state and (" – " .. (state == "known" and L["you have it"] or L["you lack it"])) or "")
+        .. (e.r and ns.PetAhead(e.a, e.r) and ("  " .. ns.PetAheadMark(L["your pet has it"])) or ""),
+        red or 1, green or 1, blue or 1)
     end
   end
   local hint = st and ns.StatusHint(st, zone, npc)
@@ -320,6 +324,7 @@ function ns.BuildArea(parent)
       else
         b.icon = W.AbilityIcon(b, TILE_ICON)
         b.icon:SetPoint("CENTER")
+        b.lack = W.LackMark(b)   -- Rang fehlt dem Jäger (#314)
       end
       b.more = W.Text(b, "GameFontHighlightSmall")
       b.more:SetPoint("CENTER")
@@ -357,6 +362,12 @@ function ns.BuildArea(parent)
   local function drawTiles(pool, items, top, fill, grid)
     pool:Reset()
     local perLine = grid.perLine
+    -- Kacheln werden wiederverwendet: das x (#314) jedes Mal zuerst aus, auch bei „+n“
+    local function take()
+      local b = pool:Get()
+      if b.lack then b.lack:SetShown(false) end
+      return b
+    end
     local max = perLine * TILE_LINES
     local shown = #items > max and max - 1 or #items
     local function place(b, i)
@@ -365,7 +376,7 @@ function ns.BuildArea(parent)
       b:SetPoint("TOPLEFT", right, "TOPLEFT", LABEL_W + col * grid.step, top - line * grid.step)
     end
     for i = 1, shown do
-      local b = pool:Get()
+      local b = take()
       b.bg:Hide()
       b.icon:Show()
       if b.icon.rim then b.icon.rim:Show() end
@@ -375,7 +386,7 @@ function ns.BuildArea(parent)
       place(b, i)
     end
     if shown < #items then
-      local b = pool:Get()
+      local b = take()
       b.bg:Show()
       b.icon:Hide()
       if b.icon.SetClass then b.icon:SetClass(false) end
@@ -418,8 +429,12 @@ function ns.BuildArea(parent)
     return item.npcs and item.npcs[1]
   end
 
+  -- Entdeckter Rang: fehlt er dem Jäger, ein kleines rotes x, dazu das Wort im Tooltip (#314). Markiert ist das
+  -- Fehlende, nicht das Gelernte: Hat man alles, ist die Ansicht wieder ruhig. Nicht entdeckt: weder x noch Wort, auch
+  -- wenn man den Rang anderswo gelernt hat, sonst verriete die Kachel, was dahintersteckt.
   local function fillRank(b, item)
     if item.found and item.a then
+      b.lack:SetShown(ns.KnownState(item.a, item.r) == "lacking")
       b.icon:SetTexture(ns.AbilityIcon(item.a))
       local rank = ns.RankLabel(item.a, item.r)
       local npc = easiestHere(item)
@@ -428,6 +443,10 @@ function ns.BuildArea(parent)
         -- „?“ bzw. „!“, wenn kein gezeigtes Lehrtier der Zone den Rang belegt lehrt (#40)
         GameTooltip:SetText(ns.AbilityName(item.a) .. (rank ~= "" and (" · " .. rank) or "")
           .. ns.ConfMark(item.conf), 1, 1, 1)
+        local state, red, green, blue = ns.KnownState(item.a, item.r)
+        if state then
+          GameTooltip:AddLine(state == "known" and L["You have it"] or L["You lack it"], red, green, blue)
+        end
         -- das Pet kann den Rang, du noch nicht: wie in der Liste „Fähigkeiten“ (#278)
         if item.r and ns.PetAhead(item.a, item.r) then GameTooltip:AddLine(ns.PetAheadMark(L["your pet has it"])) end
         if npc then
@@ -678,6 +697,7 @@ function ns.BuildArea(parent)
   -- Moduswechsel und Zonenwechsel: neu zeichnen, wenn der Reiter gerade zu sehen ist (sonst beim Öffnen)
   local function refresh() if parent:IsVisible() then v:Render() end end
   ns.OnModeChanged(refresh)
+  ns.OnKnownChanged(refresh)   -- Rang gelernt oder Haken von Hand geändert: das x an den Kacheln (#314)
   ns.On("ZONE_CHANGED_NEW_AREA", refresh)
   ns.On("PLAYER_ENTERING_WORLD", refresh)
 
