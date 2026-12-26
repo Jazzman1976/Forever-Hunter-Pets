@@ -401,7 +401,7 @@ function ns.TeachLine(npc)
   for _, e in ipairs(info) do
     local rank = ns.RankLabel(e.a, e.r)
     parts[#parts + 1] = ("|T%s:14:14|t %s"):format(ns.AbilityIcon(e.a), ns.AbilityName(e.a))
-      .. (rank ~= "" and (" · " .. rank) or "") .. ns.ConfMark(e.conf)
+      .. (rank ~= "" and (" · " .. rank) or "") .. ns.TeachMark(e.a, e.r, e.conf)
       .. (ns.PetAhead(e.a, e.r) and ("  " .. ns.PetAheadMark(L["your pet has it"])) or "")
   end
   return table.concat(parts, "\n")
