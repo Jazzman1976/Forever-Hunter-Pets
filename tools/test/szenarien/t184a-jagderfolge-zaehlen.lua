@@ -1,4 +1,4 @@
--- #184: Jagderfolge, Zählen. Die Liste (56 Jagderfolge, 134 Jagdpunkte), keine Schwelle in Titel und Kennung, jede Zahl
+-- #184: Jagderfolge, Zählen. Die Liste (58 Jagderfolge, 138 Jagdpunkte), keine Schwelle in Titel und Kennung, jede Zahl
 -- genau an der Grenze und laut Stammdaten erreichbar. „Gefunden“ und „studiert“ zählen wie die Reiter „Gebiet“ und
 -- „Trophäen“; Rar-Elite zählt doppelt, Angriffstempo als Rang, Funde anderer Spieler nie.
 -- lädt: UI/Widgets.lua
@@ -24,9 +24,9 @@ for _, f in ipairs(feats) do
   assert(not rest:find("%d"), "Zahl in der Kennung: " .. f.id)
   assert(NS.FeatGoal(f):find(tostring(f.at)) or f.at == 1, "der Satz nennt die Schwelle: " .. NS.FeatGoal(f))
 end
-ok(#feats == 56 and points == 134, "56 Jagderfolge mit 134 Jagdpunkten (" .. #feats .. ", " .. points .. ")")
-ok(groups.studied == 6 and groups.zones == 34 and groups.abilities == 4 and groups.prey == 6 and groups.found == 6,
-  "je Gruppe 6, 34, 4, 6 und 6")
+ok(#feats == 58 and points == 138, "58 Jagderfolge mit 138 Jagdpunkten (" .. #feats .. ", " .. points .. ")")
+ok(groups.studied == 6 and groups.zones == 36 and groups.abilities == 4 and groups.prey == 6 and groups.found == 6,
+  "je Gruppe 6, 36, 4, 6 und 6")
 ok(true, "keine Schwelle in Titel oder Kennung, jeder Satz nennt sie")
 ok(ids["zones.lord"].at == 5 and ids["scout.1436"].at == 10 and ids["ranger.1436"].at == 10
   and ids["scout.1436"].points == 1 and ids["ranger.1436"].points == 3, "Westfall: beide Ziele 10, 1 und 3 Jagdpunkte")
@@ -49,7 +49,7 @@ ok(true, "Gruppen und Titel übersetzt")
 -- nennt der Client keinen Namen, bleibt das Gebiet draußen
 local info = C_Map.GetMapInfo
 C_Map.GetMapInfo = function(id) if id == 2548 then return nil end return info(id) end
-ok(#NS.Feats() == 54, "Gebiet ohne Namen fehlt (54)")
+ok(#NS.Feats() == 56, "Gebiet ohne Namen fehlt (56)")
 C_Map.GetMapInfo = info
 -- Gebiete nach Namen, Umlaute wie ihre Grundbuchstaben, in „Gebiet“ genauso
 NAMES[1431], NAMES[1426], NAMES[1439] = "Dämmerwald", "Dun Morogh", "Dunkelküste"

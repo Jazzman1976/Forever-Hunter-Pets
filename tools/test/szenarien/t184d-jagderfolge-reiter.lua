@@ -69,10 +69,10 @@ ok(f.rank == nil and NS.ShowHunterRank == nil, "kein Jägerrang mehr in der Tite
 f.ShowView("feats")
 ok(NS.db.ui.view == "feats" and featsPane.shown, "Reiter offen")
 ok(has("0\nDein Jägerrang\nFährtenleser\nNächster Rang: Pirschjäger ab 15 Jagdpunkten."), "Jägerrang als Einleitung")
-ok(has("0 von 56 Jagderfolgen geschafft") and has("0 von 134 Jagdpunkten"), "Gesamtstand")
+ok(has("0 von 58 Jagderfolgen geschafft") and has("0 von 138 Jagdpunkten"), "Gesamtstand")
 ok(not has("Zuletzt geschafft") and has("Bald geschafft"), "ohne Datum kein „Zuletzt geschafft“")
 ok(has("Finde ein Tier · 0 von 1") and has("Studiere ein Tier · 0 von 1") and has("Finde ein rares Tier · 0 von 1") and not has("350") and count(" · 0 von ") == 6, "sechs offene")
-ok(has("0 / 34") and has("0 von 74 Jagdpunkten"), "Zähler der Gruppe „Gebiete“")
+ok(has("0 / 36") and has("0 von 78 Jagdpunkten"), "Zähler der Gruppe „Gebiete“")
 
 -- ---- Nachgetragenes ----
 local list = {}
@@ -127,7 +127,7 @@ ok(has("Finde 12 rare Tiere · |cff5fd35fGeschafft"), "Zahl von damals")
 
 -- ---- Gebiete ----
 feats:Select("zones")
-ok(count("Kundschafter") == 16 and count("Revierkenner") == 16 and has("Zone 1436"), "16 Gebiete mit beiden Zielen")
+ok(count("Kundschafter") == 17 and count("Revierkenner") == 17 and has("Zone 1436"), "17 Gebiete mit beiden Zielen")
 ok(has("Weitere Gebiete folgen"), "Hinweis auf weitere Gebiete")
 ok(has(" von 10 gefunden") and has(" von 10 studiert"), "Stand je Ziel")
 NS.char.featsDone["scout.1436"] = "0;8"

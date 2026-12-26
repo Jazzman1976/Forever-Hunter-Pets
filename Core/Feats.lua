@@ -31,6 +31,7 @@ ns.FEAT_GROUPS = {
 -- Release nachrechnen (docs/konzept/konzept.md, §7).
 local ZONES = {
   [1412] = 15,   -- Mulgore
+  [1413] = 20,   -- Brachland
   [1421] = 5,    -- Silberwald
   [1425] = 5,    -- Hinterland
   [1426] = 12,   -- Dun Morogh
