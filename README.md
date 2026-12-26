@@ -23,6 +23,7 @@ Both modes rest on the same data and collect and share the same way. Switch any 
 - **Zone** – a progress book per zone: which beasts live here, what they teach, and how many you know – in explorer mode with your progress per zone in the zone list. Rare, elite and rarely seen beasts have a group of their own.
 - **Trophies** – every look a beast can have, family by family, as a 3D model. In explorer mode you earn each trophy by studying one of its beasts – taming it or casting *Beast Lore* on it.
 - **A page for every beast** – its model, what it teaches, its spawn points, and the specialization and diet of its family.
+- **Hunting feats** – in explorer mode, goals for your own finds with hunting points and your hunter rank, announced with the game's achievement banner.
 - **Training** – what your active pet can learn right now, like the classic training window.
 - **Beast tooltips** – what a beast teaches and whether you know it already, as you hover over it.
 - **Collects as you play** – targeting, hovering, nameplates, taming and *Beast Training* all feed the catalogue, and players of the addon share with each other in the game.

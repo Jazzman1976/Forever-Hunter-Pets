@@ -70,7 +70,7 @@ The current mode is shown in small letters in the top right corner of the window
 | Beasts you have not found | shown with their name, like all others | shown anonymously as *hidden beast* or *4 hidden beasts*, or as a count (*2 not studied yet*) |
 | Status of a beast (*tracked* …) | not shown – it doesn't matter there | shown in the beast tooltip and in the Zone tab |
 | Progress in the Zone tab | how much of the zone is known at all (the state of data collection) | how much of the zone **you** know, and per zone in the zone list |
-| Hunter rank in the title bar | – | grows with the beasts you have found |
+| [Hunting feats](#hunting-feats) and hunter rank | – | goals for your own finds, in a tab of their own |
 | Collecting and sharing | on | on – explorers help everybody |
 
 Both modes rest on the same data; explorer mode only decides *when* you see it. Once you have tamed a beast yourself, the addon shows everything that is known about what it teaches – also ranks your own taming did not show, for example because you tamed it at a lower level – and lists it with every rank it teaches in the Abilities tab.
@@ -83,18 +83,7 @@ In explorer mode every character discovers on its own: what your other character
 
 ## The window
 
-Four tabs: **Abilities**, **Zone**, **Trophies** and **Training**. Top right: the current mode, the gear (opens the settings) and the close button.
-
-**Hunter rank.** In explorer mode your hunter rank stands in gold left of the mode. It grows with the beasts you have found across all zones – the same number as *All zones: … beasts found* at the top of the zone list in the Zone tab:
-
-| Hunter rank | from beasts found |
-| --- | --- |
-| Tracker | 0 |
-| Stalker | 20 |
-| Warden | 60 |
-| Master of the Wild | 120 |
-
-Hover over it to see how many beasts you have found and from how many you reach the next rank. The thresholds are fixed numbers, so a rank, once reached, stays – even when new data makes the zones bigger. The rank is only shown to you; nothing is saved or shared. Complete mode has no hunter rank.
+Four tabs: **Abilities**, **Zone**, **Trophies** and **Training**; in explorer mode a fifth, **Hunting feats**. Top right: the current mode, the gear (opens the settings) and the close button.
 
 ## Abilities
 
@@ -188,6 +177,42 @@ Your learning progress as a list for your **active pet**, coloured like the game
 ![Training tab for a raptor: every rank with its state and cost on the left, the selected rank with the pet level it needs, its cost and the families that can learn it on the right (German client)](../images/training.jpg)
 
 The button **Open Beast Training** opens the game's window. Teaching happens there: the game does not let addons teach.
+
+## Hunting feats
+
+Goals for your hunt, and your hunter rank. The tab is there in explorer mode only; complete mode has no progress of its own. Hunting feats have nothing to do with the game's achievements: their **hunting points** are just a sum, you can't spend them. Nothing about them is shared with other players.
+
+**Overview.** At the top your **hunter rank**. It grows with the beasts you have found across all zones – the same number as *All zones: … beasts found* at the top of the zone list in the Zone tab:
+
+| Hunter rank | from beasts found |
+| --- | --- |
+| Tracker | 0 |
+| Stalker | 30 |
+| Warden | 75 |
+| Big Game Hunter | 150 |
+| Master of the Wild | 250 |
+
+Below it how many hunting feats and hunting points you have, the ones you achieved last (*Recently achieved*) and the ones you are closest to (*Almost there*).
+
+**The groups (left).**
+
+| Group | What counts |
+| --- | --- |
+| Studied beasts | how many beasts you have studied |
+| Zones | per zone *Scout* (beasts found) and *Ranger* (the same number studied); on top how many zones you are a ranger of. Click a zone to open it in the *Zone* tab |
+| Abilities | how many ranks you have discovered by studying beasts, attack speeds included |
+| Special prey | elite beasts studied, rare beasts found; a rare elite counts as both |
+| Hunter rank | every rank from Stalker on |
+
+The zones start with 16 whose common beasts are well known; more follow once players have collected more. The number per zone is a bit below the common beasts known there, and every beast of the zone counts, so you never need a rare one.
+
+A tick and the word *Achieved* mark what you have done, with the date, and the line names the number that counted then. Goals may change with a new version of the addon – what you have achieved stays achieved. Only the hunter rank is always calculated from your current finds.
+
+**When you achieve one,** the game's achievement banner appears at the bottom of the screen, headed *Hunting feat*, with a sound and a chat line. Click the banner to open the tab, right-click to close it. In combat the addon waits until the fight is over. What you had already done before – at your first login with hunting feats, after an update, or when you switch on explorer mode or one of the options below – is credited in a single banner (*21 hunting feats credited*). It has no date and is marked *new* until you have looked at it.
+
+**Your other characters.** With *Show finds of my other characters* switched on, their finds count here, too. Switch it off again, and only what this character achieved on its own counts; nothing is deleted, so switching it on brings everything back.
+
+**Don't want them?** Switch off *Hunting feats* below *Explorer mode* in the settings: no tab, no banner, no hunter rank. What you have achieved stays saved.
 
 ## Beast tooltip
 
@@ -300,7 +325,8 @@ Game options → **AddOns → Forever Hunter Pets**, or the gear in the window.
 | Setting | Default | What it does |
 | --- | --- | --- |
 | Explorer mode | on (asked at first start) | explorer mode for this character; off = complete mode |
-| – Show finds of my other characters | off | in explorer mode, also count what your other characters found (per character) |
+| – Show finds of my other characters | off | in explorer mode, also count what your other characters found, for the hunting feats as well (per character) |
+| – Hunting feats | on | in explorer mode, the *Hunting feats* tab, its banner and your hunter rank (per character) |
 | Minimap button | on | button at the minimap; Ctrl + drag to move it |
 | Remember filters | on | keeps the filters of *Abilities* and *Training* per character |
 | Beast tooltips | on | the addon's lines in beast tooltips |
@@ -338,4 +364,6 @@ Any other word after `/fhp` lists these commands in the chat. Instead of `/fhp` 
 
 **A beast shows no status in the tooltip.** Status is shown in explorer mode only, and only for beasts that live in this zone or that you tracked here.
 
-**Where is my data?** In `WTF\Account\<account>\SavedVariables\Forever-Hunter-Pets.lua` (shared by your characters) and in each character's `SavedVariables` folder (mode, learning progress, filters, explorer finds). The account file also holds a short history of sharing over your last 30 sessions (counts only, no names) and the short codes of players who shared with you. For each player you shared with (at most 500), it keeps their short code and short checksums of what they already got from you – no names and no content; after 30 days a player is forgotten and gets everything again. Please don't post the file publicly.
+**Where is my data?** In `WTF\Account\<account>\SavedVariables\Forever-Hunter-Pets.lua` (shared by your characters) and in each character's `SavedVariables` folder (mode, learning progress, filters, explorer finds, hunting feats). The account file also holds a short history of sharing over your last 30 sessions (counts only, no names) and the short codes of players who shared with you. For each player you shared with (at most 500), it keeps their short code and short checksums of what they already got from you – no names and no content; after 30 days a player is forgotten and gets everything again. Please don't post the file publicly.
+
+**What if I delete these files or lose them?** They exist only on your computer; there is no copy anywhere else. Without the account file, the addon loses what it collected and what others shared with you; each character's finds come back when it logs in. Without a character's file, that character starts all over: mode, learning progress, finds and hunting feats. Nothing breaks, the addon simply starts fresh. So take the `WTF` folder along when you move to a new computer or reinstall the game. The game also keeps the previous version of every file next to it, as `Forever-Hunter-Pets.lua.bak`: quit the game, delete the damaged `.lua` file if there is one, and remove `.bak` from the name of the copy.
