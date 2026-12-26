@@ -313,6 +313,7 @@ function ns.BuildFeats(parent)
     end)
     table.sort(near, function(a, b)
       if a.share ~= b.share then return a.share > b.share end
+      if a.e.f.at ~= b.e.f.at then return a.e.f.at < b.e.f.at end   -- am Anfang zuerst die leichten
       return a.i < b.i
     end)
     local n = math.min(#recent, RECENT)

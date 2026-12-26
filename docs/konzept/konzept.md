@@ -172,7 +172,7 @@ Nur im Entdeckermodus. Im Komplettmodus gibt es keinen Status.
 
 Konzept vom Maintainer freigegeben und umgesetzt am 26.12.2026. Englisch „Hunting feats“ mit „hunting points“, damit es nicht wie die Erfolge („achievements“) des Spiels klingt.
 
-- **Was zählt:** feste Zahlen statt „alle“, weil noch unbekannte Tiere dazukommen. Keine Tiernamen in Jagderfolgen. Die Liste der ersten Fassung (54 Jagderfolge, 132 Jagdpunkte) steht in #184: gefundene Tiere, studierte Tiere, Gebiete, Fähigkeiten, besonderes Wild.
+- **Was zählt:** feste Zahlen statt „alle“, weil noch unbekannte Tiere dazukommen. Keine Tiernamen in Jagderfolgen. Die Liste der ersten Fassung (56 Jagderfolge, 134 Jagdpunkte) steht in #184: gefundene Tiere, studierte Tiere (beide bei 1, 20, 50, 100, 200 und 350), Gebiete, Fähigkeiten, besonderes Wild.
 - **Keine Schwelle im Titel** (Maintainer, 26.12.2026): Der Titel heißt etwa „Tierexperte“, die Zahl steht nur im Satz darunter. So lassen sich Schwellen ändern, ohne Missverständnisse und Frust.
 - **Erreicht bleibt erreicht, auch wenn eine Schwelle steigt.** Gespeichert wird je Charakter eine feste Kennung mit Datum und der Zahl, die damals galt; ein geschaffter Jagderfolg nennt weiter diese Zahl. Sinkt eine Schwelle, wird nachgetragen. Die Summe der Jagdpunkte wird nur gerechnet.
 - **Jagdpunkte:** 1 = erster Schritt oder gut nebenbei zu schaffen, 3 = etwas Größeres, 5 = sehr schwer oder besonders selten. Ihre Summe bestimmt den Jägerrang, sonst geben sie nichts. Immer „Jagdpunkte“, nie nur „Punkte“: Die Erfolge des Spiels geben in Forever Vermächtnispunkte, die man ausgeben kann.

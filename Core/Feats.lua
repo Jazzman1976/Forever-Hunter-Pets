@@ -51,10 +51,13 @@ ns.FEAT_ZONES = ZONES
 
 -- { Kennung, Gruppe, Name, was zählt, Zahl, Jagdpunkte }
 local LIST = {
-  { "found.keen", "found", "Keen Eye", "found", 30, 1 },
-  { "found.seeker", "found", "Trail Seeker", "found", 75, 1 },
-  { "found.traveled", "found", "Well Traveled", "found", 150, 3 },
-  { "found.eye", "found", "Eye of the Wild", "found", 250, 5 },
+  -- dieselben Zahlen wie „Studierte Tiere“ (Maintainer, 26.12.2026); Finden ist leichter, deshalb 3 und 5 erst später
+  { "found.encounter", "found", "First Encounter", "found", 1, 1 },
+  { "found.sharp", "found", "Keen Eye", "found", 20, 1 },
+  { "found.trails", "found", "Trail Seeker", "found", 50, 1 },
+  { "found.far", "found", "Well Traveled", "found", 100, 1 },
+  { "found.wanderer", "found", "World Wanderer", "found", 200, 3 },
+  { "found.wild", "found", "Eye of the Wild", "found", 350, 5 },
   { "studied.owner", "studied", "Beast Owner", "studied", 1, 1 },
   { "studied.friend", "studied", "Beast Friend", "studied", 20, 1 },
   { "studied.connoisseur", "studied", "Beast Connoisseur", "studied", 50, 1 },
@@ -132,7 +135,7 @@ local GOALS = {
   ranks = { "Discover %d ranks" },
   elite = { "Study %d elite beasts" },
   rare = { "Find %d rare beasts", "Find a rare beast" },
-  found = { "Find %d beasts" },
+  found = { "Find %d beasts", "Find a beast" },
 }
 function ns.FeatGoal(f, at)
   local g = GOALS[f.what]
