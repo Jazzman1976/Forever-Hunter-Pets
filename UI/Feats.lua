@@ -12,15 +12,16 @@ local W = ns.W
 
 local LEFT_W, GAP, ROW_H = 400, 12, 40        -- wie in „Trophäen“
 local CARD_H, CARD_GAP, BAR_H = 48, 6, 6
-local ZONE_H, ZONE_ROW = 84, 28
-local SHIELD, SHIELD_SMALL = 32, 24
+local ZONE_H, ZONE_ROW = 96, 34
+local SHIELD = 32                             -- überall gleich groß (Maintainer, 26.12.2026)
 local OVERVIEW = "overview"
 local RECENT, CARDS = 3, 6                    -- „Zuletzt“ höchstens drei, mit „Bald geschafft“ zusammen sechs
 local SHIELD_ATLAS = "ui-achievement-shield-2" -- dasselbe Wappen wie im Banner
 local GREEN = "|cff5fd35f"
 
 -- Wappen mit den Jagdpunkten; offen: grau
-local function shield(parent, size)
+local function shield(parent)
+  local size = SHIELD
   local s = CreateFrame("Frame", nil, parent)
   s:SetSize(size, size)
   local info = C_Texture and C_Texture.GetAtlasInfo and C_Texture.GetAtlasInfo(SHIELD_ATLAS)
@@ -31,9 +32,9 @@ local function shield(parent, size)
     if w > 0 and h > 0 then s.icon:SetSize(size * w / math.max(w, h), size * h / math.max(w, h)) else s.icon:SetSize(size, size) end
     s.icon:SetPoint("CENTER")
   end
-  s.points = s:CreateFontString(nil, "OVERLAY", size >= SHIELD and "GameFontHighlight" or "GameFontHighlightSmall")
+  s.points = s:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
   -- Die dunkle Fläche liegt nicht in der Mitte des Wappens, sondern etwas rechts und tiefer (am Bildschirmfoto gemessen)
-  if size >= SHIELD then s.points:SetPoint("CENTER", 1, -1.5) else s.points:SetPoint("CENTER", 0.5, -0.5) end
+  s.points:SetPoint("CENTER", 1, -1.5)
   function s:Set(points, done)
     self.points:SetText(points)
     self.points:SetAlpha(done and 1 or 0.7)
@@ -137,7 +138,7 @@ function ns.BuildFeats(parent)
     W.Fill(b, 1, 1, 1, 0.04)
     linkZone(b)
     b.box = box(b, 10)
-    b.shield = shield(b, SHIELD)
+    b.shield = shield(b)
     b.shield:SetPoint("RIGHT", -10, 0)
     b.name = W.Text(b, "GameFontHighlight")
     b.name:SetPoint("TOPLEFT", 40, -5)
@@ -165,8 +166,8 @@ function ns.BuildFeats(parent)
       r.label = W.Text(r, "GameFontHighlight")
       r.label:SetPoint("LEFT", 40, 0)
       r.label:SetText(L[label])
-      r.shield = shield(r, SHIELD_SMALL)
-      r.shield:SetPoint("RIGHT", -14, 0)
+      r.shield = shield(r)
+      r.shield:SetPoint("RIGHT", -10, 0)
       r.value = W.Text(r, "GameFontHighlightSmall")
       r.value:SetJustifyH("RIGHT")
       r.value:SetWidth(112)
