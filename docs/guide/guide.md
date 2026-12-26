@@ -180,35 +180,35 @@ The button **Open Beast Training** opens the game's window. Teaching happens the
 
 ## Hunting feats
 
-Goals for your hunt, and your hunter rank. The tab is there in explorer mode only; complete mode has no progress of its own. Hunting feats have nothing to do with the game's achievements: their **hunting points** are just a sum, you can't spend them. Nothing about them is shared with other players.
+Goals for your hunt, and your hunter rank. The tab is there in explorer mode only; complete mode has no progress of its own. Hunting feats have nothing to do with the game's achievements: their **hunting points** only count towards your hunter rank, you can't spend them. Nothing about them is shared with other players.
 
-**Overview.** At the top your **hunter rank**. It grows with the beasts you have found across all zones – the same number as *All zones: … beasts found* at the top of the zone list in the Zone tab:
+**Overview.** At the top, in a big crest, your hunting points and next to them your **hunter rank**. It grows with your hunting points, whatever you earn them with; the bar shows the way to the next rank:
 
-| Hunter rank | from beasts found |
+| Hunter rank | from hunting points |
 | --- | --- |
 | Tracker | 0 |
-| Stalker | 30 |
-| Warden | 75 |
-| Big Game Hunter | 150 |
-| Master of the Wild | 250 |
+| Stalker | 15 |
+| Warden | 40 |
+| Big Game Hunter | 80 |
+| Veteran of the Hunt | 125 |
 
-Below it how many hunting feats and hunting points you have, the ones you achieved last (*Recently achieved*) and the ones you are closest to (*Almost there*).
+Below it how many hunting feats you have achieved, the ones you achieved last (*Recently achieved*) and the ones you are closest to (*Almost there*).
 
 **The groups (left).**
 
 | Group | What counts |
 | --- | --- |
+| Found beasts | how many beasts you have found across all zones – the same number as *All zones: … beasts found* at the top of the zone list in the Zone tab |
 | Studied beasts | how many beasts you have studied |
 | Zones | per zone *Scout* (beasts found) and *Ranger* (the same number studied); on top how many zones you are a ranger of. Click a zone to open it in the *Zone* tab |
 | Abilities | how many ranks you have discovered by studying beasts, attack speeds included |
 | Special prey | elite beasts studied, rare beasts found; a rare elite counts as both |
-| Hunter rank | every rank from Stalker on |
 
 The zones start with 16 whose common beasts are well known; more follow once players have collected more. The number per zone is a bit below the common beasts known there, and every beast of the zone counts, so you never need a rare one.
 
-A tick and the word *Achieved* mark what you have done, with the date, and the line names the number that counted then. Goals may change with a new version of the addon – what you have achieved stays achieved. Only the hunter rank is always calculated from your current finds.
+A tick and the word *Achieved* mark what you have done, with the date, and the line names the number that counted then. Goals may change with a new version of the addon – what you have achieved stays achieved.
 
-**When you achieve one,** the game's achievement banner appears at the bottom of the screen, headed *Hunting feat*, with a sound and a chat line. Click the banner to open the tab, right-click to close it. In combat the addon waits until the fight is over. What you had already done before – at your first login with hunting feats, after an update, or when you switch on explorer mode or one of the options below – is credited in a single banner (*21 hunting feats credited*). It has no date and is marked *new* until you have looked at it.
+**When you achieve one,** the game's achievement banner appears at the bottom of the screen, headed *Hunting feat*, with a sound and a chat line. If it brings you a new hunter rank, a second banner tells you so. Click a banner to open the tab, right-click to close it. In combat the addon waits until the fight is over. What you had already done before – at your first login with hunting feats, after an update, or when you switch on explorer mode or one of the options below – is credited in a single banner (*21 hunting feats credited*). It has no date and is marked *new* until you have looked at it.
 
 **Your other characters.** With *Show finds of my other characters* switched on, their finds count here, too. Switch it off again, and only what this character achieved on its own counts; nothing is deleted, so switching it on brings everything back.
 
