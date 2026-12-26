@@ -183,9 +183,15 @@ function ns.DiscoverZones()
       for x in list:gmatch("%d+") do set[tonumber(x)] = true end
     end
   end
-  local out = {}
-  for map in pairs(set) do out[#out + 1] = map end
-  table.sort(out, function(x, y) return ns.ZoneName(x) < ns.ZoneName(y) end)
+  local out, key = {}, {}
+  for map in pairs(set) do
+    local name = ns.ZoneName(map)
+    out[#out + 1], key[map] = map, ns.W and ns.W.SortKey(name) or name   -- „Dämmerwald“ vor „Dun Morogh“
+  end
+  table.sort(out, function(x, y)
+    if key[x] ~= key[y] then return key[x] < key[y] end
+    return x < y
+  end)
   return out
 end
 

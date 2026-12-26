@@ -1,6 +1,7 @@
 -- #184: Jagderfolge, Zählen. Die Liste (54 Jagderfolge, 132 Jagdpunkte), keine Schwelle in Titel und Kennung, jede Zahl
 -- genau an der Grenze und laut Stammdaten erreichbar. „Gefunden“ und „studiert“ zählen wie die Reiter „Gebiet“ und
 -- „Trophäen“; Rar-Elite zählt doppelt, Angriffstempo als Rang, Funde anderer Spieler nie.
+-- lädt: UI/Widgets.lua
 local L, D = NS.L, NS.Data
 local de = NS.Locales.deDE
 local NAMES = { [2548] = "Testland" }
@@ -46,6 +47,16 @@ local info = C_Map.GetMapInfo
 C_Map.GetMapInfo = function(id) if id == 2548 then return nil end return info(id) end
 ok(#NS.Feats() == 52, "Gebiet ohne Namen fehlt (52)")
 C_Map.GetMapInfo = info
+-- Gebiete nach Namen, Umlaute wie ihre Grundbuchstaben, in „Gebiet“ genauso
+NAMES[1431], NAMES[1426], NAMES[1439] = "Dämmerwald", "Dun Morogh", "Dunkelküste"
+local function order(list, map)
+  local pos = {}
+  for i, e in ipairs(list) do local id = map(e); pos[id] = pos[id] or i end
+  return pos[1431] < pos[1426] and pos[1426] < pos[1439]
+end
+ok(order(NS.Feats(), function(f) return f.map or 0 end), "Dämmerwald vor Dun Morogh vor Dunkelküste")
+ok(order(NS.DiscoverZones(), function(m) return m end), "in der Zonenauswahl von „Gebiet“ dieselbe Reihenfolge")
+NAMES[1431], NAMES[1426], NAMES[1439] = nil, nil, nil
 
 -- ---- Erreichbar: keine Zahl über dem, was die Stammdaten hergeben ----
 local beasts, elite, rare = 0, 0, 0

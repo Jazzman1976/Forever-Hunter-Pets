@@ -32,7 +32,8 @@ local function shield(parent, size)
     s.icon:SetPoint("CENTER")
   end
   s.points = s:CreateFontString(nil, "OVERLAY", size >= SHIELD and "GameFontHighlight" or "GameFontHighlightSmall")
-  s.points:SetPoint("CENTER", 0, 1)
+  -- Die dunkle Fläche liegt nicht in der Mitte des Wappens, sondern etwas rechts und tiefer (am Bildschirmfoto gemessen)
+  if size >= SHIELD then s.points:SetPoint("CENTER", 1, -1.5) else s.points:SetPoint("CENTER", 0.5, -0.5) end
   function s:Set(points, done)
     self.points:SetText(points)
     self.points:SetAlpha(done and 1 or 0.7)

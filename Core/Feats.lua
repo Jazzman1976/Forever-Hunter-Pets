@@ -79,13 +79,13 @@ function ns.Feats()
   local function add(id, group, title, what, at, points, map)
     out[#out + 1] = { id = id, group = group, title = title, what = what, at = at, points = points, map = map }
   end
-  local maps, names = {}, {}
+  local maps, names, key = {}, {}, {}
   for map in pairs(ZONES) do
     local name = ns.ClientZoneName(map)
-    if name then maps[#maps + 1] = map; names[map] = name end
+    if name then maps[#maps + 1] = map; names[map] = name; key[map] = ns.W and ns.W.SortKey(name) or name end
   end
   table.sort(maps, function(x, y)
-    if names[x] ~= names[y] then return names[x] < names[y] end
+    if key[x] ~= key[y] then return key[x] < key[y] end   -- „Dämmerwald“ vor „Dun Morogh“
     return x < y
   end)
   for _, f in ipairs(LIST) do
