@@ -22,12 +22,24 @@ local D = ns.Data
 -- Im Entdeckermodus die des Charakters (ForeverHunterPetsCharDB: seenIn, loc), mit der Unteroption „Funde meiner
 -- anderen Charaktere zeigen“ (ns.char.shareFinds) die des Kontos; im Komplettmodus immer die des Kontos. Alle
 -- Lesestellen für Fährten, eigene Zellen (Core/Places.lua) und eigene Zähmungen gehen über diese Weiche.
+-- Die Jagderfolge fragen auch bei eingeschalteter Unteroption, was der Charakter allein geschafft hat (#184):
+-- ns.OnlyOwnFinds(fn) ruft fn auf und zählt so lange nur dessen Funde.
+local onlyOwn = false
 local function accountFinds()
+  if onlyOwn then return false end
   return not ns.Discovering() or (ns.char ~= nil and ns.char.shareFinds == true)
 end
 function ns.Finds()
   if accountFinds() then return ns.db end
   return ns.char
+end
+
+function ns.OnlyOwnFinds(fn)
+  onlyOwn = true
+  local ok, res = pcall(fn)
+  onlyOwn = false
+  if not ok then error(res, 0) end
+  return res
 end
 
 -- Zählt die Zähmung als eigener Fund? Je Charakter nur die mit dessen Kürzel (Kürzel leer: noch nicht
@@ -663,13 +675,15 @@ end
 -- ---- Jägerrang (#181) ----
 -- Ein Titel nach den gefundenen Tieren über alle Zonen, derselben Summe wie die Gesamtzeile der Zonenauswahl
 -- (ns.ZoneTallies, #180), damit Rang und Zeile nie auseinanderlaufen. Feste Zahlen statt Anteile: Neue Stammdaten und
--- Funde anderer machen Y größer, mit Anteilen verlöre man einen Rang wieder; ein erreichtes Ziel soll bleiben (wie
--- bei Erfolgen, #66). Nur im Entdeckermodus, nur lokal, nichts gespeichert oder geteilt.
+-- Funde anderer machen Y größer, mit Anteilen verlöre man einen Rang wieder. Nur im Entdeckermodus, nur lokal, immer
+-- gerechnet, nie gespeichert oder geteilt. Jeder Rang außer dem ersten ist zugleich ein Jagderfolg (id, points, #184);
+-- mit ihnen kamen am 26.12.2026 höhere Schwellen (vorher 20, 60, 120) und der Großwildjäger. id ändert sich nie.
 local HUNTER_RANKS = {
   { at = 0, name = "Tracker" },
-  { at = 20, name = "Stalker" },
-  { at = 60, name = "Warden" },
-  { at = 120, name = "Master of the Wild" },
+  { at = 30, name = "Stalker", id = "stalker", points = 1 },
+  { at = 75, name = "Warden", id = "warden", points = 1 },
+  { at = 150, name = "Big Game Hunter", id = "biggame", points = 3 },
+  { at = 250, name = "Master of the Wild", id = "master", points = 5 },
 }
 ns.HUNTER_RANKS = HUNTER_RANKS
 -- Rang zu so vielen gefundenen Tieren und der nächste (nil beim höchsten): je { at = Schwelle, name = Schlüssel in L }

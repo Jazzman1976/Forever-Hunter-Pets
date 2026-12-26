@@ -1,0 +1,285 @@
+-- Forever Hunter Pets · Jagderfolge, Logik (#184). Was es zu schaffen gibt, wie gezählt und was gemerkt wird; die
+-- Ansicht steht in UI/Feats.lua, die Meldung in UI/FeatAlert.lua. Konzept: docs/konzept/konzept.md, §7.
+-- Nur im Entdeckermodus und nur mit der Einstellung „Jagderfolge“ (ns.FeatsOn). Gezählt werden die eigenen Funde, mit
+-- „Funde anderer Charaktere“ die des ganzen Kontos (ns.Finds). Nichts davon wird geteilt.
+--
+-- Gespeichert je Charakter in ForeverHunterPetsCharDB, Kennung → "Zeit;Zahl" (Zeit 0: nachgetragen, ohne Datum; Zahl:
+-- die Schwelle, die damals galt):
+--   featsDone    aus eigenen Funden geschafft
+--   featsShared  nur zusammen mit den anderen Charakteren geschafft; zählt nur, solange „Funde anderer Charaktere“ an
+--                ist. Ausschalten blendet aus und löscht nichts.
+--   featsNew     [Kennung] = true: nachgetragen und noch nicht angesehen
+-- Erreicht bleibt erreicht, auch wenn eine Schwelle steigt oder ein Tier gesperrt wird. Deshalb steht in keinem Titel
+-- und in keiner Kennung eine Schwelle, und eine Kennung ändert sich nie, auch nicht mit dem Namen.
+local _, ns = ...
+local L = ns.L
+local D = ns.Data
+
+-- ---- Die Liste ----
+local ICONS = "Interface\\Icons\\"
+ns.FEATS_ICON = ICONS .. "INV_Misc_Horn_01"   -- Übersicht und Sammelmeldung
+ns.FEAT_GROUPS = {
+  { key = "studied", name = "Studied beasts", icon = ICONS .. "Ability_Hunter_BeastTaming" },
+  { key = "zones", name = "Zones", icon = ICONS .. "INV_Misc_Map_01" },
+  { key = "abilities", name = "Abilities", icon = ICONS .. "Ability_Hunter_BeastCall02" },
+  { key = "prey", name = "Special prey", icon = ICONS .. "INV_Misc_MonsterClaw_04" },
+  { key = "rank", name = "Hunter rank", icon = ICONS .. "ClassIcon_Hunter" },
+}
+
+-- Gebiete der ersten Fassung: uiMapID → Zahl für „gefunden“ und „studiert“. Dabei sind nur Gebiete, deren allgemeine
+-- Tiere sicher bekannt sind; die Zahl liegt knapp darunter. Ein weiteres Gebiet ist eine weitere Zeile. Vor jedem
+-- Release nachrechnen (docs/konzept/konzept.md, §7).
+local ZONES = {
+  [1412] = 15,   -- Mulgore
+  [1421] = 5,    -- Silberwald
+  [1425] = 5,    -- Hinterland
+  [1426] = 12,   -- Dun Morogh
+  [1429] = 10,   -- Wald von Elwynn
+  [1431] = 10,   -- Dämmerwald
+  [1432] = 10,   -- Loch Modan
+  [1433] = 5,    -- Rotkammgebirge
+  [1434] = 20,   -- Schlingendorntal
+  [1436] = 10,   -- Westfall
+  [1437] = 15,   -- Sumpfland
+  [1438] = 15,   -- Teldrassil
+  [1439] = 14,   -- Dunkelküste
+  [1440] = 10,   -- Ashenvale
+  [1442] = 5,    -- Steinkrallengebirge
+  [2548] = 16,   -- Name noch nicht erfasst; nennt ihn auch der Client nicht, fehlt das Gebiet
+}
+ns.FEAT_ZONES = ZONES
+
+-- { Kennung, Gruppe, Name, was zählt, Zahl, Jagdpunkte }
+local LIST = {
+  { "studied.owner", "studied", "Beast Owner", "studied", 1, 1 },
+  { "studied.friend", "studied", "Beast Friend", "studied", 20, 1 },
+  { "studied.connoisseur", "studied", "Beast Connoisseur", "studied", 50, 1 },
+  { "studied.scholar", "studied", "Beast Scholar", "studied", 100, 3 },
+  { "studied.expert", "studied", "Beast Expert", "studied", 200, 5 },
+  { "studied.lord", "studied", "Lord of Beasts", "studied", 350, 5 },
+  { "zones.lord", "zones", "Lord of the Hunting Grounds", "rangers", 5, 5 },
+  { "zones.prince", "zones", "Prince of the Hunting Grounds", "rangers", 10, 5 },
+  { "abilities.student", "abilities", "Eager Student", "ranks", 10, 1 },
+  { "abilities.teacher", "abilities", "Master Teacher", "ranks", 25, 3 },
+  { "abilities.wise", "abilities", "Wise Master Teacher", "ranks", 50, 3 },
+  { "abilities.encyclopedia", "abilities", "Walking Encyclopedia", "ranks", 75, 5 },
+  { "prey.strong", "prey", "Strong Prey", "elite", 5, 3 },
+  { "prey.mighty", "prey", "Mighty Prey", "elite", 10, 3 },
+  { "prey.colossal", "prey", "Colossal Prey", "elite", 15, 5 },
+  { "prey.sight", "prey", "Rare Sight", "rare", 1, 1 },
+  { "prey.seeker", "prey", "Seeker of the Rare", "rare", 5, 3 },
+  { "prey.legend", "prey", "Legend Hunter", "rare", 15, 5 },
+}
+
+-- Alle Jagderfolge: { id, group, title, what, at, points, map }, in der Reihenfolge der Ansicht. Neu gebaut bei jedem
+-- Aufruf, weil der Client den Namen eines Gebiets nennt (und damit, ob es dabei ist). Die Jägerränge stehen mit
+-- Schwelle und Jagdpunkten in ns.HUNTER_RANKS (Core/Discover.lua).
+function ns.Feats()
+  local out = {}
+  local function add(id, group, title, what, at, points, map)
+    out[#out + 1] = { id = id, group = group, title = title, what = what, at = at, points = points, map = map }
+  end
+  local maps, names = {}, {}
+  for map in pairs(ZONES) do
+    local name = ns.ClientZoneName(map)
+    if name then maps[#maps + 1] = map; names[map] = name end
+  end
+  table.sort(maps, function(x, y)
+    if names[x] ~= names[y] then return names[x] < names[y] end
+    return x < y
+  end)
+  for _, f in ipairs(LIST) do
+    add(f[1], f[2], L[f[3]], f[4], f[5], f[6])
+    if f[1] == "zones.prince" then
+      for _, map in ipairs(maps) do
+        add("scout." .. map, "zones", (L["Scout: %s"]):format(names[map]), "zoneFound", ZONES[map], 1, map)
+        add("ranger." .. map, "zones", (L["Ranger: %s"]):format(names[map]), "zoneStudied", ZONES[map], 3, map)
+      end
+    end
+  end
+  for _, r in ipairs(ns.HUNTER_RANKS) do
+    if r.points then add("rank." .. r.id, "rank", (L["Rank: %s"]):format(L[r.name]), "found", r.at, r.points) end
+  end
+  return out
+end
+
+-- Der Satz unter dem Titel: was zu tun ist
+local GOALS = {
+  studied = { "Study %d beasts", "Study a beast" },
+  zoneFound = { "Find %d beasts in this zone" },
+  zoneStudied = { "Study %d beasts in this zone" },
+  rangers = { "Achieve “studied” in %d zones" },
+  ranks = { "Discover %d ranks" },
+  elite = { "Study %d elite beasts" },
+  rare = { "Find %d rare beasts", "Find a rare beast" },
+  found = { "Find %d beasts" },
+}
+function ns.FeatGoal(f, at)
+  local g = GOALS[f.what]
+  at = at or f.at
+  if at == 1 and g[2] then return L[g[2]] end
+  return (L[g[1]]):format(at)
+end
+
+-- ---- Gelten Jagderfolge gerade? ----
+function ns.FeatsOn()
+  return ns.Discovering() and ns.char.feats ~= false
+end
+
+-- ---- Zählen ----
+-- Ein Durchgang über die eigenen Funde (ns.Finds). „Gefunden“ und „studiert“ heißt dasselbe wie im Reiter „Gebiet“:
+-- found ist die Summe der Gesamtzeile (ns.ZoneTallies), zoneFound[map] und zoneStudied[map] der Stand je Gebiet
+-- (ns.BeastStatus). studied zählt wie der Reiter „Trophäen“ jedes studierte Tier (ns.Studied), auch ohne Fundort. Ein
+-- Tier mit „Rar-Elite“ zählt als Elite und als rar. Ränge mit Angriffstempo, wie im Reiter „Gebiet“.
+function ns.FeatCounts()
+  local c = { found = 0, studied = 0, ranks = 0, elite = 0, rare = 0, zoneFound = {}, zoneStudied = {} }
+  local finds = ns.Finds() or {}
+  local function plus(t, map) t[map] = (t[map] or 0) + 1 end
+  for npc, maps in pairs(finds.loc or {}) do
+    local any = false
+    for map in pairs(maps) do
+      local st = ns.BeastStatus(npc, map)
+      if st == "found" or st == "known" then
+        any = true
+        plus(c.zoneFound, map)
+        if st == "known" then plus(c.zoneStudied, map) end
+      end
+    end
+    if any then
+      c.found = c.found + 1
+      if ns.IsRare(ns.BeastInfo(npc) or {}) then c.rare = c.rare + 1 end
+    end
+  end
+  local cand, ranks = {}, {}
+  for _, t in ipairs({ D.beasts, finds.loc or {}, finds.lore or {} }) do
+    for npc in pairs(t) do cand[npc] = true end
+  end
+  for npc in pairs(cand) do
+    if ns.Studied(npc) and not ns.Blocked(npc) then
+      c.studied = c.studied + 1
+      local cls = (ns.BeastInfo(npc) or {}).cls
+      if cls == 1 or cls == 2 or cls == 3 then c.elite = c.elite + 1 end
+      for _, e in ipairs(ns.TeachInfo(npc, true) or {}) do
+        if e.a.source == "tame" and not ranks[e.r] then
+          ranks[e.r] = true
+          c.ranks = c.ranks + 1
+        end
+      end
+    end
+  end
+  return c
+end
+
+-- ---- Was geschafft ist ----
+local function entry(store, id)
+  local v = store and store[id]
+  if type(v) ~= "string" then return nil end
+  local t, at = v:match("^(%d+);(%d+)$")
+  return t and { time = tonumber(t), at = tonumber(at) } or nil
+end
+-- { time = Zeit oder 0, at = Schwelle von damals } oder nil. Mit „Funde anderer Charaktere“ geht der Eintrag vor, der
+-- schon mit ihnen da war: Er ist der ältere, das Datum springt also nicht, wenn man es später auch selbst schafft.
+function ns.FeatDone(id)
+  local c = ns.char
+  if not c then return nil end
+  return c.shareFinds == true and entry(c.featsShared, id) or entry(c.featsDone, id)
+end
+
+-- Stand eines Jagderfolgs zu gezählten Funden. „In 5 Gebieten studiert“ zählt die geschafften Revierkenner, nicht die
+-- Gebiete neu: So bleibt es stimmig, wenn eine Zahl je Gebiet steigt. own: nur die aus eigenen Funden.
+local function rangers(feats, own)
+  local n = 0
+  for _, f in ipairs(feats) do
+    if f.what == "zoneStudied" and (own and entry(ns.char.featsDone, f.id) or not own and ns.FeatDone(f.id)) then
+      n = n + 1
+    end
+  end
+  return n
+end
+function ns.FeatValue(f, counts, feats, own)
+  if f.what == "rangers" then return rangers(feats or ns.Feats(), own) end
+  if f.map then return counts[f.what][f.map] or 0 end
+  return counts[f.what] or 0
+end
+
+-- ---- Prüfen und merken ----
+-- late: Was dabei neu ist, gilt als nachgetragen (kein Datum, eine Sammelmeldung). Liefert die neu gültigen.
+local function check(late)
+  local char = ns.char
+  local shared = char.shareFinds == true
+  local feats = ns.Feats()
+  local own = shared and ns.OnlyOwnFinds(ns.FeatCounts) or ns.FeatCounts()
+  local all = shared and ns.FeatCounts() or nil
+  local stamp = late and 0 or time()
+  local fresh = {}
+  local function put(store, f)
+    char[store] = char[store] or {}
+    char[store][f.id] = stamp .. ";" .. f.at
+  end
+  local function look(f)
+    local had = ns.FeatDone(f.id)
+    if not entry(char.featsDone, f.id) and ns.FeatValue(f, own, feats, true) >= f.at then
+      put("featsDone", f)
+    elseif all and not had and ns.FeatValue(f, all, feats) >= f.at then
+      put("featsShared", f)
+    end
+    -- Neu ist, was vorher nicht galt. Wer etwas erst mit den anderen Charakteren und später selbst schafft, bekommt
+    -- keine zweite Meldung; hat er „Funde anderer Charaktere“ inzwischen aus, ist es für ihn neu.
+    if not had and ns.FeatDone(f.id) then
+      fresh[#fresh + 1] = f
+      if late then
+        char.featsNew = char.featsNew or {}
+        char.featsNew[f.id] = true
+      end
+    end
+  end
+  for _, f in ipairs(feats) do if f.what ~= "rangers" then look(f) end end
+  for _, f in ipairs(feats) do if f.what == "rangers" then look(f) end end   -- erst, wenn alle Gebiete geprüft sind
+  return fresh
+end
+
+-- Wann: nach einem eigenen Fund oder einer eigenen Studie (ns.FeatsTouched, mehrere kurz nacheinander zusammen), einmal
+-- nach dem Einloggen und wenn Entdeckermodus, „Funde anderer Charaktere“ oder „Jagderfolge“ umgeschaltet wird
+-- (nachgetragen). Beim Einloggen läuft alles einmal durch: Das deckt den ersten Start, eine neue Version und geänderte
+-- Zahlen ab. Im Kampf nie, dann danach. Bis das Einloggen geprüft ist, löst ein Fund nichts aus – sonst käme alles
+-- Alte als eben geschafft.
+local LOGIN_DELAY, SOON = 8, 2
+local pending, ready, waiting   -- pending: "live" oder "late"
+
+local function run()
+  waiting = false
+  if not pending then return end
+  if not ns.FeatsOn() then pending = nil; return end
+  if ns.InCombat() then return end   -- geht mit PLAYER_REGEN_ENABLED weiter
+  local late = pending == "late"
+  pending = nil
+  local fresh = check(late)
+  if #fresh > 0 and ns.AnnounceFeats then ns.SafeCall("feats", ns.AnnounceFeats, fresh, late) end
+  if ns.RefreshFeats then ns.SafeCall("feats", ns.RefreshFeats) end
+end
+
+local function queue(mode)
+  if not ready or not ns.FeatsOn() then return end
+  if mode == "late" or not pending then pending = mode end
+  if waiting then return end
+  waiting = true
+  ns.After(SOON, function() ns.SafeCall("feats", run) end)
+end
+function ns.FeatsTouched() queue("live") end
+
+-- Beim Öffnen des Reiters: gleich prüfen, damit nichts mit voller Zahl als offen dasteht
+function ns.CheckFeatsNow()
+  if not ready then return end
+  pending = pending or "late"
+  ns.SafeCall("feats", run)
+end
+
+ns.OnModeChanged(function() queue("late") end)
+ns.On("PLAYER_REGEN_ENABLED", function() if pending then ns.SafeCall("feats", run) end end)
+ns.On("PLAYER_LOGIN", function()
+  ns.After(LOGIN_DELAY, function()
+    ready = true
+    pending = "late"
+    ns.SafeCall("feats", run)
+  end)
+end)

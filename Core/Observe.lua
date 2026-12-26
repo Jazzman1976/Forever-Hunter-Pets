@@ -630,6 +630,7 @@ local function record()
   end
   ns.ObservationsChanged()
   announce()
+  if ns.FeatsTouched then ns.FeatsTouched() end   -- Jagderfolge (#184)
   -- teilen, wenn das Tempo nachgetragen sein kann (Core/Comm.lua)
   local slot = #ns.db.obs
   ns.After(4, function()
@@ -749,6 +750,7 @@ function ns.StudyByLore(npc, map, cell)
   end
   ns.ObservationsChanged()
   if was or not ns.Discovering() then return end
+  if ns.FeatsTouched then ns.FeatsTouched() end   -- Jagderfolge (#184)
   local info, unsure = ns.TeachInfo(npc, true)
   local text
   if info then

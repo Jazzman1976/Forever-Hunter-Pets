@@ -1,6 +1,6 @@
 -- #181: Jägerrang in der Titelzeile, nur im Entdeckermodus. Grundlage sind die gefundenen Tiere über alle Zonen,
--- dieselbe Summe wie die Gesamtzeile im Reiter „Gebiet“ (ns.ZoneTallies, #180). Feste Schwellen 0/20/60/120:
--- Fährtenleser, Pirschjäger, Wildhüter, Meister der Wildnis. Der Tooltip nennt die Zahl und den nächsten Rang.
+-- dieselbe Summe wie die Gesamtzeile im Reiter „Gebiet“ (ns.ZoneTallies, #180). Feste Schwellen 0/30/75/150/250
+-- (seit #184): Fährtenleser, Pirschjäger, Wildhüter, Großwildjäger, Meister der Wildnis. Der Tooltip nennt die Zahl und den nächsten Rang.
 -- lädt: UI/Widgets.lua UI/Main.lua
 local L = NS.L
 local de = NS.Locales.deDE
@@ -11,13 +11,15 @@ local function rankAt(n)
   return L[r.name], nx and L[nx.name], nx and nx.at
 end
 local cases = {
-  { 0, "Fährtenleser", "Pirschjäger", 20 },
-  { 19, "Fährtenleser", "Pirschjäger", 20 },
-  { 20, "Pirschjäger", "Wildhüter", 60 },
-  { 59, "Pirschjäger", "Wildhüter", 60 },
-  { 60, "Wildhüter", "Meister der Wildnis", 120 },
-  { 119, "Wildhüter", "Meister der Wildnis", 120 },
-  { 120, "Meister der Wildnis", nil, nil },
+  { 0, "Fährtenleser", "Pirschjäger", 30 },
+  { 29, "Fährtenleser", "Pirschjäger", 30 },
+  { 30, "Pirschjäger", "Wildhüter", 75 },
+  { 74, "Pirschjäger", "Wildhüter", 75 },
+  { 75, "Wildhüter", "Großwildjäger", 150 },
+  { 149, "Wildhüter", "Großwildjäger", 150 },
+  { 150, "Großwildjäger", "Meister der Wildnis", 250 },
+  { 249, "Großwildjäger", "Meister der Wildnis", 250 },
+  { 250, "Meister der Wildnis", nil, nil },
   { 500, "Meister der Wildnis", nil, nil },
 }
 for _, c in ipairs(cases) do
@@ -27,7 +29,7 @@ for _, c in ipairs(cases) do
 end
 -- wie viele Tiere bis zum nächsten Rang fehlen
 local _, nx = NS.HunterRank(37)
-ok(nx.at - 37 == 23, "bei 37 fehlen 23 bis Wildhüter")
+ok(nx.at - 37 == 38, "bei 37 fehlen 38 bis Wildhüter")
 ok(NS.HunterRank(nil).name == "Tracker", "ohne Zahl: Fährtenleser")
 
 -- ---- Anzeige in der Titelzeile ----
@@ -56,7 +58,7 @@ ok(f.rank.text == "Fährtenleser", "Entdeckermodus, nichts gefunden: Fährtenles
 f.rankHover.scripts.OnEnter(f.rankHover)
 ok(tip[1] == "Jägerrang: Fährtenleser", "Tooltip: Titel")
 ok(tip[2] == "Du hast 0 Tiere gefunden.", "Tooltip: Zahl (" .. tostring(tip[2]) .. ")")
-ok(tip[3] == "Nächster Rang: Pirschjäger ab 20 gefundenen Tieren.", "Tooltip: nächster Rang")
+ok(tip[3] == "Nächster Rang: Pirschjäger ab 30 gefundenen Tieren.", "Tooltip: nächster Rang")
 
 -- ein Fund: dieselbe Summe wie die Gesamtzeile
 local _, total = NS.ZoneTallies()
@@ -74,12 +76,12 @@ ok(total.found == 1, "Summe der Gesamtzeile: 1")
 ok(tip[2] == "Du hast 1 Tier gefunden.", "Tooltip nach dem Fund, Einzahl (" .. tostring(tip[2]) .. ")")
 
 -- die Summe aus dem Reiter „Gebiet“ wird übernommen, ohne neu zu zählen
-NS.ShowHunterRank({ found = 120, beasts = 190 })
+NS.ShowHunterRank({ found = 250, beasts = 400 })
 ok(f.rank.text == "Meister der Wildnis", "Summe aus dem Reiter: Meister der Wildnis")
 f.rankHover.scripts.OnEnter(f.rankHover)
-ok(tip[2] == "Du hast 120 Tiere gefunden." and tip[3] == "Höchster Rang erreicht.", "höchster Rang im Tooltip")
-NS.ShowHunterRank({ found = 20, beasts = 190 })
-ok(f.rank.text == "Pirschjäger", "genau 20: Pirschjäger")
+ok(tip[2] == "Du hast 250 Tiere gefunden." and tip[3] == "Höchster Rang erreicht.", "höchster Rang im Tooltip")
+NS.ShowHunterRank({ found = 30, beasts = 400 })
+ok(f.rank.text == "Pirschjäger", "genau 30: Pirschjäger")
 
 -- Komplettmodus bei offenem Fenster: kein Rang, kein Tooltip
 NS.char.discover = false
