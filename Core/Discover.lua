@@ -753,7 +753,31 @@ local function takeOver()
   end
   db.discoverOwner = me
 end
-ns.On("PLAYER_LOGIN", function() ns.SafeCall("discover", takeOver) end)
+
+-- ---- Konto auffüllen (#318) ----
+-- Fährten, Zellen und mit Wildtierkunde betrachtete Tiere stehen je Charakter und fürs Konto. Geht nur die Datei des
+-- Kontos verloren, bekommt es sie beim Einloggen von jedem Charakter zurück. Das läuft immer: Eine Erkennung „Datei
+-- fehlt“ verpasste Charaktere, die sich erst später einloggen. Gesperrtes ist beim Laden schon entfernt
+-- (dropUnwanted, Core/Sightings.lua). Geteilt wird dadurch nichts sofort, der Charakter bekommt nichts dazu.
+-- Eigene Zähmungen und Sichtungen stehen nur beim Konto und lassen sich so nicht zurückholen.
+local function refillAccount()
+  local db, char = ns.db, ns.char
+  if not (db and char) then return end
+  db.seenIn, db.loc, db.lore = db.seenIn or {}, db.loc or {}, db.lore or {}
+  for npc, list in pairs(char.seenIn or {}) do db.seenIn[npc] = mergeList(db.seenIn[npc], list) end
+  for npc, maps in pairs(char.loc or {}) do
+    local own = db.loc[npc] or {}
+    db.loc[npc] = own
+    for map, cells in pairs(maps) do
+      if own[map] ~= cells then own[map] = mergeCells(own[map], cells) end
+    end
+  end
+  for npc in pairs(char.lore or {}) do db.lore[npc] = true end
+end
+ns.On("PLAYER_LOGIN", function()
+  ns.SafeCall("discover", takeOver)   -- zuerst: Sie erkennt am leeren Konto, dass es nichts zu übernehmen gibt
+  ns.SafeCall("discover", refillAccount)
+end)
 
 -- Die Probe „Kampf“ (E1) ist ausgewertet: Ein Kampf bringt nichts Zusätzliches, siehe
 -- docs/technik/api-befunde.md. Ihre Reste in den SavedVariables werden gelöscht.
