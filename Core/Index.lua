@@ -96,6 +96,13 @@ function ns.RankLabel(a, r)
   return ""
 end
 
+-- Zeichen hinter dem Rang, wenn nicht belegt ist, dass ein Tier ihn lehrt (conf). Ist schon der Rang selbst unsicher,
+-- trägt ns.RankLabel das Zeichen, und es kommt kein zweites dazu (#314; vorher „Rang 2??“).
+function ns.TeachMark(a, r, conf)
+  if ns.RankLabel(a, r):find("[%?!]$") then return "" end
+  return ns.ConfMark(conf)
+end
+
 -- Wird der Rang gezeigt? Unsichere fremde Ränge nur mit „Unsichere Angaben zeigen“ (#136)
 function ns.RankShown(r) return ns.ShowConf(r.conf) end
 

@@ -121,6 +121,31 @@ ok(rounds ~= nil, "Lehrtier-Kachel gefunden, ohne x")
 hover(rounds.items[1])
 checkBeast("Lehrtier-Kachel")
 
+-- ---- höchstens ein „?“: Rang und Lehre unsicher ergaben „Rang 2??“ ----
+local plainInfo = NS.TeachInfo
+local function unsure(rankConf, teachConf)
+  A.r.conf = rankConf
+  NS.TeachInfo = function(npc, d)
+    if npc ~= TEACHER then return plainInfo(npc, d) end
+    return { { a = A.a, r = A.r, conf = teachConf } }
+  end
+  area:Render()
+end
+local Q = NS.CONF_UNSURE
+local label = "Rang " .. A.r.rank
+for _, c in ipairs({ { Q, Q, "Rang und Lehre unsicher" }, { nil, Q, "nur die Lehre unsicher" } }) do
+  unsure(c[1], c[2])
+  hover(pool("lack").items[1])
+  ok(lines[1].t:sub(-#label - 1) == label .. "?", c[3] .. ", Kachel: " .. lines[1].t)
+  hover(teacherRow())
+  ok(line(label .. "? – fehlt dir") ~= nil, c[3] .. ", Zeile: " .. lines[2].t)
+end
+unsure(nil, NS.CONF_SURE)
+hover(teacherRow())
+ok(line(label .. " – fehlt dir") ~= nil, "belegt: kein „?“")
+NS.TeachInfo = plainInfo
+area:Render()
+
 -- ---- Lernstand ändert sich bei offenem und bei verdecktem Reiter ----
 NS.SetKnown(A.r, true)
 ok(not marked(tile(MAP, A)), "gelernt bei offenem Reiter: x weg")
