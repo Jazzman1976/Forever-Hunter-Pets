@@ -40,6 +40,7 @@ UI\Training.lua
 UI\Area.lua
 UI\Trophies.lua
 UI\Feats.lua
+UI\FeatAlert.lua
 UI\Main.lua
 UI\ModeDialog.lua
 UI\Tour.lua
