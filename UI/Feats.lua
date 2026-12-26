@@ -13,7 +13,7 @@ local W = ns.W
 local LEFT_W, GAP, ROW_H = 400, 12, 40        -- wie in „Trophäen“
 local CARD_H, CARD_GAP, BAR_H = 48, 6, 6
 local ZONE_H, ZONE_ROW = 96, 34
-local SHIELD, SHIELD_RANK = 32, 80            -- überall gleich groß (Maintainer, 26.12.2026), nur beim Jägerrang größer
+local SHIELD, SHIELD_RANK = 32, 88            -- überall gleich groß (Maintainer, 26.12.2026), nur beim Jägerrang größer
 local OVERVIEW = "overview"
 local RECENT, CARDS = 3, 6                    -- „Zuletzt“ höchstens drei, mit „Bald geschafft“ zusammen sechs
 local SHIELD_ATLAS = "ui-achievement-shield-2" -- dasselbe Wappen wie im Banner
@@ -188,7 +188,7 @@ function ns.BuildFeats(parent)
   end)
 
   -- Kopf der Übersicht: der Jägerrang als Einleitung, der Balken zeigt den Weg zum nächsten
-  local RANK_X = 88   -- links davon das Wappen
+  local RANK_X = 96   -- links davon das Wappen
   local rank = CreateFrame("Frame", nil, wc)
   rank:SetSize(WW, 72)
   rank:SetPoint("TOPLEFT")
