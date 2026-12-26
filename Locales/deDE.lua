@@ -306,7 +306,7 @@ ns.Locales.deDE = {
   ["Also counts what your other characters on this account have sighted, found and tamed. Switched off, this character discovers everything on its own. Hunting feats follow this: switched off, only those count that this character achieved on its own."] = "Zählt auch, was deine anderen Charaktere auf diesem Konto gesichtet, gefunden und gezähmt haben. Ausgeschaltet entdeckt dieser Charakter alles selbst. Die Jagderfolge richten sich danach: Ausgeschaltet gelten nur die, die dieser Charakter selbst geschafft hat.",
   ["Goals for your hunt, with hunting points and your hunter rank, in a tab of their own. The game's achievement banner tells you when you have achieved one. Switched off, the tab, the banner and the hunter rank are gone; what you have achieved stays saved. Applies to this character."] = "Ziele für deine Jagd, mit Jagdpunkten und deinem Jägerrang, in einem eigenen Reiter. Das Erfolgsbanner des Spiels sagt dir, wenn du eins geschafft hast. Ausgeschaltet fehlen Reiter, Banner und Jägerrang; was du geschafft hast, bleibt gespeichert. Gilt für diesen Charakter.",
   ["Your finds and hunting feats are stored only on this computer, in the game's WTF folder."] = "Deine Funde und Jagderfolge liegen nur auf diesem Computer, im Ordner WTF des Spiels.",
-  ["If you delete it, you start all over."] = "Wer ihn löscht, fängt neu an.",
+  ["Make a copy of that folder before you delete it, or you start all over."] = "Mach eine Kopie dieses Ordners, bevor du ihn löschst, sonst fängst du neu an.",
   -- Entdecken: Modi in den Ansichten (E3)
   ["%d not studied yet"] = "%d noch nicht studiert",
   -- „Keine Daten“ mit rotem X (ns.NoData, #172), vorher „? unbekannt“ und „? unklar“

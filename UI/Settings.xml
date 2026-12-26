@@ -18,15 +18,16 @@
       </Layer>
     </Layers>
   </Frame>
-  <!-- Hinweis ganz unten auf der Seite (#184), ebenfalls eine eigene Vorlage. Init der Überschrift schreibt den Text in
-       „Title“; hier steht dafür eine kleine Schrift statt der großen. -->
+  <!-- Hinweis ganz unten auf der Seite (#184), ebenfalls eine eigene Vorlage. Der Text kommt aus der Globalen
+       in Core/Init.lua und bricht auf schmalen Seiten um; „Title“ der Überschrift bleibt leer, damit kein Tooltip kommt. -->
   <Frame name="ForeverHunterPetsNoteTemplate" inherits="SettingsListSectionHeaderTemplate" virtual="true">
-    <Size y="60"/>
+    <Size y="80"/>
     <Layers>
       <Layer level="OVERLAY">
-        <FontString parentKey="Title" inherits="GameFontHighlightSmall" justifyH="LEFT" justifyV="TOP">
+        <FontString parentKey="FHPNote" inherits="GameFontHighlight" text="FOREVERHUNTERPETS_SETTINGS_NOTE" justifyH="LEFT" justifyV="TOP" spacing="3">
           <Anchors>
             <Anchor point="TOPLEFT" x="37" y="-18"/>
+            <Anchor point="TOPRIGHT" x="-20" y="-18"/>
           </Anchors>
         </FontString>
       </Layer>

@@ -121,14 +121,12 @@ local function addLogo(layout)
   if not fitsHeader(layout, LOGO_TEMPLATE) then return end
   layout:AddInitializer(Settings.CreateElementInitializer(LOGO_TEMPLATE, { name = "" }))
 end
--- Hinweis ganz unten: wo die eigenen Funde liegen (#184). Technisch wie das Logo; den Text setzt die Überschrift des
--- Clients, die Vorlage ersetzt nur deren Schrift. Passt etwas nicht, fehlt nur der Hinweis.
+-- Hinweis ganz unten: wo die eigenen Funde liegen (#184). Technisch wie das Logo. Der Text steht in der Vorlage, nicht
+-- im Namen: Den Namen zeigte der Client noch einmal als Tooltip. Passt etwas nicht, fehlt nur der Hinweis.
 local NOTE_TEMPLATE = "ForeverHunterPetsNoteTemplate"
 local function addNote(layout)
   if not fitsHeader(layout, NOTE_TEMPLATE) then return end
-  layout:AddInitializer(Settings.CreateElementInitializer(NOTE_TEMPLATE, { name =
-    L["Your finds and hunting feats are stored only on this computer, in the game's WTF folder."] .. "\n"
-    .. L["If you delete it, you start all over."] }))
+  layout:AddInitializer(Settings.CreateElementInitializer(NOTE_TEMPLATE, { name = "" }))
 end
 
 local function registerSettings()

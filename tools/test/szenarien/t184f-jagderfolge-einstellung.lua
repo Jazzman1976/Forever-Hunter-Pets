@@ -54,8 +54,9 @@ ok(changed == 1 and not NS.FeatsOn(), "Umschalten wirkt sofort")
 ok(page[1].template == "ForeverHunterPetsLogoTemplate", "Logo oben")
 local note = page[#page]
 ok(note.template == "ForeverHunterPetsNoteTemplate" and page.registered == #page, "Hinweis ganz unten")
-ok(note.name == "Deine Funde und Jagderfolge liegen nur auf diesem Computer, im Ordner WTF des Spiels.\nWer ihn löscht, fängt neu an.",
-  "Text des Hinweises")
+ok(note.name == "", "ohne Namen, also ohne Tooltip")
+ok(FOREVERHUNTERPETS_SETTINGS_NOTE == "Deine Funde und Jagderfolge liegen nur auf diesem Computer, im Ordner WTF des Spiels.\n"
+  .. "Mach eine Kopie dieses Ordners, bevor du ihn löschst, sonst fängst du neu an.", "Text des Hinweises")
 -- Vorlage fehlt: Seite ohne Hinweis
 templates.ForeverHunterPetsNoteTemplate = nil
 page = layout()
