@@ -109,14 +109,26 @@ end
 -- Vorlage erbt Init von der Überschrift des Clients, die Liste hält für sie einen eigenen Pool.
 -- Passt etwas nicht zum Client, bleibt die Seite ohne Logo – lieber kein Logo als eine blockierte Aktion.
 local LOGO_TEMPLATE = "ForeverHunterPetsLogoTemplate"
-local function addLogo(layout)
+local function fitsHeader(layout, template)
   if not (layout and layout.AddInitializer and Settings.CreateElementInitializer
-    and CreateSettingsListSectionHeaderInitializer) then return end
+    and CreateSettingsListSectionHeaderInitializer) then return false end
   -- Die Vorlage erbt von „SettingsListSectionHeaderTemplate“; nur wenn die Überschrift des Clients so heißt
   local header = CreateSettingsListSectionHeaderInitializer("")
-  if not (header and header.GetTemplate and header:GetTemplate() == "SettingsListSectionHeaderTemplate") then return end
-  if not (C_XMLUtil and C_XMLUtil.GetTemplateInfo and C_XMLUtil.GetTemplateInfo(LOGO_TEMPLATE)) then return end
+  if not (header and header.GetTemplate and header:GetTemplate() == "SettingsListSectionHeaderTemplate") then return false end
+  return (C_XMLUtil and C_XMLUtil.GetTemplateInfo and C_XMLUtil.GetTemplateInfo(template)) and true or false
+end
+local function addLogo(layout)
+  if not fitsHeader(layout, LOGO_TEMPLATE) then return end
   layout:AddInitializer(Settings.CreateElementInitializer(LOGO_TEMPLATE, { name = "" }))
+end
+-- Hinweis ganz unten: wo die eigenen Funde liegen (#184). Technisch wie das Logo; den Text setzt die Überschrift des
+-- Clients, die Vorlage ersetzt nur deren Schrift. Passt etwas nicht, fehlt nur der Hinweis.
+local NOTE_TEMPLATE = "ForeverHunterPetsNoteTemplate"
+local function addNote(layout)
+  if not fitsHeader(layout, NOTE_TEMPLATE) then return end
+  layout:AddInitializer(Settings.CreateElementInitializer(NOTE_TEMPLATE, { name =
+    L["Your finds and hunting feats are stored only on this computer, in the game's WTF folder."] .. "\n"
+    .. L["If you delete it, you start all over."] }))
 end
 
 local function registerSettings()
@@ -139,9 +151,18 @@ local function registerSettings()
       Settings.VarType.Boolean, L["Show finds of my other characters"], false)
     shared:SetValueChangedCallback(function() ns.SafeCall("mode", ns.ModeChanged) end)
     local sharedInit = Settings.CreateCheckbox(category, shared,
-      L["Also counts what your other characters on this account have sighted, found and tamed. Switched off, this character discovers everything on its own."])
+      L["Also counts what your other characters on this account have sighted, found and tamed. Switched off, this character discovers everything on its own. Hunting feats follow this: switched off, only those count that this character achieved on its own."])
     if modeInit and sharedInit and sharedInit.SetParentInitializer then
       pcall(sharedInit.SetParentInitializer, sharedInit, modeInit, function() return ns.char.discover == true end)
+    end
+    -- Jagderfolge (#184): ebenfalls nur im Entdeckermodus; aus heißt kein Reiter, keine Meldung, kein Jägerrang
+    local feats = Settings.RegisterAddOnSetting(category, "ForeverHunterPets_Feats", "feats", ns.char,
+      Settings.VarType.Boolean, L["Hunting feats"], true)
+    feats:SetValueChangedCallback(function() ns.SafeCall("mode", ns.ModeChanged) end)
+    local featsInit = Settings.CreateCheckbox(category, feats,
+      L["Goals for your hunt, with hunting points and your hunter rank, in a tab of their own. The game's achievement banner tells you when you have achieved one. Switched off, the tab, the banner and the hunter rank are gone; what you have achieved stays saved. Applies to this character."])
+    if modeInit and featsInit and featsInit.SetParentInitializer then
+      pcall(featsInit.SetParentInitializer, featsInit, modeInit, function() return ns.char.discover == true end)
     end
   end
   local setting = Settings.RegisterAddOnSetting(category, "ForeverHunterPets_Minimap", "minimap", ns.db.ui,
@@ -224,6 +245,7 @@ local function registerSettings()
   if shareInit and chanInit and chanInit.SetParentInitializer then
     pcall(chanInit.SetParentInitializer, chanInit, shareInit, function() return ns.db.ui.share end)
   end
+  ns.SafeCall("note", addNote, layout)
   Settings.RegisterAddOnCategory(category)
   ns.settingsCategory = category
 end

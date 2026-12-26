@@ -18,4 +18,18 @@
       </Layer>
     </Layers>
   </Frame>
+  <!-- Hinweis ganz unten auf der Seite (#184), ebenfalls eine eigene Vorlage. Init der Überschrift schreibt den Text in
+       „Title“; hier steht dafür eine kleine Schrift statt der großen. -->
+  <Frame name="ForeverHunterPetsNoteTemplate" inherits="SettingsListSectionHeaderTemplate" virtual="true">
+    <Size y="60"/>
+    <Layers>
+      <Layer level="OVERLAY">
+        <FontString parentKey="Title" inherits="GameFontHighlightSmall" justifyH="LEFT" justifyV="TOP">
+          <Anchors>
+            <Anchor point="TOPLEFT" x="37" y="-18"/>
+          </Anchors>
+        </FontString>
+      </Layer>
+    </Layers>
+  </Frame>
 </Ui>
