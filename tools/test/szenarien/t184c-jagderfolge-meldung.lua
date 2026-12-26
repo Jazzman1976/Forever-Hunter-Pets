@@ -63,7 +63,7 @@ NS.ModeChanged()
 RunTimers()
 ok(#alerts == 1 and alerts[1].Name.text == "Tierbesitzer" and alerts[1].Shield.Points.text == 1, "genau einer: sein Name")
 ok(chat("Jagderfolg nachgetragen: Tierbesitzer (1 Jagdpunkt)"), "Chatzeile in der Einzahl")
-ok(alerts[1].Icon.Texture.tex == NS.FEAT_GROUPS[1].icon, "Symbol der Gruppe")
+ok(alerts[1].Icon.Texture.tex == NS.FEAT_GROUPS[2].icon, "Symbol der Gruppe")
 
 -- ---- eben geschafft, je ein Banner ----
 NS.char.featsDone["studied.friend"] = nil
@@ -73,6 +73,25 @@ NS.FeatsTouched()
 RunTimers()
 ok(#alerts == 2 and alerts[1].Name.text == "Tierbesitzer" and alerts[2].Name.text == "Tierfreund", "zwei Banner")
 ok(chat("Jagderfolg geschafft: Tierfreund (1 Jagdpunkt)") and #sounds == 1 and systems == 1, "Chatzeilen, ein Ton, dieselbe Warteschlange")
+
+-- ---- neuer Jägerrang: eigenes Banner nach dem Jagderfolg, der ihn bringt, beim Nachtragen keins ----
+local stalker = NS.HUNTER_RANKS[2]
+local old = stalker.at
+stalker.at = NS.FeatPoints()
+NS.char.featsDone["studied.friend"] = nil
+reset()
+NS.FeatsTouched()
+RunTimers()
+ok(#alerts == 2 and alerts[1].Name.text == "Tierfreund" and alerts[1].Unlocked.text == "Jagderfolg", "erst der Jagderfolg")
+ok(alerts[2].Unlocked.text == "Neuer Jägerrang" and alerts[2].Name.text == "Pirschjäger"
+  and alerts[2].Shield.Points.text == NS.FeatPoints(), "dann der Rang mit allen Jagdpunkten")
+ok(chat("Neuer Jägerrang: Pirschjäger (" .. NS.FeatPoints() .. " Jagdpunkte)") and #sounds == 1, "Chatzeile, weiter ein Ton")
+NS.char.featsDone["studied.friend"] = nil
+reset()
+NS.ModeChanged()
+RunTimers()
+ok(#alerts == 1 and not chat("Neuer Jägerrang"), "nachgetragen: kein Banner für den Rang")
+stalker.at = old
 
 -- ---- im Kampf nichts ----
 NS.char.featsDone["studied.friend"] = nil

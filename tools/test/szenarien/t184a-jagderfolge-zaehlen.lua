@@ -25,21 +25,21 @@ for _, f in ipairs(feats) do
   assert(NS.FeatGoal(f):find(tostring(f.at)) or f.at == 1, "der Satz nennt die Schwelle: " .. NS.FeatGoal(f))
 end
 ok(#feats == 54 and points == 132, "54 Jagderfolge mit 132 Jagdpunkten (" .. #feats .. ", " .. points .. ")")
-ok(groups.studied == 6 and groups.zones == 34 and groups.abilities == 4 and groups.prey == 6 and groups.rank == 4,
+ok(groups.studied == 6 and groups.zones == 34 and groups.abilities == 4 and groups.prey == 6 and groups.found == 4,
   "je Gruppe 6, 34, 4, 6 und 4")
 ok(true, "keine Schwelle in Titel oder Kennung, jeder Satz nennt sie")
 ok(ids["zones.lord"].at == 5 and ids["scout.1436"].at == 10 and ids["ranger.1436"].at == 10
   and ids["scout.1436"].points == 1 and ids["ranger.1436"].points == 3, "Westfall: beide Ziele 10, 1 und 3 Jagdpunkte")
 ok(ids["studied.owner"].title == "Tierbesitzer" and NS.FeatGoal(ids["studied.owner"]) == "Studiere ein Tier", "Einzahl")
-ok(ids["rank.biggame"].title == "Rang: Großwildjäger" and ids["rank.biggame"].at == 150, "neuer Rang Großwildjäger")
+ok(feats[1].id == "found.keen" and feats[1].title == "Scharfes Auge" and ids["found.eye"].at == 250, "zuerst „Gefundene Tiere“")
 ok(ids["scout.2548"].title == "Kundschafter: Testland", "Gebiet mit dem Namen vom Client")
 -- alles übersetzt
-local src = { "Studied beasts", "Zones", "Abilities", "Special prey", "Hunter rank" }
+local src = { "Studied beasts", "Zones", "Abilities", "Special prey", "Found beasts" }
 for _, k in ipairs(src) do assert(de[k], "fehlt auf Deutsch: " .. k) end
 local translated = {}
 for _, t in pairs(de) do translated[t] = true end
 for _, f in ipairs(feats) do
-  if not f.map and f.group ~= "rank" then assert(translated[f.title], "nicht übersetzt: " .. f.title) end
+  if not f.map then assert(translated[f.title], "nicht übersetzt: " .. f.title) end
 end
 ok(true, "Gruppen und Titel übersetzt")
 -- nennt der Client keinen Namen, bleibt das Gebiet draußen

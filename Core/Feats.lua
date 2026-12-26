@@ -19,11 +19,11 @@ local D = ns.Data
 local ICONS = "Interface\\Icons\\"
 ns.FEATS_ICON = ICONS .. "INV_Misc_Horn_01"   -- Übersicht und Sammelmeldung
 ns.FEAT_GROUPS = {
+  { key = "found", name = "Found beasts", icon = ICONS .. "ClassIcon_Hunter" },
   { key = "studied", name = "Studied beasts", icon = ICONS .. "Ability_Hunter_BeastTaming" },
   { key = "zones", name = "Zones", icon = ICONS .. "INV_Misc_Map_01" },
   { key = "abilities", name = "Abilities", icon = ICONS .. "Ability_Hunter_BeastCall02" },
   { key = "prey", name = "Special prey", icon = ICONS .. "INV_Misc_MonsterClaw_04" },
-  { key = "rank", name = "Hunter rank", icon = ICONS .. "ClassIcon_Hunter" },
 }
 
 -- Gebiete der ersten Fassung: uiMapID → Zahl für „gefunden“ und „studiert“. Dabei sind nur Gebiete, deren allgemeine
@@ -51,6 +51,10 @@ ns.FEAT_ZONES = ZONES
 
 -- { Kennung, Gruppe, Name, was zählt, Zahl, Jagdpunkte }
 local LIST = {
+  { "found.keen", "found", "Keen Eye", "found", 30, 1 },
+  { "found.seeker", "found", "Trail Seeker", "found", 75, 1 },
+  { "found.traveled", "found", "Well Traveled", "found", 150, 3 },
+  { "found.eye", "found", "Eye of the Wild", "found", 250, 5 },
   { "studied.owner", "studied", "Beast Owner", "studied", 1, 1 },
   { "studied.friend", "studied", "Beast Friend", "studied", 20, 1 },
   { "studied.connoisseur", "studied", "Beast Connoisseur", "studied", 50, 1 },
@@ -70,10 +74,29 @@ local LIST = {
   { "prey.seeker", "prey", "Seeker of the Rare", "rare", 5, 3 },
   { "prey.legend", "prey", "Legend Hunter", "rare", 15, 5 },
 }
+ns.FEAT_LIST = LIST
+
+-- ---- Jägerrang (#181) ----
+-- Ein Titel nach den Jagdpunkten (Maintainer, 26.12.2026; vorher nach gefundenen Tieren). Immer gerechnet, nie
+-- gespeichert oder geteilt; weil Geschafftes gespeichert ist, sinkt er mit neuen Tierdaten trotzdem nicht. Kommen
+-- Jagderfolge dazu, bleiben die Schwellen, sonst fiele jemand zurück; Platz nach oben ist für weitere Ränge.
+local HUNTER_RANKS = {
+  { at = 0, name = "Tracker" },
+  { at = 15, name = "Stalker" },
+  { at = 40, name = "Warden" },
+  { at = 80, name = "Big Game Hunter" },
+  { at = 125, name = "Veteran of the Hunt" },
+}
+ns.HUNTER_RANKS = HUNTER_RANKS
+-- Rang zu so vielen Jagdpunkten und der nächste (nil beim höchsten): je { at = Schwelle, name = Schlüssel in L }
+function ns.HunterRank(points)
+  local i = 1
+  while HUNTER_RANKS[i + 1] and (points or 0) >= HUNTER_RANKS[i + 1].at do i = i + 1 end
+  return HUNTER_RANKS[i], HUNTER_RANKS[i + 1]
+end
 
 -- Alle Jagderfolge: { id, group, title, what, at, points, map }, in der Reihenfolge der Ansicht. Neu gebaut bei jedem
--- Aufruf, weil der Client den Namen eines Gebiets nennt (und damit, ob es dabei ist). Die Jägerränge stehen mit
--- Schwelle und Jagdpunkten in ns.HUNTER_RANKS (Core/Discover.lua).
+-- Aufruf, weil der Client den Namen eines Gebiets nennt (und damit, ob es dabei ist).
 function ns.Feats()
   local out = {}
   local function add(id, group, title, what, at, points, map)
@@ -96,9 +119,6 @@ function ns.Feats()
         add("ranger." .. map, "zones", (L["Ranger: %s"]):format(names[map]), "zoneStudied", ZONES[map], 3, map)
       end
     end
-  end
-  for _, r in ipairs(ns.HUNTER_RANKS) do
-    if r.points then add("rank." .. r.id, "rank", (L["Rank: %s"]):format(L[r.name]), "found", r.at, r.points) end
   end
   return out
 end
@@ -185,6 +205,15 @@ function ns.FeatDone(id)
   return c.shareFinds == true and entry(c.featsShared, id) or entry(c.featsDone, id)
 end
 
+-- Summe der Jagdpunkte, aus ihr folgt der Jägerrang
+function ns.FeatPoints(feats)
+  local sum = 0
+  for _, f in ipairs(feats or ns.Feats()) do
+    if ns.FeatDone(f.id) then sum = sum + f.points end
+  end
+  return sum
+end
+
 -- Stand eines Jagderfolgs zu gezählten Funden. „In 5 Gebieten studiert“ zählt die geschafften Revierkenner, nicht die
 -- Gebiete neu: So bleibt es stimmig, wenn eine Zahl je Gebiet steigt. own: nur die aus eigenen Funden.
 local function rangers(feats, own)
@@ -253,8 +282,14 @@ local function run()
   if ns.InCombat() then return end   -- geht mit PLAYER_REGEN_ENABLED weiter
   local late = pending == "late"
   pending = nil
+  local before = ns.HunterRank(ns.FeatPoints())
   local fresh = check(late)
-  if #fresh > 0 and ns.AnnounceFeats then ns.SafeCall("feats", ns.AnnounceFeats, fresh, late) end
+  if #fresh > 0 and ns.AnnounceFeats then
+    -- Ein neuer Jägerrang meldet sich nur mit dem Jagderfolg, der ihn eben gebracht hat, nicht mit Nachgetragenem
+    local points = ns.FeatPoints()
+    local rank = ns.HunterRank(points)
+    ns.SafeCall("feats", ns.AnnounceFeats, fresh, late, not late and rank ~= before and rank or nil, points)
+  end
   if ns.RefreshFeats then ns.SafeCall("feats", ns.RefreshFeats) end
 end
 

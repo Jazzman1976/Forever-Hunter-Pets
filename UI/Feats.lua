@@ -1,6 +1,6 @@
 -- Forever Hunter Pets · Reiter „Jagderfolge“ (#184): links Übersicht und fünf Gruppen mit Zähler und Jagdpunkten,
--- rechts die Jagderfolge der gewählten Gruppe. Die Übersicht beginnt mit dem Jägerrang als Einleitung (Maintainer,
--- 26.12.2026; vorher stand er in der Titelzeile, #181), danach der Gesamtstand, „Zuletzt geschafft“ und „Bald
+-- rechts die Jagderfolge der gewählten Gruppe. Die Übersicht beginnt mit dem Jägerrang als Einleitung, davor groß die
+-- Jagdpunkte, aus denen er folgt (Maintainer, 26.12.2026; vorher stand er in der Titelzeile, #181), danach der Stand, „Zuletzt geschafft“ und „Bald
 -- geschafft“. In „Gebiete“ hat jedes Gebiet eine Karte mit beiden Zielen; ein Klick öffnet es im Reiter „Gebiet“.
 -- Der Reiter ist nur im Entdeckermodus und mit der Einstellung „Jagderfolge“ zu sehen (UI/Main.lua). Liste, Zählen und
 -- Merken stehen in Core/Feats.lua. Gezählt und gezeichnet wird nur, solange der Reiter offen ist.
@@ -13,15 +13,15 @@ local W = ns.W
 local LEFT_W, GAP, ROW_H = 400, 12, 40        -- wie in „Trophäen“
 local CARD_H, CARD_GAP, BAR_H = 48, 6, 6
 local ZONE_H, ZONE_ROW = 96, 34
-local SHIELD = 32                             -- überall gleich groß (Maintainer, 26.12.2026)
+local SHIELD, SHIELD_RANK = 32, 58            -- überall gleich groß (Maintainer, 26.12.2026), nur beim Jägerrang größer
 local OVERVIEW = "overview"
 local RECENT, CARDS = 3, 6                    -- „Zuletzt“ höchstens drei, mit „Bald geschafft“ zusammen sechs
 local SHIELD_ATLAS = "ui-achievement-shield-2" -- dasselbe Wappen wie im Banner
 local GREEN = "|cff5fd35f"
 
 -- Wappen mit den Jagdpunkten; offen: grau
-local function shield(parent)
-  local size = SHIELD
+local function shield(parent, size, font)
+  size = size or SHIELD
   local s = CreateFrame("Frame", nil, parent)
   s:SetSize(size, size)
   local info = C_Texture and C_Texture.GetAtlasInfo and C_Texture.GetAtlasInfo(SHIELD_ATLAS)
@@ -32,9 +32,9 @@ local function shield(parent)
     if w > 0 and h > 0 then s.icon:SetSize(size * w / math.max(w, h), size * h / math.max(w, h)) else s.icon:SetSize(size, size) end
     s.icon:SetPoint("CENTER")
   end
-  s.points = s:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+  s.points = s:CreateFontString(nil, "OVERLAY", font or "GameFontHighlight")
   -- Die dunkle Fläche liegt nicht in der Mitte des Wappens, sondern etwas rechts und tiefer (am Bildschirmfoto gemessen)
-  s.points:SetPoint("CENTER", 1, -1.5)
+  s.points:SetPoint("CENTER", size / 32, -1.5 * size / 32)
   function s:Set(points, done)
     self.points:SetText(points)
     self.points:SetAlpha(done and 1 or 0.7)
@@ -187,13 +187,12 @@ function ns.BuildFeats(parent)
     return t
   end)
 
-  -- Kopf der Übersicht: der Jägerrang als Einleitung
+  -- Kopf der Übersicht: der Jägerrang als Einleitung, der Balken zeigt den Weg zum nächsten
   local rank = CreateFrame("Frame", nil, wc)
-  rank:SetSize(WW, 64)
+  rank:SetSize(WW, 72)
   rank:SetPoint("TOPLEFT")
-  rank.icon = W.AbilityIcon(rank, 50)
-  rank.icon:SetPoint("LEFT", 4, 2)
-  rank.icon:SetTexture(ns.FEAT_GROUPS[#ns.FEAT_GROUPS].icon)
+  rank.shield = shield(rank, SHIELD_RANK, "GameFontHighlightLarge")
+  rank.shield:SetPoint("LEFT", 0, 0)
   rank.lead = W.Text(rank, "GameFontHighlightSmall")
   rank.lead:SetPoint("TOPLEFT", 68, -4)
   rank.lead:SetText(L["Your hunter rank"])
@@ -202,12 +201,13 @@ function ns.BuildFeats(parent)
   rank.text = W.Text(rank, "GameFontHighlightSmall")
   rank.text:SetPoint("TOPLEFT", 68, -42)
   rank.text:SetPoint("TOPRIGHT", 0, -42)
+  rank.bar = bar(rank)
+  rank.bar:SetPoint("TOPLEFT", 68, -61)
   local line = wc:CreateTexture(nil, "ARTWORK")
   line:SetColorTexture(1, 1, 1, 0.13)
   line:SetHeight(1)
-  line:SetPoint("TOPLEFT", 0, -68)
-  line:SetPoint("TOPRIGHT", 0, -68)
-  local sumBar = bar(wc)
+  line:SetPoint("TOPLEFT", 0, -79)
+  line:SetPoint("TOPRIGHT", 0, -79)
 
   -- ---- Texte ----
   local function achieved(done, id)
@@ -286,16 +286,18 @@ function ns.BuildFeats(parent)
     place(t, 14, 6)
   end
 
-  local function drawOverview(all, counts)
-    local r, nextRank = ns.HunterRank(counts.found)
-    rank.title:SetText(L[r.name])
-    rank.text:SetText((counts.found == 1 and L["You have found 1 beast."] or (L["You have found %d beasts."]):format(counts.found))
-      .. " " .. (nextRank and (L["At %d you become %s."]):format(nextRank.at, L[nextRank.name]) or L["Highest rank reached."]))
-    y = 78
+  local function drawOverview(all)
     local s = sums(all)
-    sumLine(s)
-    sumBar:Set(WW, s.points, s.all)
-    place(sumBar, BAR_H, 14)
+    local r, nextRank = ns.HunterRank(s.points)
+    rank.shield:Set(s.points, true)
+    rank.title:SetText(L[r.name])
+    rank.text:SetText(nextRank and (L["Next rank: %s from %d hunting points."]):format(L[nextRank.name], nextRank.at)
+      or L["Highest rank reached."])
+    rank.bar:Set(WW - 68, s.points, nextRank and nextRank.at or r.at)
+    y = 89
+    local t = notes:Get()
+    t:SetText((L["%d of %d hunting feats achieved"]):format(s.done, s.n))
+    place(t, 14, 12)
     local recent, near = {}, {}
     for i, e in ipairs(all) do
       if e.done and e.done.time > 0 then
@@ -367,9 +369,8 @@ function ns.BuildFeats(parent)
     local overview = sel == OVERVIEW
     rank:SetShown(overview)
     line:SetShown(overview)
-    sumBar:SetShown(overview)
     if overview then
-      drawOverview(all, counts)
+      drawOverview(all)
     else
       for _, g in ipairs(ns.FEAT_GROUPS) do
         if g.key == sel then drawGroup(byGroup[sel] or {}, g) end

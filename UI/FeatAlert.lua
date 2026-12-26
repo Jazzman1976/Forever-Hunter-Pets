@@ -1,7 +1,8 @@
 -- Forever Hunter Pets · Meldung eines Jagderfolgs (#184): das Erfolgsbanner des Spiels mit eigenem Inhalt, unten in der
 -- Mitte, dazu Ton und Chatzeile. Aufgerufen von Core/Feats.lua, nie im Kampf.
 -- Eben Geschafftes bekommt je ein Banner. Nachgetragenes (erster Start, neue Version, Umschalten einer Einstellung)
--- kommt in ein einziges: Der Client zeigt zwei zugleich und lässt sechs warten, der Rest ginge verloren.
+-- kommt in ein einziges: Der Client zeigt zwei zugleich und lässt sechs warten, der Rest ginge verloren. Bringt eben
+-- Geschafftes einen neuen Jägerrang, folgt dafür ein eigenes Banner; Nachgetragenes meldet ihn nicht.
 -- Technik im Spiel geprüft (docs/technik/api-befunde.md): eine eigene Warteschlange mit der Vorlage des Clients. Ihre
 -- Rahmen gehören nur uns, die Erfolge des Spiels bleiben unberührt. Angelegt wird sie erst bei der ersten Meldung.
 -- Fehlt die Vorlage oder passt sie nicht mehr, bleiben Ton und Chatzeile.
@@ -10,6 +11,7 @@ local L = ns.L
 
 local TEMPLATE, SHIELD = "AchievementAlertFrameTemplate", "ui-achievement-shield-2"
 local DURATION, SOUND = 8, 73277
+local RANK_ICON = "Interface\\Icons\\ClassIcon_Hunter"
 local system   -- nil: noch nicht angelegt, false: geht in diesem Client nicht
 
 -- Der Reiter „Jagderfolge“; während der Tour bleibt deren Ansicht
@@ -28,7 +30,7 @@ end
 
 local function fill(f, a)
   f.Unlocked:SetFontObject(GameFontBlackTiny)
-  f.Unlocked:SetText(L["Hunting feat"])
+  f.Unlocked:SetText(a.head or L["Hunting feat"])
   f.Name:SetText(a.name)
   f.Shield.Points:SetFontObject(a.points < 100 and GameFontNormal or GameFontNormalSmall)
   f.Shield.Points:SetText(a.points)
@@ -61,8 +63,8 @@ local function pointsText(n)
   return n == 1 and L["1 hunting point"] or (L["%d hunting points"]):format(n)
 end
 
--- fresh: Liste aus ns.Feats(), late: nachgetragen
-function ns.AnnounceFeats(fresh, late)
+-- fresh: Liste aus ns.Feats(), late: nachgetragen, rank: neuer Jägerrang oder nil, points: Jagdpunkte insgesamt
+function ns.AnnounceFeats(fresh, late, rank, points)
   local icons = {}
   for _, g in ipairs(ns.FEAT_GROUPS) do icons[g.key] = g.icon end
   if late and #fresh > 1 then
@@ -77,6 +79,10 @@ function ns.AnnounceFeats(fresh, late)
       ns.Print((late and L["Hunting feat credited: %s (%s)"] or L["Hunting feat achieved: %s (%s)"])
         :format(f.title, pointsText(f.points)))
     end
+  end
+  if rank then
+    banner({ head = L["New hunter rank"], name = L[rank.name], points = points, icon = RANK_ICON })
+    ns.Print((L["New hunter rank: %s (%s)"]):format(L[rank.name], pointsText(points)))
   end
   if #fresh > 0 and PlaySound then pcall(PlaySound, SOUND, "Master") end
 end

@@ -68,8 +68,8 @@ ok(f.rank == nil and NS.ShowHunterRank == nil, "kein Jägerrang mehr in der Tite
 -- ---- leerer Charakter ----
 f.ShowView("feats")
 ok(NS.db.ui.view == "feats" and featsPane.shown, "Reiter offen")
-ok(has("Dein Jägerrang\nFährtenleser\nDu hast 0 Tiere gefunden. Ab 30 bist du Pirschjäger."), "Jägerrang als Einleitung")
-ok(has("0 von 54 Jagderfolgen geschafft, 0 von 132 Jagdpunkten"), "Gesamtstand")
+ok(has("0\nDein Jägerrang\nFährtenleser\nNächster Rang: Pirschjäger ab 15 Jagdpunkten."), "Jägerrang als Einleitung")
+ok(has("0 von 54 Jagderfolgen geschafft") and has("0 von 132 Jagdpunkten"), "Gesamtstand")
 ok(not has("Zuletzt geschafft") and has("Bald geschafft"), "ohne Datum kein „Zuletzt geschafft“")
 ok(has("Studiere ein Tier · 0 von 1") and count(" · 0 von ") == 6, "sechs offene")
 ok(has("0 / 34") and has("0 von 74 Jagdpunkten"), "Zähler der Gruppe „Gebiete“")
@@ -88,7 +88,10 @@ end
 local feats = f.feats
 feats:Open()
 ok(NS.FeatDone("studied.friend").time == 0, "beim Öffnen geprüft und nachgetragen")
-ok(has("Pirschjäger\nDu hast 40 Tiere gefunden. Ab 75 bist du Wildhüter."), "Rang und nächster Rang")
+local points = NS.FeatPoints()
+local r, nx = NS.HunterRank(points)
+ok(points > 0 and has(points .. "\nDein Jägerrang\n" .. NS.L[r.name] .. "\nNächster Rang: " .. NS.L[nx.name] .. " ab " .. nx.at),
+  "Jagdpunkte im Wappen, Rang und nächster Rang: " .. points)
 ok(not has("Zuletzt geschafft"), "Nachgetragenes steht nicht unter „Zuletzt geschafft“")
 ok(count(" von ") >= 6 and NS.char.featsNew["studied.friend"], "die Übersicht nimmt das „neu“ nicht weg")
 feats:Select("studied")
@@ -97,11 +100,11 @@ ok(has("Studiere 20 Tiere · |cff5fd35fGeschafft|r |cffff9c3aneu|r"), "geschafft
 ok(has("Studiere 50 Tiere · 40 von 50"), "offen mit Stand")
 feats:Render()
 ok(has("neu"), "bleibt „neu“, solange man es ansieht")
-feats:Select("rank")
+feats:Select("found")
 ok(not NS.char.featsNew["studied.friend"], "danach nicht mehr neu")
-ok(has("Rang: Pirschjäger") and has("neu"), "Gruppe Jägerrang")
+ok(has("Scharfes Auge") and has("neu"), "Gruppe „Gefundene Tiere“")
 featsPane.scripts.OnHide(featsPane)
-feats:Select("rank")
+feats:Select("found")
 ok(not has("neu"), "auch nach dem Schließen nicht mehr")
 
 -- ---- eben geschafft: Datum und „Zuletzt geschafft“ ----
@@ -152,7 +155,7 @@ ok(not f.tabs.feats.shown and NS.db.ui.view == "abilities", "Komplettmodus: Reit
 NS.char.discover = true
 NS.ModeChanged()
 -- der letzte Rang
-for i, at in ipairs({ 0, 30, 35, 40, 45 }) do NS.HUNTER_RANKS[i].at = at end
+for i, at in ipairs({ 0, 1, 2, 3, 4 }) do NS.HUNTER_RANKS[i].at = at end
 f.ShowView("feats")
 feats:Select("overview")
-ok(has("Meister der Wildnis\nDu hast 50 Tiere gefunden. Höchster Rang erreicht."), "höchster Rang")
+ok(has("Veteran der Jagd\nHöchster Rang erreicht."), "höchster Rang")

@@ -117,18 +117,19 @@ s = last()
 ok(s and s:find("^late ") and s:find("studied.scholar"), "wieder an: nachgetragen")
 
 -- ---- Schwellen ändern sich ----
-local rank = NS.HUNTER_RANKS[2]
-local before = NS.char.featsDone["rank.stalker"]
-ok(before and before:find(";30$"), "Pirschjäger geschafft, gemerkt mit 30: " .. tostring(before))
-rank.at = 5000
+local rows = {}
+for _, r in ipairs(NS.FEAT_LIST) do rows[r[1]] = r end
+local before = NS.char.featsDone["found.keen"]
+ok(before and before:find(";30$"), "Scharfes Auge geschafft, gemerkt mit 30: " .. tostring(before))
+rows["found.keen"][5] = 5000
 NS.CheckFeatsNow()
-ok(NS.char.featsDone["rank.stalker"] == before and last() == nil, "Schwelle steigt: bleibt geschafft")
+ok(NS.char.featsDone["found.keen"] == before and last() == nil, "Schwelle steigt: bleibt geschafft")
 local function feat(id) for _, f in ipairs(NS.Feats()) do if f.id == id then return f end end end
-ok(NS.FeatGoal(feat("rank.stalker"), NS.FeatDone("rank.stalker").at) == "Finde 30 Tiere", "der Satz nennt die Zahl von damals")
-ok(NS.FeatGoal(feat("rank.stalker")) == "Finde 5000 Tiere", "offen wäre es die heutige")
-NS.HUNTER_RANKS[5].at = 40
+ok(NS.FeatGoal(feat("found.keen"), NS.FeatDone("found.keen").at) == "Finde 30 Tiere", "der Satz nennt die Zahl von damals")
+ok(NS.FeatGoal(feat("found.keen")) == "Finde 5000 Tiere", "offen wäre es die heutige")
+rows["found.eye"][5] = 40
 NS.CheckFeatsNow()
-ok(last() == "late rank.master" and NS.char.featsDone["rank.master"] == "0;40", "Schwelle sinkt: nachgetragen")
+ok(last() == "late found.eye" and NS.char.featsDone["found.eye"] == "0;40", "Schwelle sinkt: nachgetragen")
 
 -- eine Ausnahme in der Zählung lässt den Umweg „nur eigene“ nicht hängen
 NS.char.shareFinds = true

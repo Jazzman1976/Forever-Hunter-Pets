@@ -655,8 +655,7 @@ end
 -- Summe: { [map] = { found = 3, beasts = 12 } }, { found = 37, beasts = 134 }. Ein Tier, das in mehreren Zonen lebt,
 -- zählt in jeder Zone; in der Summe einmal, gefunden, sobald es in irgendeiner Zone gefunden ist. Bewusst nicht
 -- ns.ZoneProgress je Zone: Das rechnet auch Lehrtiere, Ränge und Kacheln und wäre für alle Zonen zu viel. Gezählt
--- wird nur beim Zeichnen (Reiter „Gebiet“, Jägerrang), nie im Hintergrund. Die Summe ist auch die Grundlage des
--- Jägerrangs (#181). zones: Liste der Zonen, sonst ns.DiscoverZones().
+-- wird nur beim Zeichnen des Reiters „Gebiet“, nie im Hintergrund. zones: Liste der Zonen, sonst ns.DiscoverZones().
 function ns.ZoneTallies(zones)
   local out, all, found = {}, {}, {}
   for _, map in ipairs(zones or ns.DiscoverZones()) do
@@ -676,27 +675,6 @@ function ns.ZoneTallies(zones)
   for _ in pairs(all) do total.beasts = total.beasts + 1 end
   for _ in pairs(found) do total.found = total.found + 1 end
   return out, total
-end
-
--- ---- Jägerrang (#181) ----
--- Ein Titel nach den gefundenen Tieren über alle Zonen, derselben Summe wie die Gesamtzeile der Zonenauswahl
--- (ns.ZoneTallies, #180), damit Rang und Zeile nie auseinanderlaufen. Feste Zahlen statt Anteile: Neue Stammdaten und
--- Funde anderer machen Y größer, mit Anteilen verlöre man einen Rang wieder. Nur im Entdeckermodus, nur lokal, immer
--- gerechnet, nie gespeichert oder geteilt. Jeder Rang außer dem ersten ist zugleich ein Jagderfolg (id, points, #184);
--- mit ihnen kamen am 26.12.2026 höhere Schwellen (vorher 20, 60, 120) und der Großwildjäger. id ändert sich nie.
-local HUNTER_RANKS = {
-  { at = 0, name = "Tracker" },
-  { at = 30, name = "Stalker", id = "stalker", points = 1 },
-  { at = 75, name = "Warden", id = "warden", points = 1 },
-  { at = 150, name = "Big Game Hunter", id = "biggame", points = 3 },
-  { at = 250, name = "Master of the Wild", id = "master", points = 5 },
-}
-ns.HUNTER_RANKS = HUNTER_RANKS
--- Rang zu so vielen gefundenen Tieren und der nächste (nil beim höchsten): je { at = Schwelle, name = Schlüssel in L }
-function ns.HunterRank(found)
-  local i = 1
-  while HUNTER_RANKS[i + 1] and (found or 0) >= HUNTER_RANKS[i + 1].at do i = i + 1 end
-  return HUNTER_RANKS[i], HUNTER_RANKS[i + 1]
 end
 
 -- /fhp gebiet: Fortschritt der aktuellen Zone im Chat, für Spieler (übersetzt seit #63)
