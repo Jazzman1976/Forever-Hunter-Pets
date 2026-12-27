@@ -136,18 +136,17 @@ function ns.BuildFeats(parent)
   local title = W.Text(parent, "GameFontNormal")
   title:SetPoint("LEFT", parent, "TOPLEFT", LEFT_W + GAP, -12)
   -- Das Gebiet, an der Stelle des Namens, der dann entfällt: Links ist die Gruppe ja markiert (Maintainer, 27.12.2026,
-  -- #321). Vorgewählt ist „Alle Gebiete“, anders als in „Gebiet“ und „Trophäen“:
-  -- Nur ein Teil der Gebiete hat Jagderfolge, „Aktuelles Gebiet“ wäre oft leer. Gemerkt wird nichts über die Sitzung
-  -- hinaus. zone: uiMapID oder nil für alle; tallies: je Gebiet { geschafft, alle }
-  local follow, zone, tallies = false, nil, {}
-  local zoneDD = W.Dropdown(parent, (RIGHT_W - DD_GAP) / 2, { { value = ALL, label = L["All zones"] } }, function(value)
+  -- #321). Vorgewählt ist „Aktuelles Gebiet“, gemerkt wird nichts über die Sitzung hinaus, beides wie in „Gebiet“ und
+  -- „Trophäen“. zone: uiMapID oder nil für alle; tallies: je Gebiet { geschafft, alle }
+  local follow, zone, tallies = true, nil, {}
+  local zoneDD = W.Dropdown(parent, (RIGHT_W - DD_GAP) / 2, { { value = CURRENT, label = L["Current zone"] } }, function(value)
     follow = value == CURRENT
     if not follow then zone = value ~= ALL and value or nil end
     wall:ScrollTo(0)
     v:Render()
   end)
   zoneDD:SetPoint("TOPLEFT", LEFT_W + GAP, 0)
-  zoneDD:SetValue(ALL)
+  zoneDD:SetValue(CURRENT)
   local sum = W.Text(wc, "GameFontHighlight")   -- wie „6 von 13 Trophäen aufgedeckt“
   sum:SetPoint("TOPLEFT", 0, 0)
   sum:SetWidth(WW)

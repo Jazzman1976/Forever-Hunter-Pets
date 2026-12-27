@@ -140,8 +140,15 @@ ok(count("Studiere ") + count("Finde ") + count("Entdecke ") + count("Schaffe ")
 only(false, false)
 ok(has("Dein Jägerrang") and has("Zu dieser Auswahl gibt es nichts."), "kein Haken: Hinweis unter dem Jägerrang")
 
+-- ---- Vorauswahl der Gebiete ----
+only(true, true)
+feats:Select("zones")
+ok(zdd.shown ~= false and zdd.label.text == "Aktuelles Gebiet: Zone 1426 1/2" and cardCount() == 1 and card(1426),
+  "„Aktuelles Gebiet“ ist vorgewählt, wie in „Gebiet“ und „Trophäen“: " .. tostring(zdd.label.text))
+only(true, false)   -- vor „Alle Gebiete“: Zone 1436 soll noch niemand gesehen haben
+pick("all")
+
 -- ---- Karten ----
-only(true, false)
 feats:Select("zones")
 local b, rows = card(1426)
 ok(rows == "Revierkenner" and b.height == 62, "eine Zeile: " .. tostring(rows) .. ", " .. tostring(b.height))
@@ -170,7 +177,7 @@ b, rows = card(1426)
 ok(rows == "Kundschafter,Revierkenner" and b.height == 96, "wieder zwei Zeilen, die dritte ist versteckt")
 
 -- ---- Gebietsauswahl ----
-ok(zdd.shown ~= false and zdd.label.text == "Alle Gebiete 3/36", "„Gebiete“: Auswahl, „Alle Gebiete“ vorgewählt, Zahl wie links: " .. tostring(zdd.label.text))
+ok(zdd.shown ~= false and zdd.label.text == "Alle Gebiete 3/36", "„Alle Gebiete“ mit der Zahl wie links: " .. tostring(zdd.label.text))
 ok(has("3 / 36"), "links dieselbe Zahl")
 ok(option(1426).label.text == "Zone 1426 1/2", "Gebiet mit Stand: " .. tostring(option(1426).label.text))
 ok(option(1436).label.text:find("ReadyCheck%-Ready.*Zone 1436 2/2$"), "alles geschafft: Haken: " .. tostring(option(1436).label.text))

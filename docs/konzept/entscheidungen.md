@@ -81,7 +81,7 @@ Jede hier wurde ausdrücklich getroffen. Vor einer Änderung an der betroffenen 
   - **„Anzeigen“ (offen, geschafft) überall:** Der Status passt auf jeden Jagderfolg, auch auf die gebietsunabhängigen.
   - **Das Gebiet nur in der Gruppe „Gebiete“:** In der Übersicht und den anderen Gruppen täte es nichts. Verworfen: eine Gebietsauswahl für alle Gruppen.
   - **Was zu keinem einzelnen Gebiet gehört, bleibt bei jeder Gebietswahl stehen** (nach dem ersten Test): lieber zeigen als verstecken. Zuerst waren „Herr der Reviere“ und „Fürst der Reviere“ dann ausgeblendet.
-  - **„Alle Gebiete“ vorgewählt,** anders als in „Gebiet“ und „Trophäen“: Bisher haben nur 17 Gebiete Jagderfolge, mit „Aktuelles Gebiet“ wäre die Ansicht oft leer.
+  - **„Aktuelles Gebiet“ vorgewählt und nicht gemerkt, wie in „Gebiet“ und „Trophäen“** (nach dem Test): Nach einem Neuladen soll dieselbe Auswahl überall gleich dastehen. Zuerst war „Alle Gebiete“ vorgewählt, weil nur 17 Gebiete Jagderfolge haben und die Ansicht sonst oft leer wäre; das ist sie nicht mehr, seit stehen bleibt, was zu keinem Gebiet gehört.
   - **Zähler bleiben ungefiltert:** Sie zeigen den Fortschritt, nicht die Auswahl.
   - **Überschrift nur, wo keine Auswahl steht** (nach dem ersten Test): In „Gebiete“ steht die Auswahl an ihrer Stelle, linksbündig wie in „Fähigkeiten“. Welche Gruppe gewählt ist, zeigt die linke Spalte; die Überschrift füllt sonst nur die Lücke.
   - **Gruppen neu geordnet, „Besonderes Wild“ heißt „Besondere Tiere“** (nach dem ersten Test): Gefundene Tiere, Studierte Tiere, Besondere Tiere, Fähigkeiten, Gebiete. Der Name ist derselbe wie im Reiter „Gebiet“ (#300). Dort gehören auch Tiere mit wenigen Fundorten dazu, hier nur Elite und rare; jeder Jagderfolg sagt selbst, was zählt.
