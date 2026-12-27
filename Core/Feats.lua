@@ -18,12 +18,14 @@ local D = ns.Data
 -- ---- Die Liste ----
 local ICONS = "Interface\\Icons\\"
 ns.FEATS_ICON = ICONS .. "INV_Misc_Horn_01"   -- Übersicht und Sammelmeldung
+-- Reihenfolge vom Maintainer (27.12.2026, #321): erst alles zu Tieren, „Gebiete“ als längste Gruppe zuletzt. Der
+-- Schlüssel „prey“ hieß in der Ansicht bis dahin „Besonderes Wild“ und bleibt, weil Kennungen gespeichert sind
 ns.FEAT_GROUPS = {
   { key = "found", name = "Found beasts", icon = ICONS .. "ClassIcon_Hunter" },
   { key = "studied", name = "Studied beasts", icon = ICONS .. "Ability_Hunter_BeastTaming" },
-  { key = "zones", name = "Zones", icon = ICONS .. "INV_Misc_Map_01" },
+  { key = "prey", name = "Special beasts", icon = ICONS .. "INV_Misc_MonsterClaw_04" },
   { key = "abilities", name = "Abilities", icon = ICONS .. "Ability_Hunter_BeastCall02" },
-  { key = "prey", name = "Special prey", icon = ICONS .. "INV_Misc_MonsterClaw_04" },
+  { key = "zones", name = "Zones", icon = ICONS .. "INV_Misc_Map_01" },
 }
 
 -- Gebiete der ersten Fassung: uiMapID → Zahl für „gefunden“ und „studiert“. Dabei sind nur Gebiete, deren allgemeine
@@ -65,18 +67,18 @@ local LIST = {
   { "studied.scholar", "studied", "Beast Scholar", "studied", 100, 3 },
   { "studied.expert", "studied", "Beast Expert", "studied", 200, 5 },
   { "studied.lord", "studied", "Lord of Beasts", "studied", 350, 5 },
-  { "zones.lord", "zones", "Lord of the Hunting Grounds", "rangers", 5, 5 },
-  { "zones.prince", "zones", "Prince of the Hunting Grounds", "rangers", 10, 5 },
-  { "abilities.student", "abilities", "Eager Student", "ranks", 10, 1 },
-  { "abilities.teacher", "abilities", "Master Teacher", "ranks", 25, 3 },
-  { "abilities.wise", "abilities", "Wise Master Teacher", "ranks", 50, 3 },
-  { "abilities.encyclopedia", "abilities", "Walking Encyclopedia", "ranks", 75, 5 },
   { "prey.strong", "prey", "Strong Prey", "elite", 5, 3 },
   { "prey.mighty", "prey", "Mighty Prey", "elite", 10, 3 },
   { "prey.colossal", "prey", "Colossal Prey", "elite", 15, 5 },
   { "prey.sight", "prey", "Rare Sight", "rare", 1, 1 },
   { "prey.seeker", "prey", "Seeker of the Rare", "rare", 5, 3 },
   { "prey.legend", "prey", "Legend Hunter", "rare", 15, 5 },
+  { "abilities.student", "abilities", "Eager Student", "ranks", 10, 1 },
+  { "abilities.teacher", "abilities", "Master Teacher", "ranks", 25, 3 },
+  { "abilities.wise", "abilities", "Wise Master Teacher", "ranks", 50, 3 },
+  { "abilities.encyclopedia", "abilities", "Walking Encyclopedia", "ranks", 75, 5 },
+  { "zones.lord", "zones", "Lord of the Hunting Grounds", "rangers", 5, 5 },
+  { "zones.prince", "zones", "Prince of the Hunting Grounds", "rangers", 10, 5 },
 }
 ns.FEAT_LIST = LIST
 
@@ -99,12 +101,13 @@ function ns.HunterRank(points)
   return HUNTER_RANKS[i], HUNTER_RANKS[i + 1]
 end
 
--- Alle Jagderfolge: { id, group, title, what, at, points, map }, in der Reihenfolge der Ansicht. Neu gebaut bei jedem
--- Aufruf, weil der Client den Namen eines Gebiets nennt (und damit, ob es dabei ist).
+-- Alle Jagderfolge: { id, group, title, what, at, points, map, label }, in der Reihenfolge der Ansicht. Neu gebaut bei
+-- jedem Aufruf, weil der Client den Namen eines Gebiets nennt (und damit, ob es dabei ist). map und label nur bei den
+-- Jagderfolgen eines Gebiets; label ist der Name ohne das Gebiet, für die Zeile auf dessen Karte (#321).
 function ns.Feats()
   local out = {}
-  local function add(id, group, title, what, at, points, map)
-    out[#out + 1] = { id = id, group = group, title = title, what = what, at = at, points = points, map = map }
+  local function add(id, group, title, what, at, points, map, label)
+    out[#out + 1] = { id = id, group = group, title = title, what = what, at = at, points = points, map = map, label = label }
   end
   local maps, names, key = {}, {}, {}
   for map in pairs(ZONES) do
@@ -119,8 +122,8 @@ function ns.Feats()
     add(f[1], f[2], L[f[3]], f[4], f[5], f[6])
     if f[1] == "zones.prince" then
       for _, map in ipairs(maps) do
-        add("scout." .. map, "zones", (L["Scout: %s"]):format(names[map]), "zoneFound", ZONES[map], 1, map)
-        add("ranger." .. map, "zones", (L["Ranger: %s"]):format(names[map]), "zoneStudied", ZONES[map], 3, map)
+        add("scout." .. map, "zones", (L["Scout: %s"]):format(names[map]), "zoneFound", ZONES[map], 1, map, L["Scout"])
+        add("ranger." .. map, "zones", (L["Ranger: %s"]):format(names[map]), "zoneStudied", ZONES[map], 3, map, L["Ranger"])
       end
     end
   end

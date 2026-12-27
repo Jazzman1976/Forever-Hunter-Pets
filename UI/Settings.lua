@@ -171,7 +171,7 @@ local function registerSettings()
   local keep = Settings.RegisterAddOnSetting(category, "ForeverHunterPets_KeepFilters", "keepFilters", ns.db.ui,
     Settings.VarType.Boolean, L["Remember filters"], true)
   Settings.CreateCheckbox(category, keep,
-    L["Keeps the filters of the Abilities and Training views (ticks, zone and family) for your next session, separately for each character. Switched off, every session starts with everything shown. Takes effect the next time you log in or reload."])
+    L["Keeps the filters of the Abilities, Training and Hunting feats views (ticks, in Abilities also zone and family) for your next session, separately for each character. Switched off, every session starts with everything shown. Takes effect the next time you log in or reload."])
   local tip = Settings.RegisterAddOnSetting(category, "ForeverHunterPets_Tooltip", "tooltip", ns.db.ui,
     Settings.VarType.Boolean, L["Beast tooltips"], true)
   local tipInit = Settings.CreateCheckbox(category, tip,

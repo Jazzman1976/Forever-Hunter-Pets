@@ -194,17 +194,21 @@ Goals for your hunt, and your hunter rank. The tab is there in explorer mode onl
 
 Below it how many hunting feats you have achieved, the ones you achieved last (*Recently achieved*) and the ones you are closest to (*Almost there*).
 
+**Show (top left).** Tick what you want to see: *open* and *achieved* hunting feats, in every group and in the overview. The numbers in the list on the left always count everything. The addon remembers your ticks (setting *Remember filters*).
+
 **The groups (left).**
 
 | Group | What counts |
 | --- | --- |
 | Found beasts | how many beasts you have found across all zones – the same number as *All zones: … beasts found* at the top of the zone list in the Zone tab |
 | Studied beasts | how many beasts you have studied |
-| Zones | per zone *Scout* (beasts found) and *Ranger* (the same number studied); on top how many zones you are a ranger of. Click a zone to open it in the *Zone* tab |
+| Special beasts | elite beasts studied, rare beasts found; a rare elite counts as both |
 | Abilities | how many ranks you have discovered by studying beasts, attack speeds included |
-| Special prey | elite beasts studied, rare beasts found; a rare elite counts as both |
+| Zones | per zone *Scout* (beasts found) and *Ranger* (the same number studied); on top how many zones you are a ranger of. Click a zone to open it in the *Zone* tab |
 
-The zones start with 16 whose common beasts are well known; more follow once players have collected more. The number per zone is a bit below the common beasts known there, and every beast of the zone counts, so you never need a rare one.
+**One zone only.** In the group *Zones* you pick a zone above the list: *Current zone* (preset), which follows you, *All zones* or a fixed one. Each zone shows how many of its hunting feats you have achieved, with a tick when you have them all. With a zone picked you see its own hunting feats and those that belong to no single zone.
+
+The zones start with 17 whose common beasts are well known; more follow once players have collected more. The number per zone is a bit below the common beasts known there, and every beast of the zone counts, so you never need a rare one.
 
 A tick and the word *Achieved* mark what you have done, with the date, and the line names the number that counted then. Goals may change with a new version of the addon – what you have achieved stays achieved.
 
@@ -328,7 +332,7 @@ Game options → **AddOns → Forever Hunter Pets**, or the gear in the window.
 | – Show finds of my other characters | off | in explorer mode, also count what your other characters found, for the hunting feats as well (per character) |
 | – Hunting feats | on | in explorer mode, the *Hunting feats* tab, its banner and your hunter rank (per character) |
 | Minimap button | on | button at the minimap; Ctrl + drag to move it |
-| Remember filters | on | keeps the filters of *Abilities* and *Training* per character |
+| Remember filters | on | keeps the filters of *Abilities*, *Training* and *Hunting feats* per character |
 | Beast tooltips | on | the addon's lines in beast tooltips |
 | – Empty line before / after | on / off | separates the lines from other addons |
 | – Also show ranks you have | on | also lists ranks you have, and *teaches nothing* |

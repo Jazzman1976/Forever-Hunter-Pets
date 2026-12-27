@@ -135,9 +135,11 @@ local function titleOwner(text)
   for _, t in ipairs(texts) do if t.text == text and t.owner == featsPane and visible(t) then return true end end
   return false
 end
-ok(titleOwner("Gebiete"), "Überschrift rollt nicht mit")
+ok(not titleOwner("Gebiete"), "„Gebiete“ ohne Überschrift, dort steht die Auswahl (#321)")
+feats:Select("abilities")
+ok(titleOwner("Fähigkeiten"), "Überschrift rollt nicht mit")
 feats:Select("overview")
-ok(not titleOwner("Gebiete"), "Übersicht ohne diese Überschrift")
+ok(not titleOwner("Fähigkeiten"), "Übersicht ohne diese Überschrift")
 feats:Select("zones")
 ok(has(" von 10 gefunden") and has(" von 10 studiert"), "Stand je Ziel")
 NS.char.featsDone["scout.1436"] = "0;8"
