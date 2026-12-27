@@ -3,7 +3,8 @@
 -- Jagdpunkte, aus denen er folgt (Maintainer, 26.12.2026; vorher stand er in der Titelzeile, #181), danach der Stand, „Zuletzt geschafft“ und „Bald
 -- geschafft“. In „Gebiete“ hat jedes Gebiet eine Karte mit einer Zeile je Jagderfolg; ein Klick öffnet es im Reiter „Gebiet“.
 -- Über der Liste die Mehrfachauswahl „Anzeigen“ (offen, geschafft), für alle Gruppen und die Übersicht; rechts in
--- der Titelzeile die Gebietsauswahl, nur in der Gruppe „Gebiete“, denn anderswo täte sie nichts (#321). Die Zähler links und die Summe einer Gruppe bleiben ungefiltert, denn sie zeigen den Fortschritt.
+-- der Titelzeile die Gebietsauswahl, nur in der Gruppe „Gebiete“, denn anderswo täte sie nichts (#321). Die Zähler
+-- links und die Summe einer Gruppe bleiben ungefiltert, denn sie zeigen den Fortschritt.
 -- Der Reiter ist nur im Entdeckermodus und mit der Einstellung „Jagderfolge“ zu sehen (UI/Main.lua). Liste, Zählen und
 -- Merken stehen in Core/Feats.lua. Gezählt und gezeichnet wird nur, solange der Reiter offen ist.
 -- Geschafft erkennt man am Haken und am Wort, nicht nur an der Farbe. Ein Datum steht nur bei dem, was seitdem wirklich
