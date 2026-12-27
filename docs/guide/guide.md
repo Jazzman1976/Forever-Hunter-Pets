@@ -202,9 +202,9 @@ Below it how many hunting feats you have achieved, the ones you achieved last (*
 | --- | --- |
 | Found beasts | how many beasts you have found across all zones – the same number as *All zones: … beasts found* at the top of the zone list in the Zone tab |
 | Studied beasts | how many beasts you have studied |
-| Zones | per zone *Scout* (beasts found) and *Ranger* (the same number studied); on top how many zones you are a ranger of. Click a zone to open it in the *Zone* tab |
+| Special beasts | elite beasts studied, rare beasts found; a rare elite counts as both |
 | Abilities | how many ranks you have discovered by studying beasts, attack speeds included |
-| Special prey | elite beasts studied, rare beasts found; a rare elite counts as both |
+| Zones | per zone *Scout* (beasts found) and *Ranger* (the same number studied); on top how many zones you are a ranger of. Click a zone to open it in the *Zone* tab |
 
 **One zone only.** In the group *Zones* you pick a zone at the top right: *All zones* (preset), *Current zone*, which follows you, or a fixed one. Each zone shows how many of its hunting feats you have achieved, with a tick when you have them all. With a zone picked you see its own hunting feats and those that belong to no single zone.
 

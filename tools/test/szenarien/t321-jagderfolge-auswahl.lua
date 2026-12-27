@@ -95,6 +95,17 @@ local function option(value)
 end
 local function pick(value) option(value).scripts.OnClick(option(value)) end
 
+-- ---- Gruppen links: Reihenfolge und Namen ----
+local s, last = shown(), 0
+for _, name in ipairs({ "Übersicht", "Gefundene Tiere", "Studierte Tiere", "Besondere Tiere", "Fähigkeiten", "Gebiete" }) do
+  local at = s:find("\n" .. name .. "\n", 1, true)
+  ok(at and at > last, "Reihenfolge links: " .. name)
+  last = at or last
+end
+local seen, groups = {}, {}
+for _, x in ipairs(NS.Feats()) do if not seen[x.group] then seen[x.group] = true; groups[#groups + 1] = x.group end end
+for i, g in ipairs(NS.FEAT_GROUPS) do ok(groups[i] == g.key, "die Liste folgt derselben Reihenfolge: " .. g.key) end
+
 -- ---- Vorauswahl ----
 ok(dd.label.text == "Anzeigen: alle", "„Anzeigen: alle“: " .. tostring(dd.label.text))
 ok(zdd.shown == false, "Übersicht ohne Gebietsauswahl")

@@ -38,7 +38,7 @@ ok(table.concat(at.found, " ") == "1 20 50 100 200 350" and table.concat(at.stud
   "gefunden und studiert mit denselben Zahlen")
 ok(ids["scout.2548"].title == "Kundschafter: Testland", "Gebiet mit dem Namen vom Client")
 -- alles übersetzt
-local src = { "Studied beasts", "Zones", "Abilities", "Special prey", "Found beasts" }
+local src = { "Studied beasts", "Zones", "Abilities", "Special beasts", "Found beasts" }
 for _, k in ipairs(src) do assert(de[k], "fehlt auf Deutsch: " .. k) end
 local translated = {}
 for _, t in pairs(de) do translated[t] = true end

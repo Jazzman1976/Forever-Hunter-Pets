@@ -191,7 +191,6 @@ ns.Locales.deDE = {
   -- Jagderfolge (#184): Gruppen, Titel und Sätze. In keinem Titel steht eine Zahl, damit sich Schwellen ändern lassen
   ["Studied beasts"] = "Studierte Tiere",
   ["Zones"] = "Gebiete",
-  ["Special prey"] = "Besonderes Wild",
   ["Found beasts"] = "Gefundene Tiere",
   ["First Encounter"] = "Erste Begegnung",
   ["Keen Eye"] = "Scharfes Auge",
