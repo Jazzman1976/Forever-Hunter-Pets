@@ -99,12 +99,13 @@ function ns.HunterRank(points)
   return HUNTER_RANKS[i], HUNTER_RANKS[i + 1]
 end
 
--- Alle Jagderfolge: { id, group, title, what, at, points, map }, in der Reihenfolge der Ansicht. Neu gebaut bei jedem
--- Aufruf, weil der Client den Namen eines Gebiets nennt (und damit, ob es dabei ist).
+-- Alle Jagderfolge: { id, group, title, what, at, points, map, label }, in der Reihenfolge der Ansicht. Neu gebaut bei
+-- jedem Aufruf, weil der Client den Namen eines Gebiets nennt (und damit, ob es dabei ist). map und label nur bei den
+-- Jagderfolgen eines Gebiets; label ist der Name ohne das Gebiet, für die Zeile auf dessen Karte (#321).
 function ns.Feats()
   local out = {}
-  local function add(id, group, title, what, at, points, map)
-    out[#out + 1] = { id = id, group = group, title = title, what = what, at = at, points = points, map = map }
+  local function add(id, group, title, what, at, points, map, label)
+    out[#out + 1] = { id = id, group = group, title = title, what = what, at = at, points = points, map = map, label = label }
   end
   local maps, names, key = {}, {}, {}
   for map in pairs(ZONES) do
@@ -119,8 +120,8 @@ function ns.Feats()
     add(f[1], f[2], L[f[3]], f[4], f[5], f[6])
     if f[1] == "zones.prince" then
       for _, map in ipairs(maps) do
-        add("scout." .. map, "zones", (L["Scout: %s"]):format(names[map]), "zoneFound", ZONES[map], 1, map)
-        add("ranger." .. map, "zones", (L["Ranger: %s"]):format(names[map]), "zoneStudied", ZONES[map], 3, map)
+        add("scout." .. map, "zones", (L["Scout: %s"]):format(names[map]), "zoneFound", ZONES[map], 1, map, L["Scout"])
+        add("ranger." .. map, "zones", (L["Ranger: %s"]):format(names[map]), "zoneStudied", ZONES[map], 3, map, L["Ranger"])
       end
     end
   end

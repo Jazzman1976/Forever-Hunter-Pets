@@ -1,7 +1,7 @@
 -- Forever Hunter Pets · Reiter „Jagderfolge“ (#184): links Übersicht und fünf Gruppen mit Zähler und Jagdpunkten,
 -- rechts die Jagderfolge der gewählten Gruppe. Die Übersicht beginnt mit dem Jägerrang als Einleitung, davor groß die
 -- Jagdpunkte, aus denen er folgt (Maintainer, 26.12.2026; vorher stand er in der Titelzeile, #181), danach der Stand, „Zuletzt geschafft“ und „Bald
--- geschafft“. In „Gebiete“ hat jedes Gebiet eine Karte mit beiden Zielen; ein Klick öffnet es im Reiter „Gebiet“.
+-- geschafft“. In „Gebiete“ hat jedes Gebiet eine Karte mit einer Zeile je Jagderfolg; ein Klick öffnet es im Reiter „Gebiet“.
 -- Der Reiter ist nur im Entdeckermodus und mit der Einstellung „Jagderfolge“ zu sehen (UI/Main.lua). Liste, Zählen und
 -- Merken stehen in Core/Feats.lua. Gezählt und gezeichnet wird nur, solange der Reiter offen ist.
 -- Geschafft erkennt man am Haken und am Wort, nicht nur an der Farbe. Ein Datum steht nur bei dem, was seitdem wirklich
@@ -13,7 +13,7 @@ local W = ns.W
 local LEFT_W, GAP, ROW_H = 400, 12, 40        -- wie in „Trophäen“
 local TITLE_H = 32                            -- Name der Gruppe über dem Bildlauf, wie FILTER_H in „Trophäen“ und „Gebiet“
 local CARD_H, CARD_GAP, BAR_H = 48, 6, 6
-local ZONE_H, ZONE_ROW = 96, 34
+local ZONE_HEAD, ZONE_ROW, ZONE_FOOT = 22, 34, 6   -- Karte eines Gebiets: Name, eine Zeile je Jagderfolg, Rand unten
 local SHIELD, SHIELD_RANK = 32, 88            -- überall gleich groß (Maintainer, 26.12.2026), nur beim Jägerrang größer
 local OVERVIEW = "overview"
 local RECENT, CARDS = 3, 6                    -- „Zuletzt“ höchstens drei, mit „Bald geschafft“ zusammen sechs
@@ -160,34 +160,36 @@ function ns.BuildFeats(parent)
   end)
   local zoneCards = W.Pool(function()
     local b = CreateFrame("Button", nil, wc)
-    b:SetSize(WW, ZONE_H)
+    b:SetWidth(WW)
     W.Fill(b, 1, 1, 1, 0.04)
     linkZone(b)
     b.name = W.Text(b, "GameFontNormal")
     b.name:SetPoint("TOPLEFT", 10, -6)
-    b.goals = {}
-    for i, label in ipairs({ "Scout", "Ranger" }) do
-      local r = CreateFrame("Frame", nil, b)
-      r:SetSize(WW, ZONE_ROW)
-      r:SetPoint("TOPLEFT", 0, -22 - (i - 1) * ZONE_ROW)
-      r.box = box(r, 10)
-      r.label = W.Text(r, "GameFontHighlight")
-      r.label:SetPoint("LEFT", 40, 0)
-      r.label:SetText(L[label])
-      r.shield = shield(r)
-      r.shield:SetPoint("RIGHT", -10, 0)
-      r.value = W.Text(r, "GameFontHighlightSmall")
-      r.value:SetJustifyH("RIGHT")
-      r.value:SetWidth(112)
-      r.value:SetPoint("RIGHT", -50, 0)
-      r.done = W.Text(r, "GameFontHighlightSmall")
-      r.done:SetPoint("LEFT", 136, 0)
-      r.bar = bar(r)
-      r.bar:SetPoint("LEFT", 136, 0)
-      b.goals[i] = r
-    end
+    b.goals = {}   -- die Zeilen, angelegt nach Bedarf (goalRow)
     return b
   end)
+  local function goalRow(b, i)
+    local r = b.goals[i]
+    if r then return r end
+    r = CreateFrame("Frame", nil, b)
+    r:SetSize(WW, ZONE_ROW)
+    r:SetPoint("TOPLEFT", 0, -ZONE_HEAD - (i - 1) * ZONE_ROW)
+    r.box = box(r, 10)
+    r.label = W.Text(r, "GameFontHighlight")
+    r.label:SetPoint("LEFT", 40, 0)
+    r.shield = shield(r)
+    r.shield:SetPoint("RIGHT", -10, 0)
+    r.value = W.Text(r, "GameFontHighlightSmall")
+    r.value:SetJustifyH("RIGHT")
+    r.value:SetWidth(112)
+    r.value:SetPoint("RIGHT", -50, 0)
+    r.done = W.Text(r, "GameFontHighlightSmall")
+    r.done:SetPoint("LEFT", 136, 0)
+    r.bar = bar(r)
+    r.bar:SetPoint("LEFT", 136, 0)
+    b.goals[i] = r
+    return r
+  end
   local heads = W.Pool(function() return W.Text(wc, "GameFontNormal") end)
   local notes = W.Pool(function()
     local t = W.Text(wc, "GameFontHighlightSmall", true)
@@ -263,22 +265,27 @@ function ns.BuildFeats(parent)
     if not done then b.bar:Set(WW - 40 - 52, e.value, f.at) end
     place(b, CARD_H, CARD_GAP)
   end
-  local GOAL_TEXT = { { "%d found", "%d of %d found" }, { "%d studied", "%d of %d studied" } }
-  local function zoneCard(map, pair)
+  local GOAL_TEXT = { zoneFound = { "%d found", "%d of %d found" }, zoneStudied = { "%d studied", "%d of %d studied" } }
+  -- goals: die Jagderfolge dieses Gebiets, die zu sehen sein sollen, beliebig viele (#321)
+  local function zoneCard(map, goals)
     local b = zoneCards:Get()
     b.map = map
     b.name:SetText(ns.ZoneName(map))
-    for i, r in ipairs(b.goals) do
-      local e = pair[i]
-      local done = e.done
+    for i, e in ipairs(goals) do
+      local r, done, text = goalRow(b, i), e.done, GOAL_TEXT[e.f.what]
+      r:Show()
+      r.label:SetText(e.f.label)
       r.box.check:SetShown(done ~= nil)
       r.shield:Set(e.f.points, done ~= nil)
       r.done:SetText(done and achieved(done, e.f.id) or "")
       r.bar:SetShown(not done)
       if not done then r.bar:Set(WW - 136 - 170, e.value, e.f.at) end
-      r.value:SetText(done and (L[GOAL_TEXT[i][1]]):format(done.at) or (L[GOAL_TEXT[i][2]]):format(e.value, e.f.at))
+      r.value:SetText(done and (L[text[1]]):format(done.at) or (L[text[2]]):format(e.value, e.f.at))
     end
-    place(b, ZONE_H, CARD_GAP)
+    for i = #goals + 1, #b.goals do b.goals[i]:Hide() end
+    local h = ZONE_HEAD + #goals * ZONE_ROW + ZONE_FOOT
+    b:SetHeight(h)
+    place(b, h, CARD_GAP)
   end
 
   local function sums(list)
@@ -336,16 +343,19 @@ function ns.BuildFeats(parent)
     local s = sums(list)
     sum:SetText((L["%d of %d hunting feats achieved, %d of %d hunting points"]):format(s.done, s.n, s.points, s.all))
     y = 26
-    local i = 1
-    while i <= #list do
-      local e = list[i]
-      if e.f.map then   -- Kundschafter und Revierkenner stehen in der Liste hintereinander
-        zoneCard(e.f.map, { e, list[i + 1] })
-        i = i + 2
+    -- Jagderfolge eines Gebiets sammeln: eine Karte, dort, wo der erste steht
+    local items, byMap = {}, {}
+    for _, e in ipairs(list) do
+      local map = e.f.map
+      if map and byMap[map] then
+        table.insert(byMap[map], e)
       else
-        card(e)
-        i = i + 1
+        items[#items + 1] = e
+        if map then byMap[map] = { e } end
       end
+    end
+    for _, e in ipairs(items) do
+      if e.f.map then zoneCard(e.f.map, byMap[e.f.map]) else card(e) end
     end
     if group.key == "zones" then
       local t = notes:Get()
