@@ -2,6 +2,8 @@
 -- rechts die Jagderfolge der gewählten Gruppe. Die Übersicht beginnt mit dem Jägerrang als Einleitung, davor groß die
 -- Jagdpunkte, aus denen er folgt (Maintainer, 26.12.2026; vorher stand er in der Titelzeile, #181), danach der Stand, „Zuletzt geschafft“ und „Bald
 -- geschafft“. In „Gebiete“ hat jedes Gebiet eine Karte mit einer Zeile je Jagderfolg; ein Klick öffnet es im Reiter „Gebiet“.
+-- Über der Liste die Mehrfachauswahl „Anzeigen“ (offen, geschafft), für alle Gruppen und die Übersicht (#321). Die
+-- Zähler links und die Summe einer Gruppe bleiben ungefiltert, denn sie zeigen den Fortschritt.
 -- Der Reiter ist nur im Entdeckermodus und mit der Einstellung „Jagderfolge“ zu sehen (UI/Main.lua). Liste, Zählen und
 -- Merken stehen in Core/Feats.lua. Gezählt und gezeichnet wird nur, solange der Reiter offen ist.
 -- Geschafft erkennt man am Haken und am Wort, nicht nur an der Farbe. Ein Datum steht nur bei dem, was seitdem wirklich
@@ -11,7 +13,7 @@ local L = ns.L
 local W = ns.W
 
 local LEFT_W, GAP, ROW_H = 400, 12, 40        -- wie in „Trophäen“
-local TITLE_H = 32                            -- Name der Gruppe über dem Bildlauf, wie FILTER_H in „Trophäen“ und „Gebiet“
+local FILTER_H = 32                           -- links die Auswahl, rechts der Name der Gruppe, wie in den anderen Reitern
 local CARD_H, CARD_GAP, BAR_H = 48, 6, 6
 local ZONE_HEAD, ZONE_ROW, ZONE_FOOT = 22, 34, 6   -- Karte eines Gebiets: Name, eine Zeile je Jagderfolg, Rand unten
 local SHIELD, SHIELD_RANK = 32, 88            -- überall gleich groß (Maintainer, 26.12.2026), nur beim Jägerrang größer
@@ -65,15 +67,33 @@ local function bar(parent)
 end
 
 function ns.BuildFeats(parent)
-  local v = {}
+  local v = { show = { open = true, done = true } }
   local RIGHT_W, H = ns.CONTENT_W - LEFT_W - GAP, ns.CONTENT_H
   local sel = OVERVIEW
   local viewed = {}   -- Nachgetragenes, das gerade zu sehen war: verliert „neu“ beim Wechsel oder Schließen
 
+  -- ---- oben links: „Anzeigen“ (#321) ----
+  -- Abgewähltes steht je Charakter in den gespeicherten Daten, wie in „Ausbildung“. Ob es die Sitzung überdauert, hat
+  -- die Ansicht „Fähigkeiten“ beim Aufbau schon entschieden (Einstellung „Filter merken“).
+  ns.char.filters.feats = ns.char.filters.feats or {}
+  local saved = ns.char.filters.feats
+  local FILTERS = {
+    { key = "open", label = L["open"], tip = L["Hunting feats you still have ahead of you."] },
+    { key = "done", label = L["achieved"], tip = L["Hunting feats you have achieved."] },
+  }
+  local filterDD = W.MultiDropdown(parent, nil, L["Show"], FILTERS, function(key, on) v:SetShow(key, on) end)
+  filterDD:SetPoint("TOPLEFT")
+  for _, o in ipairs(FILTERS) do
+    if saved[o.key] == false then
+      v.show[o.key] = false
+      filterDD:SetChecked(o.key, false)
+    end
+  end
+
   -- ---- links: Übersicht und Gruppen ----
   local listFrame = CreateFrame("Frame", nil, parent)
-  listFrame:SetPoint("TOPLEFT")
-  listFrame:SetSize(LEFT_W, H)
+  listFrame:SetPoint("TOPLEFT", 0, -FILTER_H)
+  listFrame:SetSize(LEFT_W, H - FILTER_H)
   W.Fill(listFrame, 0, 0, 0, 0.25)
   local rows = {}
   local entries = { { key = OVERVIEW, name = "Overview", icon = ns.FEATS_ICON } }
@@ -288,6 +308,14 @@ function ns.BuildFeats(parent)
     place(b, h, CARD_GAP)
   end
 
+  local function note(text, h, gap)
+    local t = notes:Get()
+    t:SetText(text)
+    place(t, h, gap)
+  end
+  -- lässt „Anzeigen“ diesen Jagderfolg zu?
+  local function wanted(e) return v.show[e.done and "done" or "open"] end
+
   local function sums(list)
     local s = { n = 0, done = 0, points = 0, all = 0 }
     for _, e in ipairs(list) do
@@ -306,12 +334,11 @@ function ns.BuildFeats(parent)
       or L["Highest rank reached."])
     rank.bar:Set(WW - RANK_X, s.points, nextRank and nextRank.at or r.at)
     y = 89
-    local t = notes:Get()
-    t:SetText((L["%d of %d hunting feats achieved"]):format(s.done, s.n))
-    place(t, 14, 12)
+    note((L["%d of %d hunting feats achieved"]):format(s.done, s.n), 14, 12)
     local recent, near = {}, {}
     for i, e in ipairs(all) do
-      if e.done and e.done.time > 0 then
+      if not wanted(e) then   -- ohne „geschafft“ kein „Zuletzt geschafft“, ohne „offen“ kein „Bald geschafft“
+      elseif e.done and e.done.time > 0 then
         recent[#recent + 1] = { e = e, i = i }
       elseif not e.done then
         near[#near + 1] = { e = e, i = i, share = e.value / e.f.at }
@@ -336,6 +363,7 @@ function ns.BuildFeats(parent)
       head(L["Almost there"])
       for i = 1, math.min(#near, CARDS - n) do card(near[i].e) end
     end
+    if n == 0 and #near == 0 then note(L["Nothing matches this selection."], 14) end
   end
 
   local function drawGroup(list, group)
@@ -347,7 +375,9 @@ function ns.BuildFeats(parent)
     local items, byMap = {}, {}
     for _, e in ipairs(list) do
       local map = e.f.map
-      if map and byMap[map] then
+      if not wanted(e) then
+        -- ausgeblendet
+      elseif map and byMap[map] then
         table.insert(byMap[map], e)
       else
         items[#items + 1] = e
@@ -357,11 +387,8 @@ function ns.BuildFeats(parent)
     for _, e in ipairs(items) do
       if e.f.map then zoneCard(e.f.map, byMap[e.f.map]) else card(e) end
     end
-    if group.key == "zones" then
-      local t = notes:Get()
-      t:SetText(L["More zones will follow once their beasts are known well enough."])
-      place(t, 28)
-    end
+    if #items == 0 then note(L["Nothing matches this selection."], 14, 12) end
+    if group.key == "zones" then note(L["More zones will follow once their beasts are known well enough."], 28) end
   end
 
   function v:Render()
@@ -386,7 +413,7 @@ function ns.BuildFeats(parent)
     line:SetShown(overview)
     title:SetShown(not overview)
     sum:SetShown(not overview)
-    local top = overview and 0 or TITLE_H
+    local top = overview and 0 or FILTER_H
     wall:ClearAllPoints()
     wall:SetPoint("TOPLEFT", LEFT_W + GAP, -top)
     wall:SetViewHeight(H - top)
@@ -403,6 +430,12 @@ function ns.BuildFeats(parent)
   function v:Select(key)
     forget()
     sel = key
+    wall:ScrollTo(0)
+    self:Render()
+  end
+  function v:SetShow(key, on)
+    self.show[key] = on
+    if on then saved[key] = nil else saved[key] = false end
     wall:ScrollTo(0)
     self:Render()
   end
