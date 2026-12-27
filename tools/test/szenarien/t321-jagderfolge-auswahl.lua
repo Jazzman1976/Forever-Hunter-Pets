@@ -166,10 +166,15 @@ ok(option(1436).label.text:find("ReadyCheck%-Ready.*Zone 1436 2/2$"), "alles ges
 ok(not option(1453), "Gebiete ohne Jagderfolge stehen nicht zur Wahl")
 pick(1436)
 ok(cardCount() == 1 and card(1436), "festes Gebiet: nur seine Karte")
-ok(not has("Herr der Reviere") and not has("Fürst der Reviere") and not has("Weitere Gebiete folgen"), "ohne die Reviere und den Satz")
+ok(has("Herr der Reviere") and has("Fürst der Reviere"), "was zu keinem Gebiet gehört, bleibt stehen")
+ok(not has("Weitere Gebiete folgen"), "ohne den Satz zu weiteren Gebieten")
 ok(has("3 von 36 Jagderfolgen geschafft") and has("3 / 36"), "Summe und Zähler ungefiltert")
 only(true, false)
-ok(cardCount() == 0 and has("Zu dieser Auswahl gibt es nichts."), "mit „offen“ nichts übrig: Hinweis")
+ok(cardCount() == 0 and has("Fürst der Reviere") and not has("Zu dieser Auswahl gibt es nichts."), "mit „offen“ bleiben die beiden Reviere")
+NS.char.featsDone["zones.lord"], NS.char.featsDone["zones.prince"] = "100;5", "100;10"
+feats:Render()
+ok(cardCount() == 0 and not has("Fürst der Reviere") and has("Zu dieser Auswahl gibt es nichts."), "auch die geschafft: Hinweis")
+NS.char.featsDone["zones.lord"], NS.char.featsDone["zones.prince"] = nil, nil
 only(true, true)
 feats:Select("prey")
 ok(zdd.shown == false and has("Starke Beute"), "andere Gruppe: Auswahl weg, das Gebiet wirkt dort nicht")
@@ -179,8 +184,8 @@ pick("current")
 ok(zdd.label.text == "Aktuelles Gebiet: Zone 1426 1/2" and cardCount() == 1 and card(1426), "aktuelles Gebiet: " .. tostring(zdd.label.text))
 here = 1453
 FireEvent("ZONE_CHANGED_NEW_AREA")
-ok(zdd.label.text == "Aktuelles Gebiet: Zone 1453" and cardCount() == 0 and has("In diesem Gebiet gibt es noch keine Jagderfolge."),
-  "Gebietswechsel in ein Gebiet ohne Jagderfolge: " .. tostring(zdd.label.text))
+ok(zdd.label.text == "Aktuelles Gebiet: Zone 1453" and cardCount() == 0 and has("Fürst der Reviere")
+  and has("In diesem Gebiet gibt es noch keine Jagderfolge."), "Gebietswechsel in ein Gebiet ohne Jagderfolge, die Reviere bleiben: " .. tostring(zdd.label.text))
 here = nil
 FireEvent("ZONE_CHANGED_NEW_AREA")
 ok(zdd.label.text == "Aktuelles Gebiet: Zone 1453", "ohne Karte bleibt das letzte Gebiet")

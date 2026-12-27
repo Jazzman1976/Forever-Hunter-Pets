@@ -412,7 +412,7 @@ function ns.BuildFeats(parent)
   end
 
   local function drawGroup(list, group)
-    local only = group.key == ZONES and zone or nil   -- das gewählte Gebiet; die beiden Reviere gehören zu keinem
+    local only = group.key == ZONES and zone or nil   -- das gewählte Gebiet
     title:SetText(L[group.name])
     local s = sums(list)
     sum:SetText((L["%d of %d hunting feats achieved, %d of %d hunting points"]):format(s.done, s.n, s.points, s.all))
@@ -421,8 +421,8 @@ function ns.BuildFeats(parent)
     local items, byMap = {}, {}
     for _, e in ipairs(list) do
       local map = e.f.map
-      if not wanted(e) or (only and map ~= only) then
-        -- ausgeblendet
+      if not wanted(e) or (only and map and map ~= only) then
+        -- ausgeblendet; was zu keinem Gebiet gehört, bleibt bei jeder Wahl stehen (Maintainer, 27.12.2026)
       elseif map and byMap[map] then
         table.insert(byMap[map], e)
       else
@@ -433,8 +433,10 @@ function ns.BuildFeats(parent)
     for _, e in ipairs(items) do
       if e.f.map then zoneCard(e.f.map, byMap[e.f.map]) else card(e) end
     end
-    if #items == 0 then
-      note(only and not tallies[only] and L["No hunting feats in this zone yet."] or L["Nothing matches this selection."], 14, 12)
+    if only and not tallies[only] then
+      note(L["No hunting feats in this zone yet."], 14, 12)
+    elseif #items == 0 then
+      note(L["Nothing matches this selection."], 14, 12)
     end
     if group.key == ZONES and not only then note(L["More zones will follow once their beasts are known well enough."], 28) end
   end
