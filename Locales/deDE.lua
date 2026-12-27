@@ -247,6 +247,7 @@ ns.Locales.deDE = {
   ["achieved"] = "geschafft",
   ["Hunting feats you still have ahead of you."] = "Jagderfolge, die du noch vor dir hast.",
   ["Hunting feats you have achieved."] = "Jagderfolge, die du geschafft hast.",
+  ["No hunting feats in this zone yet."] = "In diesem Gebiet gibt es noch keine Jagderfolge.",
   ["Nothing matches this selection."] = "Zu dieser Auswahl gibt es nichts.",
   ["Recently achieved"] = "Zuletzt geschafft",
   ["Almost there"] = "Bald geschafft",

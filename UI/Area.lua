@@ -30,15 +30,6 @@ local STATUS = { known = { order = 1 }, found = { order = 2 }, track = { order =
 
 local CURRENT = "current"   -- Wert der Auswahl „Aktuelle Zone“ (#22), wie in „Fähigkeiten“
 
--- uiMapID der Zone, in der der Spieler steht, sonst nil; in einem Dungeon oder Schlachtzug die Instanz-Zone (#231)
-local function hereZone()
-  local inst = ns.InstanceHere and ns.InstanceHere()
-  if inst then return inst end
-  if not (C_Map and C_Map.GetBestMapForUnit) then return nil end
-  local ok, map = pcall(C_Map.GetBestMapForUnit, "player")
-  return ok and tonumber(ns.clean(map)) or nil
-end
-
 -- Familie und Stufe eines Tiers: aus den Daten, sonst aus der Sichtung (eigene sofort, fremde ab der Schwelle)
 local function famAndLevel(npc)
   local b = D.beasts[npc]
@@ -145,7 +136,7 @@ function ns.BuildArea(parent)
     end
     dd:SetOptions(zoneOptions())
     if not follow then return end
-    local here = hereZone()
+    local here = ns.HereZone()
     if here ~= zone then selected = nil end
     zone = here or zone or zones[1]   -- ohne Karte (etwa in mancher Instanz) bleibt die letzte Zone
     dd.label:SetText(L["Current zone"] .. (zone and (": " .. zoneLabel(zone)) or ""))

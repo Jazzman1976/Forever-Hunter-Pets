@@ -147,6 +147,16 @@ function ns.InstanceHere()
   return ns.INSTANCE_BASE + id, ns.INSTANCE_CELL
 end
 
+-- uiMapID der Zone, in der der Spieler steht, sonst nil; in einem Dungeon oder Schlachtzug die Instanz-Zone (#231).
+-- Für „Aktuelles Gebiet“ in „Gebiet“, „Trophäen“ und „Jagderfolge“ (#321, vorher je Reiter eine Kopie)
+function ns.HereZone()
+  local inst = ns.InstanceHere()
+  if inst then return inst end
+  if not (C_Map and C_Map.GetBestMapForUnit) then return nil end
+  local ok, map = pcall(C_Map.GetBestMapForUnit, "player")
+  return ok and tonumber(ns.clean(map)) or nil
+end
+
 -- Sieht der Spieler gerade von woanders aus („Augen des Wildtiers“ 1002 oder „Adlerauge“ 6197, beides
 -- Kanalzauber)? Dann ist seine Position nicht die des Gesehenen: keine Zellen. Die Spur-Probe (16.10.2026)
 -- zeigte beide IDs; CheckInteractDistance misst dabei vom Jäger aus, das hier ist die zweite Sicherung.
