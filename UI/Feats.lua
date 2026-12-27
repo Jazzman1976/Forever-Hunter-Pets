@@ -2,8 +2,8 @@
 -- rechts die Jagderfolge der gewählten Gruppe. Die Übersicht beginnt mit dem Jägerrang als Einleitung, davor groß die
 -- Jagdpunkte, aus denen er folgt (Maintainer, 26.12.2026; vorher stand er in der Titelzeile, #181), danach der Stand, „Zuletzt geschafft“ und „Bald
 -- geschafft“. In „Gebiete“ hat jedes Gebiet eine Karte mit einer Zeile je Jagderfolg; ein Klick öffnet es im Reiter „Gebiet“.
--- Über der Liste die Mehrfachauswahl „Anzeigen“ (offen, geschafft), für alle Gruppen und die Übersicht; rechts in
--- der Titelzeile die Gebietsauswahl, nur in der Gruppe „Gebiete“, denn anderswo täte sie nichts (#321). Die Zähler
+-- Über der Liste die Mehrfachauswahl „Anzeigen“ (offen, geschafft), für alle Gruppen und die Übersicht; über der
+-- rechten Spalte die Gebietsauswahl, nur in der Gruppe „Gebiete“, denn anderswo täte sie nichts (#321). Die Zähler
 -- links und die Summe einer Gruppe bleiben ungefiltert, denn sie zeigen den Fortschritt.
 -- Der Reiter ist nur im Entdeckermodus und mit der Einstellung „Jagderfolge“ zu sehen (UI/Main.lua). Liste, Zählen und
 -- Merken stehen in Core/Feats.lua. Gezählt und gezeichnet wird nur, solange der Reiter offen ist.
@@ -132,10 +132,11 @@ function ns.BuildFeats(parent)
   wall:SetPoint("TOPLEFT", LEFT_W + GAP, 0)
   local wc, WW = wall.content, wall.contentWidth
   -- Name der Gruppe: steht fest und rollt nicht mit, Schrift und Abstände wie in „Trophäen“ und „Gebiet“ (Maintainer,
-  -- 26.12.2026). Die Übersicht hat keinen, sie beginnt mit dem Jägerrang
+  -- 26.12.2026). Die Übersicht hat keinen, sie beginnt mit dem Jägerrang; in „Gebiete“ steht dort die Auswahl
   local title = W.Text(parent, "GameFontNormal")
   title:SetPoint("LEFT", parent, "TOPLEFT", LEFT_W + GAP, -12)
-  -- Das Gebiet, rechts in der Titelzeile (#321). Vorgewählt ist „Alle Gebiete“, anders als in „Gebiet“ und „Trophäen“:
+  -- Das Gebiet, an der Stelle des Namens, der dann entfällt: Links ist die Gruppe ja markiert (Maintainer, 27.12.2026,
+  -- #321). Vorgewählt ist „Alle Gebiete“, anders als in „Gebiet“ und „Trophäen“:
   -- Nur ein Teil der Gebiete hat Jagderfolge, „Aktuelles Gebiet“ wäre oft leer. Gemerkt wird nichts über die Sitzung
   -- hinaus. zone: uiMapID oder nil für alle; tallies: je Gebiet { geschafft, alle }
   local follow, zone, tallies = false, nil, {}
@@ -145,7 +146,7 @@ function ns.BuildFeats(parent)
     wall:ScrollTo(0)
     v:Render()
   end)
-  zoneDD:SetPoint("TOPRIGHT")
+  zoneDD:SetPoint("TOPLEFT", LEFT_W + GAP, 0)
   zoneDD:SetValue(ALL)
   local sum = W.Text(wc, "GameFontHighlight")   -- wie „6 von 13 Trophäen aufgedeckt“
   sum:SetPoint("TOPLEFT", 0, 0)
@@ -461,7 +462,7 @@ function ns.BuildFeats(parent)
     local overview = sel == OVERVIEW
     rank:SetShown(overview)
     line:SetShown(overview)
-    title:SetShown(not overview)
+    title:SetShown(not overview and sel ~= ZONES)
     zoneDD:SetShown(sel == ZONES)
     if sel == ZONES then fillZones(byGroup[ZONES] or {}) end
     sum:SetShown(not overview)
