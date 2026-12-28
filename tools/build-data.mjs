@@ -58,6 +58,9 @@ const ways = fs.existsSync(path.join(OWN, 'melder-wege.json')) ? read('melder-we
 // Begleiter von NPCs und andere Tiere, die sich nicht zähmen lassen. Ein Eintrag gilt, wenn alle Felder, die er hat,
 // zutreffen; ohne karten überall, ohne stufen auf jeder Stufe.
 const blockList = fs.existsSync(path.join(OWN, 'nicht-zaehmbar.json')) ? read('nicht-zaehmbar.json') : [];
+// unter-schwelle.json: { NPC-ID: { name, aufnehmen: true | false, quelle, datum } }, Entscheidung des Maintainers zu Tieren,
+// deren Nachweis FOREIGN_SURE Melder noch nicht erreicht (#323, unten bei „Unter der Schwelle“)
+const belowIn = fs.existsSync(path.join(OWN, 'unter-schwelle.json')) ? read('unter-schwelle.json') : {};
 // instanzen.json: { Instanz-ID: { typ: "party" | "raid", quelle, datum } } (tools/import-observations.mjs, #231). Instanzen
 // sind Zonen mit der Kennung INSTANCE_BASE + Instanz-ID (Core/Places.lua). Der Eintrag ist freiwillig: Fehlt er, warnt
 // der Generator nur; die Zone kommt trotzdem, ohne Typ (dann ohne Aufschlag beim Aufwand). Den Namen nennt der Client.
@@ -121,6 +124,10 @@ for (const e of blockList) {
 const blocked = (npc, map, level) => (blocks.get(Number(npc)) || []).some((e) =>
   (e.karten == null || (map != null && e.karten.includes(Number(map))))
   && (e.stufen == null || (level != null && level >= e.stufen.min && level <= (e.stufen.max ?? e.stufen.min))));
+for (const [id, e] of Object.entries(belowIn)) {
+  need(/^\d+$/.test(id) && typeof e?.aufnehmen === 'boolean' && e.quelle && e.datum,
+    `unter-schwelle.json: ${id} ohne „aufnehmen“ (true oder false), Quelle oder Datum`);
+}
 // Sichtungen kennen keine Karte: Hier fallen nur die heraus, die überall gesperrt sind. Gesperrte Tiere, von denen nach
 // den Fundorten nichts übrig bleibt, fallen unten ganz aus den Tieren (beastIds).
 const sightings = sightingsAll.filter((s) => !blocked(s.npc, null, s.stufe));
@@ -691,9 +698,10 @@ const sightedNames = new Map(); // NPC-ID → { de, en }
 // Ein gesperrtes Tier ohne Fundort und ohne Lehre fällt ganz heraus (#90): Von ihm weiß man nur, dass es nicht
 // zähmbar ist. Von Hand Gepflegtes bleibt.
 const teachers = new Set(abilities.flatMap((a) => a.teach.map((t) => t.id)));
-// Nachweis (#305): Nur gesichtet reicht nicht. Ein Tier braucht dazu eine Zähmung oder eine Fundort-Zelle, egal von wem
-// und auch unter der Melder-Schwelle; sonst ist offen, ob man es überhaupt finden und zähmen kann (oft Tiere von NPCs
-// aus der Zeit vor dem Filter #229). Gesperrt wird nichts: Es wird weiter gesammelt, mit dem ersten Nachweis ist es da.
+// Nachweis (#305): Nur gesichtet reicht nicht. Ein Tier braucht dazu eine Zähmung oder eine Fundort-Zelle; sonst ist
+// offen, ob man es überhaupt finden und zähmen kann (oft Tiere von NPCs aus der Zeit vor dem Filter #229). Gesperrt wird
+// nichts: Es wird weiter gesammelt. Gibt es einen Nachweis, aber noch unter der Melder-Schwelle, entscheidet der
+// Maintainer (#323, unten bei „Unter der Schwelle“).
 const proven = new Set(observations.map((o) => o.npc));
 for (const src of [cells, foreignCells]) {
   for (const [npc, maps] of Object.entries(src)) {
@@ -754,6 +762,31 @@ for (const id of [...beastIds].sort((x, y) => x - y)) {
   // offen (#306): weder gezähmt noch nach Wildtierkunde zähmbar; das geht im Addon beim Teilen vor (Core/Tameable.lua)
   if (!lastTame.has(id) && !loreYes(id)) beasts[id].open = true;
 }
+
+// ---- Unter der Schwelle (#323) ----
+// Im Spiel zeigt das Addon ein Tier außerhalb der Stammdaten erst ab FOREIGN_SURE Meldern (ns.TrophyBeasts, ns.BeastsIn).
+// In die Stammdaten kommt oder darin bleibt es darunter nur, wenn der Maintainer es in unter-schwelle.json so entschieden
+// hat; ohne Entscheidung bricht der Lauf unten ab. Belegt ist ein Tier mit einem eigenen oder ausgelieferten Fundort,
+// einer eigenen Zähmung, von Hand (tiere.json) oder mit FOREIGN_SURE Meldern einer Zähmung oder eines Fundorts, gezählt
+// je Tier und Karte wie im Addon (ns.ForeignCellsOk), beides nicht zusammen. „aufnehmen: false“ sperrt nichts: Es wird
+// weiter gesammelt, und ab der Schwelle gilt das Tier von selbst, auch gegen die Entscheidung.
+const tamers = new Map(); // NPC-ID → Set(Melder)
+for (const o of observations) (tamers.get(o.npc) ?? tamers.set(o.npc, new Set()).get(o.npc)).add(o.melder);
+const cellReps = (id) => Object.entries(foreignCells[id] || {}).filter(([map]) => !blocked(id, map))
+  .map(([map, byRep]) => [map, new Set(Object.keys(byRep))]);
+const sure = (reps) => [...reps].some((r) => ownReps.has(r)) || enough(reps);
+const below = []; // { id, b, decision }
+for (const id of Object.keys(beasts).map(Number)) {
+  if (beastsIn[id] || Object.keys(coords[id] || {}).length || sure(tamers.get(id) || new Set())
+    || cellReps(id).some(([, reps]) => sure(reps))) continue;
+  const decision = belowIn[id];
+  below.push({ id, b: beasts[id], decision });
+  if (decision && !decision.aufnehmen) {
+    delete beasts[id];
+    for (const a of abilities) a.teach = a.teach.filter((t) => t.id !== id);
+  }
+}
+const belowDone = Object.keys(belowIn).map(Number).filter((id) => !below.some((x) => x.id === id));
 
 const families = {};
 // erhobene Familien (Name, wie der Client ihn nennt), von Hand Gepflegtes geht vor
@@ -908,6 +941,21 @@ for (const [npc, list] of blocks) {
     + `${yes.length ? `${loreText(yes, '„zähmbar“')}; ` : ''}${tameText(npc)}`);
 }
 
+// Unter der Schwelle (#323): was man für die Entscheidung braucht, noch offene zuerst
+const rawName = (id) => { // auch ein Name, der selbst noch auf Melder wartet, deutsch zuerst
+  const list = sightingsAll.filter((x) => x.npc === id && x.name);
+  return (list.find((x) => x.sprache === 'deDE') || list[0])?.name;
+};
+const belowText = ({ id, b, decision }) => {
+  const lv = b.min == null ? '?' : b.min === b.max ? b.min : `${b.min}-${b.max}`;
+  const fam = families[b.fam]?.de || families[b.fam]?.en || 'Familie unbekannt';
+  const places = cellReps(id).map(([map, reps]) => `${map}: ${reps.size}`).join(', ');
+  return `${b.de || decision?.name || rawName(id) || b.en || '?'} (${id}), ${fam}, Stufe ${lv}${CLS_NAME[b.cls] ? `, ${CLS_NAME[b.cls]}` : ''}; `
+    + `gezähmt von ${tamers.get(id)?.size || 0}; Fundort (Karte: Melder) ${places || 'keiner'}`
+    + (decision ? ` → ${decision.aufnehmen ? 'aufgenommen' : 'draußen'} seit ${decision.datum}` : '');
+};
+const belowOpen = below.filter((x) => !x.decision);
+
 // ---- Vergleich mit dem Stand in Git (#37) ----
 // Neue, weggefallene und umgezogene Fähigkeiten (Herkunft tame ↔ trainer) brechen ab, bis man sie geprüft hat und
 // mit --neue-faehigkeiten bestätigt: So wären die Jägerzauber aus #34 nicht unbemerkt in die Stammdaten gekommen.
@@ -997,6 +1045,16 @@ if (old) {
   }
 }
 
+// Unter der Schwelle (#323): Abbruch, bis der Maintainer über jedes Tier entschieden hat. Bewusst ohne Schalter, damit
+// jede Entscheidung mit Datum in den Daten steht und die Action denselben Stand baut.
+if (belowOpen.length) {
+  console.error(`Abbruch – ${belowOpen.length} ${belowOpen.length === 1 ? 'Tier' : 'Tiere'} mit Nachweis unter ${FOREIGN_SURE} Meldern ohne Entscheidung:\n  `
+    + belowOpen.map((x) => `${belowText(x)}; ${old ? (old.beasts[x.id] ? 'schon in den Stammdaten' : 'neu') : 'Stand unbekannt'}`).join('\n  ')
+    + '\nMit dem Maintainer entscheiden und in tools/eigene/unter-schwelle.json eintragen: '
+    + '"<NPC-ID>": { "name", "aufnehmen": true oder false, "quelle", "datum" }');
+  process.exit(1);
+}
+
 fs.writeFileSync(OUT, JSON.stringify(data, null, 1) + '\n');
 
 const pairs = countPairs(data);
@@ -1014,3 +1072,7 @@ const review = (title, list) => { if (list.length) console.log(`${title} (${list
 review(`Verdächtige zur Durchsicht – ab ${SUSPECT_SEEN} Spielern gesehen, nie gezähmt`, suspects.map((x) => x.text));
 review('Vielleicht geändert – nach Wildtierkunde nicht zähmbar', changed);
 review('Gesperrt, aber zähmbar', unblock);
+review(`Unter der Schwelle zur Durchsicht – Nachweis von weniger als ${FOREIGN_SURE} Meldern, Entscheidung in unter-schwelle.json`,
+  below.map(belowText));
+review('Entscheidung in unter-schwelle.json erledigt (belegt oder ohne jeden Nachweis), Eintrag löschen',
+  belowDone.map((id) => `${belowIn[id].name || beastName(id)} (${id})`));

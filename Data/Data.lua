@@ -3,7 +3,7 @@
 -- sie gehören Blizzard Entertainment – siehe NOTICE.md.
 local _, ns = ...
 ns.Data = {
-  generatedAt = "2026-12-24T14:05:07.076Z",
+  generatedAt = "2026-12-28T21:36:13.190Z",
   families = {
     [1] = { de = "Wolf", icon = 132203, diet = { "Meat" }, specDe = "Standard" },
     [2] = { de = "Katze", icon = 132185, diet = { "Meat", "Fish" }, specDe = "Standard" },
@@ -444,7 +444,6 @@ ns.Data = {
     [4724] = { de = "Sandschreiter", en = "Sandstrider", fam = 12, min = 28, max = 31, cls = 0, disp = 1284, zones = { 1443 } },
     [4725] = { de = "Wahnsinniger Sandschreiter", en = "Crazed Sandstrider", fam = 12, min = 37, max = 39, cls = 0, disp = 2741, zones = {  } },
     [4841] = { de = "Schlammwühler", en = "Deadmire", fam = 6, min = 45, max = 45, cls = 0, open = true, disp = 2850, zones = {  } },
-    [4950] = { de = "Spot", fam = 1, min = 35, max = 35, cls = 0, open = true, disp = 138631, zones = {  } },
     [5260] = { de = "Groddoc-Affe", en = "Groddoc Ape", fam = 9, min = 42, max = 43, cls = 0, disp = 3186, zones = { 1444 } },
     [5262] = { de = "Groddoc-Donnerer", en = "Groddoc Thunderer", fam = 9, min = 49, max = 50, cls = 0, disp = 3188, zones = { 1444 } },
     [5268] = { de = "Eisenfellbär", en = "Ironfur Bear", fam = 4, min = 41, max = 42, cls = 0, disp = 3201, zones = { 1444 } },
@@ -551,7 +550,6 @@ ns.Data = {
     [14268] = { de = "Lord Condar", fam = 7, min = 16, max = 16, cls = 4, disp = 14313, zones = {  } },
     [14280] = { de = "Samras", en = "Big Samras", fam = 4, min = 27, max = 27, cls = 4, disp = 706, zones = {  } },
     [14430] = { de = "Dämmerpirscher", fam = 2, min = 9, max = 9, cls = 4, disp = 11453, zones = { 1438 } },
-    [14865] = { de = "Felinni", fam = 2, min = 10, max = 10, cls = 1, open = true, disp = 14935, zones = {  } },
     [16117] = { de = "Verseuchtes Schwein", en = "Plagued Swine", fam = 5, min = 60, max = 60, cls = 0, disp = 6121, zones = { 1423 } },
     [210107] = { de = "Kicher", en = "Kackle", fam = 6, min = 15, max = 16, cls = 4, disp = 2996, zones = {  } },
     [211965] = { fam = 26, min = 25, max = 25, cls = 4, disp = 114497, zones = {  } },
@@ -577,7 +575,6 @@ ns.Data = {
     [251245] = { de = "Rudelkralle", en = "Prideclaw", fam = 2, min = 5, max = 6, cls = 0, disp = 143626, zones = { 2521 } },
     [251661] = { de = "Windschreiter", en = "Galestrider", fam = 12, min = 5, max = 6, cls = 0, disp = 144243, zones = { 2521 } },
     [251707] = { de = "Störrischer Windschreiter", en = "Ornery Galestrider", fam = 12, min = 8, max = 9, cls = 0, disp = 144242, zones = { 2521 } },
-    [252092] = { fam = 1, min = 50, max = 51, cls = 0, open = true, disp = 10278, zones = {  } },
     [253282] = { de = "Kreischlingjunges", en = "Shriekling Fledgling", fam = 26, min = 8, max = 9, cls = 0, disp = 139491, zones = { 2521 } },
     [253283] = { de = "Kreischlingmatriarchin", en = "Shriekling Matriarch", fam = 26, min = 9, max = 9, cls = 0, disp = 139493, zones = { 2521 } },
     [254588] = { de = "Windweisenkriecher", en = "Windsong Crawler", fam = 8, min = 8, max = 9, cls = 0, disp = 998, zones = { 2521 } },
@@ -623,7 +620,6 @@ ns.Data = {
     [264081] = { de = "Spinner der Düsteranhöhe", en = "Gloomrise Spinner", fam = 3, min = 28, max = 28, cls = 0, open = true, disp = 4456, zones = { 1412 } },
     [264082] = { de = "Brutmutter Valraxx", en = "Broodmother Valraxx", fam = 3, min = 30, max = 30, cls = 1, open = true, disp = 118566, zones = { 1412 } },
     [264083] = { de = "Soldat der Düsteranhöhe", en = "Gloomrise Soldier", fam = 3, min = 28, max = 28, cls = 0, disp = 142493, zones = { 1412 } },
-    [265892] = { de = "Shok'tara", fam = 1, min = 60, max = 60, cls = 0, open = true, disp = 2328, zones = {  } },
     [265893] = { en = "Dendarro", fam = 1, min = 60, max = 60, cls = 0, open = true, disp = 9562, zones = { 2482 } },
     [266849] = { de = "Kammschattenlauerer", en = "Ridgeshade Lurker", fam = 3, min = 5, max = 6, cls = 0, disp = 827, zones = { 1411 } },
     [266850] = { de = "Kammschattenkrabbler", en = "Ridgeshade Creeper", fam = 3, min = 5, max = 6, cls = 0, disp = 2545, zones = { 1411 } },
@@ -640,12 +636,10 @@ ns.Data = {
     [269206] = { de = "Gifthautravasaurus", en = "Venomhide Ravasaur", fam = 11, min = 60, max = 60, cls = 0, open = true, disp = 143340, zones = {  } },
     [269254] = { de = "Ausgehungerter Schwarzworg", en = "Famished Blackworg", fam = 1, min = 45, max = 47, cls = 0, disp = 780, zones = { 1427 } },
     [269275] = { de = "Kuroma", fam = 4, min = 59, max = 59, cls = 0, open = true, disp = 8837, zones = {  } },
-    [269276] = { de = "Kamuro", fam = 4, min = 59, max = 59, cls = 0, open = true, disp = 8837, zones = {  } },
     [270196] = { de = "Jai'vhanel", en = "Jai'vhanel", fam = 26, min = 12, max = 12, cls = 0, disp = 146349, zones = { 1439 } },
     [270298] = { de = "Kind von Jai'vhanel", en = "Child of Jai'vhanel", fam = 26, min = 11, max = 12, cls = 0, disp = 10832, zones = { 1439 } },
     [270664] = { de = "Giftweberspeier", en = "Venomweb Spitter", fam = 3, min = 37, max = 38, cls = 0, disp = 336, zones = { 2548 } },
     [270693] = { de = "Dolchzahn", en = "Daggerfang", fam = 6, min = 15, max = 15, cls = 0, disp = 146652, zones = { 1432 } },
-    [271036] = { de = "Rorschak", fam = 25, min = 55, max = 55, cls = 0, open = true, disp = 2713, zones = {  } },
     [271334] = { de = "Wahnsinnige Moderklaue", en = "Maddened Rotclaw", fam = 4, min = 25, max = 26, cls = 0, disp = 140708, zones = { 1437 } },
     [271336] = { de = "Massaker", en = "Carnage", fam = 11, min = 30, max = 30, cls = 1, disp = 143340, zones = { 1437 } },
     [271898] = { de = "Große Tarantel", en = "Greater Tarantula", fam = 3, min = 18, max = 19, cls = 0, disp = 146855, zones = { 1433 } },

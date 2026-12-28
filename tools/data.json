@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-24T14:05:07.076Z",
+ "generatedAt": "2026-12-28T21:36:13.190Z",
  "families": {
   "1": {
    "de": "Wolf",
@@ -4269,18 +4269,6 @@
    ],
    "open": true
   },
-  "4950": {
-   "de": "Spot",
-   "en": null,
-   "fam": 1,
-   "min": 35,
-   "max": 35,
-   "cls": 0,
-   "disp": [
-    138631
-   ],
-   "open": true
-  },
   "5260": {
    "de": "Groddoc-Affe",
    "en": "Groddoc Ape",
@@ -5476,18 +5464,6 @@
     11453
    ]
   },
-  "14865": {
-   "de": "Felinni",
-   "en": null,
-   "fam": 2,
-   "min": 10,
-   "max": 10,
-   "cls": 1,
-   "disp": [
-    14935
-   ],
-   "open": true
-  },
   "16117": {
    "de": "Verseuchtes Schwein",
    "en": "Plagued Swine",
@@ -5763,18 +5739,6 @@
    "disp": [
     144242
    ]
-  },
-  "252092": {
-   "de": null,
-   "en": null,
-   "fam": 1,
-   "min": 50,
-   "max": 51,
-   "cls": 0,
-   "disp": [
-    10278
-   ],
-   "open": true
   },
   "253282": {
    "de": "Kreischlingjunges",
@@ -6284,18 +6248,6 @@
     142493
    ]
   },
-  "265892": {
-   "de": "Shok'tara",
-   "en": null,
-   "fam": 1,
-   "min": 60,
-   "max": 60,
-   "cls": 0,
-   "disp": [
-    2328
-   ],
-   "open": true
-  },
   "265893": {
    "de": null,
    "en": "Dendarro",
@@ -6477,18 +6429,6 @@
    ],
    "open": true
   },
-  "269276": {
-   "de": "Kamuro",
-   "en": null,
-   "fam": 4,
-   "min": 59,
-   "max": 59,
-   "cls": 0,
-   "disp": [
-    8837
-   ],
-   "open": true
-  },
   "270196": {
    "de": "Jai'vhanel",
    "en": "Jai'vhanel",
@@ -6532,18 +6472,6 @@
    "disp": [
     146652
    ]
-  },
-  "271036": {
-   "de": "Rorschak",
-   "en": null,
-   "fam": 25,
-   "min": 55,
-   "max": 55,
-   "cls": 0,
-   "disp": [
-    2713
-   ],
-   "open": true
   },
   "271334": {
    "de": "Wahnsinnige Moderklaue",
