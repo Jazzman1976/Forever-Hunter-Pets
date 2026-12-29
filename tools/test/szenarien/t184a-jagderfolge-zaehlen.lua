@@ -1,4 +1,4 @@
--- #184: Jagderfolge, Zählen. Die Liste (58 Jagderfolge, 138 Jagdpunkte), keine Schwelle in Titel und Kennung, jede Zahl
+-- #184: Jagderfolge, Zählen. Die Liste (119 Jagderfolge, 245 Jagdpunkte, davon 61 und 107 aus #325, siehe t325a), keine Schwelle in Titel und Kennung, jede Zahl
 -- genau an der Grenze und laut Stammdaten erreichbar. „Gefunden“ und „studiert“ zählen wie die Reiter „Gebiet“ und
 -- „Trophäen“; Rar-Elite zählt doppelt, Angriffstempo als Rang, Funde anderer Spieler nie.
 -- lädt: UI/Widgets.lua
@@ -20,13 +20,15 @@ for _, f in ipairs(feats) do
   groups[f.group] = (groups[f.group] or 0) + 1
   assert(f.points == 1 or f.points == 3 or f.points == 5, "Jagdpunkte 1, 3 oder 5: " .. f.id)
   assert(not f.title:find("%d"), "Zahl im Titel: " .. f.title)
-  local rest = f.map and f.id:gsub("%." .. f.map .. "$", "") or f.id   -- die uiMapID ist keine Schwelle
+  local rest = f.id   -- uiMapID und NPC-ID sind keine Schwellen
+  if f.map then rest = rest:gsub("%." .. f.map .. "%f[%D]", "") end
+  if f.npc then rest = rest:gsub("%." .. f.npc .. "$", "") end
   assert(not rest:find("%d"), "Zahl in der Kennung: " .. f.id)
   assert(NS.FeatGoal(f):find(tostring(f.at)) or f.at == 1, "der Satz nennt die Schwelle: " .. NS.FeatGoal(f))
 end
-ok(#feats == 58 and points == 138, "58 Jagderfolge mit 138 Jagdpunkten (" .. #feats .. ", " .. points .. ")")
-ok(groups.studied == 6 and groups.zones == 36 and groups.abilities == 4 and groups.prey == 6 and groups.found == 6,
-  "je Gruppe 6, 36, 4, 6 und 6")
+ok(#feats == 119 and points == 245, "119 Jagderfolge mit 245 Jagdpunkten (" .. #feats .. ", " .. points .. ")")
+ok(groups.studied == 6 and groups.zones == 97 and groups.abilities == 4 and groups.prey == 6 and groups.found == 6,
+  "je Gruppe 6, 97, 4, 6 und 6")
 ok(true, "keine Schwelle in Titel oder Kennung, jeder Satz nennt sie")
 ok(ids["zones.lord"].at == 5 and ids["scout.1436"].at == 10 and ids["ranger.1436"].at == 10
   and ids["scout.1436"].points == 1 and ids["ranger.1436"].points == 3, "Westfall: beide Ziele 10, 1 und 3 Jagdpunkte")
@@ -49,7 +51,7 @@ ok(true, "Gruppen und Titel übersetzt")
 -- nennt der Client keinen Namen, bleibt das Gebiet draußen
 local info = C_Map.GetMapInfo
 C_Map.GetMapInfo = function(id) if id == 2548 then return nil end return info(id) end
-ok(#NS.Feats() == 56, "Gebiet ohne Namen fehlt (56)")
+ok(#NS.Feats() == 115, "Gebiet ohne Namen fehlt mit allen vier Jagderfolgen (115)")
 C_Map.GetMapInfo = info
 -- Gebiete nach Namen, Umlaute wie ihre Grundbuchstaben, in „Gebiet“ genauso
 NAMES[1431], NAMES[1426], NAMES[1439] = "Dämmerwald", "Dun Morogh", "Dunkelküste"
@@ -86,7 +88,9 @@ local have = { studied = beasts, found = total.beasts, elite = elite, rare = rar
 print(("  Stammdaten: %d Tiere, %d Elite, %d rar, %d Ränge"):format(beasts, elite, rare, nRanks))
 for _, f in ipairs(feats) do
   local max = have[f.what]
-  if f.map then
+  if f.kind or f.npc then
+    max = f.at   -- prüft t325a
+  elseif f.map then
     max = 0
     for _ in pairs(NS.BeastsIn(f.map)) do max = max + 1 end
   end
@@ -186,14 +190,14 @@ local counts
 NS.FeatCounts = function() return counts end
 local function run(set)
   NS.char.featsDone = {}
-  counts = { found = 0, studied = 0, ranks = 0, elite = 0, rare = 0, zoneFound = {}, zoneStudied = {} }
+  counts = { found = 0, studied = 0, ranks = 0, elite = 0, rare = 0, zoneFound = {}, zoneStudied = {}, zoneGroup = {}, zoneBeast = {} }
   set(counts)
   NS.CheckFeatsNow()
   return NS.char.featsDone
 end
 for _, f in ipairs(feats) do
   if f.what ~= "rangers" then
-    local function put(v) return function(t) if f.map then t[f.what][f.map] = v else t[f.what] = v end end end
+    local function put(v) return function(t) if f.map then t[f.what][f.npc or f.map] = v else t[f.what] = v end end end
     assert(not run(put(f.at - 1))[f.id], f.id .. " zu früh")
     assert(run(put(f.at))[f.id], f.id .. " fehlt an der Grenze")
   end

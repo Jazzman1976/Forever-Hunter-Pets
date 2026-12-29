@@ -1,7 +1,8 @@
 -- Forever Hunter Pets · Reiter „Jagderfolge“ (#184): links Übersicht und fünf Gruppen mit Zähler und Jagdpunkten,
 -- rechts die Jagderfolge der gewählten Gruppe. Die Übersicht beginnt mit dem Jägerrang als Einleitung, davor groß die
 -- Jagdpunkte, aus denen er folgt (Maintainer, 26.12.2026; vorher stand er in der Titelzeile, #181), danach der Stand, „Zuletzt geschafft“ und „Bald
--- geschafft“. In „Gebiete“ hat jedes Gebiet eine Karte mit einer Zeile je Jagderfolg; ein Klick öffnet es im Reiter „Gebiet“.
+-- geschafft“. In „Gebiete“ hat jedes Gebiet eine Karte mit einer Zeile je Jagderfolg, aufgebaut wie die übrigen
+-- Jagderfolge (#325); ein Klick öffnet es im Reiter „Gebiet“.
 -- Über der Liste die Mehrfachauswahl „Anzeigen“ (offen, geschafft), für alle Gruppen und die Übersicht; über der
 -- rechten Spalte die Gebietsauswahl, nur in der Gruppe „Gebiete“, denn anderswo täte sie nichts (#321). Die Zähler
 -- links und die Summe einer Gruppe bleiben ungefiltert, denn sie zeigen den Fortschritt.
@@ -16,7 +17,7 @@ local W = ns.W
 local LEFT_W, GAP, ROW_H = 400, 12, 40        -- wie in „Trophäen“
 local FILTER_H = 32                           -- links die Auswahl, rechts der Name der Gruppe, wie in den anderen Reitern
 local CARD_H, CARD_GAP, BAR_H = 48, 6, 6
-local ZONE_HEAD, ZONE_ROW, ZONE_FOOT = 22, 34, 6   -- Karte eines Gebiets: Name, eine Zeile je Jagderfolg, Rand unten
+local ZONE_HEAD, ZONE_ROW, ZONE_FOOT = 24, 44, 4   -- Karte eines Gebiets: Name, eine Zeile je Jagderfolg, Rand unten
 local SHIELD, SHIELD_RANK = 32, 88            -- überall gleich groß (Maintainer, 26.12.2026), nur beim Jägerrang größer
 local OVERVIEW, ZONES = "overview", "zones"
 local CURRENT, ALL = "current", "all"         -- Werte der Gebietsauswahl, wie in „Trophäen“
@@ -176,11 +177,9 @@ function ns.BuildFeats(parent)
     return c
   end
 
-  local cards = W.Pool(function()
-    local b = CreateFrame("Button", nil, wc)
-    b:SetSize(WW, CARD_H)
-    W.Fill(b, 1, 1, 1, 0.04)
-    linkZone(b)
+  -- Was jeder Jagderfolg zeigt, auf einer eigenen Karte wie in der Zeile eines Gebiets: Kästchen, Titel, darunter Satz
+  -- und Stand, Balken, rechts das Wappen
+  local function parts(b)
     b.box = box(b, 10)
     b.shield = shield(b)
     b.shield:SetPoint("RIGHT", -10, 0)
@@ -192,6 +191,13 @@ function ns.BuildFeats(parent)
     b.sub:SetPoint("TOPRIGHT", -52, -21)
     b.bar = bar(b)
     b.bar:SetPoint("TOPLEFT", 40, -37)
+  end
+  local cards = W.Pool(function()
+    local b = CreateFrame("Button", nil, wc)
+    b:SetSize(WW, CARD_H)
+    W.Fill(b, 1, 1, 1, 0.04)
+    linkZone(b)
+    parts(b)
     return b
   end)
   local zoneCards = W.Pool(function()
@@ -210,19 +216,7 @@ function ns.BuildFeats(parent)
     r = CreateFrame("Frame", nil, b)
     r:SetSize(WW, ZONE_ROW)
     r:SetPoint("TOPLEFT", 0, -ZONE_HEAD - (i - 1) * ZONE_ROW)
-    r.box = box(r, 10)
-    r.label = W.Text(r, "GameFontHighlight")
-    r.label:SetPoint("LEFT", 40, 0)
-    r.shield = shield(r)
-    r.shield:SetPoint("RIGHT", -10, 0)
-    r.value = W.Text(r, "GameFontHighlightSmall")
-    r.value:SetJustifyH("RIGHT")
-    r.value:SetWidth(112)
-    r.value:SetPoint("RIGHT", -50, 0)
-    r.done = W.Text(r, "GameFontHighlightSmall")
-    r.done:SetPoint("LEFT", 136, 0)
-    r.bar = bar(r)
-    r.bar:SetPoint("LEFT", 136, 0)
+    parts(r)
     b.goals[i] = r
     return r
   end
@@ -286,37 +280,41 @@ function ns.BuildFeats(parent)
     t:SetText(text)
     place(t, 16, 5)
   end
-  local function card(e)
-    local b = cards:Get()
+  -- where: Name des Gebiets, wenn er sonst nirgends steht. Ein einzelnes Tier hat keinen Stand und keinen Balken: Es ist
+  -- gefunden oder nicht (#325)
+  local function fill(b, e, name, where)
     local f, done = e.f, e.done
-    b.map = f.map
-    b.hl:SetShown(f.map ~= nil)
     b.box.check:SetShown(done ~= nil)
     b.shield:Set(f.points, done ~= nil)
-    b.name:SetText(f.title)
+    b.name:SetText(name)
     -- ein geschaffter nennt die Zahl von damals, ein offener die heutige
-    b.sub:SetText(ns.FeatGoal(f, done and done.at) .. " · "
-      .. (done and achieved(done, f.id) or (L["%d of %d"]):format(e.value, f.at)))
-    b.bar:SetShown(not done)
-    if not done then b.bar:Set(WW - 40 - 52, e.value, f.at) end
+    local text = ns.FeatGoal(f, done and done.at) .. (where and (" · " .. where) or "")
+    if done then
+      text = text .. " · " .. achieved(done, f.id)
+    elseif not f.npc then
+      text = text .. " · " .. (L["%d of %d"]):format(e.value, f.at)
+    end
+    b.sub:SetText(text)
+    local open = not done and not f.npc
+    b.bar:SetShown(open)
+    if open then b.bar:Set(WW - 40 - 52, e.value, f.at) end
+  end
+  local function card(e)
+    local b, f = cards:Get(), e.f
+    b.map = f.map
+    b.hl:SetShown(f.map ~= nil)
+    fill(b, e, f.title, (f.kind or f.npc) and ns.ZoneName(f.map))   -- „Kundschafter: Westfall“ nennt es schon
     place(b, CARD_H, CARD_GAP)
   end
-  local GOAL_TEXT = { zoneFound = { "%d found", "%d of %d found" }, zoneStudied = { "%d studied", "%d of %d studied" } }
   -- goals: die Jagderfolge dieses Gebiets, die zu sehen sein sollen, beliebig viele (#321)
   local function zoneCard(map, goals)
     local b = zoneCards:Get()
     b.map = map
     b.name:SetText(ns.ZoneName(map))
     for i, e in ipairs(goals) do
-      local r, done, text = goalRow(b, i), e.done, GOAL_TEXT[e.f.what]
+      local r = goalRow(b, i)
       r:Show()
-      r.label:SetText(e.f.label)
-      r.box.check:SetShown(done ~= nil)
-      r.shield:Set(e.f.points, done ~= nil)
-      r.done:SetText(done and achieved(done, e.f.id) or "")
-      r.bar:SetShown(not done)
-      if not done then r.bar:Set(WW - 136 - 170, e.value, e.f.at) end
-      r.value:SetText(done and (L[text[1]]):format(done.at) or (L[text[2]]):format(e.value, e.f.at))
+      fill(r, e, e.f.label)
     end
     for i = #goals + 1, #b.goals do b.goals[i]:Hide() end
     local h = ZONE_HEAD + #goals * ZONE_ROW + ZONE_FOOT
@@ -385,7 +383,7 @@ function ns.BuildFeats(parent)
       if not wanted(e) then   -- ohne „geschafft“ kein „Zuletzt geschafft“, ohne „offen“ kein „Bald geschafft“
       elseif e.done and e.done.time > 0 then
         recent[#recent + 1] = { e = e, i = i }
-      elseif not e.done then
+      elseif not e.done and not e.f.npc then   -- ein einzelnes Tier ist nie „bald“ geschafft (#325)
         near[#near + 1] = { e = e, i = i, share = e.value / e.f.at }
       end
     end

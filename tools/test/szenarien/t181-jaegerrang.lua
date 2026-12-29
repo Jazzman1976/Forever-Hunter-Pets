@@ -1,5 +1,5 @@
 -- #181: Jägerrang, seit #184 nach Jagdpunkten (vorher nach gefundenen Tieren) und nur noch im Reiter „Jagderfolge“
--- (t184d). Feste Schwellen 0/15/40/80/125: Fährtenleser, Pirschjäger, Wildhüter, Großwildjäger, Veteran der Jagd.
+-- (t184d). Feste Schwellen 0/15/40/80/125/200: Fährtenleser, Pirschjäger, Wildhüter, Großwildjäger, Veteran der Jagd, Meister der Wildnis (#325).
 local L = NS.L
 
 -- ---- Rang je Schwelle, genau an der Grenze ----
@@ -12,8 +12,10 @@ local cases = {
   { 79, "Wildhüter", "Großwildjäger", 80 },
   { 80, "Großwildjäger", "Veteran der Jagd", 125 },
   { 124, "Großwildjäger", "Veteran der Jagd", 125 },
-  { 125, "Veteran der Jagd", nil, nil },
-  { 500, "Veteran der Jagd", nil, nil },
+  { 125, "Veteran der Jagd", "Meister der Wildnis", 200 },
+  { 199, "Veteran der Jagd", "Meister der Wildnis", 200 },
+  { 200, "Meister der Wildnis", nil, nil },
+  { 500, "Meister der Wildnis", nil, nil },
 }
 for _, c in ipairs(cases) do
   local r, nx = NS.HunterRank(c[1])

@@ -77,11 +77,12 @@ Jede hier wurde ausdrücklich getroffen. Vor einer Änderung an der betroffenen 
   - **Jägerrang nur noch im Reiter „Jagderfolge“** (überholt #181). Nachteil, bewusst in Kauf genommen: Wer den Reiter nicht öffnet, sieht seinen Rang nicht mehr.
   - **Rar-Elite zählt als Elite und als rar, Ränge mit Angriffstempo:** Wer „Rar-Elite“ liest, erwartet beides; die Ränge zählen wie im Reiter „Gebiet“.
   - **Hinweis in den Einstellungen, wo die eigenen Funde liegen:** Mit den Jagderfolgen verliert man mehr als bisher, wenn der Ordner WTF gelöscht wird. Ein Satz dort und ein Absatz in der Anleitung; keine eigene Sicherung im Addon, denn sie läge in derselben Datei.
-- **Weitere Jagderfolge je Gebiet** (Maintainer, 27. bis 29.12.2026, #325, noch nicht umgesetzt; Liste im Issue).
+- **Weitere Jagderfolge je Gebiet** (Maintainer, 27. bis 29.12.2026, #325; Liste im Issue und in `Core/ZoneFeats.lua`).
   - **Rare Tiere dürfen beim Namen genannt werden** (überholt „keine Tiernamen“ aus #184): Dass es sie gibt, ist kein Geheimnis; wo sie stehen, bleibt verborgen.
   - **Höchstens eine Gruppe je Gebiet, dazu die einzelnen Tiere:** Sonst kämen zu viele, fast gleiche Meldungen, gehäuft gegen Ende eines Gebiets. Verworfen: zwei Gruppen je Gebiet und nur leiser zu melden, denn die gleichförmigen Aufgaben blieben.
   - **Keine Gruppen nach gleichen Namensteilen:** Tiernamen passen nicht in jeder Sprache zusammen. Gruppen folgen Familie, Tierart oder Thema; so muss man sie für eine neue Sprache nicht nachprüfen.
   - **Titel witzig, aber nicht albern, in jeder Sprache eigene:** Ein übersetztes Wortspiel ist meist keins mehr.
+  - **„Meister der Wildnis“ ab 200 Jagdpunkten:** Aus 138 Jagdpunkten werden 245, „Veteran der Jagd“ ab 125 wäre sonst schon mit gut der Hälfte der höchste Rang. 45 Jagdpunkte dürfen fehlen. Die übrigen Schwellen bleiben, niemand fällt zurück.
 - **Jagderfolge: zwei Auswahlen, die Verschiedenes filtern** (Maintainer, 27.12.2026, #321). „Jagderfolge“ war der einzige Reiter ohne Auswahl. Eine nur der Gleichheit wegen wäre schlechtes Design; diese beiden haben einen eigenen Nutzen.
   - **„Anzeigen“ (offen, geschafft) überall:** Der Status passt auf jeden Jagderfolg, auch auf die gebietsunabhängigen.
   - **Das Gebiet nur in der Gruppe „Gebiete“:** In der Übersicht und den anderen Gruppen täte es nichts. Verworfen: eine Gebietsauswahl für alle Gruppen.

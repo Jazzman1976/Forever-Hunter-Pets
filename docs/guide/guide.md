@@ -191,8 +191,9 @@ Goals for your hunt, and your hunter rank. The tab is there in explorer mode onl
 | Warden | 40 |
 | Big Game Hunter | 80 |
 | Veteran of the Hunt | 125 |
+| Master of the Wild | 200 |
 
-Below it how many hunting feats you have achieved, the ones you achieved last (*Recently achieved*) and the ones you are closest to (*Almost there*).
+Below it how many hunting feats you have achieved, the ones you achieved last (*Recently achieved*) and the ones you are closest to (*Almost there*). A single beast you are asked to find never shows up there: you have found it or you haven't.
 
 **Show (top left).** Tick what you want to see: *open* and *achieved* hunting feats, in every group and in the overview. The numbers in the list on the left always count everything. The addon remembers your ticks (setting *Remember filters*).
 
@@ -204,11 +205,18 @@ Below it how many hunting feats you have achieved, the ones you achieved last (*
 | Studied beasts | how many beasts you have studied |
 | Special beasts | elite beasts studied, rare beasts found; a rare elite counts as both |
 | Abilities | how many ranks you have discovered by studying beasts, attack speeds included |
-| Zones | per zone *Scout* (beasts found) and *Ranger* (the same number studied); on top how many zones you are a ranger of. Click a zone to open it in the *Zone* tab |
+| Zones | per zone *Scout* (beasts found) and *Ranger* (the same number studied), and hunting feats made for that zone; on top how many zones you are a ranger of. Click a zone to open it in the *Zone* tab |
 
 **One zone only.** In the group *Zones* you pick a zone above the list: *Current zone* (preset), which follows you, *All zones* or a fixed one. Each zone shows how many of its hunting feats you have achieved, with a tick when you have them all. With a zone picked you see its own hunting feats and those that belong to no single zone.
 
-The zones start with 17 whose common beasts are well known; more follow once players have collected more. The number per zone is a bit below the common beasts known there, and every beast of the zone counts, so you never need a rare one.
+**Scout and Ranger** exist for 17 zones whose common beasts are well known; more follow once players have collected more. The number per zone is a bit below the common beasts known there, and every beast of the zone counts, so you never need a rare one for these two.
+
+**Made for the zone.** 34 zones have hunting feats of their own, each with its own title. Finding counts, in that zone only; you don't need to study the beast:
+
+- *Wanted: Lupos* asks for one beast by name: a rare one, an elite or a loner. Where it lives is up to you to find out.
+- *Find 3 different bears* asks for a group: a family, a kind of beast or a theme. There is at most one per zone, and beasts nobody knows yet count as well.
+
+If a wanted beast turns out not to be tameable, its hunting feat disappears. If you already have it, you keep it.
 
 A tick and the word *Achieved* mark what you have done, with the date, and the line names the number that counted then. Goals may change with a new version of the addon – what you have achieved stays achieved.
 

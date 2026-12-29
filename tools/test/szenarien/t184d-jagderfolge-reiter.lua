@@ -69,10 +69,10 @@ ok(f.rank == nil and NS.ShowHunterRank == nil, "kein Jägerrang mehr in der Tite
 f.ShowView("feats")
 ok(NS.db.ui.view == "feats" and featsPane.shown, "Reiter offen")
 ok(has("0\nDein Jägerrang\nFährtenleser\nNächster Rang: Pirschjäger ab 15 Jagdpunkten."), "Jägerrang als Einleitung")
-ok(has("0 von 58 Jagderfolgen geschafft") and has("0 von 138 Jagdpunkten"), "Gesamtstand")
+ok(has("0 von 119 Jagderfolgen geschafft") and has("0 von 245 Jagdpunkten"), "Gesamtstand")
 ok(not has("Zuletzt geschafft") and has("Bald geschafft"), "ohne Datum kein „Zuletzt geschafft“")
 ok(has("Finde ein Tier · 0 von 1") and has("Studiere ein Tier · 0 von 1") and has("Finde ein rares Tier · 0 von 1") and not has("350") and count(" · 0 von ") == 6, "sechs offene")
-ok(has("0 / 36") and has("0 von 78 Jagdpunkten"), "Zähler der Gruppe „Gebiete“")
+ok(has("0 / 97") and has("0 von 185 Jagdpunkten"), "Zähler der Gruppe „Gebiete“")
 
 -- ---- Nachgetragenes ----
 local list = {}
@@ -141,10 +141,10 @@ ok(titleOwner("Fähigkeiten"), "Überschrift rollt nicht mit")
 feats:Select("overview")
 ok(not titleOwner("Fähigkeiten"), "Übersicht ohne diese Überschrift")
 feats:Select("zones")
-ok(has(" von 10 gefunden") and has(" von 10 studiert"), "Stand je Ziel")
+ok(has("Finde 10 Tiere in diesem Gebiet · ") and has("Studiere 10 Tiere in diesem Gebiet · "), "Satz und Stand je Ziel (#325)")
 NS.char.featsDone["scout.1436"] = "0;8"
 feats:Render()
-ok(has("8 gefunden"), "geschafft: die Zahl von damals")
+ok(has("Finde 8 Tiere in diesem Gebiet · |cff5fd35fGeschafft"), "geschafft: die Zahl von damals")
 local card
 for _, b in ipairs(buttons) do if b.map == 1436 and b.goals and b.shown ~= false then card = b end end
 card.scripts.OnClick(card)
@@ -167,7 +167,7 @@ ok(not f.tabs.feats.shown and NS.db.ui.view == "abilities", "Komplettmodus: Reit
 NS.char.discover = true
 NS.ModeChanged()
 -- der letzte Rang
-for i, at in ipairs({ 0, 1, 2, 3, 4 }) do NS.HUNTER_RANKS[i].at = at end
+for i, at in ipairs({ 0, 1, 2, 3, 4, 5 }) do NS.HUNTER_RANKS[i].at = at end
 f.ShowView("feats")
 feats:Select("overview")
-ok(has("Veteran der Jagd\nHöchster Rang erreicht."), "höchster Rang")
+ok(has("Meister der Wildnis\nHöchster Rang erreicht."), "höchster Rang")
