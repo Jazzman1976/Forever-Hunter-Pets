@@ -25,6 +25,14 @@ function ns.IsKnown(r)
   return ns.char ~= nil and ns.char.known[r.id] ~= nil
 end
 
+-- Lernstand eines Rangs für Tooltips (#314): „known“ (hast du, grau) oder „lacking“ (fehlt dir, grün), dazu die Farbe.
+-- Das Wort setzt die Stelle selbst dazu, nie die Farbe allein. nil, wenn es nichts zu lernen gibt (Angriffstempo).
+function ns.KnownState(a, r)
+  if not (ns.char and r and ns.Learnable(a)) then return nil end
+  if ns.IsKnown(r) then return "known", 0.6, 0.6, 0.6 end
+  return "lacking", 0.25, 1, 0.25
+end
+
 -- Haken von Hand setzen oder entfernen
 function ns.SetKnown(r, on)
   if on then ns.char.known[r.id] = ns.char.known[r.id] or "m" else ns.char.known[r.id] = nil end

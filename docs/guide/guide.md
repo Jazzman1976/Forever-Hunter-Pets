@@ -70,7 +70,7 @@ The current mode is shown in small letters in the top right corner of the window
 | Beasts you have not found | shown with their name, like all others | shown anonymously as *hidden beast* or *4 hidden beasts*, or as a count (*2 not studied yet*) |
 | Status of a beast (*tracked* …) | not shown – it doesn't matter there | shown in the beast tooltip and in the Zone tab |
 | Progress in the Zone tab | how much of the zone is known at all (the state of data collection) | how much of the zone **you** know, and per zone in the zone list |
-| Hunter rank in the title bar | – | grows with the beasts you have found |
+| [Hunting feats](#hunting-feats) and hunter rank | – | goals for your own finds, in a tab of their own |
 | Collecting and sharing | on | on – explorers help everybody |
 
 Both modes rest on the same data; explorer mode only decides *when* you see it. Once you have tamed a beast yourself, the addon shows everything that is known about what it teaches – also ranks your own taming did not show, for example because you tamed it at a lower level – and lists it with every rank it teaches in the Abilities tab.
@@ -83,29 +83,18 @@ In explorer mode every character discovers on its own: what your other character
 
 ## The window
 
-Four tabs: **Abilities**, **Zone**, **Trophies** and **Training**. Top right: the current mode, the gear (opens the settings) and the close button.
-
-**Hunter rank.** In explorer mode your hunter rank stands in gold left of the mode. It grows with the beasts you have found across all zones – the same number as *All zones: … beasts found* at the top of the zone list in the Zone tab:
-
-| Hunter rank | from beasts found |
-| --- | --- |
-| Tracker | 0 |
-| Stalker | 20 |
-| Warden | 60 |
-| Master of the Wild | 120 |
-
-Hover over it to see how many beasts you have found and from how many you reach the next rank. The thresholds are fixed numbers, so a rank, once reached, stays – even when new data makes the zones bigger. The rank is only shown to you; nothing is saved or shared. Complete mode has no hunter rank.
+Four tabs: **Abilities**, **Zone**, **Trophies** and **Training**; in explorer mode a fifth, **Hunting feats**. Top right: the current mode, the gear (opens the settings) and the close button.
 
 ## Abilities
 
 Every pet ability, rank by rank, and the beasts that teach it.
 
-![Abilities tab in explorer mode: ranks with pet level, training points, teaching beasts and how many are not studied yet on the left; the selected rank on the right with the beast you have studied and, below a line, how many beasts are still hidden (German client)](../images/abilities.jpg)
+![Abilities tab in complete mode: ranks with checkbox, pet level, training points and number of teaching beasts on the left; Claw rank 5 on the right with the families that can learn it and its teaching beasts, split into those you can tame at your level and those you can't yet (German client)](../images/abilities.jpg)
 
-**The list (left).** One row per rank: name, rank, from which pet level, training point cost, and how many beasts teach it (*3 beasts*). In explorer mode, beasts you have not studied yet are counted instead (*2 not studied yet*). A red ✖ with *No data* means nobody has found a beast for this rank yet. The checkbox shows whether **you, the hunter,** have learned the rank (see [learning progress](#your-learning-progress)); its tooltip says *You have it* or *You lack it*. An orange **! your pet has it** after the rank marks ranks your current pet has, but you don't have yet – don't release that pet too early.
+**The list (left).** In alphabetical order, one row per rank: name, rank, from which pet level, training point cost, and how many beasts teach it (*3 beasts*). In explorer mode, beasts you have not studied yet are counted instead (*2 not studied yet*). A red ✖ with *No data* means nobody has found a beast for this rank yet. The checkbox shows whether **you, the hunter,** have learned the rank (see [learning progress](#your-learning-progress)); its tooltip says *You have it* or *You lack it*. An orange **! your pet has it** after the rank marks ranks your current pet has, but you don't have yet – don't release that pet too early.
 
 **Filters (top).**
-- **Show** (left) – a multi-select. By status, from the hunter's point of view: **you lack it, in reach** (a beast up to your level or the pet trainer teaches it), **you lack it, out of reach** (every known teaching beast is above your level, or none is known), **you have it**. In explorer mode, beasts you have not studied yet count as well: *in reach* then tells you there is something to find at your level, not which beast it is. By source: **innate** (what a beast brings along and can never be taught, like its attack speed) and **Pet trainer** (learned from the trainer, no taming needed). A tick means "is shown".
+- **Show** (left) – a multi-select. By status, from the hunter's point of view: **you lack it, in reach** (a beast up to your level or the pet trainer teaches it), **you lack it, out of reach** (every known teaching beast is above your level, or none is known), **you have it**. In explorer mode, beasts you have not studied yet count as well: *in reach* then tells you there is something to find at your level, not which beast it is. If nobody knows a beast's level yet (*Level ?*), the pet level of the rank counts instead, or 60 if that is missing too. You can learn a rank long before your pets are high enough to be taught it. By source: **innate** (what a beast brings along and can never be taught, like its attack speed) and **Pet trainer** (learned from the trainer, no taming needed). A tick means "is shown".
 - **Zone** and **family** (right). *Current zone* follows where you stand, *Current family* your active pet. With a zone selected, *in reach* means in reach in this zone. In explorer mode, the zone list and the ranks per zone are the same as in complete mode: you learn that a rank can be found in a zone, but beasts you have not studied stay hidden.
 - The addon remembers your filters per character (setting *Remember filters*).
 
@@ -113,19 +102,19 @@ Every pet ability, rank by rank, and the beasts that teach it.
 
 **Beast page.** Click a beast: its level, family and (in explorer mode) status, its 3D model (drag to rotate), a short profile – the family's specialization and diet (known once you or the addon's data have looked at such a beast with *Beast Lore*) and what the beast teaches, with **! your pet has it** – and the zone map with its spawn points (in explorer mode: all known ones in the zones where you found and tamed it). The map is revealed as far as your character has explored the zone, like the world map. Spawn points show the area, not the exact spot (see [spawn points](#spawn-points)).
 
-![Beast page: a boar with its level, family and the rank it teaches, its 3D model, and its spawn points on the map of Loch Modan (German client)](../images/beast.jpg)
+![Beast page: a tarantula with its level, family and status, the specialization and diet of its family, the rank it teaches, its 3D model, and its spawn points on the map of the Redridge Mountains (German client)](../images/beast.jpg)
 
 ## Zone
 
 A progress book for one zone at a time. At the top, *Current zone* is selected: it shows the zone you are in and follows you when you move to another zone. Pick a zone from the list to stay on it, and *Current zone* to follow again. In a zone without known beasts (a capital city, for example) the list says so. A zone you discover appears in the list right away.
 
-![Zone tab for Loch Modan in explorer mode: the beasts of the zone with status, checkbox, family, level and what they teach on the left; the selected studied beast's spawn points and the counters with their tiles on the right; the hunter rank in the title bar (German client)](../images/area.jpg)
+![Zone tab for Stranglethorn Vale in explorer mode: the beasts of the zone with status, checkbox, family, level and what they teach on the left, from studied to only tracked; the spawn points of the selected panther and the counters with their tiles on the right, hidden beasts and ranks as question marks (German client)](../images/area.jpg)
 
 **Where is the hunt worth it?** In explorer mode, every zone in the list shows how far you are there: *The Barrens 3/12* means you have found 3 of its 12 beasts (the same number as the *Beasts* counter below the map; a track doesn't count yet). A zone where you have found every beast also carries a ✔ tick. At the very top of the list, a line you can't select sums it up: *All zones: 37 of 134 beasts found*. A beast that lives in several zones counts in each of them, but only once in this sum. The zones stay in alphabetical order. In complete mode the list shows just the names.
 
 ![Zone list in explorer mode: at the top the sum over all zones, then every zone with the beasts you have found there, a finished zone with a tick (German client)](../images/zones.jpg)
 
-**The beasts (left).** Every beast of the zone, with the checkbox from *Abilities*, its family icon, its name and below: family, level and what it teaches – *teaches* followed by the ability icons (hover over the row for names and ranks), *teaches nothing*, or a red ✖ with *No data* when nobody knows yet. In complete mode an uncertain rank carries a **?** right after its icon and after the rank in the row's tooltip, as in the beast tooltip (only if you switched uncertain data on). The same **?** follows anything else that only 2 other characters have reported: a name, family or level, *teaches nothing*, or a beast that is listed in the zone only because of their spawn points.
+**The beasts (left).** Every beast of the zone, with the checkbox from *Abilities*, its family icon, its name and below: family, level and what it teaches – *teaches* followed by the ability icons (hover over the row for names and ranks, each with *– you lack it* or *– you have it*), *teaches nothing*, or a red ✖ with *No data* when nobody knows yet. In complete mode an uncertain rank carries a **?** right after its icon and after the rank in the row's tooltip, as in the beast tooltip (only if you switched uncertain data on). The same **?** follows anything else that only 2 other characters have reported: a name, family or level, *teaches nothing*, or a beast that is listed in the zone only because of their spawn points.
 
 The list has two groups, in both modes: **Common beasts** and **Special beasts**. Special are
 
@@ -162,7 +151,7 @@ Each counter is a full sentence next to its short title; a long sentence wraps.
 
 - **Beasts** – explorer mode: *You have found X of Y beasts*, and in zones with special beasts how many of those you found are special (*2 of them special*). Special beasts count like all others. Finding a beast moves the bar (and studying it, of course); tracking it doesn't. Complete mode: *For X of Y beasts it is known what they teach*. Hover over it to read what the statuses mean.
 - **Teaching beasts** – explorer mode: *You have studied X of Y teaching beasts*; complete mode: *X of Y teaching beasts are known*. Beasts of this zone that teach something. Below, one tile per teaching beast: a red question mark until you have identified it, then its family icon. The frame shows its classification from the start. Hover over a tile for its name and what it teaches; click it to show the beast on the map. Hidden tiles only say *teaching beast not studied yet*, plus the classification.
-- **Abilities** – explorer mode: *Doing so, you have discovered X of Y ranks*; complete mode: *X of Y ranks are known*. Ranks taught by beasts of this zone. Ranks from the pet trainer don't count – you don't have to search for them. Below, one tile per rank: a red question mark until you have discovered it, then the ability icon; hover for name and rank, click it to show the easiest beast of this zone that teaches it.
+- **Abilities** – explorer mode: *Doing so, you have discovered X of Y ranks*; complete mode: *X of Y ranks are known*. Ranks taught by beasts of this zone. Ranks from the pet trainer don't count – you don't have to search for them. Below, one tile per rank: a red question mark until you have discovered it, then the ability icon; hover for name and rank, click it to show the easiest beast of this zone that teaches it. A small red **x** in the corner marks a rank you have not learned yet, and the tooltip says *You lack it* or *You have it*. The x disappears as soon as you learn the rank. Attack speed carries neither, because it can't be learned; in explorer mode, a rank you have not discovered yet doesn't either.
 - Tiles keep their place and flip over when you discover them. Two tiles can look the same (several ranks, several beasts of one family) – the tooltip tells them apart. If there are more than two rows, the last tile shows *+n*.
 - **Spawn points** – at the bottom left: as many as the map shows over all beasts of the zone – in explorer mode your own spots plus all spawn points of the beasts you have tamed, in complete mode all known spawn points of the zone.
 
@@ -172,11 +161,11 @@ All three counters always read *X of Y*, even when everything is known. In compl
 
 Every beast by family and skin – a collection to complete. At the top left you choose the zone, as in the *Zone* tab: *Current zone* (selected at first, follows you), *All zones*, or any single zone. With a zone selected, the list, the counters and the tiles show only the beasts of that zone; families and skins without a beast there disappear. On the left the families, each with a second line such as *15 different skins from 21 known beasts* and, in explorer mode, how many of its skins you have revealed (*4 / 6*). On the right the selected family: its name, *X of Y skins revealed*, its specialization and diet, and one tile per skin, two in a row, each showing the beast at rest with the beasts of that skin below it.
 
-![Trophies tab in explorer mode: the spiders of Duskwood with three revealed skins, each as a 3D model with its beasts and their levels below, and one hidden skin with a question mark; the families of the zone with their counters on the left (German client)](../images/trophies.jpg)
+![Trophies tab in explorer mode for the current zone: the families with their counters on the left; the cats on the right with their specialization and diet, each revealed skin as a 3D model with its beasts and their levels below, a line that counts the hidden beasts, and a trophy that is still hidden (German client)](../images/trophies.jpg)
 
 - In explorer mode a skin and its beasts reveal themselves once you have **studied** one of them (tamed it or looked at it with *Beast Lore*) – a trophy has to be earned. Until then the tile shows a question mark and *hidden skin*; its beasts are not named, a single line counts them (*3 hidden beasts*). Hover for what to do.
 - Revealed skins come first, then hidden ones. A last tile *skin unknown* lists the beasts whose skin nobody has recorded yet, without a picture.
-- The wall shows every beast the addon knows, not only those that came with the addon: beasts you have found or tamed yourself, and beasts other players have shared (from three players on, or earlier with *Show uncertain data*). A beast that has only been seen, without a single spawn point or taming from anyone, stays off the wall until there is one – so every trophy is one you can really go for. New ones appear the next time you open the tab. While the tab is open, the addon looks up the skins of beasts that don't have one yet, one after another, out of combat; such a beast then moves from *skin unknown* to its own tile. Until the skins are grouped in a later update, two tiles may show the same look.
+- The wall shows every beast the addon knows, not only those that came with the addon: beasts you have found or tamed yourself, and beasts other players have shared (from three players on, or earlier with *Show uncertain data*). A beast that has only been seen stays off the wall until there is a spawn point or a taming for it: your own counts at once, those of other players from three players on, just like in the *Zone* tab (or from two on with *Show uncertain data*) – so every trophy is one you can really go for. New ones appear the next time you open the tab. While the tab is open, the addon looks up the skins of beasts that don't have one yet, one after another, out of combat; such a beast then moves from *skin unknown* to its own tile. Until the skins are grouped in a later update, two tiles may show the same look.
 - Click a revealed beast to open its beast page with exactly this skin. If nobody knows yet where the beast lives, the page shows the world map with *spawn point unknown* on it.
 - In explorer mode every zone in the list shows how many of its skins you have revealed, across all families, for example *The Barrens 3/12*, with a check mark once all are revealed; *All zones* shows the total.
 - In complete mode every skin is revealed.
@@ -185,9 +174,61 @@ Every beast by family and skin – a collection to complete. At the top left you
 
 Your learning progress as a list for your **active pet**, coloured like the game's own window – and always with a word, never by colour alone: **learnable** (green), **not enough TP** (yellow), **pet level too low** (red), **your pet has it** and **for other families** (grey). Hover for the reason. Training points: only the difference counts – if your pet has *Bite 3*, *Bite 4* costs only the difference. **Show** hides any of these states.
 
-![Training tab for a boar: every rank with its state and cost on the left, the selected rank with the pet level it needs, its cost and the families that can learn it on the right (German client)](../images/training.jpg)
+![Training tab for a raptor: every rank with its state and cost on the left, the selected rank with the pet level it needs, its cost and the families that can learn it on the right (German client)](../images/training.jpg)
 
 The button **Open Beast Training** opens the game's window. Teaching happens there: the game does not let addons teach.
+
+## Hunting feats
+
+Goals for your hunt, and your hunter rank. The tab is there in explorer mode only; complete mode has no progress of its own. Hunting feats have nothing to do with the game's achievements: their **hunting points** only count towards your hunter rank, you can't spend them. Nothing about them is shared with other players.
+
+**Overview.** At the top, in a big crest, your hunting points and next to them your **hunter rank**. It grows with your hunting points, whatever you earn them with; the bar shows the way to the next rank:
+
+| Hunter rank | from hunting points |
+| --- | --- |
+| Tracker | 0 |
+| Stalker | 15 |
+| Warden | 40 |
+| Big Game Hunter | 80 |
+| Veteran of the Hunt | 125 |
+| Master of the Wild | 200 |
+
+Below it how many hunting feats you have achieved, the ones you achieved last (*Recently achieved*) and the ones you are closest to (*Almost there*). A single beast you are asked to find never shows up there: you have found it or you haven't.
+
+![Hunting feats, overview: the groups with their counters on the left; the crest with the hunting points, the hunter rank with the bar to the next one, the hunting feats achieved last and those almost there on the right (German client)](../images/feats-overview.jpg)
+
+**Show (top left).** Tick what you want to see: *open* and *achieved* hunting feats, in every group and in the overview. The numbers in the list on the left always count everything. The addon remembers your ticks (setting *Remember filters*).
+
+**The groups (left).**
+
+| Group | What counts |
+| --- | --- |
+| Found beasts | how many beasts you have found across all zones – the same number as *All zones: … beasts found* at the top of the zone list in the Zone tab |
+| Studied beasts | how many beasts you have studied |
+| Special beasts | elite beasts studied, rare beasts found; a rare elite counts as both |
+| Abilities | how many ranks you have discovered by studying beasts, attack speeds included |
+| Zones | per zone *Scout* (beasts found) and *Ranger* (the same number studied), and hunting feats made for that zone; on top how many zones you are a ranger of. Click a zone to open it in the *Zone* tab |
+
+**One zone only.** In the group *Zones* you pick a zone above the list: *Current zone* (preset), which follows you, *All zones* or a fixed one. Each zone shows how many of its hunting feats you have achieved, with a tick when you have them all. With a zone picked you see its own hunting feats and those that belong to no single zone.
+
+**Scout and Ranger** exist for 17 zones whose common beasts are well known; more follow once players have collected more. The number per zone is a bit below the common beasts known there, and every beast of the zone counts, so you never need a rare one for these two.
+
+![Hunting feats of Dun Morogh, all achieved: Scout and Ranger, a group of snow leopards and four beasts wanted by name, each with its hunting points (German client)](../images/feats.jpg)
+
+**Made for the zone.** 34 zones have hunting feats of their own, each with its own title. Finding counts, in that zone only; you don't need to study the beast:
+
+- *Wanted: Lupos* asks for one beast by name: a rare one, an elite or a loner. Where it lives is up to you to find out.
+- *Find 3 different bears* asks for a group: a family, a kind of beast or a theme. There is at most one per zone, and beasts nobody knows yet count as well.
+
+If a wanted beast turns out not to be tameable, its hunting feat disappears. If you already have it, you keep it.
+
+A tick and the word *Achieved* mark what you have done, with the date, and the line names the number that counted then. Goals may change with a new version of the addon – what you have achieved stays achieved.
+
+**When you achieve one,** the game's achievement banner appears at the bottom of the screen, headed *Hunting feat*, with a sound and a chat line. If it brings you a new hunter rank, a second banner tells you so. Click a banner to open the tab, right-click to close it. In combat the addon waits until the fight is over. What you had already done before – at your first login with hunting feats, after an update, or when you switch on explorer mode or one of the options below – is credited in a single banner (*21 hunting feats credited*). It has no date and is marked *new* until you have looked at it.
+
+**Your other characters.** With *Show finds of my other characters* switched on, their finds count here, too. Switch it off again, and only what this character achieved on its own counts; nothing is deleted, so switching it on brings everything back.
+
+**Don't want them?** Switch off *Hunting feats* below *Explorer mode* in the settings: no tab, no banner, no hunter rank. What you have achieved stays saved.
 
 ## Beast tooltip
 
@@ -234,7 +275,7 @@ When you tame a beast, the addon notes what it actually brought along: its abili
 
 ### Beast Lore
 
-*Beast Lore* is the second way to *beast studied*, as good as taming. In Forever it shows no abilities, only whether the beast is tameable, its specialization and its diet (the addon notes those two for the family and shows them in the *Trophies* tab and on the beast page) – what the beast teaches comes from what the addon knows, as for a tamed beast. Cast it on a wild beast out of combat: the beast becomes *beast studied*, and the spot where you stand counts as its spawn point (*Beast Lore* reaches 40 m, *Tame Beast* 30 m – about the same cell). In explorer mode the chat says once, for example *Beast Lore: Forest Strider studied – now you know what it teaches you.* If nobody knows yet what the beast teaches, it says so and asks you to tame it: *Beast Lore* can only show what is already known, and it records nothing new and shares nothing. In dungeons and raids it doesn't count – the game hides there which beast it is.
+*Beast Lore* is the second way to *beast studied*, as good as taming. In Forever it shows no abilities, only whether the beast is tameable, its specialization and its diet (the addon notes those two for the family and shows them in the *Trophies* tab and on the beast page) – what the beast teaches comes from what the addon knows, as for a tamed beast. Cast it on a wild beast out of combat: the beast becomes *beast studied*, and the spot where you stand counts as its spawn point (*Beast Lore* reaches 40 m, *Tame Beast* 30 m – about the same cell). In explorer mode the chat says once, for example *Beast Lore: Forest Strider studied – now you know what it teaches you.* If nobody knows yet what the beast teaches, it says so and asks you to tame it: *Beast Lore* can only show what is already known. What it does record is whether the beast is tameable, and it shares that with other players (see [sharing](#sharing-with-other-players)) – also for beasts the addon already knows, so that it gets noticed if the game ever changes. A beast that *Beast Lore* shows as not tameable does not become *beast studied*. In dungeons and raids it doesn't count – the game hides there which beast it is.
 
 **Taming in a dungeon or raid.** The game has no maps for instances and hides most information about beasts there, even out of combat. A beast you tame inside is still recorded: the instance becomes a zone of its own in both tabs, named by the game, with a single spot meaning "somewhere in this instance". Instead of a map, the *Zone* tab shows the world map with the instance's name and a short note, as the game does inside. In instances, beasts become known only by taming them – targeting and hovering don't work there.
 
@@ -260,7 +301,7 @@ Every state names whose it is: *you have it* and *you lack it* are about you, th
 
 ## Sharing with other players
 
-Addons can't reach the internet, so players share in the game: over your guild and your group, and by whispering back when someone greets. The addon greets when you log in and when you join a group or raid; whoever greets you in your guild or group gets a greeting back, so both sides receive what the other one has. Each answer is a conversation that runs quietly in the background, one after the other, so nothing gets lost; in a big guild this can take a while after you log in. An answer picks at random from what you have, starting with what differs from the addon's data and what is not yet confirmed, and the addon remembers what each player already got from you, so you don't send the same things twice. Shared are: beasts you saw (name, level, family, classification, attack speed), what tamed beasts brought along, and spawn points – with the time and a short code instead of your name. No character names are stored. These are addon messages: nobody sees them in the chat. Messages are throttled, so traffic stays low.
+Addons can't reach the internet, so players share in the game: over your guild and your group, and by whispering back when someone greets. The addon greets when you log in and when you join a group or raid; whoever greets you in your guild or group gets a greeting back, so both sides receive what the other one has. Each answer is a conversation that runs quietly in the background, one after the other, so nothing gets lost; in a big guild this can take a while after you log in. An answer picks at random from what you have, starting with what differs from the addon's data and what is not yet confirmed, and the addon remembers what each player already got from you, so you don't send the same things twice. Shared are: beasts you saw (name, level, family, classification, attack speed), what tamed beasts brought along, whether *Beast Lore* shows a beast as tameable, and spawn points – with the time and a short code instead of your name. No character names are stored. These are addon messages: nobody sees them in the chat. Messages are throttled, so traffic stays low.
 
 **The channel as a meeting point.** To find players of the addon outside your guild and group, the addon joins the chat channel `ForeverHunterPetsNet` a little while after you log in. It never writes there – WoW Forever doesn't allow addon messages in channels anyway. The channel only shows who else is around: when you join, the addon reads the channel's member list once (without showing it in your chat) and greets up to 30 of the players there with a whisper, chosen at random (your guild is greeted through the guild). Those who have the addon answer and greet back, and both sides share as described above; each player answers at most 10 newcomers per hour. All of this is invisible addon messages. Others in the channel can see your character name, like in any channel; the addon stores no names, only a short code. The channel never takes the place of a default channel: the addon joins only once your channels have settled (not during the intro or a loading screen, not in combat or an instance), and it leaves again if a default channel such as *General* or *Trade* would end up behind it. It shows up in no chat window. If you leave the channel yourself, or it has a password, the addon stays out until you log in again and shares with guild and group only. To leave it for good, untick **Also share via the channel** below *Share observations* in the settings. New finds still go to your guild and group only; in the channel, players share once when they log in.
 
@@ -295,14 +336,15 @@ Both can be switched off in the settings, one by one or together (*Pet frame add
 
 Game options → **AddOns → Forever Hunter Pets**, or the gear in the window.
 
-![Settings page with the logo and all options, from explorer mode to Share observations (German client)](../images/settings.jpg)
+![Settings page with the logo and all options, from explorer mode with the hunting feats to sharing via the channel, and the note where your finds are stored (German client)](../images/settings.jpg)
 
 | Setting | Default | What it does |
 | --- | --- | --- |
 | Explorer mode | on (asked at first start) | explorer mode for this character; off = complete mode |
-| – Show finds of my other characters | off | in explorer mode, also count what your other characters found (per character) |
+| – Show finds of my other characters | off | in explorer mode, also count what your other characters found, for the hunting feats as well (per character) |
+| – Hunting feats | on | in explorer mode, the *Hunting feats* tab, its banner and your hunter rank (per character) |
 | Minimap button | on | button at the minimap; Ctrl + drag to move it |
-| Remember filters | on | keeps the filters of *Abilities* and *Training* per character |
+| Remember filters | on | keeps the filters of *Abilities*, *Training* and *Hunting feats* per character |
 | Beast tooltips | on | the addon's lines in beast tooltips |
 | – Empty line before / after | on / off | separates the lines from other addons |
 | – Also show ranks you have | on | also lists ranks you have, and *teaches nothing* |
@@ -338,4 +380,10 @@ Any other word after `/fhp` lists these commands in the chat. Instead of `/fhp` 
 
 **A beast shows no status in the tooltip.** Status is shown in explorer mode only, and only for beasts that live in this zone or that you tracked here.
 
-**Where is my data?** In `WTF\Account\<account>\SavedVariables\Forever-Hunter-Pets.lua` (shared by your characters) and in each character's `SavedVariables` folder (mode, learning progress, filters, explorer finds). The account file also holds a short history of sharing over your last 30 sessions (counts only, no names) and the short codes of players who shared with you. For each player you shared with (at most 500), it keeps their short code and short checksums of what they already got from you – no names and no content; after 30 days a player is forgotten and gets everything again. Please don't post the file publicly.
+**Where is my data?** In `WTF\Account\<account>\SavedVariables\Forever-Hunter-Pets.lua` (shared by your characters) and in each character's `SavedVariables` folder (mode, learning progress, filters, explorer finds, hunting feats). The account file also holds a short history of sharing over your last 30 sessions (counts only, no names) and the short codes of players who shared with you. For each player you shared with (at most 500), it keeps their short code and short checksums of what they already got from you – no names and no content; after 30 days a player is forgotten and gets everything again. Please don't post the file publicly.
+
+**What if I delete these files or lose them?** They exist only on your computer; there is no copy anywhere else. Without the account file, the addon loses what it collected and what others shared with you; each character's finds come back when it logs in. Without a character's file, that character starts all over: mode, learning progress, finds and hunting feats. Nothing breaks, the addon simply starts fresh. So take the `WTF` folder along when you move to a new computer or reinstall the game.
+
+If you want to delete the `WTF` folder, for example because the game has trouble starting, quit the game and make a copy of the folder first. To bring back only this addon's data afterwards, log in once with each of your characters, quit the game and copy every `Forever-Hunter-Pets.lua` from the copy to the same place in the new `WTF` folder. There is one in the account's `SavedVariables` folder and one in each character's. The addon's own folder in `Interface\AddOns` does not contain your finds, so a copy of that one does not help.
+
+The game also keeps the previous version of every file next to it, as `Forever-Hunter-Pets.lua.bak`: quit the game, delete the damaged `.lua` file if there is one, and remove `.bak` from the name of the copy.

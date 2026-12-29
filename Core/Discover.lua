@@ -22,12 +22,24 @@ local D = ns.Data
 -- Im Entdeckermodus die des Charakters (ForeverHunterPetsCharDB: seenIn, loc), mit der Unteroption „Funde meiner
 -- anderen Charaktere zeigen“ (ns.char.shareFinds) die des Kontos; im Komplettmodus immer die des Kontos. Alle
 -- Lesestellen für Fährten, eigene Zellen (Core/Places.lua) und eigene Zähmungen gehen über diese Weiche.
+-- Die Jagderfolge fragen auch bei eingeschalteter Unteroption, was der Charakter allein geschafft hat (#184):
+-- ns.OnlyOwnFinds(fn) ruft fn auf und zählt so lange nur dessen Funde.
+local onlyOwn = false
 local function accountFinds()
+  if onlyOwn then return false end
   return not ns.Discovering() or (ns.char ~= nil and ns.char.shareFinds == true)
 end
 function ns.Finds()
   if accountFinds() then return ns.db end
   return ns.char
+end
+
+function ns.OnlyOwnFinds(fn)
+  onlyOwn = true
+  local ok, res = pcall(fn)
+  onlyOwn = false
+  if not ok then error(res, 0) end
+  return res
 end
 
 -- Zählt die Zähmung als eigener Fund? Je Charakter nur die mit dessen Kürzel (Kürzel leer: noch nicht
@@ -171,9 +183,15 @@ function ns.DiscoverZones()
       for x in list:gmatch("%d+") do set[tonumber(x)] = true end
     end
   end
-  local out = {}
-  for map in pairs(set) do out[#out + 1] = map end
-  table.sort(out, function(x, y) return ns.ZoneName(x) < ns.ZoneName(y) end)
+  local out, key = {}, {}
+  for map in pairs(set) do
+    local name = ns.ZoneName(map)
+    out[#out + 1], key[map] = map, ns.W and ns.W.SortKey(name) or name   -- „Dämmerwald“ vor „Dun Morogh“
+  end
+  table.sort(out, function(x, y)
+    if key[x] ~= key[y] then return key[x] < key[y] end
+    return x < y
+  end)
   return out
 end
 
@@ -637,8 +655,7 @@ end
 -- Summe: { [map] = { found = 3, beasts = 12 } }, { found = 37, beasts = 134 }. Ein Tier, das in mehreren Zonen lebt,
 -- zählt in jeder Zone; in der Summe einmal, gefunden, sobald es in irgendeiner Zone gefunden ist. Bewusst nicht
 -- ns.ZoneProgress je Zone: Das rechnet auch Lehrtiere, Ränge und Kacheln und wäre für alle Zonen zu viel. Gezählt
--- wird nur beim Zeichnen (Reiter „Gebiet“, Jägerrang), nie im Hintergrund. Die Summe ist auch die Grundlage des
--- Jägerrangs (#181). zones: Liste der Zonen, sonst ns.DiscoverZones().
+-- wird nur beim Zeichnen des Reiters „Gebiet“, nie im Hintergrund. zones: Liste der Zonen, sonst ns.DiscoverZones().
 function ns.ZoneTallies(zones)
   local out, all, found = {}, {}, {}
   for _, map in ipairs(zones or ns.DiscoverZones()) do
@@ -658,25 +675,6 @@ function ns.ZoneTallies(zones)
   for _ in pairs(all) do total.beasts = total.beasts + 1 end
   for _ in pairs(found) do total.found = total.found + 1 end
   return out, total
-end
-
--- ---- Jägerrang (#181) ----
--- Ein Titel nach den gefundenen Tieren über alle Zonen, derselben Summe wie die Gesamtzeile der Zonenauswahl
--- (ns.ZoneTallies, #180), damit Rang und Zeile nie auseinanderlaufen. Feste Zahlen statt Anteile: Neue Stammdaten und
--- Funde anderer machen Y größer, mit Anteilen verlöre man einen Rang wieder; ein erreichtes Ziel soll bleiben (wie
--- bei Erfolgen, #66). Nur im Entdeckermodus, nur lokal, nichts gespeichert oder geteilt.
-local HUNTER_RANKS = {
-  { at = 0, name = "Tracker" },
-  { at = 20, name = "Stalker" },
-  { at = 60, name = "Warden" },
-  { at = 120, name = "Master of the Wild" },
-}
-ns.HUNTER_RANKS = HUNTER_RANKS
--- Rang zu so vielen gefundenen Tieren und der nächste (nil beim höchsten): je { at = Schwelle, name = Schlüssel in L }
-function ns.HunterRank(found)
-  local i = 1
-  while HUNTER_RANKS[i + 1] and (found or 0) >= HUNTER_RANKS[i + 1].at do i = i + 1 end
-  return HUNTER_RANKS[i], HUNTER_RANKS[i + 1]
 end
 
 -- /fhp gebiet: Fortschritt der aktuellen Zone im Chat, für Spieler (übersetzt seit #63)
@@ -753,7 +751,31 @@ local function takeOver()
   end
   db.discoverOwner = me
 end
-ns.On("PLAYER_LOGIN", function() ns.SafeCall("discover", takeOver) end)
+
+-- ---- Konto auffüllen (#318) ----
+-- Fährten, Zellen und mit Wildtierkunde betrachtete Tiere stehen je Charakter und fürs Konto. Geht nur die Datei des
+-- Kontos verloren, bekommt es sie beim Einloggen von jedem Charakter zurück. Das läuft immer: Eine Erkennung „Datei
+-- fehlt“ verpasste Charaktere, die sich erst später einloggen. Gesperrtes ist beim Laden schon entfernt
+-- (dropUnwanted, Core/Sightings.lua). Geteilt wird dadurch nichts sofort, der Charakter bekommt nichts dazu.
+-- Eigene Zähmungen und Sichtungen stehen nur beim Konto und lassen sich so nicht zurückholen.
+local function refillAccount()
+  local db, char = ns.db, ns.char
+  if not (db and char) then return end
+  db.seenIn, db.loc, db.lore = db.seenIn or {}, db.loc or {}, db.lore or {}
+  for npc, list in pairs(char.seenIn or {}) do db.seenIn[npc] = mergeList(db.seenIn[npc], list) end
+  for npc, maps in pairs(char.loc or {}) do
+    local own = db.loc[npc] or {}
+    db.loc[npc] = own
+    for map, cells in pairs(maps) do
+      if own[map] ~= cells then own[map] = mergeCells(own[map], cells) end
+    end
+  end
+  for npc in pairs(char.lore or {}) do db.lore[npc] = true end
+end
+ns.On("PLAYER_LOGIN", function()
+  ns.SafeCall("discover", takeOver)   -- zuerst: Sie erkennt am leeren Konto, dass es nichts zu übernehmen gibt
+  ns.SafeCall("discover", refillAccount)
+end)
 
 -- Die Probe „Kampf“ (E1) ist ausgewertet: Ein Kampf bringt nichts Zusätzliches, siehe
 -- docs/technik/api-befunde.md. Ihre Reste in den SavedVariables werden gelöscht.

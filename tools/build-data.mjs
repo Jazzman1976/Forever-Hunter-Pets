@@ -11,8 +11,9 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
-const OWN = path.join(HERE, 'eigene');
-const OUT = path.join(HERE, 'data.json');
+// Andere Ordner nur für die Prüfung (tools/test/szenarien/t327-generator.mjs)
+const OWN = process.env.FHP_EIGENE || path.join(HERE, 'eigene');
+const OUT = process.env.FHP_DATEN || path.join(HERE, 'data.json');
 const read = (name) => JSON.parse(fs.readFileSync(path.join(OWN, name), 'utf8'));
 
 // Belegung eines Lehrtiers (`conf`): 1 belegt, 2 unsicher, 3 unbelegt (geschätzt; gibt es noch nicht).
@@ -58,6 +59,12 @@ const ways = fs.existsSync(path.join(OWN, 'melder-wege.json')) ? read('melder-we
 // Begleiter von NPCs und andere Tiere, die sich nicht zähmen lassen. Ein Eintrag gilt, wenn alle Felder, die er hat,
 // zutreffen; ohne karten überall, ohne stufen auf jeder Stufe.
 const blockList = fs.existsSync(path.join(OWN, 'nicht-zaehmbar.json')) ? read('nicht-zaehmbar.json') : [];
+// unter-schwelle.json: { NPC-ID: { name, aufnehmen: true | false, quelle, datum } }, Entscheidung des Maintainers zu Tieren,
+// deren Nachweis FOREIGN_SURE Melder noch nicht erreicht (#323, unten bei „Unter der Schwelle“)
+const belowIn = fs.existsSync(path.join(OWN, 'unter-schwelle.json')) ? read('unter-schwelle.json') : {};
+// familien-bestaetigt.json: [{ faehigkeit, rang (Zauber-ID), familie (Familien-ID), quelle, datum }], Familien, die der
+// Maintainer zu einer Fähigkeit bestätigt hat, obwohl die Zähmungen dafür noch nicht reichen (#327)
+const famConfirmed = fs.existsSync(path.join(OWN, 'familien-bestaetigt.json')) ? read('familien-bestaetigt.json') : [];
 // instanzen.json: { Instanz-ID: { typ: "party" | "raid", quelle, datum } } (tools/import-observations.mjs, #231). Instanzen
 // sind Zonen mit der Kennung INSTANCE_BASE + Instanz-ID (Core/Places.lua). Der Eintrag ist freiwillig: Fehlt er, warnt
 // der Generator nur; die Zone kommt trotzdem, ohne Typ (dann ohne Aufschlag beim Aufwand). Den Namen nennt der Client.
@@ -96,6 +103,10 @@ const enough = (reps, n = FOREIGN_SURE) => {
   return false;
 };
 
+// zaehmbar.json: [{ npc, zaehmbar, zeit, melder }], was Wildtierkunde über die Zähmbarkeit zeigt (#306,
+// tools/import-observations.mjs), je Tier und Melder die neueste Angabe
+const tameableIn = fs.existsSync(path.join(OWN, 'zaehmbar.json')) ? read('zaehmbar.json') : [];
+
 const problems = [];
 const need = (cond, msg) => { if (!cond) problems.push(msg); };
 const warnings = [];
@@ -117,6 +128,10 @@ for (const e of blockList) {
 const blocked = (npc, map, level) => (blocks.get(Number(npc)) || []).some((e) =>
   (e.karten == null || (map != null && e.karten.includes(Number(map))))
   && (e.stufen == null || (level != null && level >= e.stufen.min && level <= (e.stufen.max ?? e.stufen.min))));
+for (const [id, e] of Object.entries(belowIn)) {
+  need(/^\d+$/.test(id) && typeof e?.aufnehmen === 'boolean' && e.quelle && e.datum,
+    `unter-schwelle.json: ${id} ohne „aufnehmen“ (true oder false), Quelle oder Datum`);
+}
 // Sichtungen kennen keine Karte: Hier fallen nur die heraus, die überall gesperrt sind. Gesperrte Tiere, von denen nach
 // den Fundorten nichts übrig bleibt, fallen unten ganz aus den Tieren (beastIds).
 const sightings = sightingsAll.filter((s) => !blocked(s.npc, null, s.stufe));
@@ -305,16 +320,14 @@ const abilitiesIn = [
 const foreignRanksIn = fs.existsSync(path.join(OWN, 'fremde-raenge.json')) ? read('fremde-raenge.json') : {};
 {
   const knownIds = new Set(abilitiesIn.flatMap((a) => (a.ranks || []).map((r) => r.id)));
-  const shownBy = new Map(); // Zauber-ID → { own, reps: Set, npcs: Set }
+  const shownBy = new Map(); // Zauber-ID → { own, reps: Set }
   for (const o of observations) {
     for (const id of o.zauber || []) {
       if (knownIds.has(id) || !foreignRanksIn[id]) continue;
-      const e = shownBy.get(id) ?? shownBy.set(id, { own: false, reps: new Set(), npcs: new Set() }).get(id);
+      const e = shownBy.get(id) ?? shownBy.set(id, { own: false, reps: new Set() }).get(id);
       if (ownReps.has(o.melder)) e.own = true; else e.reps.add(o.melder);
-      e.npcs.add(o.npc);
     }
   }
-  const famOf = (npc) => beastsIn[npc]?.fam ?? sightingsAll.find((s) => s.npc === npc && s.familie)?.familie ?? null;
   const fresh = new Map(); // Name → neue Fähigkeit
   let added = 0, waiting = 0;
   for (const [id, f] of Object.entries(foreignRanksIn)) {
@@ -333,10 +346,6 @@ const foreignRanksIn = fs.existsSync(path.join(OWN, 'fremde-raenge.json')) ? rea
       }
       a.ranks.push(rank);
       a.ranks.sort((x, y) => x.rank - y.rank);
-      // wie im Addon (ns.MergeSurveyAbilities): die Familien der Tiere, die den Rang zeigten, kommen dazu
-      if (a.kind === 'family') {
-        a.families = [...new Set([...(a.families || []), ...[...e.npcs].map(famOf).filter((x) => x != null)])].sort((x, y) => x - y);
-      }
     } else {
       const key = de ?? en;
       let n = fresh.get(key);
@@ -344,18 +353,46 @@ const foreignRanksIn = fs.existsSync(path.join(OWN, 'fremde-raenge.json')) ? rea
         n = { de, en, kind: 'family', source: 'tame', families: [], ranks: [],
           beleg: `Zähmungen anderer Spieler, Name und Rang vom eigenen Client, seit ${f.datum} (tools/eigene/fremde-raenge.json)` };
         fresh.set(key, n);
-        // vor die Tempo-Fähigkeiten: die stehen im Addon am Ende, nach dem Tempo sortiert (#189)
+        // vor die Tempo-Fähigkeiten: die stehen in den Daten am Ende, nach dem Tempo sortiert (#189)
         const firstTrait = abilitiesIn.findIndex((x) => x.kind === 'trait');
         abilitiesIn.splice(firstTrait < 0 ? abilitiesIn.length : firstTrait, 0, n);
       }
       if (n.ranks.some((r) => r.rank === f.rang)) continue;
       n.ranks.push(rank);
       n.ranks.sort((x, y) => x.rank - y.rank);
-      n.families = [...new Set([...n.families, ...[...e.npcs].map(famOf).filter((x) => x != null)])].sort((x, y) => x - y);
     }
     added++;
   }
   if (added || waiting) console.log(`Fremde Ränge: ${added} übernommen, ${waiting} warten auf weitere Melder (ab ${FOREIGN_SURE})`);
+}
+
+// ---- Familien aus Zähmungen (#103, #327) ----
+// Zeigt ein gezähmtes Tier einen Rang, kann seine Familie die Fähigkeit: mit einer eigenen Zähmung sofort, sonst ab
+// FOREIGN_SURE fremden Meldern über zwei Absender, gezählt über alle Ränge der Fähigkeit. Das gilt auch für Ränge, die
+// die eigene Erhebung schon kennt; sonst ginge eine Familie verloren, sobald man den Rang selbst gelernt hat. Dazu
+// kommt, was der Maintainer bestätigt hat (familien-bestaetigt.json). Weggenommen wird nie etwas.
+{
+  const famOf = (npc) => beastsIn[npc]?.fam ?? sightingsAll.find((s) => s.npc === npc && s.familie)?.familie ?? null;
+  const byRank = new Map(abilitiesIn.filter((a) => a.kind === 'family').flatMap((a) => a.ranks.map((r) => [r.id, a])));
+  const shown = new Map(); // Fähigkeit → Map(Familie → { own, reps: Set })
+  for (const o of observations) {
+    const list = new Set((o.zauber || []).map((id) => byRank.get(id)).filter(Boolean));
+    const fam = list.size ? famOf(o.npc) : null;
+    if (fam == null) continue;
+    for (const a of list) {
+      const m = shown.get(a) ?? shown.set(a, new Map()).get(a);
+      const e = m.get(fam) ?? m.set(fam, { own: false, reps: new Set() }).get(fam);
+      if (ownReps.has(o.melder)) e.own = true; else e.reps.add(o.melder);
+    }
+  }
+  const addFams = (a, fams) => { a.families = [...new Set([...(a.families || []), ...fams])].sort((x, y) => x - y); };
+  for (const [a, m] of shown) addFams(a, [...m].filter(([, e]) => e.own || enough(e.reps)).map(([fam]) => fam));
+  for (const c of famConfirmed) {
+    const text = `Bestätigte Familie ${c.familie} zu ${c.faehigkeit} (${c.rang})`;
+    need(c.quelle && c.datum, `${text} ohne Quelle oder Datum`);
+    need(Number.isInteger(c.familie) && byRank.has(c.rang), `${text}: Familie ungültig oder Rang gehört zu keiner Fähigkeit einer Familie`);
+    if (byRank.has(c.rang)) addFams(byRank.get(c.rang), [c.familie]);
+  }
 }
 
 // ---- Werte aus fremden Lesungen der Wildtierausbildung (#111) ----
@@ -516,6 +553,9 @@ for (const c of corrections) {
 // hat, fällt es heraus. Unter Fremden geht gesehen vor. Jeder Widerspruch wird gemeldet – dann wackelt
 // die Annahme, dass die NPC-ID die Fähigkeiten festlegt. Eine Zähmung mit einer Zauber-ID, die zu keiner
 // erhobenen Fähigkeit gehört, widerlegt nichts: Die ID kann ein höherer Rang sein (#114, wie ns.HasUnknownSpell).
+// Hat das Tier den Rang schon unter dessen Pet-Stufe gezeigt (Ducken 4 ab Pet-Stufe 35 auf Stufe 15), widerspricht eine
+// Zähmung ohne ihn schon ab dieser Stufe (#311). Das wird nur gemeldet: Von selbst entfällt ein Paar erst ab der
+// Pet-Stufe, denn eine einzelne falsche fremde Meldung könnte die Grenze zu weit senken.
 const hasUnknown = (o) => (o.zauber || []).some((id) => !spellRank.has(id));
 for (const [a, pairs] of seen) {
   if (a.kind === 'trait') continue;
@@ -525,10 +565,12 @@ for (const [a, pairs] of seen) {
     // Ein Rang ohne Pet-Stufe (aus einem Zauberbuch oder aus fremden Zähmungen) widerlegt nichts (#103, wie verdict in
     // Core/Observe.lua): Man weiß nicht, ab welcher Stufe er käme.
     if (r.level == null) continue;
-    const against = observations.filter((o) => o.npc === e.npc && o.stufe >= r.level && !hasUnknown(o)
+    const from = Math.min(r.level, ...observations.filter((o) => o.npc === e.npc && (o.zauber || []).includes(r.id))
+      .map((o) => o.stufe));
+    const against = observations.filter((o) => o.npc === e.npc && o.stufe >= from && !hasUnknown(o)
       && !(o.zauber || []).includes(r.id) && !higher.some((id) => (o.zauber || []).includes(id)));
     if (!against.length) continue;
-    const ownAgainst = !e.own && against.some((o) => ownReps.has(o.melder));
+    const ownAgainst = !e.own && against.some((o) => ownReps.has(o.melder) && o.stufe >= r.level);
     if (ownAgainst) refuted.add(`${label(a)}:${e.npc}:${e.rank}`);
     warnings.push(`Widerspruch: NPC ${e.npc} mit ${label(a)} ${e.rank} gesehen, aber ${against.length} Zähmung(en) `
       + `ohne (Stufe ${against.map((o) => o.stufe).join(', ')})`
@@ -682,15 +724,31 @@ const sightedNames = new Map(); // NPC-ID → { de, en }
 // Ein gesperrtes Tier ohne Fundort und ohne Lehre fällt ganz heraus (#90): Von ihm weiß man nur, dass es nicht
 // zähmbar ist. Von Hand Gepflegtes bleibt.
 const teachers = new Set(abilities.flatMap((a) => a.teach.map((t) => t.id)));
-// Nachweis (#305): Nur gesichtet reicht nicht. Ein Tier braucht dazu eine Zähmung oder eine Fundort-Zelle, egal von wem
-// und auch unter der Melder-Schwelle; sonst ist offen, ob man es überhaupt finden und zähmen kann (oft Tiere von NPCs
-// aus der Zeit vor dem Filter #229). Gesperrt wird nichts: Es wird weiter gesammelt, mit dem ersten Nachweis ist es da.
+// Nachweis (#305): Nur gesichtet reicht nicht. Ein Tier braucht dazu eine Zähmung oder eine Fundort-Zelle; sonst ist
+// offen, ob man es überhaupt finden und zähmen kann (oft Tiere von NPCs aus der Zeit vor dem Filter #229). Gesperrt wird
+// nichts: Es wird weiter gesammelt. Gibt es einen Nachweis, aber noch unter der Melder-Schwelle, entscheidet der
+// Maintainer (#323, unten bei „Unter der Schwelle“).
 const proven = new Set(observations.map((o) => o.npc));
 for (const src of [cells, foreignCells]) {
   for (const [npc, maps] of Object.entries(src)) {
     if (Object.keys(maps).some((map) => !blocked(npc, map))) proven.add(Number(npc));
   }
 }
+// Zähmbarkeit (#306): letzte Zähmung und Angaben aus Wildtierkunde je Tier. „Zähmbar“ gilt mit einer eigenen Angabe
+// sofort, sonst ab FOREIGN_SURE Meldern über zwei Absender. Als Nachweis im Sinn von #305 zählt es nicht: Es belegt
+// nicht, dass man das Tier findet.
+const lastTame = new Map(); // NPC-ID → Zeit
+for (const o of observations) lastTame.set(o.npc, Math.max(lastTame.get(o.npc) ?? 0, o.zeit));
+const lore = new Map(); // NPC-ID → { yes: [Angabe, …], no: [Angabe, …] }
+for (const e of tameableIn) {
+  need(Number.isInteger(e.npc) && typeof e.zaehmbar === 'boolean' && e.zeit && e.melder, `Wildtierkunde: unbrauchbarer Eintrag ${JSON.stringify(e)}`);
+  const l = lore.get(e.npc) ?? lore.set(e.npc, { yes: [], no: [] }).get(e.npc);
+  l[e.zaehmbar ? 'yes' : 'no'].push(e);
+}
+const loreYes = (npc) => {
+  const yes = lore.get(npc)?.yes || [];
+  return yes.some((e) => ownReps.has(e.melder)) || enough(new Set(yes.map((e) => e.melder)));
+};
 const unproven = [];
 const beastIds = new Set([
   ...Object.keys(beastsIn).map(Number),
@@ -727,7 +785,37 @@ for (const id of [...beastIds].sort((x, y) => x - y)) {
   const disp = sk && sk.quelle && sk.datum && Array.isArray(sk.disp)
     ? [...new Set(sk.disp.filter((d) => Number.isInteger(d) && d > 0))].sort((x, y) => x - y) : [];
   if (disp.length) beasts[id].disp = disp;
+  // offen (#306): weder gezähmt noch nach Wildtierkunde zähmbar; das geht im Addon beim Teilen vor (Core/Tameable.lua)
+  if (!lastTame.has(id) && !loreYes(id)) beasts[id].open = true;
 }
+
+// ---- Unter der Schwelle (#323) ----
+// Im Spiel zeigt das Addon ein Tier außerhalb der Stammdaten erst ab FOREIGN_SURE Meldern (ns.TrophyBeasts, ns.BeastsIn).
+// In die Stammdaten kommt oder darin bleibt es darunter nur, wenn der Maintainer es in unter-schwelle.json so entschieden
+// hat; ohne Entscheidung bricht der Lauf unten ab. Belegt ist ein Tier mit einem eigenen oder ausgelieferten Fundort,
+// einer eigenen Zähmung, von Hand (tiere.json) oder mit FOREIGN_SURE Meldern einer Zähmung oder eines Fundorts, gezählt
+// je Tier und Karte wie im Addon (ns.ForeignCellsOk), beides nicht zusammen. „aufnehmen: false“ sperrt nichts: Es wird
+// weiter gesammelt. Das Nein gilt auch ab der Schwelle weiter, solange das Tier nie gezähmt wurde und Wildtierkunde es
+// nicht als zähmbar zeigt (#327): Mehr Fundorte sagen nicht, dass man es zähmen kann. Danach gilt die Schwelle.
+const tamers = new Map(); // NPC-ID → Set(Melder)
+for (const o of observations) (tamers.get(o.npc) ?? tamers.set(o.npc, new Set()).get(o.npc)).add(o.melder);
+const cellReps = (id) => Object.entries(foreignCells[id] || {}).filter(([map]) => !blocked(id, map))
+  .map(([map, byRep]) => [map, new Set(Object.keys(byRep))]);
+const sure = (reps) => [...reps].some((r) => ownReps.has(r)) || enough(reps);
+const below = []; // { id, b, decision }
+for (const id of Object.keys(beasts).map(Number)) {
+  const decision = belowIn[id];
+  const no = decision && !decision.aufnehmen && !beastsIn[id] && !lastTame.has(id) && !loreYes(id);
+  if (!no && (beastsIn[id] || Object.keys(coords[id] || {}).length || sure(tamers.get(id) || new Set())
+    || cellReps(id).some(([, reps]) => sure(reps)))) continue;
+  below.push({ id, b: beasts[id], decision });
+  if (decision && !decision.aufnehmen) {
+    delete beasts[id];
+    delete coords[id];
+    for (const a of abilities) a.teach = a.teach.filter((t) => t.id !== id);
+  }
+}
+const belowDone = Object.keys(belowIn).map(Number).filter((id) => !below.some((x) => x.id === id));
 
 const families = {};
 // erhobene Familien (Name, wie der Client ihn nennt), von Hand Gepflegtes geht vor
@@ -837,6 +925,66 @@ for (const npc of Object.keys(data.coords)) {
 const borderBlocks = blockList.filter((e) => e.grund === 'grenze').flatMap((e) => (e.karten || []).map((z) =>
   `gesperrt: ${beastName(e.npc)} in Zone ${z} seit ${e.datum} – Fundorte ${others(zoneList(e.npc), z)}`));
 
+// ---- Zähmbarkeit zur Durchsicht (#306) ----
+// Drei Listen, die der Maintainer vor jedem Import durchgeht. Nichts wird von selbst gesperrt oder entsperrt.
+// - Verdächtige: von mindestens SUSPECT_SEEN Spielern gesehen (Sichtungen und Fundorte, eigene Charaktere zusammen als
+//   einer), aber nie gezähmt und nicht als zähmbar gezeigt. 30, weil von den so oft gesehenen Tieren nur 6 % ohne
+//   Zähmung waren (24.12.2026).
+// - Vielleicht geändert: Wildtierkunde zeigte „nicht zähmbar“, und danach spricht nichts mehr für zähmbar. Eine ältere
+//   Zähmung verdeckt das nicht, damit eine Änderung durch Blizzard auffällt. Verglichen wird auf den Tag, genauer ist
+//   die Zeit fremder Angaben nicht.
+// - Gesperrt, aber zähmbar: eine Zähmung oder „zähmbar“ zu einem gesperrten Tier, außer Grenzfällen (#285).
+const SUSPECT_SEEN = 30;
+const seenBy = new Map(); // NPC-ID → Set(Melder, eigene als „eigen“)
+const saw = (npc, rep) => (seenBy.get(Number(npc)) ?? seenBy.set(Number(npc), new Set()).get(Number(npc)))
+  .add(ownReps.has(rep) ? 'eigen' : rep);
+for (const s of sightingsAll) saw(s.npc, s.melder);
+for (const npc of Object.keys(cells)) saw(npc, [...ownReps][0]);
+for (const [npc, maps] of Object.entries(foreignCells)) for (const m of Object.values(maps)) for (const rep of Object.keys(m)) saw(npc, rep);
+const dayOf = (t) => new Date(t * 1000).toISOString().slice(0, 10);
+const newest = (l) => Math.max(...l.map((e) => e.zeit));
+const loreText = (l, label) => `${label} laut ${l.length} ${l.length === 1 ? 'Melder' : 'Meldern'}`
+  + `${l.some((e) => ownReps.has(e.melder)) ? ' (auch eigene Angabe)' : ''}, zuletzt ${dayOf(newest(l))}`;
+const tameText = (npc) => (lastTame.has(npc) ? `zuletzt gezähmt ${dayOf(lastTame.get(npc))}` : 'nie gezähmt');
+const CLS_NAME = { 1: 'Elite', 2: 'Rar-Elite', 3: 'Boss', 4: 'Rar' };
+const suspects = [], changed = [];
+for (const npc of Object.keys(beasts).map(Number)) {
+  const b = beasts[npc], l = lore.get(npc), seen = seenBy.get(npc)?.size || 0;
+  if (b.open && seen >= SUSPECT_SEEN) {
+    const lv = b.min == null ? '?' : b.min === b.max ? b.min : `${b.min}-${b.max}`;
+    suspects.push({ seen, text: `${beastName(npc)}, Stufe ${lv}${CLS_NAME[b.cls] ? `, ${CLS_NAME[b.cls]}` : ''}: ${seen} Spieler` });
+  }
+  if (!l?.no.length) continue;
+  const pro = Math.max(lastTame.get(npc) ?? 0, loreYes(npc) ? newest(l.yes) : 0);
+  if (pro && dayOf(pro) > dayOf(newest(l.no))) continue;
+  changed.push(`${beastName(npc)}: ${loreText(l.no, '„nicht zähmbar“')}; `
+    + `${l.yes.length ? `${loreText(l.yes, '„zähmbar“')}; ` : ''}${tameText(npc)}`);
+}
+suspects.sort((a, b) => b.seen - a.seen);
+const unblock = [];
+for (const [npc, list] of blocks) {
+  const hard = list.filter((e) => e.grund !== 'grenze');
+  const yes = lore.get(npc)?.yes || [];
+  if (!hard.length || !(lastTame.has(npc) || yes.length)) continue;
+  unblock.push(`${hard[0].name || beastName(npc)} (${npc}), gesperrt als „${[...new Set(hard.map((e) => e.grund))].join(', ')}“: `
+    + `${yes.length ? `${loreText(yes, '„zähmbar“')}; ` : ''}${tameText(npc)}`);
+}
+
+// Unter der Schwelle (#323): was man für die Entscheidung braucht, noch offene zuerst
+const rawName = (id) => { // auch ein Name, der selbst noch auf Melder wartet, deutsch zuerst
+  const list = sightingsAll.filter((x) => x.npc === id && x.name);
+  return (list.find((x) => x.sprache === 'deDE') || list[0])?.name;
+};
+const belowText = ({ id, b, decision }) => {
+  const lv = b.min == null ? '?' : b.min === b.max ? b.min : `${b.min}-${b.max}`;
+  const fam = families[b.fam]?.de || families[b.fam]?.en || 'Familie unbekannt';
+  const places = cellReps(id).map(([map, reps]) => `${map}: ${reps.size}`).join(', ');
+  return `${b.de || decision?.name || rawName(id) || b.en || '?'} (${id}), ${fam}, Stufe ${lv}${CLS_NAME[b.cls] ? `, ${CLS_NAME[b.cls]}` : ''}; `
+    + `gezähmt von ${tamers.get(id)?.size || 0}; Fundort (Karte: Melder) ${places || 'keiner'}`
+    + (decision ? ` → ${decision.aufnehmen ? 'aufgenommen' : 'draußen'} seit ${decision.datum}` : '');
+};
+const belowOpen = below.filter((x) => !x.decision);
+
 // ---- Vergleich mit dem Stand in Git (#37) ----
 // Neue, weggefallene und umgezogene Fähigkeiten (Herkunft tame ↔ trainer) brechen ab, bis man sie geprüft hat und
 // mit --neue-faehigkeiten bestätigt: So wären die Jägerzauber aus #34 nicht unbemerkt in die Stammdaten gekommen.
@@ -926,6 +1074,16 @@ if (old) {
   }
 }
 
+// Unter der Schwelle (#323): Abbruch, bis der Maintainer über jedes Tier entschieden hat. Bewusst ohne Schalter, damit
+// jede Entscheidung mit Datum in den Daten steht und die Action denselben Stand baut.
+if (belowOpen.length) {
+  console.error(`Abbruch – ${belowOpen.length} ${belowOpen.length === 1 ? 'Tier' : 'Tiere'} mit Nachweis unter ${FOREIGN_SURE} Meldern ohne Entscheidung:\n  `
+    + belowOpen.map((x) => `${belowText(x)}; ${old ? (old.beasts[x.id] ? 'schon in den Stammdaten' : 'neu') : 'Stand unbekannt'}`).join('\n  ')
+    + '\nMit dem Maintainer entscheiden und in tools/eigene/unter-schwelle.json eintragen: '
+    + '"<NPC-ID>": { "name", "aufnehmen": true oder false, "quelle", "datum" }');
+  process.exit(1);
+}
+
 fs.writeFileSync(OUT, JSON.stringify(data, null, 1) + '\n');
 
 const pairs = countPairs(data);
@@ -939,3 +1097,11 @@ if (borderCases.length || borderBlocks.length) {
   console.log(`Grenzfälle zur Durchsicht vor dem Import (${borderCases.length} verdächtig, ${borderBlocks.length} gesperrt; `
     + `Zonen als uiMapID, dahinter die Zahl der Fundorte):\n  ` + [...borderCases.map((c) => c.text), ...borderBlocks].join('\n  '));
 }
+const review = (title, list) => { if (list.length) console.log(`${title} (${list.length}):\n  ` + list.join('\n  ')); };
+review(`Verdächtige zur Durchsicht – ab ${SUSPECT_SEEN} Spielern gesehen, nie gezähmt`, suspects.map((x) => x.text));
+review('Vielleicht geändert – nach Wildtierkunde nicht zähmbar', changed);
+review('Gesperrt, aber zähmbar', unblock);
+review(`Unter der Schwelle zur Durchsicht – Nachweis von weniger als ${FOREIGN_SURE} Meldern oder Nein ohne Zähmung, Entscheidung in unter-schwelle.json`,
+  below.map(belowText));
+review('Entscheidung in unter-schwelle.json erledigt (belegt oder ohne jeden Nachweis), Eintrag löschen',
+  belowDone.map((id) => `${belowIn[id].name || beastName(id)} (${id})`));

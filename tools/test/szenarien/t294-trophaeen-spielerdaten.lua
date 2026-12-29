@@ -4,7 +4,8 @@
 -- unbekannt“, und zwar mit Namen wie unter jeder Kachel. Neue Sichtungen kommen beim nächsten Öffnen dazu.
 -- Schritt 2: Solange der Reiter offen ist, liest das Addon die Skin-Nummern dieser Tiere selbst, mit einem einzigen
 -- Rahmen, jedes Tier zweimal gesetzt, nur der zweite Wert zählt, nicht 0 und nicht die Nummer des vorigen Tiers.
--- Seit #305 braucht eine Sichtung oder Fährte dazu einen Nachweis: irgendeine Zähmung oder Fundort-Zelle, egal von wem.
+-- Seit #305 braucht eine Sichtung oder Fährte dazu einen Nachweis (Zähmung oder Fundort-Zelle), seit #323 zählt fremder
+-- Nachweis erst ab derselben Schwelle wie im Reiter „Gebiet“: 3 Melder über zwei Absender, je Karte bzw. Zähmungen für sich.
 -- lädt: UI/Widgets.lua UI/MapCanvas.lua UI/Trophies.lua
 local FRAMES = {}
 local plainCreateFrame = CreateFrame
@@ -25,12 +26,13 @@ end
 
 local OWN, FOREIGN, NOFAM, CELL, TRACK, TAMED, BLOCKED, LATE = 990001, 990002, 990003, 990004, 990005, 990006, 990007, 990008
 local ONLYSEEN, ONLYTRACK, RAWCELL = 990011, 990012, 990013   -- ohne Nachweis; eine unbestätigte fremde Zelle
+local RAWTAME, SCATTER, LORE, BARE = 990014, 990015, 990016, 990017   -- eine fremde Zähmung; je Karte ein Melder; Wildtierkunde; nur Stammdaten
 local t = 1792000000
 local function sight(npc, level, fam, name, rep)
   t = t + 1
   return ("%d;%d;0;%d;deDE;%s;%d;%s"):format(npc, level, fam, name, t, rep)
 end
-local function tame(npc) return ("%d;12;;2.0;%d;d0000001"):format(npc, t) end
+local function tame(npc, rep) return ("%d;12;;2.0;%d;d000000%d"):format(npc, t, rep) end
 Login({
   sights = {
     sight(OWN, 12, 7, "Eigener Geier", ""),
@@ -39,10 +41,22 @@ Login({
     sight(BLOCKED, 15, 7, "Wachgeier", ""),
     sight(ONLYSEEN, 10, 8, "Stallkrebs", ""),
     sight(RAWCELL, 10, 8, "Uferkrebs", ""),
+    sight(RAWTAME, 10, 8, "Zahmkrebs", ""),
+    sight(SCATTER, 10, 8, "Streukrebs", ""),
+    sight(LORE, 10, 8, "Kundekrebs", ""),
   },
-  -- Nachweis: je eine fremde Zähmung, nur ein Melder
-  obs = { tame(OWN), tame(FOREIGN), tame(TRACK), tame(LATE) },
-  locIn = { [RAWCELL] = { [1413] = { e0000001 = "QQ" } } },
+  -- Nachweis: fremde Zähmungen von drei Meldern
+  obs = (function()
+    local l = { tame(RAWTAME, 1) }
+    for _, npc in ipairs({ OWN, FOREIGN, TRACK, LATE }) do
+      for rep = 1, 3 do l[#l + 1] = tame(npc, rep) end
+    end
+    return l
+  end)(),
+  locIn = {
+    [RAWCELL] = { [1413] = { e0000001 = "QQ" } },
+    [SCATTER] = { [1411] = { e0000001 = "QQ" }, [1412] = { e0000002 = "QQ" }, [1413] = { e0000003 = "QQ" } },
+  },
   seenIn = { [NOFAM] = "1413", [TRACK] = "1440", [ONLYTRACK] = "1440" },
   trackNames = { [TRACK] = "7;Ferner Bussard", [ONLYTRACK] = "7;Käfigbussard" },
   loc = { [CELL] = { [1413] = "PP" } },
@@ -74,11 +88,46 @@ ok(not all[BLOCKED], "gesperrtes Tier: fehlt, auch mit eigener Sichtung")
 
 ok(not all[ONLYSEEN], "nur gesichtet, ohne Zähmung und Fundort: fehlt")
 ok(not all[ONLYTRACK], "nur Fährte, ohne Zähmung und Fundort: fehlt")
-ok(all[RAWCELL], "gesichtet und eine fremde, unbestätigte Zelle: auf der Wand")
+
+-- Schwelle für fremden Nachweis (#323), wie im Reiter „Gebiet“
+local function wall(npc, uncertain)
+  NS.db.ui.showUncertain = uncertain or false
+  NS.ResetTrophies()
+  local on = NS.TrophyIndex().all[npc] == true
+  NS.db.ui.showUncertain = false
+  return on
+end
+ok(not wall(RAWCELL) and not wall(RAWCELL, true), "eine fremde Zelle: fehlt, auch mit „Unsichere Angaben zeigen“")
+ok(not wall(RAWTAME) and not wall(RAWTAME, true), "eine fremde Zähmung: fehlt, auch mit „Unsichere Angaben zeigen“")
+ok(not wall(SCATTER) and not wall(SCATTER, true), "drei Melder auf drei Karten: fehlt, gezählt wird je Karte")
+NS.db.locIn[RAWCELL][1413].e0000002 = "QR"
+NS.AddObservation(tame(RAWTAME, 2))
+ok(not wall(RAWCELL) and wall(RAWCELL, true), "zwei Melder der Karte: nur mit „Unsichere Angaben zeigen“")
+ok(not wall(RAWTAME) and wall(RAWTAME, true), "zwei fremde Zähmungen: nur mit „Unsichere Angaben zeigen“")
+ok((NS.BeastsIn(1413)[RAWCELL] ~= nil) == wall(RAWCELL), "„Gebiet“ und Wand sind sich einig")
+NS.db.locIn[RAWCELL][1413].e0000003 = "RQ"
+NS.AddObservation(tame(RAWTAME, 3))
+ok(wall(RAWCELL) and NS.BeastsIn(1413)[RAWCELL], "drei Melder der Karte: auf der Wand und in „Gebiet“")
+ok(wall(RAWTAME), "drei fremde Zähmungen: auf der Wand")
+local distinct = NS.ViaDistinct
+NS.ViaDistinct = function() return false end
+ok(not wall(RAWCELL, true) and not wall(RAWTAME, true), "drei Melder über einen einzigen Absender: fehlt")
+NS.ViaDistinct = distinct
+ok(not wall(LORE), "nur gesehen: fehlt")
+local finds = NS.Finds()
+finds.lore = finds.lore or {}
+finds.lore[LORE] = 1
+ok(wall(LORE), "selbst mit Wildtierkunde studiert: sofort auf der Wand, auch ohne eigenen Fundort")
+finds.lore[LORE] = nil
+D.beasts[BARE] = { fam = 8, de = "Datenkrebs", min = 10, cls = 0 }
+ok(wall(BARE), "Tier der Stammdaten: immer da, auch ohne jeden Nachweis im Spielstand")
+D.beasts[BARE] = nil
+for i = #NS.db.obs, 1, -1 do if NS.db.obs[i]:find("^" .. RAWTAME .. ";") then table.remove(NS.db.obs, i) end end
+NS.ObservationsChanged()
 NS.db.loc[ONLYSEEN] = { [1440] = "RR" }
 NS.ResetTrophies()
 ok(NS.TrophyIndex().all[ONLYSEEN], "mit dem ersten Fundort: von selbst auf der Wand")
-NS.db.loc[ONLYSEEN], NS.db.locIn[RAWCELL] = nil, nil
+NS.db.loc[ONLYSEEN], NS.db.locIn[RAWCELL], NS.db.locIn[SCATTER] = nil, nil, nil
 NS.db.sights = (function(l) local o = {} for _, s in ipairs(l) do if not s:find("krebs", 1, true) then o[#o + 1] = s end end return o end)(NS.db.sights)
 NS.SightingsChanged()
 NS.ResetTrophies()

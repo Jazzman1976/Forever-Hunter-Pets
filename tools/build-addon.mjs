@@ -45,9 +45,10 @@ lines.push('  beasts = {');
 for (const id of byNum(D.beasts)) {
   const b = D.beasts[id];
   const zs = byNum(D.coords[id] || {});
+  // open (#306): weder gezähmt noch nach Wildtierkunde zähmbar, nur dann true
   // disp: Skin-Nummer (displayID, #289), eine Zahl bei einem Skin, eine Liste bei mehreren; ns.BeastSkins liest beides
   const disp = b.disp?.length ? (b.disp.length === 1 ? b.disp[0] : b.disp) : null;
-  lines.push(`    [${id}] = ${rec({ de: b.de, en: b.en, fam: b.fam, min: b.min, max: b.max, cls: b.cls, disp, zones: zs })},`);
+  lines.push(`    [${id}] = ${rec({ de: b.de, en: b.en, fam: b.fam, min: b.min, max: b.max, cls: b.cls, open: b.open, disp, zones: zs })},`);
 }
 lines.push('  },');
 

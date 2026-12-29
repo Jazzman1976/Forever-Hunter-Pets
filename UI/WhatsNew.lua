@@ -21,6 +21,12 @@ local W = ns.W
 
 -- neueste zuerst
 local NEWS = {
+  { v = "1.10.0", items = {
+    "New tab: Hunting feats. 120 goals for your hunt, many made for their zone. They earn you hunting points, and those raise your hunter rank. In explorer mode only; you can switch them off in the settings.",
+    "In the Zone tab, a red x marks the ranks you still lack.",
+    "Beast Lore now also notes whether a beast can be tamed and shares it with other hunters.",
+    "Nine new ranks, more than 50 new pairs of beast and rank and almost 3000 new spawn points, shared by hunters like you through the addon.",
+  } },
   { v = "1.9.0", items = {
     "New tab: Trophies. Every look a beast can have, family by family, as a 3D model. In explorer mode you reveal a trophy by studying one of its beasts – taming it or casting Beast Lore on it.",
     "Special beasts have their own group in the Zone tab: rare and elite beasts and those with hardly any known spawn points. The frame around the icon shows the classification.",

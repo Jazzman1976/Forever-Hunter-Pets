@@ -3,7 +3,7 @@
 ## Notes: Which beast teaches which rank of a hunter pet ability, and where to find it.
 ## Notes-deDE: Welches Tier welchen Rang einer Pet-Fähigkeit beibringt und wo es steht.
 ## Author: Elmar Höfinghoff
-## Version: 1.9.0
+## Version: 1.10.0
 ## X-License: MIT
 ## X-Website: https://github.com/Jazzman1976/Forever-Hunter-Pets
 ## X-Curse-Project-ID: 1750003
@@ -24,6 +24,9 @@ Core\Sightings.lua
 Core\Places.lua
 Core\Discover.lua
 Core\Trophies.lua
+Core\Tameable.lua
+Core\ZoneFeats.lua
+Core\Feats.lua
 Core\Comm.lua
 Core\Channel.lua
 Core\Probe.lua
@@ -37,6 +40,8 @@ UI\Abilities.lua
 UI\Training.lua
 UI\Area.lua
 UI\Trophies.lua
+UI\Feats.lua
+UI\FeatAlert.lua
 UI\Main.lua
 UI\ModeDialog.lua
 UI\Tour.lua

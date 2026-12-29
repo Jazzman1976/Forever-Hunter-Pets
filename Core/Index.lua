@@ -96,6 +96,13 @@ function ns.RankLabel(a, r)
   return ""
 end
 
+-- Zeichen hinter dem Rang, wenn nicht belegt ist, dass ein Tier ihn lehrt (conf). Ist schon der Rang selbst unsicher,
+-- trägt ns.RankLabel das Zeichen, und es kommt kein zweites dazu (#314; vorher „Rang 2??“).
+function ns.TeachMark(a, r, conf)
+  if ns.RankLabel(a, r):find("[%?!]$") then return "" end
+  return ns.ConfMark(conf)
+end
+
 -- Wird der Rang gezeigt? Unsichere fremde Ränge nur mit „Unsichere Angaben zeigen“ (#136)
 function ns.RankShown(r) return ns.ShowConf(r.conf) end
 
@@ -140,7 +147,8 @@ end
 -- Zonen sind uiMapIDs (die Karte, auf der ein Fundort erfasst wurde); den Namen nennt der Client. Instanzen (#231,
 -- Core/Places.lua) haben keine Karte; ihren Namen nennt GetRealZoneText(Instanz-ID), auch von draußen und für
 -- Instanzen, in denen man nie war (api-befunde.md), sonst „Instanz 43“.
-function ns.ZoneName(id)
+-- ns.ClientZoneName: der Name vom Client oder nil, wenn er keinen nennt.
+function ns.ClientZoneName(id)
   if ns.IsInstanceZone and ns.IsInstanceZone(id) then
     local inst = id - ns.INSTANCE_BASE
     if GetRealZoneText then
@@ -148,7 +156,7 @@ function ns.ZoneName(id)
       name = ok and ns.clean(name)
       if type(name) == "string" and name ~= "" then return name end
     end
-    return (L["Instance %d"]):format(inst)
+    return nil
   end
   if C_Map and C_Map.GetMapInfo then
     local ok, info = pcall(C_Map.GetMapInfo, id)
@@ -156,6 +164,12 @@ function ns.ZoneName(id)
     local name = type(info) == "table" and ns.clean(info.name)
     if type(name) == "string" and name ~= "" then return name end
   end
+  return nil
+end
+function ns.ZoneName(id)
+  local name = ns.ClientZoneName(id)
+  if name then return name end
+  if ns.IsInstanceZone and ns.IsInstanceZone(id) then return (L["Instance %d"]):format(id - ns.INSTANCE_BASE) end
   return (L["Map %d"]):format(id)
 end
 
@@ -524,7 +538,17 @@ local function effective(npcId, a, r, conf)
   return conf or ns.CONF_SURE
 end
 
--- Lehrtiere eines Rangs, belegte zuerst und darin das leichteste zuerst: { { id, beast, conf, effort }, … }
+-- Ab welcher Stufe der Jäger einen Rang von diesem Tier bekommt (#310): die niedrigste Stufe des Tiers. Sie zählt allein,
+-- denn lernen lässt sich ein Rang auch weit unter seiner Pet-Stufe. Kennt man sie nicht, die Pet-Stufe des Rangs
+-- (Tiere stehen fast immer mindestens auf ihr); fehlt auch die, die Höchststufe – dort ist jedes Tier zähmbar.
+local TOP_LEVEL = 60
+local function teachLevel(b, r)
+  if b.min then return b.min end
+  return r.level and r.level > 0 and r.level or TOP_LEVEL
+end
+
+-- Lehrtiere eines Rangs, belegte zuerst und darin das leichteste zuerst: { { id, beast, conf, effort, from }, … }
+-- from ist die Stufe, ab der der Jäger den Rang von diesem Tier bekommt (teachLevel), immer eine Zahl.
 -- Was nach den Einstellungen nicht gezeigt wird, fehlt; list.hidden sagt, wie viele das sind.
 -- Tiere, die man selbst beim Zähmen mit diesem Rang gesehen hat, kommen dazu, auch wenn die Daten sie
 -- nicht kennen. zone (optional) ist eine Menge von Zonen-IDs { [id] = true } und lässt nur Tiere dieser
@@ -542,7 +566,8 @@ function ns.Teachers(a, r, zone)
     if here and not ns.ShowConf(conf) then
       list.hidden = list.hidden + 1
     elseif here then
-      list[#list + 1] = { id = id, beast = b, conf = conf, effort = ns.Effort(id, conf, r.level or 0, observed), order = order }
+      list[#list + 1] = { id = id, beast = b, conf = conf, effort = ns.Effort(id, conf, r.level or 0, observed), order = order,
+        from = teachLevel(b, r) }
     end
   end
   for i, t in ipairs(a.teach) do
@@ -559,7 +584,7 @@ function ns.Teachers(a, r, zone)
   end
   -- Entdeckermodus: nur Lehrtiere, die man studiert hat, mit der Belegung aus den kompletten Daten (#169; bis 1.2.0
   -- nur, wenn eine eigene Zähmung genau diesen Rang zeigte). Die übrigen zählen als unentdeckt (list.undiscovered),
-  -- damit man weiß, dass es etwas zu finden gibt. Dazu die niedrigste Stufe unter ihnen (list.undiscoveredMin), damit
+  -- damit man weiß, dass es etwas zu finden gibt. Dazu die niedrigste Stufe (from) unter ihnen (list.undiscoveredMin), damit
   -- „fehlt dir, erreichbar“ gleich zählt wie im Komplettmodus (#192); gezeigt wird die Stufe nirgends
   list.undiscovered = 0
   if ns.Discovering and ns.Discovering() then
@@ -569,8 +594,7 @@ function ns.Teachers(a, r, zone)
         own[#own + 1] = t
       else
         own.undiscovered = own.undiscovered + 1
-        local min = t.beast.min or 0
-        if not own.undiscoveredMin or min < own.undiscoveredMin then own.undiscoveredMin = min end
+        if not own.undiscoveredMin or t.from < own.undiscoveredMin then own.undiscoveredMin = t.from end
       end
     end
     list = own
@@ -775,7 +799,7 @@ function ns.MergeSurveyAbilities()
         local a = { kind = "trait", source = "tame", speed = speed, families = {}, teach = {},
           ranks = { { id = id, rank = 1 } } }
         a[LANG] = s.spells[id].name
-        -- nach dem Tempo zwischen die anderen Tempo-Fähigkeiten, wie in den Daten (die Liste übernimmt die Reihenfolge)
+        -- nach dem Tempo zwischen die anderen Tempo-Fähigkeiten, wie in den Daten (Kacheln in „Gebiet“)
         local at = #D.abilities + 1
         for i, x in ipairs(D.abilities) do
           if x.kind == "trait" and x.speed and x.speed > speed then at = i; break end

@@ -201,6 +201,31 @@ function W.AbilityIcon(parent, size)
   return icon
 end
 
+-- Kleines rotes x auf schwarzer Scheibe: Diesen Rang hast du noch nicht gelernt (#314). Liegt unten links auf der Kachel
+-- einer Fähigkeit; die Scheibe hebt es auch von roten Icons ab. Dasselbe x wie bei „Keine Daten“ (ns.NoData): Beides
+-- heißt, dass etwas fehlt, das Wort steht im Tooltip. Zu Beginn versteckt.
+local LACK_DISK, LACK_X = 12, 10
+function W.LackMark(parent)
+  local disk = parent:CreateTexture(nil, "OVERLAY", nil, 1)
+  disk:SetTexture(W.DISK)
+  disk:SetVertexColor(0, 0, 0, 1)
+  disk:SetSize(LACK_DISK, LACK_DISK)
+  disk:SetPoint("BOTTOMLEFT")
+  local cross = parent:CreateTexture(nil, "OVERLAY", nil, 2)
+  cross:SetTexture("Interface\\RAIDFRAME\\ReadyCheck-NotReady")
+  cross:SetSize(LACK_X, LACK_X)
+  cross:SetPoint("CENTER", disk, "CENTER")
+  noSnap(disk)
+  noSnap(cross)
+  local mark = { disk = disk, cross = cross }
+  function mark:SetShown(on)
+    disk:SetShown(on)
+    cross:SetShown(on)
+  end
+  mark:SetShown(false)
+  return mark
+end
+
 -- Kästchen für einen Haken: ein Knopf, der Haken liegt in box.check
 function W.CheckBox(parent)
   local box = CreateFrame("Button", nil, parent)

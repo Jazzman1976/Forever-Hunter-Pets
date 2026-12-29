@@ -7,7 +7,8 @@
 // nach tools/eigene/erhebung.json und Name und Rang unbekannter Zauber aus fremden Zähmungen (Core/ForeignRanks.lua,
 // #103) nach tools/eigene/fremde-raenge.json, die Skin-Nummern aus /fhp skins (Core/Skins.lua, #289) nach
 // tools/eigene/aussehen.json, gleiches Aussehen (/fhp skins edit, ersetzt den Standard) nach tools/eigene/aussehen-gleich.json und Spezialisierung und Ernährung der Familien (Core/Trophies.lua, #292) nach
-// tools/eigene/familien.json.
+// tools/eigene/familien.json, und ob Wildtierkunde ein Tier als zähmbar zeigt (Core/Tameable.lua, #306), nach
+// tools/eigene/zaehmbar.json.
 // Eingelesen werden nur die eigenen SavedVariables (#104): Darin steht, was man selbst gesehen hat, und alles, was
 // andere im Spiel geteilt haben. Fremde Daten kommen über die Kanäle im Addon herein, nicht als fremde Datei.
 // Aufruf: node tools/import-observations.mjs [Schalter] <Pfad> [<Pfad> …]
@@ -39,6 +40,7 @@ const SKINS_OUT = path.join(HERE, 'eigene', 'aussehen.json');
 const SAME_OUT = path.join(HERE, 'eigene', 'aussehen-gleich.json');
 const FAMILIES_OUT = path.join(HERE, 'eigene', 'familien.json');
 const CAM_OUT = path.join(HERE, 'eigene', 'kamera.json');
+const TAMEABLE_OUT = path.join(HERE, 'eigene', 'zaehmbar.json');
 // Namen der eigenen Kontoordner (#104, #62): privat wie das Salz, weil ein Hash des Namens sich zurückrechnen ließe
 const ACCOUNTS_FILE = path.join(HERE, '..', '.ignore', 'eigene-konten.json');
 const BLOCK_OUT = path.join(HERE, 'eigene', 'nicht-zaehmbar.json');
@@ -779,3 +781,34 @@ if (foreignReadings.length) {
 }
 console.log(`Fremde Lesungen aus ${readingFiles} Datei(en): ${readingNew} neu, ${foreignReadings.length} insgesamt`
   + (readingBad ? `, ${readingBad} unlesbar` : '') + ' → tools/eigene/erhebung-fremd.json');
+
+// ---- Zähmbar nach Wildtierkunde (Core/Tameable.lua, #306) → tools/eigene/zaehmbar.json ----
+// [{ npc, zaehmbar, zeit, melder }], aus ForeverHunterPetsDB.tameable „npc;1|0;zeit;melder“, eigene und fremde, je Tier
+// und Melder nur die neueste Angabe. Entschärft wie alles Fremde (mask). Auch Angaben zu gesperrten Tieren kommen
+// herein: Was daraus folgt, zeigen die Listen zur Durchsicht in tools/build-data.mjs.
+const tameableKey = (r) => `${r.npc}:${r.melder}`;
+const tameable = new Map((fs.existsSync(TAMEABLE_OUT) ? JSON.parse(fs.readFileSync(TAMEABLE_OUT, 'utf8')) : [])
+  .map((r) => [tameableKey(r), r]));
+let tameableNew = 0, tameableBad = 0;
+for (const f of files) {
+  let list;
+  try {
+    list = parseSavedVariables(fs.readFileSync(f, 'utf8')).ForeverHunterPetsDB?.tameable;
+  } catch { continue; } // schon oben gemeldet
+  if (!list || typeof list !== 'object') continue;
+  for (const s of Object.values(list)) {
+    const m = typeof s === 'string' && s.match(/^(\d+);([01]);(\d+);([0-9a-f]{8})(?:;.*)?$/);
+    if (!m || +m[1] < 1 || +m[3] < MIN_TIME) { tameableBad++; continue; }
+    const r = mask({ npc: +m[1], zaehmbar: m[2] === '1', zeit: +m[3], melder: m[4] });
+    const had = tameable.get(tameableKey(r));
+    if (had && (had.zeit > r.zeit || (had.zeit === r.zeit && had.zaehmbar === r.zaehmbar))) continue;
+    tameable.set(tameableKey(r), r);
+    tameableNew++;
+  }
+}
+if (tameable.size) {
+  const out = [...tameable.values()].sort((a, b) => a.npc - b.npc || a.zeit - b.zeit || a.melder.localeCompare(b.melder));
+  fs.writeFileSync(TAMEABLE_OUT, '[\n' + out.map((r) => '  ' + JSON.stringify(r)).join(',\n') + '\n]\n');
+}
+console.log(`Wildtierkunde: ${tameableNew} neue Angaben, ${tameable.size} insgesamt`
+  + (tameableBad ? `, ${tameableBad} unlesbar` : '') + ' → tools/eigene/zaehmbar.json');

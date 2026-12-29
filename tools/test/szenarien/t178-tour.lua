@@ -23,7 +23,7 @@ NS.db.ui.view = "abilities"
 local views = {}
 local frame = CreateFrame()
 frame.ShowView = function(key) views[#views + 1] = key; NS.db.ui.view = key end
-frame.tabs = { abilities = CreateFrame(), area = CreateFrame(), trophies = CreateFrame(), training = CreateFrame() }
+frame.tabs = { abilities = CreateFrame(), area = CreateFrame(), trophies = CreateFrame(), training = CreateFrame(), feats = CreateFrame() }
 frame.area = { tour = { list = CreateFrame(), box = CreateFrame(), map = CreateFrame(), counters = CreateFrame() } }
 frame:Show()
 NS.frame = frame
@@ -44,10 +44,10 @@ ok(table.concat(UISpecialFrames, ","):find("ForeverHunterPetsTour"), "ESC schlie
 ok(views[#views] == "area", "Schritt 1 im Reiter „Gebiet“")
 ok(translated[bubble.text.text], "Schritt 1 übersetzt")
 ok(bubble.count.text == "Schritt 1 von " .. NS.TOUR_STEPS, "Schrittzähler: " .. tostring(bubble.count.text))
-ok(NS.TOUR_STEPS == 8, "acht Schritte (seit #293 mit den Trophäen)")
+ok(NS.TOUR_STEPS == 9, "neun Schritte (seit #293 mit den Trophäen, seit #184 mit den Jagderfolgen)")
 
 -- vorwärts durch alle Schritte, je mit Übersetzung und passendem Reiter
-local want = { "area", "area", "area", "area", "area", "abilities", "trophies", "training" }
+local want = { "area", "area", "area", "area", "area", "abilities", "trophies", "feats", "training" }
 for i = 2, NS.TOUR_STEPS do
   bubble.next.scripts.OnClick()
   ok(NS.TourStep() == i, "Weiter zu Schritt " .. i)
@@ -76,6 +76,17 @@ frame:Hide()
 NS.TourCommand()
 ok(toggled == 1, "/fhp tour öffnet das Fenster")
 ok(NS.TourStep() == 1, "/fhp tour startet die Tour erneut")
+
+-- ohne „Jagderfolge“ entfällt deren Schritt
+NS.TourStop()
+NS.char.feats = false
+NS.TourCommand()
+ok(NS.TOUR_STEPS == 8, "Einstellung „Jagderfolge“ aus: acht Schritte")
+NS.TourGo(8)
+ok(views[#views] == "training" and bubble.next.text == "Fertig", "der letzte ist wieder „Ausbildung“")
+NS.TourStop()
+NS.char.feats = true
+NS.TourCommand()
 
 -- Abbrechen mit X
 bubble.close.scripts.OnClick()

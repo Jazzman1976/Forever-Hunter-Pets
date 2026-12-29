@@ -19,6 +19,7 @@
 --                                              höchstens alle 5 Minuten, bis zu 100 Zellen
 --   L1;familie;zeilen;zeit;melder              ein Stück einer bestätigten Lesung der Wildtierausbildung, je
 --                                              Fähigkeit (Core/Readings.lua, #111); zeilen = id:s:tp:stufe,…
+--   B1;npc;1|0;zeit;melder                     zähmbar (1) oder nicht (0) nach Wildtierkunde (Core/Tameable.lua, #306)
 --   H1;version;anzahl[;R]                      Gruß nach dem Einloggen und beim Beitritt in eine Gruppe;
 --                                              Antwort: ein Gespräch per Flüstern an den, der gegrüßt hat
 --                                              (#233), gemischt ausgewählt (#235), ohne was er schon hat
@@ -38,8 +39,10 @@ local INTERVAL = 2.0          -- Sekunden zwischen zwei Nachrichten (Blizzard dr
 local MAX_QUEUE = 80
 local REPLY_MAX = 20          -- Beobachtungen als Antwort auf einen Gruß
 local CELL_REPLY = 10         -- Fundort-Bündel als Antwort auf einen Gruß
-local SIGHT_REPLY = 10        -- eigene Sichtungen als Antwort auf einen Gruß (#157); zusammen höchstens 40 Nachrichten
+local SIGHT_REPLY = 10        -- eigene Sichtungen als Antwort auf einen Gruß (#157); alles zusammen höchstens 55 Nachrichten
 local READING_REPLY = 10      -- Stücke von Lesungen der Wildtierausbildung als Antwort auf einen Gruß (#111)
+local TAMEABLE_REPLY = 5      -- Angaben aus Wildtierkunde als Antwort auf einen Gruß (#306), davon höchstens
+local TAMEABLE_SURE = 2       -- so viele Bestätigungen: Widersprüche und Offenes gehen vor
 local PER_SENDER = 200        -- angenommene Beobachtungen je Absender und Sitzung
 local MAX_STORED = 5000
 local MIN_TIME = 1788220800   -- 01.09.2026: ältere Zeitstempel sind unplausibel
@@ -57,7 +60,7 @@ local queue, talks, busy = {}, {}, false
 -- Verlauf (#160): Jede Sitzung ist ein Eintrag in ForeverHunterPetsDB.shareLog, die letzten LOG_MAX über alle
 -- Charaktere (bis dahin lag nur die laufende Sitzung in shareStats). So lässt sich nach einem Release nachsehen, ob
 -- Rückgruß und Suche ankommen. Ohne Namen: nur Kürzel, Zahlen, Versionen, Gründe. Felder in newStats().
-local KINDS = { "O1", "S1", "F1", "L1", "H1" }
+local KINDS = { "O1", "S1", "F1", "L1", "H1", "B1" }
 local LOG_MAX = 30
 local function newStats()
   return {
@@ -149,6 +152,7 @@ local function pruneVia(via)
     local _, reps = ns.ForeignReadings()   -- Melder fremder Lesungen (#111)
     for rep in pairs(reps) do present[rep] = true end
   end
+  for rep in pairs(ns.ForeignTameableReps()) do present[rep] = true end   -- Wildtierkunde (#306)
   for _, maps in pairs(ns.db.locIn or {}) do
     for _, byRep in pairs(maps) do
       for rep in pairs(byRep) do present[rep] = true end
@@ -480,6 +484,18 @@ local function receiveReading(body, sender)
   return ns.ReceiveReading(body:sub(4))   -- ohne „L1;“
 end
 
+-- ---- Zähmbar nach Wildtierkunde (Core/Tameable.lua, #306) ----
+function ns.ShareTameable(s)
+  if enabled() and type(s) == "string" then broadcast("B1;" .. s) end
+end
+
+local tameablePerSender = {}
+local function receiveTameable(body, sender)
+  tameablePerSender[sender] = (tameablePerSender[sender] or 0) + 1
+  if tameablePerSender[sender] > PER_SENDER then return false, "Obergrenze je Absender" end
+  return ns.ReceiveTameable(body:sub(4))   -- ohne „B1;“
+end
+
 function ns.ShareSighting(s)
   if enabled() and type(s) == "string" then broadcast("S1;" .. s) end
 end
@@ -509,8 +525,8 @@ end
 
 -- Auf einen Gruß eine Antwort per Flüstern, als offenes Gespräch (#233): bis zu REPLY_MAX Zähmungen, gemischt nach
 -- pickTames (#235), dazu bis zu CELL_REPLY eigene Fundort-Bündel, READING_REPLY Stücke von Lesungen und SIGHT_REPLY
--- eigene Sichtungen (#157), jeweils zufällig gemischt. Weitergeleitet wird nichts Fremdes außer Zähmungen und
--- Lesungen, und nichts, was der Grüßende selbst gemeldet hat (#12). Sein Kürzel kommt aus dem Namen wie in me():
+-- eigene Sichtungen (#157), jeweils zufällig gemischt, und bis zu TAMEABLE_REPLY Angaben aus Wildtierkunde (#306).
+-- Weitergeleitet wird nichts Fremdes außer Zähmungen, Lesungen und Angaben aus Wildtierkunde, und nichts, was der Grüßende selbst gemeldet hat (#12). Sein Kürzel kommt aus dem Namen wie in me():
 -- „Vorname Nachname“ → „Vorname-Nachname“. Twinks tragen ein anderes Kürzel, deren Zähmungen, Zellen und Sichtungen
 -- gehen weiter mit.
 --
@@ -658,6 +674,19 @@ buildTalk = function(t)
     addNew(ns.OwnCellBundles(ALL), CELL_REPLY, function(b) return ("F1;%d;%d;%s;%s"):format(b.npc, b.map, b.cells, rep) end)
   end
   for _, msg in ipairs(pickTames(theirs, have)) do add(msg) end
+  -- Angaben aus Wildtierkunde (#306): Widersprüche, dann Offenes, zuletzt höchstens TAMEABLE_SURE Bestätigungen
+  local n, sure = 0, 0
+  for _, e in ipairs(ns.TameableToShare(theirs)) do
+    if n >= TAMEABLE_REPLY or (e.class == "sure" and sure >= TAMEABLE_SURE) then break end
+    local msg = "B1;" .. e.s
+    if have[hash(msg)] then
+      stats.memSkipped = stats.memSkipped + 1
+    else
+      add(msg)
+      n = n + 1
+      if e.class == "sure" then sure = sure + 1 end
+    end
+  end
   -- Stücke von Lesungen der Wildtierausbildung (#111): eigene zuerst, dann fremde, nicht die des Grüßenden
   addNew(ns.ReadingsToShare and ns.ReadingsToShare(ALL, theirs) or {}, READING_REPLY, function(x) return "L1;" .. x end)
   -- eigene Sichtungen, die die Daten nicht kennen, auch von Twinks (#157)
@@ -1198,6 +1227,8 @@ ns.On("CHAT_MSG_ADDON", function(prefix, text, kind, sender)
     ok, why, rep = receiveSighting(text, key)
   elseif text:sub(1, 3) == "L1;" then
     ok, why, rep = receiveReading(text, key)
+  elseif text:sub(1, 3) == "B1;" then
+    ok, why, rep = receiveTameable(text, key)
   elseif text:sub(1, 3) == "F1;" then
     ok, why, rep = receiveCells(text, key)
   elseif text:sub(1, 3) == "H1;" then
@@ -1360,7 +1391,8 @@ end
 -- Ausgabe von /fhp teilen in der Sprache des Clients (#63). Gezählt und im Verlauf (shareLog) gespeichert wird weiter
 -- nach Kürzel (O1 …) und Weg (GUILD …), die Gründe unter „Verworfen“ deutsch wie bisher; übersetzt wird nur beim Zeigen.
 local L = ns.L
-local NAMES = { O1 = L["Tames"], S1 = L["Sightings"], F1 = L["Cell bundles"], L1 = L["Readings"], H1 = L["Greetings"] }
+local NAMES = { O1 = L["Tames"], S1 = L["Sightings"], F1 = L["Cell bundles"], L1 = L["Readings"], B1 = L["Beast Lore"],
+  H1 = L["Greetings"] }
 local function perKind(t)
   local parts = {}
   for _, k in ipairs(KINDS) do parts[#parts + 1] = NAMES[k] .. " " .. (t[k] or 0) end

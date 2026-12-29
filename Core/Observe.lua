@@ -414,7 +414,8 @@ end
 -- In einer Instanz ist der Name des Ziels geheim; ein dort gezähmtes Tier, das nicht in den Daten steht, hätte keinen.
 -- Draußen nennt der Client den Namen zur NPC-ID, sobald er das Tier kennt (Probe vom 10.12.2026, api-befunde.md):
 -- C_TooltipInfo.GetHyperlink("unit:Creature-0-0-0-0-<NPC-ID>-0000000000"), erste Zeile. Gefragt wird nur für eigene
--- Zähmungen ohne Namen in der Sprache des Clients, außerhalb von Kampf und Instanz (dort geheim). Gespeichert kontoweit
+-- Zähmungen und für Tiere, die ein Jagderfolg beim Namen nennt (#325), und nur ohne Namen in der Sprache des Clients,
+-- außerhalb von Kampf und Instanz (dort geheim). Gespeichert kontoweit
 -- in ForeverHunterPetsDB.names[npc][Sprache]; der Import nimmt ihn in die Stammdaten (tools/eigene/namen.json).
 local NAME_LINK = "unit:Creature-0-0-0-0-%d-0000000000"
 local function clientName(npc)
@@ -428,15 +429,22 @@ local function clientName(npc)
   return nil
 end
 
--- Fragt für alle eigenen Zähmungen ohne Namen; liefert, wie viele noch fehlen
+-- Fragt für alle diese Tiere; liefert, wie viele Namen noch fehlen
 local function resolveNames()
   if not ns.db or ns.Quiet() then return 0 end
   local lang = GetLocale and GetLocale() or "enUS"
   local added, missing = 0, 0
+  local wanted = {}
   for npc, list in pairs(index()) do
-    local own = false
-    for _, o in ipairs(list) do if o.own then own = true break end end
-    if own and not ns.HasOwnName(npc) then
+    for _, o in ipairs(list) do if o.own then wanted[npc] = true break end end
+  end
+  if ns.FeatsOn() then
+    for _, list in pairs(ns.ZONE_FEATS) do
+      for _, z in ipairs(list) do if z.npc then wanted[z.npc] = true end end
+    end
+  end
+  for npc in pairs(wanted) do
+    if not ns.HasOwnName(npc) then
       local name = clientName(npc)
       if name then
         ns.db.names = ns.db.names or {}
@@ -630,6 +638,7 @@ local function record()
   end
   ns.ObservationsChanged()
   announce()
+  if ns.FeatsTouched then ns.FeatsTouched() end   -- Jagderfolge (#184)
   -- teilen, wenn das Tempo nachgetragen sein kann (Core/Comm.lua)
   local slot = #ns.db.obs
   ns.After(4, function()
@@ -693,6 +702,9 @@ end)
 -- geteilt, wie die eigenen Zellen je Charakter (ForeverHunterPetsCharDB) und fürs Konto (ForeverHunterPetsDB);
 -- gelesen über ns.Finds() in ns.Studied. Dazu wie beim Zähmen die Zelle des Spielers und seenIn: Wildtierkunde reicht
 -- 40 m, das Zähmen 30 m, bei Zellen von 60–100 m macht das wenig aus, und ohne Zelle hieße das Tier nicht „gefunden“.
+-- Dazu merkt sich und teilt das Addon, ob der Tooltip „Zähmbar“ oder „Nicht zähmbar“ zeigt (#306, Core/Tameable.lua),
+-- auch bei Tieren der Sperrliste und nicht angreifbaren, die sonst nichts zählen. Ein nicht zähmbares Tier wird nicht
+-- studiert; sonst riefe die Rückmeldung dazu auf, es zu zähmen.
 local LORE_RETRY = { 0.3, 1 }   -- Sekunden nach dem Zauber, wenn die Aura noch fehlt
 
 local function loreName()
@@ -705,15 +717,28 @@ local function loreName()
 end
 ns.BeastLoreName = loreName
 
--- Trägt das Ziel Wildtierkunde vom Spieler? Geheimes gilt als nein.
+-- Ist die Einheit der Spieler selbst? In einer Gruppe nennt der Client ihn womöglich als „party…“ oder „raid…“.
+local function isMe(unit)
+  unit = ns.clean(unit)
+  if unit == "player" then return true end
+  if type(unit) ~= "string" or not UnitIsUnit then return false end
+  local ok, same = pcall(UnitIsUnit, unit, "player")
+  return ok and ns.clean(same) == true
+end
+
+-- Trägt das Ziel Wildtierkunde vom Spieler? Geheimes gilt als nein. Gesucht wird unter den schädlichen und den
+-- hilfreichen Auren: Bei einem freundlichen Tier (Reittier beim Reitlehrer) steht sie unter den hilfreichen (#306, im
+-- Spiel geprüft).
 local function loreAura(unit)
   local UA = C_UnitAuras
   if not (UA and UA.GetAuraDataByIndex) then return false end
-  for i = 1, 40 do
-    local ok, a = pcall(UA.GetAuraDataByIndex, unit, i, "HARMFUL")
-    a = ok and ns.clean(a)
-    if type(a) ~= "table" then return false end
-    if ns.clean(a.spellId) == ns.BEAST_LORE and ns.clean(a.sourceUnit) == "player" then return true end
+  for _, filter in ipairs({ "HARMFUL", "HELPFUL" }) do
+    for i = 1, 40 do
+      local ok, a = pcall(UA.GetAuraDataByIndex, unit, i, filter)
+      a = ok and ns.clean(a)
+      if type(a) ~= "table" then break end
+      if ns.clean(a.spellId) == ns.BEAST_LORE and isMe(a.sourceUnit) then return true end
+    end
   end
   return false
 end
@@ -733,6 +758,7 @@ function ns.StudyByLore(npc, map, cell)
   end
   ns.ObservationsChanged()
   if was or not ns.Discovering() then return end
+  if ns.FeatsTouched then ns.FeatsTouched() end   -- Jagderfolge (#184)
   local info, unsure = ns.TeachInfo(npc, true)
   local text
   if info then
@@ -753,7 +779,9 @@ ns.On("UNIT_SPELLCAST_SUCCEEDED", function(unit, _, spellID)
   local okG, guid = pcall(UnitGUID, "target")
   guid = okG and ns.clean(guid)
   local npc = guid and npcFromGuid(guid)
-  if not npc or ns.Excluded("target", npc, guid) then return end
+  if not npc then return end
+  local excluded = ns.Excluded("target", npc, guid)            -- merkt sich Begleiter von NPCs
+  if excluded and ns.HasOwner("target", guid) then return end   -- bei ihnen gilt auch die Zeile „Zähmbar“ nicht
   local map, cell
   if ns.CellHere then map, cell = ns.CellHere() end
   local tries = 0
@@ -768,14 +796,17 @@ ns.On("UNIT_SPELLCAST_SUCCEEDED", function(unit, _, spellID)
       -- Zeilen noch (der Tooltip kommt womöglich nach der Aura), wird kurz danach noch einmal gelesen und dann neu
       -- gezeichnet, nur solange dasselbe Tier im Ziel ist.
       local fam = ns.WildBeast("target") or ns.BeastFamily(npc)
-      local got = ns.NoteFamilyLore and ns.NoteFamilyLore("target", fam)
-      ns.StudyByLore(npc, map, cell)
-      if ns.NoteFamilyLore and not got then
+      local got = excluded or ns.NoteFamilyLore("target", fam)
+      local tameable = ns.NoteTameable("target", npc, guid)
+      if not excluded and tameable ~= false then ns.StudyByLore(npc, map, cell) end
+      if not got or tameable == nil then
         for _, delay in ipairs(LORE_RETRY) do
           ns.After(delay, function() ns.SafeCall("lore", function()
-            if got or ns.Quiet() then return end
+            if got and tameable ~= nil or ns.Quiet() then return end
             local okN, cur = pcall(UnitGUID, "target")
             if not okN or ns.clean(cur) ~= guid then return end
+            if tameable == nil then tameable = ns.NoteTameable("target", npc, guid) end
+            if got then return end
             got = ns.NoteFamilyLore("target", fam)
             if got and ns.ShowConfChanged then ns.ShowConfChanged() end
           end) end)

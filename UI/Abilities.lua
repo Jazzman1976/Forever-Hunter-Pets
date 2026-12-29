@@ -28,17 +28,18 @@ local function sourceKey(a)
   return a.kind == "trait" and "trait" or a.source
 end
 
--- Eine Zeile je Fähigkeit und Rang. Im deutschen Client stehen die Daten schon richtig sortiert
--- (Umlaute eingeordnet), sonst nach dem Namen, den der Client nennt.
+-- Die Fähigkeiten in jeder Sprache nach dem Namen, den der Client nennt, auch das Angriffstempo (#316). D.abilities
+-- bleibt unverändert: Danach ordnet der Reiter „Gebiet“ seine Kacheln.
 local function orderedAbilities()
   local abilities = {}
-  for i, a in ipairs(D.abilities) do abilities[i] = { a = a, name = ns.AbilityName(a), order = i } end
-  if ns.lang ~= "de" then
-    table.sort(abilities, function(x, y)
-      if x.name ~= y.name then return x.name < y.name end
-      return x.order < y.order
-    end)
+  for i, a in ipairs(D.abilities) do
+    local name = ns.AbilityName(a)
+    abilities[i] = { a = a, name = name, key = W.SortKey(name), order = i }
   end
+  table.sort(abilities, function(x, y)
+    if x.key ~= y.key then return x.key < y.key end
+    return x.order < y.order
+  end)
   return abilities
 end
 
@@ -280,7 +281,8 @@ end
 -- (ein Lehrtier bis zu seiner Stufe, oder beim Tierausbilder), sonst "unavailable". Die Lehrtiere
 -- sind schon auf die gewählte Zone gekürzt, „verfügbar“ heißt dann: in dieser Zone. Im Entdeckermodus zählen die noch
 -- nicht studierten Lehrtiere mit (undiscoveredMin, #192), sonst wäre dort fast nichts erreichbar.
--- Zähmen lässt sich ein Tier höchstens auf der eigenen Stufe. Das gilt auch für Angeborenes
+-- Zähmen lässt sich ein Tier höchstens auf der eigenen Stufe; ist seine unbekannt, gilt eine ersatzweise (from,
+-- ns.Teachers, #310). Das gilt auch für Angeborenes
 -- (Angriffstempo); „bekannt“ wird es nie, weil es sich nicht lehren lässt.
 local function status(e, level)
   local a, r = e.a, e.r
@@ -290,7 +292,7 @@ local function status(e, level)
   end
   if a.source == "tame" then
     for _, t in ipairs(e.teachers) do
-      if not level or (t.beast.min or 0) <= level then return "available" end
+      if not level or t.from <= level then return "available" end
     end
     local min = e.teachers.undiscoveredMin
     if min and (not level or min <= level) then return "available" end
@@ -466,7 +468,7 @@ function ns.BuildAbilities(parent)
       y = y + 12
     end
     for _, t in ipairs(e.teachers) do
-      local now = not level or (t.beast.min or 0) <= level
+      local now = not level or t.from <= level
       table.insert(sections[now and 1 or 2], t)
     end
     for s, list in ipairs(sections) do

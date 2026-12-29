@@ -14,6 +14,8 @@ D.beasts[NODATA] = { fam = 12, min = 7, cls = 0 }
 local page = NS.BuildBeastPage(CreateFrame(), 470, 540)
 local function fact(i) return page.facts[i].value.text or "" end
 
+-- so tun, als wäre die Familie noch unbekannt; die Stammdaten kennen Ernährung und Spezialisierung seit 1.10.0
+D.families[12].diet, D.families[12].specDe, D.families[12].specEn = nil, nil, nil
 page:Open(2323)
 ok(page.name.text == NS.BeastName(2323), "Name")
 ok(page.sub.text:find(de["Level %s"]:format(""), 1, true) and page.sub.text:find(NS.BeastFamilyText(2323), 1, true),

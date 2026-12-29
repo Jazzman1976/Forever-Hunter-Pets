@@ -147,6 +147,16 @@ function ns.InstanceHere()
   return ns.INSTANCE_BASE + id, ns.INSTANCE_CELL
 end
 
+-- uiMapID der Zone, in der der Spieler steht, sonst nil; in einem Dungeon oder Schlachtzug die Instanz-Zone (#231).
+-- Für „Aktuelles Gebiet“ in „Gebiet“, „Trophäen“ und „Jagderfolge“ (#321, vorher je Reiter eine Kopie)
+function ns.HereZone()
+  local inst = ns.InstanceHere()
+  if inst then return inst end
+  if not (C_Map and C_Map.GetBestMapForUnit) then return nil end
+  local ok, map = pcall(C_Map.GetBestMapForUnit, "player")
+  return ok and tonumber(ns.clean(map)) or nil
+end
+
 -- Sieht der Spieler gerade von woanders aus („Augen des Wildtiers“ 1002 oder „Adlerauge“ 6197, beides
 -- Kanalzauber)? Dann ist seine Position nicht die des Gesehenen: keine Zellen. Die Spur-Probe (16.10.2026)
 -- zeigte beide IDs; CheckInteractDistance misst dabei vom Jäger aus, das hier ist die zweite Sicherung.
@@ -287,7 +297,10 @@ function ns.AddCells(npc, map, cells, foreign)
   local s = store(foreign)
   if not (s and npc and map and ns.ValidCells(cells)) then return 0 end
   if ns.Blocked(npc, map) then return 0 end   -- nicht zähmbar auf dieser Karte (#90)
+  -- erster eigener Fundort des Tiers auf dieser Karte: Damit ist es dort gefunden, also Jagderfolge prüfen (#184)
+  local first = not foreign and ns.char and not ((ns.char.loc or {})[npc] or {})[map]
   local charNew = not foreign and addOwnChar(npc, map, cells)
+  if first and charNew and ns.FeatsTouched then ns.FeatsTouched() end
   local dropped = foreign and countForeign() >= MAX_FOREIGN and dropOldCells()
   s[npc] = s[npc] or {}
   local byRep = foreign and (s[npc][map] or {})

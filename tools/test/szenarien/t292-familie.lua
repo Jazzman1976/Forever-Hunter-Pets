@@ -38,6 +38,9 @@ ok(table.concat(d, ",") == "Meat,Fish,Fungus,Bread,Cheese", "englisch")
 d = NS.ParseDiet("Pilze, Kekse")
 ok(d[1] == "Fungus" and d[2] == "Kekse", "unbekanntes Wort bleibt als Text")
 
+-- so tun, als wäre die Familie noch unbekannt; die Stammdaten kennen Ernährung und Spezialisierung seit 1.10.0
+NS.Data.families[12].diet, NS.Data.families[12].specDe, NS.Data.families[12].specEn = nil, nil, nil
+
 -- Lesen über den Zauber
 local famInfo = function() return NS.db.famInfo and NS.db.famInfo[12] end
 tip("Riesiger Waldschreiter", "Zähmbar", "Spezialisierung: Standard", "Ernährung: Fleisch, Obst")

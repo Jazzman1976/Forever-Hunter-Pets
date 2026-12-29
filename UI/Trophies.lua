@@ -39,15 +39,6 @@ local MARK_HIDDEN = "|TInterface\\Icons\\INV_Misc_QuestionMark:12:12|t "
 
 local function hint(text) GameTooltip:AddLine(text, 1, 0.82, 0, true) end   -- gold wie im Reiter „Gebiet“ (#175)
 
--- uiMapID der Zone, in der der Spieler steht, sonst nil; in einer Instanz deren Zone (#231), wie im Reiter „Gebiet“
-local function hereZone()
-  local inst = ns.InstanceHere and ns.InstanceHere()
-  if inst then return inst end
-  if not (C_Map and C_Map.GetBestMapForUnit) then return nil end
-  local ok, map = pcall(C_Map.GetBestMapForUnit, "player")
-  return ok and tonumber(ns.clean(map)) or nil
-end
-
 function ns.BuildTrophies(parent)
   local v = {}
   local H = ns.CONTENT_H
@@ -88,7 +79,7 @@ function ns.BuildTrophies(parent)
     end
     dd:SetOptions(zoneOptions())
     if not follow then return end
-    zone = hereZone() or zone   -- ohne Karte (etwa in mancher Instanz) bleibt die letzte Zone
+    zone = ns.HereZone() or zone   -- ohne Karte (etwa in mancher Instanz) bleibt die letzte Zone
     dd.label:SetText(L["Current zone"] .. (zone and (": " .. zoneLabel(zone)) or ""))
   end
 

@@ -13,7 +13,7 @@ local function lowest(list, skip)
   local min
   for _, t in ipairs(list) do
     if t.id ~= skip then
-      local m = t.beast.min or 0
+      local m = t.from
       if not min or m < min then min = m end
     end
   end

@@ -231,3 +231,6 @@ end
 
 -- Name im Menü „Tastaturbelegung“ (eigene Gruppe „Forever Hunter Pets“) für die Belegung aus Bindings.xml (#280)
 BINDING_NAME_FOREVERHUNTERPETS_TOGGLE = L["Open the window"]
+-- Hinweis unten in den Einstellungen (#184): Die Vorlage in UI/Settings.xml liest ihren Text aus dieser Globalen
+FOREVERHUNTERPETS_SETTINGS_NOTE = L["Your finds and hunting feats are stored only on this computer, in the game's WTF folder."] .. "\n"
+  .. L["Make a copy of that folder before you delete it, or you start all over."]
