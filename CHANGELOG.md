@@ -19,8 +19,8 @@ Goals for your hunt: explorer mode gets *Hunting feats*, a tab with 120 goals, h
   - A rank no longer counts as *in reach* just because the level of a teaching beast is unknown.
   - The list in *Abilities* is sorted alphabetically in the German client, too.
   - If the addon's account file is lost, your characters keep their spawn points and trails and give them back to the account.
-  - The text about sharing in the settings is now completely translated in the German client.
-- **More data from the game:** 13582 spawn points (1.9.0: 10583), 55 new pairs of beast and rank, and nine new ranks: Charge 5 and 6, Demoralizing Screech 3 and 4, Lightning Breath 6 and one more rank each for four abilities that are new in WoW Forever. Spiders learn Dash, crocolisks Claw, gorillas Bite and bats Dive. The specialization and diet of eight more families are known. 592 beasts (1.9.0: 593): five are new, and six are out until there is better proof that they can be tamed.
+  - The tooltip of *Share observations* in the settings is German again in the German client.
+- **More data from the game:** 13582 spawn points (1.9.0: 10583), 55 new pairs of beast and rank, and nine new ranks: Charge 5 and 6, Demoralizing Screech 3 and 4, Lightning Breath 6 and one more rank each for four abilities that are new in WoW Forever. Spiders learn Dash, crocolisks Claw, gorillas Bite and bats Dive. The specialization and diet of eight more families are known. 592 beasts (1.9.0: 593): five are new, and six are out, because there is too little proof that they can be tamed.
 
 ## 1.9.0 – 2026-12-22
 
