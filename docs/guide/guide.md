@@ -336,7 +336,7 @@ Both can be switched off in the settings, one by one or together (*Pet frame add
 
 Game options → **AddOns → Forever Hunter Pets**, or the gear in the window.
 
-![Settings page with the logo and all options, from explorer mode to sharing via the channel (German client)](../images/settings.jpg)
+![Settings page with the logo and all options, from explorer mode with the hunting feats to sharing via the channel, and the note where your finds are stored (German client)](../images/settings.jpg)
 
 | Setting | Default | What it does |
 | --- | --- | --- |
