@@ -414,7 +414,8 @@ end
 -- In einer Instanz ist der Name des Ziels geheim; ein dort gezähmtes Tier, das nicht in den Daten steht, hätte keinen.
 -- Draußen nennt der Client den Namen zur NPC-ID, sobald er das Tier kennt (Probe vom 10.12.2026, api-befunde.md):
 -- C_TooltipInfo.GetHyperlink("unit:Creature-0-0-0-0-<NPC-ID>-0000000000"), erste Zeile. Gefragt wird nur für eigene
--- Zähmungen ohne Namen in der Sprache des Clients, außerhalb von Kampf und Instanz (dort geheim). Gespeichert kontoweit
+-- Zähmungen und für Tiere, die ein Jagderfolg beim Namen nennt (#325), und nur ohne Namen in der Sprache des Clients,
+-- außerhalb von Kampf und Instanz (dort geheim). Gespeichert kontoweit
 -- in ForeverHunterPetsDB.names[npc][Sprache]; der Import nimmt ihn in die Stammdaten (tools/eigene/namen.json).
 local NAME_LINK = "unit:Creature-0-0-0-0-%d-0000000000"
 local function clientName(npc)
@@ -428,15 +429,22 @@ local function clientName(npc)
   return nil
 end
 
--- Fragt für alle eigenen Zähmungen ohne Namen; liefert, wie viele noch fehlen
+-- Fragt für alle diese Tiere; liefert, wie viele Namen noch fehlen
 local function resolveNames()
   if not ns.db or ns.Quiet() then return 0 end
   local lang = GetLocale and GetLocale() or "enUS"
   local added, missing = 0, 0
+  local wanted = {}
   for npc, list in pairs(index()) do
-    local own = false
-    for _, o in ipairs(list) do if o.own then own = true break end end
-    if own and not ns.HasOwnName(npc) then
+    for _, o in ipairs(list) do if o.own then wanted[npc] = true break end end
+  end
+  if ns.FeatsOn() then
+    for _, list in pairs(ns.ZONE_FEATS) do
+      for _, z in ipairs(list) do if z.npc then wanted[z.npc] = true end end
+    end
+  end
+  for npc in pairs(wanted) do
+    if not ns.HasOwnName(npc) then
       local name = clientName(npc)
       if name then
         ns.db.names = ns.db.names or {}

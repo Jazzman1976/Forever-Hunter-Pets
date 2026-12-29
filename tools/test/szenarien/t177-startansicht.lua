@@ -20,7 +20,8 @@ end
 
 -- Texte: keine Empfehlung mehr, Hinweis auf die wachsenden Daten
 for key, text in pairs(de) do
-  ok(not text:find("Empfohlen%.") and not text:find("empfohlen"), "keine Empfehlung: " .. key:sub(1, 40))
+  -- ausgenommen der Titel eines Jagderfolgs (#325)
+  ok(key == "Earplugs Recommended" or not text:find("Empfohlen%.") and not text:find("empfohlen"), "keine Empfehlung: " .. key:sub(1, 40))
 end
 ok(de["It is still growing. Don't be surprised if something is missing."] ~= nil, "Hinweis zu den Daten übersetzt")
 ok(de["You are in explorer mode. If you would rather see all details right away, switch explorer mode off in the settings."] ~= nil, "Tooltip Entdeckermodus ohne Empfehlung übersetzt")

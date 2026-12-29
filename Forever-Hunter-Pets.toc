@@ -25,6 +25,7 @@ Core\Places.lua
 Core\Discover.lua
 Core\Trophies.lua
 Core\Tameable.lua
+Core\ZoneFeats.lua
 Core\Feats.lua
 Core\Comm.lua
 Core\Channel.lua

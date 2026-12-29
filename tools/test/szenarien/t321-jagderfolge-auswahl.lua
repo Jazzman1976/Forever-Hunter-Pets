@@ -2,6 +2,8 @@
 -- Gebietsauswahl nur in „Gebiete“; Karte mit beliebig vielen Zeilen; Zähler ungefiltert; „Filter merken“; „neu“ bleibt,
 -- solange es ausgeblendet ist.
 -- lädt: UI/Widgets.lua UI/Feats.lua UI/Main.lua
+-- Nur die beiden Ziele je Gebiet; mit denen aus #325 siehe t325b
+for map in pairs(NS.ZONE_FEATS) do NS.ZONE_FEATS[map] = nil end
 local here = 1426
 C_Map = { GetMapInfo = function(id) return { name = "Zone " .. id } end, GetBestMapForUnit = function() return here end }
 date = os.date
@@ -71,7 +73,7 @@ local function card(map)
   for _, b in ipairs(buttons) do
     if b.goals and b.map == map and b.shown ~= false then
       local rows = {}
-      for _, r in ipairs(b.goals) do if r.shown ~= false then rows[#rows + 1] = r.label.text end end
+      for _, r in ipairs(b.goals) do if r.shown ~= false then rows[#rows + 1] = r.name.text end end
       return b, table.concat(rows, ",")
     end
   end
@@ -151,7 +153,7 @@ pick("all")
 -- ---- Karten ----
 feats:Select("zones")
 local b, rows = card(1426)
-ok(rows == "Revierkenner" and b.height == 62, "eine Zeile: " .. tostring(rows) .. ", " .. tostring(b.height))
+ok(rows == "Revierkenner" and b.height == 72, "eine Zeile: " .. tostring(rows) .. ", " .. tostring(b.height))
 ok(not card(1436) and cardCount() == 16, "alles geschafft: Karte fehlt")
 ok(NS.char.featsNew["scout.1436"], "Ausgeblendetes wird nicht angesehen")
 feats:Select("overview")
@@ -159,7 +161,7 @@ ok(NS.char.featsNew["scout.1436"], "und bleibt „neu“")
 only(true, true)
 feats:Select("zones")
 b, rows = card(1426)
-ok(rows == "Kundschafter,Revierkenner" and b.height == 96, "zwei Zeilen, so hoch wie bisher: " .. tostring(b.height))
+ok(rows == "Kundschafter,Revierkenner" and b.height == 116, "zwei Zeilen: " .. tostring(b.height))
 ok(cardCount() == 17 and has("Weitere Gebiete folgen") and has("Herr der Reviere"), "beide Haken: wie bisher")
 local listFeats = NS.Feats
 NS.Feats = function()
@@ -169,12 +171,12 @@ NS.Feats = function()
 end
 feats:Render()
 b, rows = card(1426)
-ok(rows == "Kundschafter,Revierkenner,Dritter" and b.height == 130 and cardCount() == 17, "drei Zeilen, auch wenn die dritte nicht dahinter steht: " .. tostring(rows))
+ok(rows == "Kundschafter,Revierkenner,Dritter" and b.height == 160 and cardCount() == 17, "drei Zeilen, auch wenn die dritte nicht dahinter steht: " .. tostring(rows))
 ok(option(1426).label.text == "Zone 1426 1/3", "Stand zählt mit: " .. tostring(option(1426).label.text))
 NS.Feats = listFeats
 feats:Render()
 b, rows = card(1426)
-ok(rows == "Kundschafter,Revierkenner" and b.height == 96, "wieder zwei Zeilen, die dritte ist versteckt")
+ok(rows == "Kundschafter,Revierkenner" and b.height == 116, "wieder zwei Zeilen, die dritte ist versteckt")
 
 -- ---- Gebietsauswahl ----
 ok(zdd.shown ~= false and zdd.label.text == "Alle Gebiete 3/36", "„Alle Gebiete“ mit der Zahl wie links: " .. tostring(zdd.label.text))

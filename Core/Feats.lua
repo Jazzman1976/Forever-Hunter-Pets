@@ -52,7 +52,7 @@ local ZONES = {
 }
 ns.FEAT_ZONES = ZONES
 
--- { Kennung, Gruppe, Name, was zählt, Zahl, Jagdpunkte }
+-- Was zu einem Gebiet passt, steht in Core/ZoneFeats.lua (#325). { Kennung, Gruppe, Name, was zählt, Zahl, Jagdpunkte }
 local LIST = {
   -- dieselben Zahlen wie „Studierte Tiere“ (Maintainer, 26.12.2026); Finden ist leichter, deshalb 3 und 5 erst später
   { "found.encounter", "found", "First Encounter", "found", 1, 1 },
@@ -92,6 +92,7 @@ local HUNTER_RANKS = {
   { at = 40, name = "Warden" },
   { at = 80, name = "Big Game Hunter" },
   { at = 125, name = "Veteran of the Hunt" },
+  { at = 200, name = "Master of the Wild" },   -- seit #325
 }
 ns.HUNTER_RANKS = HUNTER_RANKS
 -- Rang zu so vielen Jagdpunkten und der nächste (nil beim höchsten): je { at = Schwelle, name = Schlüssel in L }
@@ -101,18 +102,22 @@ function ns.HunterRank(points)
   return HUNTER_RANKS[i], HUNTER_RANKS[i + 1]
 end
 
--- Alle Jagderfolge: { id, group, title, what, at, points, map, label }, in der Reihenfolge der Ansicht. Neu gebaut bei
--- jedem Aufruf, weil der Client den Namen eines Gebiets nennt (und damit, ob es dabei ist). map und label nur bei den
--- Jagderfolgen eines Gebiets; label ist der Name ohne das Gebiet, für die Zeile auf dessen Karte (#321).
+-- Alle Jagderfolge: { id, group, title, what, at, points, map, label, kind, npc }, in der Reihenfolge der Ansicht. Neu
+-- gebaut bei jedem Aufruf, weil der Client den Namen eines Gebiets nennt (und damit, ob es dabei ist). map und label nur
+-- bei den Jagderfolgen eines Gebiets; label ist der Name ohne das Gebiet, für die Zeile auf dessen Karte (#321). kind
+-- oder npc nur bei denen aus Core/ZoneFeats.lua.
 function ns.Feats()
   local out = {}
   local function add(id, group, title, what, at, points, map, label)
     out[#out + 1] = { id = id, group = group, title = title, what = what, at = at, points = points, map = map, label = label }
+    return out[#out]
   end
   local maps, names, key = {}, {}, {}
-  for map in pairs(ZONES) do
-    local name = ns.ClientZoneName(map)
-    if name then maps[#maps + 1] = map; names[map] = name; key[map] = ns.W and ns.W.SortKey(name) or name end
+  for _, t in ipairs({ ZONES, ns.ZONE_FEATS }) do
+    for map in pairs(t) do
+      local name = not names[map] and ns.ClientZoneName(map)
+      if name then maps[#maps + 1] = map; names[map] = name; key[map] = ns.W and ns.W.SortKey(name) or name end
+    end
   end
   table.sort(maps, function(x, y)
     if key[x] ~= key[y] then return key[x] < key[y] end   -- „Dämmerwald“ vor „Dun Morogh“
@@ -122,8 +127,23 @@ function ns.Feats()
     add(f[1], f[2], L[f[3]], f[4], f[5], f[6])
     if f[1] == "zones.prince" then
       for _, map in ipairs(maps) do
-        add("scout." .. map, "zones", (L["Scout: %s"]):format(names[map]), "zoneFound", ZONES[map], 1, map, L["Scout"])
-        add("ranger." .. map, "zones", (L["Ranger: %s"]):format(names[map]), "zoneStudied", ZONES[map], 3, map, L["Ranger"])
+        if ZONES[map] then
+          add("scout." .. map, "zones", (L["Scout: %s"]):format(names[map]), "zoneFound", ZONES[map], 1, map, L["Scout"])
+          add("ranger." .. map, "zones", (L["Ranger: %s"]):format(names[map]), "zoneStudied", ZONES[map], 3, map, L["Ranger"])
+        end
+        for _, z in ipairs(ns.ZONE_FEATS[map] or {}) do
+          local title = L[z.name]
+          if z.kind then
+            add("group." .. map .. "." .. z.kind, "zones", title, "zoneGroup", z.at, z.points, map, title).kind = z.kind
+          else
+            -- Stellt sich das gesuchte Tier als nicht zähmbar heraus, lässt sich der Jagderfolg nicht mehr schaffen:
+            -- Er verschwindet, wer ihn hat, behält ihn
+            local id = "beast." .. map .. "." .. z.npc
+            if not ns.Blocked(z.npc, map) or ns.FeatDone(id) then
+              add(id, "zones", title, "zoneBeast", 1, z.points, map, title).npc = z.npc
+            end
+          end
+        end
       end
     end
   end
@@ -142,6 +162,8 @@ local GOALS = {
   found = { "Find %d beasts", "Find a beast" },
 }
 function ns.FeatGoal(f, at)
+  if f.npc then return (L["Wanted: %s"]):format(ns.BeastName(f.npc)) end
+  if f.kind then return (L[ns.FEAT_KINDS[f.kind].goal]):format(at or f.at) end
   local g = GOALS[f.what]
   at = at or f.at
   if at == 1 and g[2] then return L[g[2]] end
@@ -157,9 +179,21 @@ end
 -- Ein Durchgang über die eigenen Funde (ns.Finds). „Gefunden“ und „studiert“ heißt dasselbe wie im Reiter „Gebiet“:
 -- found ist die Summe der Gesamtzeile (ns.ZoneTallies), zoneFound[map] und zoneStudied[map] der Stand je Gebiet
 -- (ns.BeastStatus). studied zählt wie der Reiter „Trophäen“ jedes studierte Tier (ns.Studied), auch ohne Fundort. Ein
--- Tier mit „Rar-Elite“ zählt als Elite und als rar. Ränge mit Angriffstempo, wie im Reiter „Gebiet“.
+-- Tier mit „Rar-Elite“ zählt als Elite und als rar. Ränge mit Angriffstempo, wie im Reiter „Gebiet“. zoneGroup[map] und
+-- zoneBeast[npc] gehören zu Core/ZoneFeats.lua (#325): wie viele der Gruppe dort gefunden sind, und das gesuchte Tier.
+local function fits(kind, npc)
+  local k = ns.FEAT_KINDS[kind]
+  if k.npcs then return k.npcs[npc] == true end
+  if k.elite then
+    local cls = (ns.BeastInfo(npc) or {}).cls
+    return cls == 1 or cls == 2 or cls == 3
+  end
+  local fam = ns.BeastFamily(npc)
+  if k.notFam then return fam ~= nil and fam ~= k.notFam end
+  return fam == k.fam
+end
 function ns.FeatCounts()
-  local c = { found = 0, studied = 0, ranks = 0, elite = 0, rare = 0, zoneFound = {}, zoneStudied = {} }
+  local c = { found = 0, studied = 0, ranks = 0, elite = 0, rare = 0, zoneFound = {}, zoneStudied = {}, zoneGroup = {}, zoneBeast = {} }
   local finds = ns.Finds() or {}
   local function plus(t, map) t[map] = (t[map] or 0) + 1 end
   for npc, maps in pairs(finds.loc or {}) do
@@ -170,6 +204,9 @@ function ns.FeatCounts()
         any = true
         plus(c.zoneFound, map)
         if st == "known" then plus(c.zoneStudied, map) end
+        for _, z in ipairs(ns.ZONE_FEATS[map] or {}) do
+          if z.npc == npc then c.zoneBeast[npc] = 1 elseif z.kind and fits(z.kind, npc) then plus(c.zoneGroup, map) end
+        end
       end
     end
     if any then
@@ -234,7 +271,7 @@ local function rangers(feats, own)
 end
 function ns.FeatValue(f, counts, feats, own)
   if f.what == "rangers" then return rangers(feats or ns.Feats(), own) end
-  if f.map then return counts[f.what][f.map] or 0 end
+  if f.map then return counts[f.what][f.npc or f.map] or 0 end
   return counts[f.what] or 0
 end
 
