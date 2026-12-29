@@ -11,8 +11,7 @@ RunTimers()
 
 -- ---- Die Liste ----
 -- Noch ohne Fundort in den Stammdaten; mit dem nächsten Import streichen. Finden lassen sie sich schon
-local PENDING = { ["beast.1413.5829"] = true, ["beast.1439.3619"] = true, ["beast.1432.210107"] = true,
-  ["beast.1412.5807"] = true, ["beast.1453.3581"] = true, ["group.1435.crocolisks"] = true }
+local PENDING = {}   -- etwa ["beast.1413.5829"] = true; leer seit dem Import für 1.10.0
 local new, points, groups, singles, perMap, order = {}, 0, 0, 0, {}, true
 local titles, kinds = {}, {}
 for _, f in ipairs(NS.Feats()) do
