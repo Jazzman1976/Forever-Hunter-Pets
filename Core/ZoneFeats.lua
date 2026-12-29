@@ -129,6 +129,7 @@ ns.ZONE_FEATS = {
     { npc = 4548, name = "Jaws of Steel", points = 1 },   -- Stahlbiss
   },
   [1442] = {   -- Steinkrallengebirge
+    { kind = "spiders", name = "Gathering Moss", at = 5, points = 1 },
     { npc = 11921, name = "Besseleth in Person", points = 1 },   -- Besseleth
   },
   [1443] = {   -- Desolace

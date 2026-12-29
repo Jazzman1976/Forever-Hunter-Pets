@@ -1,5 +1,27 @@
 # Changelog
 
+## 1.10.0 – 2026-12-29
+
+Goals for your hunt: explorer mode gets *Hunting feats*, a tab with 120 goals, hunting points and a hunter rank that grows with them. On top of that, the *Zone* tab shows which ranks you still lack, and there is a lot of new data that you shared. A full release, straight without a beta.
+
+**Please restart the game** after updating – this version brings new files, and `/reload` is not enough.
+
+- **New tab: Hunting feats** (explorer mode only). 120 goals for your own finds: beasts found and studied, rare and elite beasts, ranks discovered, and goals for single zones.
+  - **Made for the zone:** 62 of them belong to one zone and have a title of their own – find a group of beasts, or track down a rare one by its name. Where it lives is up to you to find out.
+  - **Hunting points and hunter rank:** every hunting feat earns you hunting points, and they decide your hunter rank, from *Tracker* to the new *Master of the Wild*. The rank has moved from the title bar to this tab.
+  - **The game's achievement banner** tells you when you achieve one. What you had already done before is credited in a single banner at your first login.
+  - **Pick what you see:** open or achieved, and in the zones your current zone, all of them or a fixed one.
+  - Not your thing? Switch off *Hunting feats* in the settings: no tab, no banner, no hunter rank.
+- **Zone tab: ranks you still lack** carry a small red **x**, and the tooltips say *you lack it* or *you have it*.
+- **Beast Lore and tameable beasts:** when you cast *Beast Lore*, the addon now notes whether the beast can be tamed and shares it. That helps to find beasts in the data that can't be tamed at all.
+- **Trophies:** a beast that only other hunters have reported now hangs on the wall once 3 of them confirm it, just like in the *Zone* tab. Beasts you study yourself count at once.
+- **Fixes:**
+  - A rank no longer counts as *in reach* just because the level of a teaching beast is unknown.
+  - The list in *Abilities* is sorted alphabetically in the German client, too.
+  - If the addon's account file is lost, your characters keep their spawn points and trails and give them back to the account.
+  - The tooltip of *Share observations* in the settings is German again in the German client.
+- **More data from the game:** 13582 spawn points (1.9.0: 10583), 55 new pairs of beast and rank, and nine new ranks: Charge 5 and 6, Demoralizing Screech 3 and 4, Lightning Breath 6 and one more rank each for four abilities that are new in WoW Forever. Spiders learn Dash, crocolisks Claw, gorillas Bite and bats Dive. The specialization and diet of eight more families are known. 592 beasts (1.9.0: 593): five are new, and six are out, because there is too little proof that they can be tamed.
+
 ## 1.9.0 – 2026-12-22
 
 A trophy wall for your hunt: the new *Trophies* tab collects every look a beast can have. On top of that, special beasts get a group of their own, every beast has one page with all there is to know, and there is a lot of new data that you shared. A full release, straight without a beta.

@@ -131,6 +131,15 @@ db = login({ newsSeen = "1.7.0" }, { modeChosen = true }, "1.9.0")
 ok(NS.MaybeNews() == true and news.items == 8 and not news.more:IsShown(), "1.7.0 → 1.9.0: 8 Punkte, kein Hinweis")
 close()
 
+-- #327: 1.10.0 ist neuer als 1.9.0, auch mit zweistelliger Mitte; ein Sprung von 1.8.0 zeigt beide, neueste zuerst
+db = login({ newsSeen = "1.9.0" }, { modeChosen = true }, "1.10.0")
+ok(NS.MaybeNews() == true and shown() == "1.10.0" and db.newsSeen == "1.10.0", "1.9.0 → 1.10.0: Punkte von 1.10.0")
+close()
+ok(NS.MaybeNews() == false, "danach nicht noch einmal")
+db = login({ newsSeen = "1.8.0" }, { modeChosen = true }, "1.10.0")
+ok(NS.MaybeNews() == true and shown() == "1.10.0,1.9.0", "1.8.0 → 1.10.0: 1.10.0 und 1.9.0: " .. tostring(shown()))
+close()
+
 -- ältere Version ohne Punkte: Chatzeile
 login({}, { modeChosen = true }, "1.4.0")
 PRINTED = {}

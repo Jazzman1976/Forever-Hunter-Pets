@@ -2,10 +2,13 @@
 // frischen Lua (fengari) mit nachgebildeter API (mock.lua) und den Dateien aus der TOC (Core, Locales, Data; UI nur
 // Syntax, außer ein Szenario lädt eine UI-Datei mit „-- lädt: UI/…“). fengari findet dabei auch ungültige Escapes wie "Interface\Icons", die luaparse übersieht.
 // Einmal vorher: im Ordner tools/test „npm install“
+// Ein Szenario mit der Endung .mjs prüft die Skripte in tools/ statt des Addons: Es exportiert eine Funktion, die mit
+// ok(Bedingung, Text) prüft (#327).
 //   node tools/test/run.mjs                 alles
 //   node tools/test/run.mjs t114 t105      nur Szenarien, deren Dateiname so beginnt (Syntax immer)
 import fs from 'fs';
 import path from 'path';
+import { pathToFileURL } from 'url';
 import { createRequire } from 'module';
 import { fileURLToPath } from 'url';
 
@@ -74,15 +77,22 @@ function scenario(file) {
   return global('CHECKS');
 }
 
+async function nodeScenario(file) {
+  let n = 0;
+  const { default: run } = await import(pathToFileURL(file));
+  await run((cond, what) => { if (!cond) throw new Error(`Prüfung fehlgeschlagen: ${what}`); n++; });
+  return n;
+}
+
 const filter = process.argv.slice(2);
 const dir = path.join(HERE, 'szenarien');
-const files = fs.readdirSync(dir).filter((f) => f.endsWith('.lua'))
+const files = fs.readdirSync(dir).filter((f) => /\.(lua|mjs)$/.test(f))
   .filter((f) => !filter.length || filter.some((p) => f.startsWith(p))).sort();
 let failed = 0, checks = 0;
 for (const f of files) {
   console.log(f);
   try {
-    checks += scenario(path.join(dir, f));
+    checks += f.endsWith('.mjs') ? await nodeScenario(path.join(dir, f)) : scenario(path.join(dir, f));
   } catch (e) {
     failed++;
     console.log(`  ${e.message}`);
