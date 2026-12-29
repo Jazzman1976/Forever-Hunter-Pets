@@ -69,10 +69,10 @@ ok(f.rank == nil and NS.ShowHunterRank == nil, "kein Jägerrang mehr in der Tite
 f.ShowView("feats")
 ok(NS.db.ui.view == "feats" and featsPane.shown, "Reiter offen")
 ok(has("0\nDein Jägerrang\nFährtenleser\nNächster Rang: Pirschjäger ab 15 Jagdpunkten."), "Jägerrang als Einleitung")
-ok(has("0 von 119 Jagderfolgen geschafft") and has("0 von 245 Jagdpunkten"), "Gesamtstand")
+ok(has("0 von 120 Jagderfolgen geschafft") and has("0 von 246 Jagdpunkten"), "Gesamtstand")
 ok(not has("Zuletzt geschafft") and has("Bald geschafft"), "ohne Datum kein „Zuletzt geschafft“")
 ok(has("Finde ein Tier · 0 von 1") and has("Studiere ein Tier · 0 von 1") and has("Finde ein rares Tier · 0 von 1") and not has("350") and count(" · 0 von ") == 6, "sechs offene")
-ok(has("0 / 97") and has("0 von 185 Jagdpunkten"), "Zähler der Gruppe „Gebiete“")
+ok(has("0 / 98") and has("0 von 186 Jagdpunkten"), "Zähler der Gruppe „Gebiete“")
 
 -- ---- Nachgetragenes ----
 local list = {}

@@ -1,4 +1,4 @@
--- #325: Jagderfolge, die zu einem Gebiet passen. Die Liste (61 mit 107 Jagdpunkten, höchstens eine Gruppe je Gebiet,
+-- #325: Jagderfolge, die zu einem Gebiet passen. Die Liste (62 mit 108 Jagdpunkten, höchstens eine Gruppe je Gebiet,
 -- alles übersetzt, nach den Stammdaten schaffbar), jede Art zu zählen genau an der Grenze, falsches Gebiet, gesperrtes
 -- Tier, Merken und Namen vom Client.
 -- lädt: UI/Widgets.lua
@@ -36,8 +36,8 @@ for _, f in ipairs(NS.Feats()) do
     end
   end
 end
-ok(#new == 61 and points == 107 and groups == 29 and singles == 32,
-  ("61 Jagderfolge mit 107 Jagdpunkten, 29 Gruppen, 32 einzelne Tiere (%d, %d, %d, %d)"):format(#new, points, groups, singles))
+ok(#new == 62 and points == 108 and groups == 30 and singles == 32,
+  ("62 Jagderfolge mit 108 Jagdpunkten, 30 Gruppen, 32 einzelne Tiere (%d, %d, %d, %d)"):format(#new, points, groups, singles))
 for map, p in pairs(perMap) do assert(p.groups <= 1, "mehr als eine Gruppe in " .. map) end
 ok(order, "höchstens eine Gruppe je Gebiet, sie steht vor den einzelnen Tieren")
 for map, list in pairs(NS.ZONE_FEATS) do
