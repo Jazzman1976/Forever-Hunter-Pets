@@ -101,7 +101,7 @@ ns.ZONE_FEATS = {
     { npc = 428, tame = true, name = "Swept Off Your Feet", points = 1 },   -- Terrorkondor: wirft einen beim Zähmen um
   },
   [1434] = {   -- Schlingendorntal
-    { kind = "gorillas", name = "Monkey Business", at = 4, points = 1 },
+    { kind = "gorillas", name = "Monkey Business", at = 5, points = 1 },
   },
   [1435] = {   -- Sümpfe des Elends
     { kind = "crocolisks", name = "Sawmill", at = 3, points = 1 },
