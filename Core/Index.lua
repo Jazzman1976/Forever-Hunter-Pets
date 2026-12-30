@@ -698,6 +698,86 @@ end
 function ns.IsDataTrainerRank(id) return dataTrainerRank[id] == true end
 function ns.IsDataBeastRank(id) return dataBeastRank[id] == true end
 
+-- ---- Welche Familie lernt eine Fähigkeit? (#328) ----
+-- Die Stammdaten gelten immer und werden nur erweitert: sofort um das, was die eigene bestätigte Wildtierausbildung
+-- oder das Zauberbuch eines eigenen Pets zeigt, und um fremde Lesungen nach der üblichen Schwelle (Core/Readings.lua).
+-- Fehlt eine Zeile in einer Liste, beweist das nichts: Ein Rang steht dort erst, wenn der Jäger ihn gelernt hat.
+local dataFamilies = {}   -- [Fähigkeit] = { [Familie] = true }, festgehalten beim Laden wie die Ränge oben
+for _, a in ipairs(D.abilities) do
+  if a.kind == "family" then
+    dataFamilies[a] = {}
+    for _, f in ipairs(a.families) do dataFamilies[a][f] = true end
+  end
+end
+
+local function listed(a, fam)
+  for _, f in ipairs(a.families or {}) do if f == fam then return true end end
+  return false
+end
+
+-- Steht die Familie in den Stammdaten? Eine Fähigkeit, die erst zur Laufzeit dazukam, hat nur ihre eigene Liste.
+function ns.DataFamily(a, fam)
+  if ns.AppliesToAll(a) then return true end
+  if dataFamilies[a] then return dataFamilies[a][fam] == true end
+  return listed(a, fam)
+end
+
+-- Bis 1.3.0 landeten auch falsche Listen in survey.lists (#111, bestätigt erst seit 1.4.0 vom 21.11.2026)
+local LISTS_SINCE = 1795305600   -- 22.11.2026
+local function ownFamily(a, fam)
+  local s = ns.db and ns.db.survey
+  if type(s) ~= "table" then return false end
+  local list = type(s.lists) == "table" and s.lists[fam]
+  local rows = type(list) == "table" and (tonumber(list.at) or 0) >= LISTS_SINCE and list.rows
+  for _, r in ipairs(a.ranks) do
+    if type(rows) == "table" and rows[r.id] then return true end
+    local e = type(s.spells) == "table" and s.spells[r.id]
+    if type(e) == "table" and type(e.fam) == "table" and e.fam[fam] then return true end
+  end
+  return false
+end
+
+-- Belegung einer Familie: ns.CONF_SURE, ns.CONF_UNSURE (nur mit „Unsichere Angaben zeigen“) oder nil
+function ns.FamilyConf(a, fam)
+  if ns.AppliesToAll(a) or listed(a, fam) or ownFamily(a, fam) then return ns.CONF_SURE end
+  local reps = ns.ForeignFamilies and ns.ForeignFamilies(a)[fam]
+  if not reps then return nil end
+  local n = 0
+  for _ in pairs(reps) do n = n + 1 end
+  return ns.ForeignConf(reps, n)
+end
+
+-- Kann die Familie die Fähigkeit lernen, soweit die Einstellungen es zeigen?
+function ns.FamilyMay(a, fam)
+  local conf = ns.FamilyConf(a, fam)
+  return conf ~= nil and ns.ShowConf(conf)
+end
+
+-- „Bär, Eber, Wolf?“ für „Lernbar für“, nach dem Namen; „?“ hinter einer unsicheren Familie
+function ns.FamilyNames(a)
+  if ns.AppliesToAll(a) then return L["all families"] end
+  local ids, names = {}, {}
+  for _, f in ipairs(a.families) do ids[f] = true end
+  for f in pairs(ns.FamilyIds()) do ids[f] = true end
+  for f in pairs(ns.ForeignFamilies and ns.ForeignFamilies(a) or {}) do ids[f] = true end
+  for f in pairs(ids) do
+    if ns.FamilyMay(a, f) then names[#names + 1] = ns.FamilyName(f) .. ns.ConfMark(ns.FamilyConf(a, f)) end
+  end
+  table.sort(names)
+  return table.concat(names, ", ")
+end
+
+-- Zeigen diese eigenen Zauber-IDs ({ [ID] = … }) eine Familie, die nicht in den Stammdaten steht? Dann Ansichten neu.
+function ns.OwnFamilySeen(ids, fam)
+  for id in pairs(ids) do
+    local hit = ns.RankById(id)
+    if hit and not ns.DataFamily(hit.a, fam) then
+      ns.ShowConfChanged()
+      return
+    end
+  end
+end
+
 ns.foreignRankIds = ns.foreignRankIds or {}   -- fremde Ränge, die eingehängt sind (Core/ForeignRanks.lua)
 
 function ns.MergeSurveyAbilities()

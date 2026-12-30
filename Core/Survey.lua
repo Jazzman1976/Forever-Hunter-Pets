@@ -225,6 +225,7 @@ function ns.SurveyPetSpells(tame)
   local ok, n = pcall(SB.HasPetSpells)
   n = ok and tonumber(ns.clean(n)) or 0
   local raw = tame and { at = now() } or nil
+  local fresh = {}   -- Zauber, die diese Familie zum ersten Mal zeigt
   for i = 1, math.min(n, 60) do
     local ok2, info = pcall(SB.GetSpellBookItemInfo, i, bank)
     info = ok2 and ns.clean(info)
@@ -236,6 +237,7 @@ function ns.SurveyPetSpells(tame)
       local fromSub = subtextRank(id)
       e.rank = rankOf(sub) or fromSub or e.rank
       e.passive = ns.clean(info.isPassive) and true or nil
+      if not (type(e.fam) == "table" and e.fam[fam]) then fresh[id] = true end
       e.fam = mark(e.fam, fam)
       e.t = now()
       s.spells[id] = e
@@ -247,8 +249,9 @@ function ns.SurveyPetSpells(tame)
     end
   end
   if raw then s.petRead = raw end
-  -- ein neuer Rang gilt sofort (Core/Index.lua)
+  -- ein neuer Rang und eine neue Familie gelten sofort (Core/Index.lua)
   if ns.MergeSurveyAbilities then ns.MergeSurveyAbilities() end
+  ns.OwnFamilySeen(fresh, fam)
 end
 
 -- ---- Bestätigte Lesungen der Wildtierausbildung (#111) ----
@@ -285,6 +288,7 @@ local function confirmReading(s, fam, reading)
     rows[id] = tostring(r.status) .. "/" .. tostring(r.cost)
   end
   s.lists[fam] = { at = reading.at, rows = rows }
+  ns.OwnFamilySeen(rows, fam)
   if ns.ReadingConfirmed then ns.SafeCall("share", ns.ReadingConfirmed, fam, reading) end
 end
 
