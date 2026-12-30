@@ -35,16 +35,18 @@ local function freePoints()
 end
 
 -- Was ein Rang dieses Pet kostet: Hat es schon einen niedrigeren Rang der Fähigkeit, zählt nur die
--- Differenz zu dessen Kosten (Beißen 4 kostet 10, mit Beißen 3 für 7 also 3). nil ohne Kostenangabe.
-local function netCost(a, r, petRank)
-  if not r.tp then return nil end
+-- Differenz zu dessen Kosten (Beißen 4 kostet 10, mit Beißen 3 für 7 also 3). Gerechnet wird mit den Preisen
+-- seiner Familie (#333). nil ohne Kostenangabe.
+local function netCost(a, r, petRank, fam)
+  local price = ns.RankPrice(r, fam)
+  if not price then return nil end
   local paid = 0
   if petRank and petRank > 0 then
     for _, x in ipairs(a.ranks) do
-      if x.rank == petRank then paid = x.tp or 0 end
+      if x.rank == petRank then paid = ns.RankPrice(x, fam) or 0 end
     end
   end
-  return math.max(r.tp - paid, 0)
+  return math.max(price - paid, 0)
 end
 
 -- Gefärbt wird immer für das aktive Pet: seine Familie, seine Stufe und was es schon kann.
@@ -154,16 +156,19 @@ function ns.BuildTraining(parent)
     -- ein Rang aus fremden Zähmungen hat noch keine Pet-Stufe, bis jemand die Wildtierausbildung öffnet (#103)
     local needText = r.level and (L["Requires: pet level %d"]):format(r.level) or L["Requires: pet level unknown"]
     y = place(needs, y, needText, e.state == "later" and RED or WHITE)
-    local costText = r.tp and ((r.tp == 1 and L["Cost: 1 training point"] or L["Cost: %d training points"]):format(r.tp))
-      or L["Cost: unknown"]
+    -- für das Pet der Preis seiner Familie; ohne Pet und bei anderen Familien auch die Ausnahmen (#333)
+    local price = ns.RankPrice(r, e.fam)
+    local both, several = ns.PriceText(r, e.fam)
+    local costText = not price and L["Cost: unknown"] or several and (L["Cost: %s"]):format(both)
+      or (price == 1 and L["Cost: 1 training point"] or L["Cost: %d training points"]):format(price)
     -- mit einem niedrigeren Rang zahlt das Pet nur die Differenz
-    if e.cost and e.cost ~= r.tp and e.state ~= "has" then
+    if e.cost and e.cost ~= price and e.state ~= "has" then
       costText = costText .. " · " .. (L["%d for your pet, it already has a lower rank"]):format(e.cost)
     end
     if e.state == "tp" then costText = costText .. " · " .. (L["free: %d"]):format(e.free) end
     y = place(cost, y, costText, e.state == "tp" and YELLOW or WHITE)
     y = place(desc, y + 4, ns.Description(r), { 1, 0.82, 0 })
-    y = place(who, y + 4, (L["Learnable by: %s"]):format(ns.FamilyNames(a)), e.state == "no" and RED or WHITE)
+    y = place(who, y + 4, (L["Learnable by: %s"]):format(ns.FamilyNames(a, r)), e.state == "no" and RED or WHITE)
     self.buttonY = y + 10
   end
 
@@ -294,7 +299,7 @@ function ns.BuildTraining(parent)
                 state = "ok"
               end
             end
-            local need = fam and allowed and netCost(a, r, petRanks and petRanks[a]) or nil
+            local need = fam and allowed and netCost(a, r, petRanks and petRanks[a], fam) or nil
             -- ohne Kostenangabe oder ohne Auskunft über die Punkte bleibt es bei grün
             if state == "ok" and need and free and need > free then state = "tp" end
             total = total + 1
@@ -302,6 +307,7 @@ function ns.BuildTraining(parent)
             -- ohne Pet gibt es keinen Zustand, dann wirkt die Auswahl nicht
             if not state or self.show[state] then
               entries[#entries + 1] = { a = a, r = r, name = name, state = state, cost = need, free = free,
+                fam = allowed and fam or nil,   -- nur gesetzt, wenn dieses Pet den Rang lernen kann
                 key = W.SortKey(name) }
             end
           end
@@ -330,7 +336,7 @@ function ns.BuildTraining(parent)
       row.name:SetText(e.name .. (rank ~= "" and (" (" .. rank .. ")") or ""))
       row.name:SetTextColor(c[1], c[2], c[3])
       row.later:SetText(e.state == "later" and (L["from pet level %d"]):format(e.r.level) or "")
-      row.tp:SetText(e.r.tp and (L["%d TP"]):format(e.r.tp) or "")
+      row.tp:SetText((ns.PriceText(e.r, e.fam)) or "")
       row.tp:SetTextColor(c[1], c[2], c[3])
     end
     list:SetContentHeight(#entries * ROW_H)

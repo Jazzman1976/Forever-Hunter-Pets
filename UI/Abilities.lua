@@ -94,7 +94,7 @@ local function buildEntries(abilities, fam, zone)
             end
             -- verborgene Lehrtiere (Entdeckermodus) zählen mit: Der Rang ist in der Zone zu finden (#193)
             if not ((trait or (a.source == "tame" and filtered)) and #teachers == 0 and (teachers.undiscovered or 0) == 0) then
-              entries[#entries + 1] = { a = a, r = r, name = x.name, teachers = teachers }
+              entries[#entries + 1] = { a = a, r = r, name = x.name, teachers = teachers, fam = fam or nil }
             end
           end
         end
@@ -218,7 +218,8 @@ local function metaText(e)
   local a, r = e.a, e.r
   local parts = {}
   if r.level and r.level > 0 and a.kind ~= "trait" then parts[#parts + 1] = (L["from pet level %d"]):format(r.level) end
-  if r.tp then parts[#parts + 1] = (L["%d TP"]):format(r.tp) end
+  -- mit gewählter Familie deren Preis, sonst „15 TP (0 TP)“ (#333)
+  if r.tp then parts[#parts + 1] = (ns.PriceText(r, e.fam)) end
   if a.source == "tame" then
     -- ohne Lehrtier ist der Rang eine Aufgabe: ein Wort statt „0 Tiere“. „Keine Daten“ mit rotem X:
     -- niemand kennt eins (#172); im Entdeckermodus dazu, wie viele bekannt, aber selbst noch nicht studiert sind
@@ -230,9 +231,9 @@ local function metaText(e)
   return table.concat(parts, " · ")
 end
 
-local function familiesText(a)
+local function familiesText(a, r)
   if a.kind == "trait" then return L["depends on the tamed beast"] end
-  return ns.FamilyNames(a)
+  return ns.FamilyNames(a, r)
 end
 
 local function hintText(e)
@@ -437,7 +438,7 @@ function ns.BuildAbilities(parent)
     -- unter Icon und Kopfzeile; bricht die Kopfzeile um, rückt alles darunter mit
     local y = math.max(56, 3 + title:GetStringHeight() + 6 + sub:GetStringHeight() + 10)
     y = place(desc, y, ns.Description(r))
-    y = place(fams, y, (L["Learnable by: %s"]):format(familiesText(a)))
+    y = place(fams, y, (L["Learnable by: %s"]):format(familiesText(a, r)))
     y = place(hint, y + 4, hintText(e))
 
     -- Lehrtiere dieses Rangs in zwei Bereichen: oben, was der Jäger mit seiner Stufe schon zähmen kann,

@@ -76,6 +76,7 @@ ns.Locales.deDE = {
   ["Requires: pet level unknown"] = "Benötigt: Pet-Stufe unbekannt",
   ["Cost: 1 training point"] = "Kosten: 1 Trainingspunkt",
   ["Cost: %d training points"] = "Kosten: %d Trainingspunkte",
+  ["Cost: %s"] = "Kosten: %s",
   ["Cost: unknown"] = "Kosten: unbekannt",
   ["%s cannot learn this."] = "%s kann das nicht lernen.",
   ["1 rank you have"] = "1 Rang, den du hast",
