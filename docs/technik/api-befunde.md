@@ -225,6 +225,16 @@ Gemessen wurde mit einem Entwicklerbefehl, den es nur im Branch von #223 gab (ni
   Text (`PET_ABANDON` oder `ABANDON_PET`, welcher von beiden, ist nicht gemessen), und `SetTooltip` am Element wirkt. Den Text des Elements zu ändern (`MenuUtil.SetElementText`
   bzw. `text`) zeigt dagegen nichts; erst ein `AddInitializer`, der die Schrift der Zeile setzt, bringt das „!“.
 
+## Zauberbuch als Fenster (Probe des Maintainers, 30.12.2026, #340)
+
+- **Aufbau:** Der Tooltip einer Fähigkeit gehört zu `PlayerSpellsFrame.SpellBookFrame.PagedSpellsFrame.View1.<Eintrag>.Button`.
+  Der Eintrag (ohne festen Namen) trägt den Platz im Zauberbuch als `slotIndex` (gesehen: 2 und 3); daraus wird mit
+  `C_SpellBook.GetSpellBookItemInfo(slotIndex, bank)` die Zauber-ID.
+- **Schutz:** `IsProtected()` ist bei `Button`, Eintrag, `View1` und `PagedSpellsFrame` `false`, bei `SpellBookFrame` und
+  `PlayerSpellsFrame` `true`. Eigene Rahmen am Eintrag sind damit nach der Regel des Clients möglich; ob das Wirken aus dem
+  Zauberbuch dabei ungestört bleibt, zeigt erst der Test im Spiel.
+- **Grüner Pfeil:** Das Atlas-Bild `bags-greenarrow` ist im Client vorhanden.
+
 ## Pet-Rahmen (Test von #120, 07.11.2026)
 
 - **`GetPetExperience()`** liefert in Forever aktuelle und nötige EP des Pets; `UnitLevel("pet")` die Stufe. Leiste und Stufe folgen im Spiel ohne `/reload` (EP beim Töten, Stufenaufstieg, Pet wegschicken und rufen) über `UNIT_PET_EXPERIENCE`, `UNIT_LEVEL`, `UNIT_PET` und `PET_UI_UPDATE`.
