@@ -2,7 +2,8 @@
 -- Aufbau (Wunsch des Nutzers): oben die Zonenauswahl, vorn „Aktuelle Zone“ (#22). Links die Tiere der Zone, anklickbar, je mit dem Kästchen
 -- aus „Fähigkeiten“ (Haken = Tier studiert) und dem Icon der Familie. Rechts oben die Karte, darunter die
 -- Zähler „X von Y“. Punkte zeigt die Karte nur für das gewählte Tier (ns.Coords), ohne Auswahl nie. Im
--- Entdeckermodus sagen Tooltip der Zeile und Karte, was als Nächstes zu tun ist (#175).
+-- Entdeckermodus sagen Tooltip der Zeile und Karte, was als Nächstes zu tun ist (#175). Der Name über der Karte öffnet
+-- die Tierseite aus „Fähigkeiten“ und „Trophäen“ (#337).
 -- Die Modi (Nutzer, 17.10.2026): Im Komplettmodus steht alles, was bekannt ist, vollständig da – jedes Tier mit
 -- Namen, ohne Status. Im Entdeckermodus zählt nur, was man selbst gefunden hat: Tiere bleiben anonym
 -- („verborgenes Tier“), bis man eine Fährte hat, ab da mit Namen und Status-Tag.
@@ -147,6 +148,7 @@ function ns.BuildArea(parent)
   dd = W.Dropdown(parent, LEFT_W, zoneOptions(), function(value)
     follow = value == CURRENT
     if not follow then zone, selected = value, nil end
+    v.closePage()
     v:Render()
   end)
   dd:SetPoint("TOPLEFT", 0, 0)
@@ -196,6 +198,7 @@ function ns.BuildArea(parent)
     b:SetScript("OnClick", function(self)
       if not self.npc then return end
       selected = self.npc   -- keine Abwahl: ohne Auswahl stünden alle Fundorte der Zone auf der Karte
+      v.closePage()         -- „Klick: Karte zeigen“ gilt auch für das Tier, dessen Tierseite offen ist (#337)
       v:Render()
     end)
     return b
@@ -222,9 +225,59 @@ function ns.BuildArea(parent)
   right:SetPoint("TOPLEFT", LEFT_W + GAP, -FILTER_H)
   right:SetSize(RIGHT_W, H)
   -- Titel in der Kopfzeile neben der Zonenauswahl, die Karte bündig mit der Liste (wie in „Ausbildung“)
-  local mapTitle = W.Text(parent, "GameFontNormal")
-  mapTitle:SetPoint("LEFT", parent, "TOPLEFT", LEFT_W + GAP, -12)
+  local head = CreateFrame("Frame", nil, parent)
+  head:SetPoint("TOPLEFT", LEFT_W + GAP, 0)
+  head:SetSize(RIGHT_W, 24)
+  local mapTitle = W.Text(head, "GameFontNormal")
+  mapTitle:SetPoint("LEFT")
   mapTitle:SetWidth(RIGHT_W)
+
+  -- ---- Tierseite (#337) ----
+  -- Der Titel ist ein Link auf die Tierseite, die auch „Fähigkeiten“ und „Trophäen“ zeigen, mit „>“ als Gegenstück zu
+  -- „< Zurück“, sonst sähe er aus wie eine Überschrift. Im Entdeckermodus erst ab „Tier studiert“, wie in „Trophäen“:
+  -- Die Seite zeigt das Aussehen, das man sich dort verdient. Ein hier verborgenes Tier hat nie einen Link.
+  -- Die Seite entsteht beim ersten Klick, vorher kostet sie nichts. Sie steht an der Stelle von Titel, Karte und Zählern.
+  local page
+  v.closePage = function()
+    if not (page and page:IsShown()) then return end
+    page:Hide()
+    head:Show()
+    right:Show()
+  end
+  local function hasPage(npc)
+    if not npc then return false end
+    return not ns.Discovering() or (ns.BeastStatus(npc, zone) ~= "unknown" and ns.Studied(npc))
+  end
+  local link = CreateFrame("Button", nil, head)
+  link:SetPoint("LEFT", -4, 0)
+  link:SetHeight(22)
+  link.hl = link:CreateTexture(nil, "HIGHLIGHT")
+  link.hl:SetAllPoints()
+  link.hl:SetColorTexture(1, 1, 1, 0.06)
+  link:SetScript("OnEnter", function(self)
+    if not selected then return end
+    GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+    GameTooltip:SetText(ns.BeastName(selected))
+    GameTooltip:AddLine(ns.BeastHeadLine(selected), 1, 1, 1)
+    GameTooltip:AddLine(L["Click: open the beast page"], 0.4, 0.8, 1)
+    GameTooltip:Show()
+  end)
+  link:SetScript("OnLeave", function() GameTooltip:Hide() end)
+  link:SetScript("OnClick", function()
+    if not hasPage(selected) then return end
+    GameTooltip:Hide()
+    if not page then
+      page = ns.BuildBeastPage(parent, RIGHT_W, ns.CONTENT_H)
+      page:SetPoint("TOPLEFT", LEFT_W + GAP, 0)
+      page.onBack = v.closePage
+      v.page = page   -- für die Prüfung ohne Spiel (t337)
+    end
+    head:Hide()
+    right:Hide()
+    page.from = zone
+    page:Open(selected, { zone = zone })
+  end)
+  v.link, v.title, v.head, v.right = link, mapTitle, head, right   -- für die Prüfung ohne Spiel (t337)
   local mapH = math.floor(RIGHT_W * 668 / 1002)
   local canvas = ns.CreateMapCanvas(right, RIGHT_W, mapH)
   canvas:SetPoint("TOPLEFT", 0, 0)
@@ -625,13 +678,16 @@ function ns.BuildArea(parent)
       pts = ns.Coords(selected, zone)
       local st = ns.Discovering() and ns.BeastStatus(selected, zone)
       -- ein verborgenes Tier ohne Namen, sonst verriete der Titel, was die Liste verbirgt (#175)
-      mapTitle:SetText((st == "unknown" and L["hidden beast"] or ns.BeastName(selected)) .. classMark(selected))
+      mapTitle:SetText((st == "unknown" and L["hidden beast"] or ns.BeastName(selected)) .. classMark(selected)
+        .. (hasPage(selected) and " >" or ""))
       -- ohne Fundort sagt die Karte im Entdeckermodus, wie es weitergeht (#175)
       if st and #pts == 0 then hint = ns.MapHint(st, selected, p.specialOf[selected]) end
     else
       -- nichts anklickbar: leere Karte, in beiden Modi gleich
       mapTitle:SetText(L["No beast found yet"])
     end
+    link:SetShown(hasPage(selected))
+    link:SetWidth(math.min(RIGHT_W, mapTitle:GetStringWidth()) + 8)
     -- Instanz (#231): Das Spiel hat keine Karte und das Addon keine Fundorte darin. Wie das Spiel drinnen zeigt die
     -- Karte die Welt (Azeroth), ohne Pins, mit dem Namen der Instanz und einem kurzen Satz darauf.
     if ns.IsInstanceZone(zone) then
@@ -663,6 +719,8 @@ function ns.BuildArea(parent)
     checkNews()
     local p = ns.ZoneProgress(zone)
     drawList(p)
+    -- anderes Tier oder Gebiet, etwa weil „Aktuelles Gebiet“ dem Spieler folgt; beim bloßen Neuzeichnen bleibt sie offen
+    if page and (page.npc ~= selected or page.from ~= zone) then v.closePage() end
     drawMap(p)
     local discover = ns.Discovering()
     showCount(beasts, p.beastsKnown, p.beasts,
@@ -688,7 +746,10 @@ function ns.BuildArea(parent)
 
   -- Moduswechsel und Zonenwechsel: neu zeichnen, wenn der Reiter gerade zu sehen ist (sonst beim Öffnen)
   local function refresh() if parent:IsVisible() then v:Render() end end
-  ns.OnModeChanged(refresh)
+  ns.OnModeChanged(function()
+    v.closePage()   -- die Seite zeigte sonst ein Tier, das der Entdeckermodus noch nicht kennt (wie in „Trophäen“)
+    refresh()
+  end)
   ns.OnKnownChanged(refresh)   -- Rang gelernt oder Haken von Hand geändert: das x an den Kacheln (#314)
   ns.On("ZONE_CHANGED_NEW_AREA", refresh)
   ns.On("PLAYER_ENTERING_WORLD", refresh)

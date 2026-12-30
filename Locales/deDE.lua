@@ -133,6 +133,7 @@ ns.Locales.deDE = {
   -- Karte
   ["Back"] = "Zurück",
   ["Click: show on the map"] = "Klick: Karte zeigen",
+  ["Click: open the beast page"] = "Klick: Tierseite öffnen",
   ["%s: 1 spawn point"] = "%s: 1 Fundort",
   ["%s: %d spawn points"] = "%s: %d Fundorte",
   ["%d of them drawn"] = "%d davon eingezeichnet",
