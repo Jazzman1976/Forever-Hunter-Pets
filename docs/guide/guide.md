@@ -108,7 +108,7 @@ Every pet ability, rank by rank, and the beasts that teach it.
 
 A progress book for one zone at a time. At the top, *Current zone* is selected: it shows the zone you are in and follows you when you move to another zone. Pick a zone from the list to stay on it, and *Current zone* to follow again. In a zone without known beasts (a capital city, for example) the list says so. A zone you discover appears in the list right away.
 
-![Zone tab for Stranglethorn Vale in explorer mode: the beasts of the zone with status, checkbox, family, level and what they teach on the left, the studied ones first; the spawn points of the selected tiger and the counters with their tiles on the right, hidden beasts and ranks as question marks (German client)](../images/area.jpg)
+![Zone tab for Stranglethorn Vale in explorer mode: the beasts of the zone with status, checkbox, family, level and what they teach on the left, the studied ones first; the spawn points of the selected gorilla and the counters with their tiles on the right, hidden beasts and ranks as question marks (German client)](../images/area.jpg)
 
 **Where is the hunt worth it?** In explorer mode, every zone in the list shows how far you are there: *The Barrens 3/12* means you have found 3 of its 12 beasts (the same number as the *Beasts* counter below the map; a track doesn't count yet). A zone where you have found every beast also carries a ✔ tick. At the very top of the list, a line you can't select sums it up: *All zones: 37 of 134 beasts found*. A beast that lives in several zones counts in each of them, but only once in this sum. The zones stay in alphabetical order. In complete mode the list shows just the names.
 
