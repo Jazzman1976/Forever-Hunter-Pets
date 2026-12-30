@@ -378,7 +378,7 @@ Game options → **AddOns → Forever Hunter Pets**, or the gear in the window.
 | Show uncertain data | off | what 2 other characters have reported (fewer than 3), marked **?** |
 | Manual editing | off | tick or untick learned ranks by hand |
 | Pet frame additions | on | level and experience bar at the game's pet frame |
-| – Show current level | on | your pet's level in a circle at the pet frame |
+| – Show current level | on | your pet's level in a circle at the pet frame; the arrow for a higher rank sits there too |
 | – Show experience bar | on | experience bar below the pet frame, numbers on hover |
 | Point out higher ranks | on | arrows and tooltip lines when your pet could have a [higher rank](#higher-ranks-for-your-pet) |
 | Share observations | on | share with and receive from other players |

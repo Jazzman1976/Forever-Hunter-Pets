@@ -96,7 +96,7 @@ ns.Locales.deDE = {
   ["%s: you lack it"] = "%s fehlt dir",
   ["%s: not enough TP"] = "%s: zu wenig TP",
   ["Point out higher ranks"] = "Höhere Ränge melden",
-  ["Tells you when your pet could have a higher rank of an ability: with an arrow at its level in the pet frame and in the spellbook, and in the tooltips of the pet and its abilities. Green means you have the rank and can teach it now, blue means you still lack it."] = "Sagt dir, wenn dein Pet einen höheren Rang einer Fähigkeit haben könnte: mit einem Pfeil an seiner Stufe am Pet-Rahmen und im Zauberbuch und in den Tooltips des Pets und seiner Fähigkeiten. Grün heißt, du hast den Rang und kannst ihn jetzt lehren, Blau heißt, er fehlt dir noch.",
+  ["Tells you when your pet could have a higher rank of an ability: with an arrow at its level in the pet frame and in the spellbook, and in the tooltips of the pet and its abilities. Green means you have the rank and can teach it now, blue means you still lack it. The arrow at the pet frame only shows while “Show current level” is on."] = "Sagt dir, wenn dein Pet einen höheren Rang einer Fähigkeit haben könnte: mit einem Pfeil an seiner Stufe am Pet-Rahmen und im Zauberbuch und in den Tooltips des Pets und seiner Fähigkeiten. Grün heißt, du hast den Rang und kannst ihn jetzt lehren, Blau heißt, er fehlt dir noch. Der Pfeil am Pet-Rahmen erscheint nur, solange „Aktuelle Stufe anzeigen“ an ist.",
   ["1 rank added to your learned list: %s"] = "1 Rang neu im Lernstand: %s",
   ["%d ranks added to your learned list: %s"] = "%d Ränge neu im Lernstand: %s",
   -- Lehrtiere
@@ -491,7 +491,7 @@ ns.Locales.deDE = {
   ["Pet frame additions"] = "Pet Frame Erweiterungen",
   ["Adds your pet's level and an experience bar to the game's pet frame. Hover over the bar for the exact numbers."] = "Ergänzt den Pet-Rahmen des Spiels um die Stufe deines Pets und eine Erfahrungsleiste. Fährst du mit der Maus über die Leiste, siehst du die genauen Zahlen.",
   ["Show current level"] = "Aktuelle Stufe anzeigen",
-  ["Shows your pet's level in a small circle at the bottom left of the pet frame."] = "Zeigt die Stufe deines Pets in einem kleinen Kreis unten links am Pet-Rahmen.",
+  ["Shows your pet's level in a small circle at the bottom left of the pet frame. The arrow for a higher rank sits there too."] = "Zeigt die Stufe deines Pets in einem kleinen Kreis unten links am Pet-Rahmen. Dort sitzt auch der Pfeil für einen höheren Rang.",
   ["Show experience bar"] = "Erfahrungsleiste anzeigen",
   ["Shows a slim experience bar below the pet frame."] = "Zeigt eine schmale Erfahrungsleiste unter dem Pet-Rahmen.",
   ["Level %d – %s / %s XP (%d%%)"] = "Stufe %d – %s / %s EP (%d %%)",
