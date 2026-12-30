@@ -30,7 +30,7 @@ Both modes rest on the same data and collect and share the same way. Switch any 
 
 The addon is available in English and German and follows the language of your client.
 
-![The Zone tab in explorer mode: beasts of Stranglethorn Vale you have studied, found or only tracked, the spawn points of the selected panther on the map, and your progress in the zone with everything still hidden as a question mark (German client)](docs/images/area.jpg)
+![The Zone tab in explorer mode: beasts of Stranglethorn Vale you have studied, the spawn points of the selected tiger on the map, and your progress in the zone with everything still hidden as a question mark (German client)](docs/images/area.jpg)
 
 ![The Hunting feats tab in explorer mode: the groups with their counters and hunting points, and the hunting feats of Dun Morogh, each with its own title (German client)](docs/images/feats.jpg)
 
