@@ -6,8 +6,8 @@
 --   "ok"       der Jäger kennt ihn, die Trainingspunkte reichen: lernbar (grün). Der höchste, denn Ränge lassen sich
 --              überspringen, und die Punkte sind auf beiden Wegen gleich
 --   "lacking"  er fehlt dem Jäger, die Punkte würden reichen (blau). Der nächste, sonst fragt man sich, was mit
---              den Rängen dazwischen ist; nur über dem höchsten Rang, den er für diese
---              Pet-Stufe schon kennt
+--              den Rängen dazwischen ist. Auch unter einem Rang, den er kennt, der aber zu teuer ist: Im Endgame
+--              kommen keine Punkte nach
 --   "tp"       die Punkte reichen nicht (gelb); steht nur im Tooltip der Fähigkeit, ohne Pfeil. Ein Rang, den der
 --              Jäger kennt, geht dabei vor
 -- Ohne Punkte also nie ein Pfeil: Im Endgame sind sie ausgegeben, er bliebe sonst für immer stehen.
@@ -57,20 +57,15 @@ local function lower(x, y) return not y or x.rank < y.rank end
 
 -- Zustand einer Fähigkeit, von der das Pet den Rang cur hat: { state, r, cur } oder nil
 local function judge(a, cur, level, fam, free)
-  local function fits(r) return r.level and r.level <= level and ns.RankShown(r) end
-  local top                     -- höchster Rang für diese Stufe, den der Jäger kennt
   local read = false            -- Lernstand bekannt: Rang des Pets oder ein höherer ist gelernt
   for _, r in ipairs(a.ranks) do
-    if ns.IsKnown(r) then
-      if r.rank >= cur then read = true end
-      if fits(r) and higher(r, top) then top = r end
-    end
+    if r.rank >= cur and ns.IsKnown(r) then read = true end
   end
   local ok, tp                  -- er kennt ihn: höchster bezahlbarer, höchster zu teurer
   local lacking, dear           -- er fehlt ihm: nächster bezahlbarer, nächster zu teurer
   for _, r in ipairs(a.ranks) do
     local known = ns.IsKnown(r)
-    if r.rank > cur and fits(r) and (known or (read and higher(r, top))) then
+    if r.rank > cur and r.level and r.level <= level and ns.RankShown(r) and (known or read) then
       local cost = ns.NetCost(a, r, cur, fam)
       -- unbekannte Kosten gelten wie im Reiter „Ausbildung“ als bezahlbar, unbekannte Punkte sagen nichts
       if not cost or cost == 0 or (free and cost <= free) then
