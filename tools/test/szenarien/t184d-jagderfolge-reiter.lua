@@ -1,17 +1,16 @@
 -- #184: Reiter „Jagderfolge“. Sichtbar nur im Entdeckermodus und mit der Einstellung, ganz rechts; verschwindet er
 -- offen oder ist er als letzte Ansicht gemerkt, kommt „Fähigkeiten“. Übersicht mit dem Jägerrang, „Zuletzt geschafft“
--- (nur mit Datum) und „Bald geschafft“; Gruppen; Klick auf ein Gebiet; „neu“ bis zum ersten Ansehen.
+-- (nur mit Datum) und „Bald geschafft“; Gruppen; „neu“ bis zum ersten Ansehen.
 -- lädt: UI/Widgets.lua UI/Feats.lua UI/Main.lua
 local D = NS.Data
 C_Map = { GetMapInfo = function(id) return { name = "Zone " .. id } end }
 date = os.date
 GameTooltip = setmetatable({}, { __index = function() return function() end end })
--- Texte und Knöpfe mitlesen: alles, was gezeichnet und sichtbar ist
-local texts, buttons = {}, {}
+-- Texte mitlesen: alles, was gezeichnet und sichtbar ist
+local texts = {}
 local plain = CreateFrame
 function CreateFrame(kind, ...)
   local f = plain(kind, ...)
-  if kind == "Button" then buttons[#buttons + 1] = f end
   f.CreateFontString = function() local t = plain(); t.owner = f; texts[#texts + 1] = t; return t end
   f.parentFrame = select(2, ...)
   return f
@@ -47,8 +46,7 @@ end
 NS.BuildAbilities = function() return { Render = function() end } end
 NS.BuildTraining = function() return { Render = function() end } end
 NS.BuildTrophies = function() return { Render = function() end } end
-local zone
-NS.BuildArea = function() return { Render = function() end, ShowZone = function(_, map) zone = map end } end
+NS.BuildArea = function() return { Render = function() end } end
 local build = NS.BuildFeats
 NS.BuildFeats = function(parent)
   featsPane = parent
@@ -145,10 +143,6 @@ ok(has("Finde 10 Tiere in diesem Gebiet · ") and has("Studiere 10 Tiere in dies
 NS.char.featsDone["scout.1436"] = "0;8"
 feats:Render()
 ok(has("Finde 8 Tiere in diesem Gebiet · |cff5fd35fGeschafft"), "geschafft: die Zahl von damals")
-local card
-for _, b in ipairs(buttons) do if b.map == 1436 and b.goals and b.shown ~= false then card = b end end
-card.scripts.OnClick(card)
-ok(zone == 1436 and NS.db.ui.view == "area" and not featsPane.shown, "Klick öffnet das Gebiet im Reiter „Gebiet“")
 
 -- ---- Sichtbarkeit ----
 f.ShowView("feats")

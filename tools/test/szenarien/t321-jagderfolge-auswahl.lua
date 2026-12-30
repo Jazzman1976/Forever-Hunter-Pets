@@ -13,7 +13,7 @@ local texts, buttons = {}, {}
 local plain = CreateFrame
 function CreateFrame(kind, ...)
   local f = plain(kind, ...)
-  if kind == "Button" then buttons[#buttons + 1] = f end
+  buttons[#buttons + 1] = f   -- auch die Karten, die keine Knöpfe sind (#338)
   f.CreateFontString = function() local t = plain(); t.owner = f; texts[#texts + 1] = t; return t end
   f.SetHeight = function(self, h) self.height = h end
   f.parentFrame = select(2, ...)

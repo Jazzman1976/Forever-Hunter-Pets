@@ -2,7 +2,8 @@
 -- rechts die Jagderfolge der gewählten Gruppe. Die Übersicht beginnt mit dem Jägerrang als Einleitung, davor groß die
 -- Jagdpunkte, aus denen er folgt (Maintainer, 26.12.2026; vorher stand er in der Titelzeile, #181), danach der Stand, „Zuletzt geschafft“ und „Bald
 -- geschafft“. In „Gebiete“ hat jedes Gebiet eine Karte mit einer Zeile je Jagderfolg, aufgebaut wie die übrigen
--- Jagderfolge (#325); ein Klick öffnet es im Reiter „Gebiet“.
+-- Jagderfolge (#325). Karten reagieren nicht auf Maus und Klick (Maintainer, #338): Ein Sprung in den Reiter „Gebiet“
+-- hätte keinen Weg zurück.
 -- Über der Liste die Mehrfachauswahl „Anzeigen“ (offen, geschafft), für alle Gruppen und die Übersicht; über der
 -- rechten Spalte die Gebietsauswahl, nur in der Gruppe „Gebiete“, denn anderswo täte sie nichts (#321). Die Zähler
 -- links und die Summe einer Gruppe bleiben ungefiltert, denn sie zeigen den Fortschritt.
@@ -152,24 +153,6 @@ function ns.BuildFeats(parent)
   sum:SetPoint("TOPLEFT", 0, 0)
   sum:SetWidth(WW)
 
-  -- Klick auf ein Gebiet: im Reiter „Gebiet“ öffnen
-  local function linkZone(b)
-    b.hl = b:CreateTexture(nil, "HIGHLIGHT")
-    b.hl:SetAllPoints()
-    b.hl:SetColorTexture(1, 1, 1, 0.06)
-    b:SetScript("OnClick", function(self)
-      if self.map and ns.ShowZone then GameTooltip:Hide(); ns.ShowZone(self.map) end
-    end)
-    b:SetScript("OnEnter", function(self)
-      if not self.map then return end
-      GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
-      GameTooltip:SetText(ns.ZoneName(self.map), 1, 1, 1)
-      GameTooltip:AddLine(L["Click: show this zone"], 0.4, 0.8, 1)
-      GameTooltip:Show()
-    end)
-    b:SetScript("OnLeave", function() GameTooltip:Hide() end)
-  end
-
   local function box(b, x)
     local c = W.CheckBox(b)
     c:EnableMouse(false)
@@ -193,18 +176,16 @@ function ns.BuildFeats(parent)
     b.bar:SetPoint("TOPLEFT", 40, -37)
   end
   local cards = W.Pool(function()
-    local b = CreateFrame("Button", nil, wc)
+    local b = CreateFrame("Frame", nil, wc)
     b:SetSize(WW, CARD_H)
     W.Fill(b, 1, 1, 1, 0.04)
-    linkZone(b)
     parts(b)
     return b
   end)
   local zoneCards = W.Pool(function()
-    local b = CreateFrame("Button", nil, wc)
+    local b = CreateFrame("Frame", nil, wc)
     b:SetWidth(WW)
     W.Fill(b, 1, 1, 1, 0.04)
-    linkZone(b)
     b.name = W.Text(b, "GameFontNormal")
     b.name:SetPoint("TOPLEFT", 10, -6)
     b.goals = {}   -- die Zeilen, angelegt nach Bedarf (goalRow)
@@ -301,15 +282,13 @@ function ns.BuildFeats(parent)
   end
   local function card(e)
     local b, f = cards:Get(), e.f
-    b.map = f.map
-    b.hl:SetShown(f.map ~= nil)
     fill(b, e, f.title, (f.kind or f.npc) and ns.ZoneName(f.map))   -- „Kundschafter: Westfall“ nennt es schon
     place(b, CARD_H, CARD_GAP)
   end
   -- goals: die Jagderfolge dieses Gebiets, die zu sehen sein sollen, beliebig viele (#321)
   local function zoneCard(map, goals)
     local b = zoneCards:Get()
-    b.map = map
+    b.map = map   -- für die Prüfung ohne Spiel
     b.name:SetText(ns.ZoneName(map))
     for i, e in ipairs(goals) do
       local r = goalRow(b, i)

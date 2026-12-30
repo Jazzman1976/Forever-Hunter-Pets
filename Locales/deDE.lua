@@ -342,7 +342,6 @@ ns.Locales.deDE = {
   ["Scout"] = "Kundschafter",
   ["Ranger"] = "Revierkenner",
   ["More zones will follow once their beasts are known well enough."] = "Weitere Gebiete folgen, sobald ihre Tiere gut genug bekannt sind.",
-  ["Click: show this zone"] = "Klicken: dieses Gebiet zeigen",
   -- Jägerrang (#181), seit #184 nach Jagdpunkten
   ["Tracker"] = "Fährtenleser",
   ["Stalker"] = "Pirschjäger",
