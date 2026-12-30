@@ -73,7 +73,12 @@ for (const a of D.abilities) {
     .slice(2, -2)},`);
   lines.push(`      families = ${val(a.families)},`);
   lines.push('      ranks = {');
-  for (const r of a.ranks) lines.push(`        ${rec({ id: r.id, rank: r.rank, level: r.level, tp: r.tp })},`);
+  for (const r of a.ranks) {
+    // tpFam (#333): Familien-ID → { TP, gesehen bis }, Ausnahmen vom Normalpreis tp; ns.RankPrice in Core/Index.lua
+    const fams = byNum(r.tpFam || {}).map((f) => `[${f}] = ${val(r.tpFam[f])}`);
+    const line = rec({ id: r.id, rank: r.rank, level: r.level, tp: r.tp });
+    lines.push(`        ${fams.length ? `${line.slice(0, -2)}, tpFam = { ${fams.join(', ')} } }` : line},`);
+  }
   lines.push('      },');
   // { NPC-ID, Rang } für belegt, { NPC-ID, Rang, 2 } unsicher
   lines.push(`      teach = { ${a.teach.map((t) => `{ ${t.id}, ${t.rank}${t.conf > 1 ? `, ${t.conf}` : ''} }`).join(', ')} },`);

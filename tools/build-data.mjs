@@ -65,6 +65,13 @@ const belowIn = fs.existsSync(path.join(OWN, 'unter-schwelle.json')) ? read('unt
 // familien-bestaetigt.json: [{ faehigkeit, rang (Zauber-ID), familie (Familien-ID), quelle, datum }], Familien, die der
 // Maintainer zu einer Fähigkeit bestätigt hat, obwohl die Zähmungen dafür noch nicht reichen (#327)
 const famConfirmed = fs.existsSync(path.join(OWN, 'familien-bestaetigt.json')) ? read('familien-bestaetigt.json') : [];
+// kosten-je-familie.json: [{ faehigkeit, rang (Zauber-ID), familie (Familien-ID), tp, quelle, datum }], Ausnahmen vom
+// Normalpreis eines Rangs (#333). Der Normalpreis ist der höchste belegte (#328), eine Ausnahme liegt immer darunter.
+// Sie belegt zugleich, dass die Familie die Fähigkeit lernt.
+const famPrices = fs.existsSync(path.join(OWN, 'kosten-je-familie.json')) ? read('kosten-je-familie.json') : [];
+const famPrice = new Map(famPrices.map((c) => [`${c.rang}:${c.familie}`, c.tp]));
+// Preis eines Rangs ({ id, tp }) bei einer Familie: die Ausnahme, sonst der Normalpreis
+const priceOf = (r, fam) => famPrice.get(`${r.id}:${fam}`) ?? r.tp;
 // instanzen.json: { Instanz-ID: { typ: "party" | "raid", quelle, datum } } (tools/import-observations.mjs, #231). Instanzen
 // sind Zonen mit der Kennung INSTANCE_BASE + Instanz-ID (Core/Places.lua). Der Eintrag ist freiwillig: Fehlt er, warnt
 // der Generator nur; die Zone kommt trotzdem, ohne Typ (dann ohne Aufschlag beim Aufwand). Den Namen nennt der Client.
@@ -196,6 +203,8 @@ function abilitiesFromSurvey() {
       if (known && x.r.rang > (current.get(name)?.rang ?? 0)) current.set(name, x.r);
     }
     for (const x of rows) {
+      // Eine Ausnahme je Familie sagt nichts über den Normalpreis (#333)
+      if (famPrice.has(`${x.r.id}:${fam}`)) continue;
       const cur = current.get(nameOf(x.r.name));
       if (!cur || x.r.rang < cur.rang) equations.push({ id: x.r.id, tp: x.shown, fam, status: x.status });
       else if (x.r.rang > cur.rang) equations.push({ id: x.r.id, tp: x.shown, plus: cur.id, fam });
@@ -212,12 +221,15 @@ function abilitiesFromSurvey() {
   // Die Werte steigen nur, die Schleife endet also.
   const tp = new Map();
   const seen = new Map(); // Zauber-ID → alle errechneten Werte mit Familie, für die Hinweise unten
+  // Preis des aktuellen Rangs, zu dem ein Aufpreis kommt: der dieser Familie (#333). Sonst ergäbe ein Krebs, der Spurt 1
+  // kostenlos hat und für Spurt 2 volle 20 TP sieht, 35 TP für alle Familien.
+  const paid = (q) => priceOf({ id: q.plus, tp: tp.get(q.plus) }, q.fam);
   const solve = () => { for (let changed = true; changed;) {
     changed = false;
     for (const q of equations) {
       if (q.plus == null && q.tp === 0) continue;
-      if (q.plus != null && !tp.has(q.plus)) continue;
-      const v = q.tp + (q.plus != null ? tp.get(q.plus) : 0);
+      if (q.plus != null && paid(q) == null) continue;
+      const v = q.tp + (q.plus != null ? paid(q) : 0);
       (seen.get(q.id) ?? seen.set(q.id, new Map()).get(q.id)).set(v, q.fam);
       if (!tp.has(q.id) || tp.get(q.id) < v) { tp.set(q.id, v); changed = true; }
     }
@@ -415,6 +427,14 @@ const waitingFams = []; // { a, fam, reps }
       famProof.set(famKey(byRank.get(c.rang), c.familie), 'vom Maintainer bestätigt');
     }
   }
+  for (const c of famPrices) {
+    const a = byRank.get(c.rang), text = `Kosten je Familie ${c.familie} zu ${c.faehigkeit} (${c.rang})`;
+    need(c.quelle && /^\d{4}-\d{2}-\d{2}$/.test(c.datum || ''), `${text} ohne Quelle oder Datum`);
+    need(Number.isInteger(c.familie) && a, `${text}: Familie ungültig oder Rang gehört zu keiner Fähigkeit einer Familie`);
+    if (!a) continue;
+    addFams(a, [c.familie]);
+    famProof.set(famKey(a, c.familie), 'kosten-je-familie.json');
+  }
   for (const [a, m] of shown) {
     for (const [fam, e] of m) {
       if (!a.families.includes(fam)) waitingFams.push({ a, fam, reps: e.reps.size });
@@ -489,9 +509,9 @@ const foreignValues = []; // für die Ausgabe: übernommene Werte
         }
         let full = null;
         if (!cur || r.rank < cur.rank) full = x.shown;
-        else if (r.rank > cur.rank && cur.tp != null) full = x.shown + cur.tp;
+        else if (r.rank > cur.rank && priceOf(cur, e.familie) != null) full = x.shown + priceOf(cur, e.familie);
         if (full == null) continue;
-        if (r.tp != null) { if (r.tp !== full) bad = true; } else values.push(['tp', r.id, full]);
+        if (priceOf(r, e.familie) != null) { if (priceOf(r, e.familie) !== full) bad = true; } else values.push(['tp', r.id, full]);
       }
       if (bad) { rejected++; continue; }
       for (const [k, id, v] of values) {
@@ -531,18 +551,44 @@ const foreignValues = []; // für die Ausgabe: übernommene Werte
   }
 }
 
+// ---- Kosten je Familie (#333) ----
+// Eine Ausnahme liegt unter dem Normalpreis. Zeigen neuere Lesungen dieser Familie wieder den Normalpreis (eine eigene
+// oder FOREIGN_SURE Melder über zwei Absender), entfällt sie im Spiel von selbst (ns.PriceRefuted in Core/Readings.lua);
+// hier steht dann ein Hinweis, der Eintrag wird von Hand gelöscht.
+{
+  const index = new Map(abilitiesIn.flatMap((a) => (a.ranks || []).map((r) => [r.id, { a, r }])));
+  const texts = [];
+  for (const c of famPrices) {
+    const { a, r } = index.get(c.rang) ?? {};
+    if (!r) continue;   // schon oben gemeldet
+    const text = `${label(a)} R${r.rank} (${c.rang}), Familie ${c.familie}`;
+    need(Number.isInteger(c.tp) && c.tp >= 0 && r.tp != null && c.tp < r.tp,
+      `Kosten je Familie: ${text}: ${c.tp} TP liegen nicht unter dem Normalpreis (${r.tp ?? 'unbekannt'})`);
+    texts.push(`${text}: ${c.tp} statt ${r.tp} TP`);
+    const normal = (zeilen) => Number(String(zeilen?.[c.rang] ?? '').split('/')[1]) === r.tp;
+    const own = (survey.listen[c.familie] || []).some((l) => l.datum > c.datum && normal(l.zeilen));
+    const reps = new Set(foreignReadingsIn.filter((e) => !ownReps.has(e.melder) && e.familie === c.familie
+      && e.datum > c.datum && normal(e.zeilen)).map((e) => e.melder));
+    if (own || enough(reps)) {
+      warnings.push(`Kosten je Familie überholt: ${text} kostet nach neueren Lesungen ${r.tp} TP `
+        + `(${own ? 'eigene Lesung' : `${reps.size} Melder`}); Eintrag in kosten-je-familie.json löschen`);
+    }
+  }
+  if (texts.length) console.log(`Kosten je Familie (${texts.length}):\n  ` + texts.join('\n  '));
+}
+
 // ---- Abweichende Lesungen (#328) ----
 // Eigene und fremde Lesungen, die einem TP-Preis oder einer Pet-Stufe von oben widersprechen, zur Durchsicht vor dem
 // Import: Im Spiel hat sich etwas geändert, oder eine Angabe stimmt nicht. Ändern tut sich dadurch nichts. Je Rang und
 // Wert eine Zeile, denn eine Änderung trifft meist alle Familien. Ein kleinerer Preis, der sich als Aufpreis gegenüber
 // einem niedrigeren Rang erklären lässt, zählt nicht (wie bei den Hinweisen zu den eigenen Lesungen).
-const deviations = new Map(); // `Zauber-ID|Art|Wert` → { a, r, kind, value, fams: Familie → { own, reps }, reps, own, first, last }
+const deviations = new Map(); // `Zauber-ID|Art|Wert|erwartet` → { a, r, kind, value, expected, fams: Familie → { own, reps }, reps, own, first, last }
 {
   const index = new Map(abilitiesIn.filter((a) => a.kind !== 'trait').flatMap((a) => a.ranks.map((r) => [r.id, { a, r }])));
-  const note = (hit, kind, value, fam, melder, datum) => {
-    const key = `${hit.r.id}|${kind}|${value}`;
+  const note = (hit, kind, value, expected, fam, melder, datum) => {
+    const key = `${hit.r.id}|${kind}|${value}|${expected}`;
     const e = deviations.get(key) ?? deviations.set(key,
-      { ...hit, kind, value, fams: new Map(), reps: new Set(), own: false, first: datum, last: datum }).get(key);
+      { ...hit, kind, value, expected, fams: new Map(), reps: new Set(), own: false, first: datum, last: datum }).get(key);
     const x = e.fams.get(fam) ?? e.fams.set(fam, { own: false, reps: new Set() }).get(fam);
     for (const y of [e, x]) if (melder == null) y.own = true; else y.reps.add(melder);
     if (datum < e.first) e.first = datum;
@@ -560,12 +606,13 @@ const deviations = new Map(); // `Zauber-ID|Art|Wert` → { a, r, kind, value, f
     }
     for (const { hit, id, shown } of rows) {
       const { a, r } = hit, cur = current.get(a), level = stufen?.[id] ?? null;
-      if (level != null && r.level != null && level !== r.level) note(hit, 'Pet-Stufe', level, fam, melder, datum);
+      if (level != null && r.level != null && level !== r.level) note(hit, 'Pet-Stufe', level, r.level, fam, melder, datum);
+      const price = priceOf(r, fam), paid = cur && priceOf(cur, fam);   // mit den Ausnahmen je Familie (#333)
       let full = null;
-      if (!cur || r.rank < cur.rank) full = shown; else if (r.rank > cur.rank && cur.tp != null) full = shown + cur.tp;
-      if (full == null || r.tp == null || full === r.tp) continue;
-      if (a.ranks.some((x) => x.rank < r.rank && x.tp > 0 && x.tp === r.tp - full)) continue;
-      note(hit, 'TP', full, fam, melder, datum);
+      if (!cur || r.rank < cur.rank) full = shown; else if (r.rank > cur.rank && paid != null) full = shown + paid;
+      if (full == null || price == null || full === price) continue;
+      if (a.ranks.some((x) => x.rank < r.rank && priceOf(x, fam) > 0 && priceOf(x, fam) === price - full)) continue;
+      note(hit, 'TP', full, price, fam, melder, datum);
     }
   };
   for (const [fam, ls] of Object.entries(survey.listen)) {
@@ -743,6 +790,12 @@ if (problems.length) {
 // ---- Ausgabe ----
 // Ein Paar kommt in die Daten, wenn eine eigene Zähmung es zeigt (belegt) oder fremde Melder über zwei Absender:
 // ab FOREIGN_SURE belegt, ab FOREIGN_UNSURE unsicher (#103). Was weniger zeigen, wartet auf weitere Melder.
+// Kosten je Familie (#333): tpFam = { Familien-ID: [TP, seit] }; widerlegen können sie nur Lesungen nach „seit“, dem Ende
+// des Tages, an dem die Ausnahme gesehen wurde
+const exceptions = (id) => {
+  const list = famPrices.filter((c) => c.rang === id);
+  return list.length ? { tpFam: Object.fromEntries(list.map((c) => [c.familie, [c.tp, Date.parse(c.datum) / 1000 + 86400]])) } : {};
+};
 let tooFew = 0;
 const abilities = abilitiesIn.map((a) => {
   const teach = [...seen.get(a).values()]
@@ -754,7 +807,7 @@ const abilities = abilitiesIn.map((a) => {
     en: a.en || null, de: a.de || null, icon: a.icon || null, kind: a.kind, source: a.source || 'unknown',
     speed: a.kind === 'trait' ? Number(a.speed) : null,
     families: a.families || [],
-    ranks: a.ranks.map((r) => ({ id: r.id, rank: r.rank, level: r.level ?? null, tp: r.tp ?? null })),
+    ranks: a.ranks.map((r) => ({ id: r.id, rank: r.rank, level: r.level ?? null, tp: r.tp ?? null, ...exceptions(r.id) })),
     teach,
   };
 });
@@ -1205,7 +1258,7 @@ review(`Wartende Familien – von weniger als ${FOREIGN_SURE} Meldern gezeigt od
   const all = [...deviations.values()];
   const shown = all.filter((e) => e.own || e.reps.size >= FOREIGN_SURE).sort((x, y) => y.reps.size - x.reps.size);
   review('Abweichende Lesungen zur Durchsicht – andere TP oder Pet-Stufe als in den Daten', shown.map((e) =>
-    `${label(e.a)} R${e.r.rank} (${e.r.id}): ${e.kind} ${e.value} statt ${e.kind === 'TP' ? e.r.tp : e.r.level}, `
+    `${label(e.a)} R${e.r.rank} (${e.r.id}): ${e.kind} ${e.value} statt ${e.expected}, `
     + `${[...e.fams].map(([fam, x]) => `${famName(fam)} (${[x.own && 'eigene Lesung', x.reps.size && `${x.reps.size} Melder`].filter(Boolean).join(', ')})`).sort().join(', ')}; `
     + (e.first === e.last ? e.first : `${e.first} bis ${e.last}`)));
   if (all.length > shown.length) console.log(`${all.length - shown.length} weitere abweichende Angaben von weniger als ${FOREIGN_SURE} Meldern.`);
