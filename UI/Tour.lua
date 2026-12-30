@@ -162,6 +162,8 @@ function ns.StartTour()
     ns.frame:HookScript("OnHide", function() ns.SafeCall("tour", stop) end)
     hooked = true
   end
+  -- die Tour zeigt im Reiter „Gebiet“ auf Karte und Zähler, eine offene Tierseite stünde davor (#337)
+  if ns.frame.area and ns.frame.area.closePage then ns.frame.area.closePage() end
   ns.db.tourSeen = true
   pickSteps()
   if not step then prevView = ns.db.ui.view end

@@ -383,10 +383,10 @@ function ns.CreateStillModel(parent, width, height)
 end
 
 -- ---- Tierseite: Zurück, Name, Modell, Steckbrief, Zonen-Umschalter, Karte, Fundortzeile ----
--- Eine Seite für die Reiter „Fähigkeiten“ und „Trophäen“ (#290), für jedes Tier, auch eines, das nichts lehrt. Links
--- neben dem Modell der Name, darunter „Stufe · Familie · Status“ und der Steckbrief: Spezialisierung und Ernährung der
--- Familie (ns.FamilyInfo, #292; „unbekannt“, solange niemand sie kennt) und „Lehrt“ mit allen Rängen wie im Tooltip
--- des Reiters „Gebiet“ (ns.TeachInfo), mit „! hat dein Pet“ hinter dem Rang (#278). Bis #290 nannte die Unterzeile den
+-- Eine Seite für die Reiter „Fähigkeiten“, „Trophäen“ (#290) und „Gebiet“ (#337), für jedes Tier, auch eines, das
+-- nichts lehrt. Links neben dem Modell der Name, darunter „Stufe · Familie · Status“ und der Steckbrief:
+-- Spezialisierung und Ernährung der Familie (ns.FamilyInfo, #292; „unbekannt“, solange niemand sie kennt) und „Lehrt“
+-- mit allen Rängen wie im Tooltip des Reiters „Gebiet“ (ns.TeachInfo), mit „! hat dein Pet“ hinter dem Rang (#278). Bis #290 nannte die Unterzeile den
 -- Rang, über den man kam.
 local MODEL, FACT_W = 130, 100
 local STUDIED_MARK = "|TInterface\\RAIDFRAME\\ReadyCheck-Ready:14:14|t "   -- Haken wie bei „alles gefunden“ (#180)
@@ -498,7 +498,8 @@ function ns.BuildBeastPage(parent, width, height)
     info:SetText(text)
   end
 
-  -- npc: NPC-ID; opts.disp: Skin-Nummer der Trophäe, von der man kommt (#290), sonst zeigt das Modell den ersten Skin
+  -- npc: NPC-ID; opts.disp: Skin-Nummer der Trophäe, von der man kommt (#290), sonst zeigt das Modell den ersten Skin;
+  -- opts.zone: Gebiet, dessen Karte zuerst erscheint, wenn das Tier dort Fundorte hat (#337), sonst das mit den meisten
   function page:Open(npc, opts)
     self.npc = npc
     local b = ns.BeastInfo(npc) or {}
@@ -554,7 +555,11 @@ function ns.BuildBeastPage(parent, width, height)
     canvas:Show()
     note:SetShown(#zones > 0)
     if #zones > 0 then
-      self:ShowZone(zones[1].id)
+      local first = zones[1].id
+      for _, z in ipairs(zones) do
+        if opts and z.id == opts.zone then first = z.id end
+      end
+      self:ShowZone(first)
     else
       -- kein Fundort: Weltkarte mit dem Satz darauf, wie bei Instanzen (Maintainer, 20.12.2026, #294)
       local where = {}
