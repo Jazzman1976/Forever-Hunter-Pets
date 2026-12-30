@@ -52,3 +52,4 @@ UI\Settings.lua
 UI\Tooltip.lua
 UI\PetMenu.lua
 UI\PetXP.lua
+UI\SpellBook.lua
