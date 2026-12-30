@@ -330,8 +330,8 @@ Your pet has *Bite* rank 5 and is high enough for rank 6? The addon tells you. I
 | | What it means | What to do |
 | --- | --- | --- |
 | green arrow, *Rank 6 learnable* | you have the rank and your pet has enough training points | open *Beast Training* and teach it |
-| blue arrow, *Rank 6: you lack it* | you do not have the rank yet | get it from a beast or the pet trainer; the *Abilities* tab shows where |
-| no arrow, *Rank 6: not enough TP* | you have the rank, but your pet is short of training points | nothing for now; this line is only in the tooltip of the ability |
+| blue arrow, *Rank 6: you lack it* | you do not have the rank yet, and your pet has enough training points for it | get it from a beast or the pet trainer; the *Abilities* tab shows where |
+| no arrow, *Rank 6: not enough TP* | your pet is short of training points for a higher rank | nothing for now; this line is only in the tooltip of the ability |
 
 You see it in these places:
 
@@ -340,9 +340,11 @@ You see it in these places:
 - **tooltip of the ability**, on the pet action bar and in the spellbook;
 - **spellbook**, on your pet's page: an arrow at the icon and the text behind the rank.
 
+Without enough training points there is never an arrow. So a pet that has spent them all shows none.
+
 It names the highest rank that fits, never a beast, so it spoils nothing in explorer mode.
 
-**No blue arrow although you lack a rank?** The addon only says *you lack it* once it knows what you have. Open *Beast Training* once with your pet. The other way round, a rank you just learned from the pet trainer can keep its blue arrow until you open *Beast Training* the next time.
+**No blue arrow although you lack a rank?** Either your pet is short of training points, or the addon does not know your ranks yet: It only says *you lack it* once it knows what you have. Open *Beast Training* once with your pet. The other way round, a rank you just learned from the pet trainer can keep its blue arrow until you open *Beast Training* the next time.
 
 If you do not want this, switch off *Point out higher ranks* in the settings.
 

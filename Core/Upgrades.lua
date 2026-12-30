@@ -4,8 +4,11 @@
 --
 -- Drei Zustände, in dieser Reihenfolge geprüft; genannt wird je der höchste Rang, der passt:
 --   "ok"       der Jäger kennt ihn, die Trainingspunkte reichen: lernbar (grün)
---   "lacking"  er fehlt dem Jäger (blau); nur über dem höchsten Rang, den er für diese Pet-Stufe schon kennt
---   "tp"       der Jäger kennt ihn, die Punkte reichen nicht (gelb); steht nur im Tooltip der Fähigkeit, ohne Pfeil
+--   "lacking"  er fehlt dem Jäger, die Punkte würden reichen (blau); nur über dem höchsten Rang, den er für diese
+--              Pet-Stufe schon kennt
+--   "tp"       die Punkte reichen nicht (gelb); steht nur im Tooltip der Fähigkeit, ohne Pfeil. Ein Rang, den der
+--              Jäger kennt, geht dabei vor
+-- Ohne Punkte also nie ein Pfeil: Im Endgame sind sie ausgegeben, er bliebe sonst für immer stehen.
 -- Ein Rang ohne bekannte Pet-Stufe zählt nie. „Fehlt dir“ gilt erst, wenn der Lernstand der Fähigkeit bekannt ist: Das
 -- Addon muss mindestens den Rang des Pets als gelernt führen. Sonst sähe jeder, der das Addon neu hat und die
 -- Wildtierausbildung noch nicht geöffnet hat, überall Ränge als fehlend, die er längst kennt.
@@ -51,31 +54,39 @@ local function higher(x, y) return not y or x.rank > y.rank end
 
 -- Zustand einer Fähigkeit, von der das Pet den Rang cur hat: { state, r, cur } oder nil
 local function judge(a, cur, level, fam, free)
-  local ok, tp, lacking, top   -- top: höchster Rang für diese Stufe, den der Jäger kennt
-  local read = false           -- Lernstand bekannt: Rang des Pets oder ein höherer ist gelernt
+  local top                     -- höchster Rang für diese Stufe, den der Jäger kennt
+  local ok, tp                  -- er kennt ihn: bezahlbar, zu teuer
+  local lacking, dear           -- er fehlt ihm: bezahlbar, zu teuer
+  local read = false            -- Lernstand bekannt: Rang des Pets oder ein höherer ist gelernt
   for _, r in ipairs(a.ranks) do
     local known = ns.IsKnown(r)
     if known and r.rank >= cur then read = true end
     if r.level and r.level <= level and ns.RankShown(r) then
-      if known then
-        if higher(r, top) then top = r end
-        if r.rank > cur then
-          local cost = ns.NetCost(a, r, cur, fam)
-          -- unbekannte Kosten gelten wie im Reiter „Ausbildung“ als bezahlbar, unbekannte Punkte sagen nichts
-          if not cost or cost == 0 or (free and cost <= free) then
+      if known and higher(r, top) then top = r end
+      if r.rank > cur then
+        local cost = ns.NetCost(a, r, cur, fam)
+        -- unbekannte Kosten gelten wie im Reiter „Ausbildung“ als bezahlbar, unbekannte Punkte sagen nichts
+        if not cost or cost == 0 or (free and cost <= free) then
+          if known then
             if higher(r, ok) then ok = r end
-          elseif free and higher(r, tp) then
-            tp = r
+          elseif higher(r, lacking) then
+            lacking = r
+          end
+        elseif free then
+          if known then
+            if higher(r, tp) then tp = r end
+          elseif higher(r, dear) then
+            dear = r
           end
         end
-      elseif r.rank > cur and higher(r, lacking) then
-        lacking = r
       end
     end
   end
+  local function missing(r) return r and read and higher(r, top) end
   if ok then return { state = "ok", r = ok, cur = cur } end
-  if lacking and read and higher(lacking, top) then return { state = "lacking", r = lacking, cur = cur } end
+  if missing(lacking) then return { state = "lacking", r = lacking, cur = cur } end
   if tp then return { state = "tp", r = tp, cur = cur } end
+  if missing(dear) then return { state = "tp", r = dear, cur = cur } end
   return nil
 end
 

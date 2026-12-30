@@ -83,12 +83,12 @@ oneData.SubName = twoData.SubName
 
 -- zu wenig TP, beigebracht, Einstellung aus
 free = 0; NS.UpdateUpgrades(); look()
-ok(marks[one].shown == false and marks[two].shown, "zu wenig TP: kein Zeichen, „fehlt dir“ bleibt")
+ok(marks[one].shown == false and marks[two].shown == false, "zu wenig TP: kein Zeichen, auch nicht für „fehlt dir“")
 free = 100
 PET = { [900003] = true, [910001] = true }
 BOOK[1][1] = 900003
 NS.UpdateUpgrades(); look()
-ok(marks[one].shown == false, "beigebracht: kein Zeichen")
+ok(marks[one].shown == false and marks[two].shown, "beigebracht: kein Zeichen, „fehlt dir“ mit Punkten wieder da")
 NS.db.ui.higherRanks = false
 NS.UpdateUpgrades(); look()
 ok(marks[two].shown == false, "Einstellung aus: kein Zeichen")

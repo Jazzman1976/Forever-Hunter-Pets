@@ -57,6 +57,9 @@ ok(#lines == 2 and lines[2] == "Rang 3 fehlt dir" and colors[2][3] == 1, "fehlt 
 set({ 900001, 900002, 900003 }, 0)
 bar(900001)
 ok(#lines == 2 and lines[2] == "Rang 3: zu wenig TP", "zu wenig TP: steht am Zauber")
+set({ 900001 }, 0)
+bar(900001)
+ok(#lines == 2 and lines[2] == "Rang 3: zu wenig TP", "Rang fehlt, zu wenig TP: ebenso, kein „fehlt dir“")
 C_SpellBook = { GetSpellBookItemInfo = function(s) return { spellID = s == 7 and 900001 or nil } end }
 GameTooltip:SetSpellBookItem(7, 1)
 ok(#lines == 2 and lines[2] == "Rang 3: zu wenig TP", "Zauberbuch: dieselbe Zeile")
@@ -80,7 +83,7 @@ ok(lines[2]:find("Beta: Rang 3 lernbar", 1, true) and lines[3]:find("Alpha: Rang
   "Pet: lernbar zuerst, dann fehlt dir")
 set({ 900001, 910001, 910002, 910003 }, 0)
 unit("Pet-0-1-2-3-3099-01")
-ok(#lines == 2 and lines[2]:find("Alpha", 1, true), "Pet: „zu wenig TP“ steht nicht in der Liste")
+ok(#lines == 0, "Pet: keine Punkte, einer bekannt, einer fehlt: keine Liste, keine Kopfzeile")
 ok(#unit("Pet-0-1-2-3-3099-02") == 0, "fremdes Pet: nichts")
 SECRETS["Pet-0-1-2-3-3099-01"] = true
 ok(#unit("Pet-0-1-2-3-3099-01") == 0, "geheime GUID: nichts, kein Fehler")

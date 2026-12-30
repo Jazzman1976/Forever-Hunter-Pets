@@ -51,6 +51,8 @@ PET = { [900001] = true }
 free = 0
 NS.UpdateUpgrades()
 ok(not badge.arrow.shown, "zu wenig TP: kein Pfeil")
+set({ 900001 })
+ok(not badge.arrow.shown and not badge.arrow.glow.shown, "Rang fehlt, zu wenig TP: auch kein blauer Pfeil")
 free = 100
 NS.db.ui.higherRanks = false
 NS.UpdateUpgrades()

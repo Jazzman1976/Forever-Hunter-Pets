@@ -36,7 +36,11 @@ is(state({ 1, 2, 3, 4 }, 100, 30), "ok3", "Pet Stufe 30: Rang 4 zählt noch nich
 is(state({ 1, 2, 3, 4 }, 100, 19), nil, "Pet Stufe 19: nichts")
 is(state({ 1 }), "lacking4", "nur Rang 1 bekannt: der höchste fehlende")
 is(state({ 1, 2, 3 }), "ok3", "lernbar geht vor „fehlt dir“")
-is(state({ 1, 2, 3 }, 0), "lacking4", "zu wenig Punkte und ein höherer fehlt: „fehlt dir“")
+is(state({ 1 }, 20), "lacking3", "20 Punkte: Rang 3 fehlt, Rang 4 wäre zu teuer")
+is(state({ 1 }, 45), "lacking4", "45 Punkte: reichen genau für Rang 4 (50 minus 5)")
+is(state({ 1 }, 4), "tp4", "fehlt, aber zu wenig Punkte: kein „fehlt dir“, nur „zu wenig TP“")
+is(state({ 1, 2, 3 }, 0), "tp3", "zu wenig Punkte für alles: genannt wird der Rang, den der Jäger kennt")
+is(state({}, 0), nil, "leerer Lernstand und keine Punkte: kein Hinweis")
 is(state({ 1, 2, 4 }, 0), "tp4", "Rang 3 fehlt, Rang 4 bekannt: nicht nach Rang 3 suchen")
 is(state({ 1, 4 }, 100, 30), "lacking3", "Rang 4 bekannt, Stufe reicht nur für 3: Rang 3 fehlt")
 is(state({}), nil, "leerer Lernstand: kein „fehlt dir“")
@@ -55,9 +59,10 @@ C_PetInfo.GetPetTrainingPoints = function() return total, spent end
 
 -- unsicherer Rang nur mit dem Schalter
 A.ranks[4].conf = 2
-is(state({ 1, 2 }, 0), "lacking3", "unsicherer Rang 4 ohne Schalter: zählt nicht")
+local TWO = { [900002] = true }
+is(state({ 1, 2 }, 100, 40, TWO), "lacking3", "unsicherer Rang 4 ohne Schalter: zählt nicht")
 NS.db.ui.showUncertain = true
-is(state({ 1, 2 }, 0), "lacking4", "mit Schalter: zählt")
+is(state({ 1, 2 }, 100, 40, TWO), "lacking4", "mit Schalter: zählt")
 ok(NS.UpgradeText(A, NS.UpgradeOf(A)) == "Rang 4? fehlt dir", "unsicherer Rang trägt sein „?“")
 NS.db.ui.showUncertain = false
 A.ranks[4].conf = nil
@@ -70,6 +75,8 @@ ok(NS.UpgradeText(A, NS.UpgradeOf(A)) == "Rang 4 fehlt dir", "Text: fehlt dir")
 state({ 1, 2, 3, 4 }, 0)
 ok(NS.UpgradeText(A, NS.UpgradeOf(A)) == "Rang 4: zu wenig TP", "Text: zu wenig TP")
 ok(#NS.UpgradeList() == 0 and NS.UpgradeSummary() == nil, "„zu wenig TP“: weder Liste noch Zeichen fürs Pet")
+state({ 1 }, 0)
+ok(#NS.UpgradeList() == 0 and NS.UpgradeSummary() == nil, "Rang fehlt, keine Punkte: weder Liste noch Zeichen")
 state({ 1 })
 ok(#NS.UpgradeList() == 1 and NS.UpgradeSummary() == "lacking", "„fehlt dir“: Liste und Zeichen")
 ok(NS.UpgradeOfSpell(900001) ~= nil and NS.UpgradeOfSpell(900002) == nil, "Zauber: nur der Rang, den das Pet hat")
