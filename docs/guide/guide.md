@@ -340,6 +340,10 @@ You see it in these places:
 - **tooltip of the ability**, on the pet action bar and in the spellbook;
 - **spellbook**, on your pet's page: an arrow at the icon and the text behind the rank.
 
+![Pet frame with a green arrow at the level of a raptor, and the lines in its tooltip: Natural Armor rank 2 learnable in green, rank 3 of Bite, Great Stamina and Claw marked you lack it in blue (German client)](../images/higher-ranks.jpg)
+
+![Pet page of the spellbook: a green arrow and rank 2 learnable at Natural Armor, blue arrows and you lack rank 3 at Great Stamina, Bite and Claw (German client)](../images/spellbook.jpg)
+
 Without enough training points there is never an arrow. So a pet that has spent them all shows none.
 
 Green names the highest rank you can teach right now, because your pet can skip ranks at no extra cost. Blue names the next rank you lack. Neither names a beast, so it spoils nothing in explorer mode.
