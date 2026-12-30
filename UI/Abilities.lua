@@ -43,11 +43,6 @@ local function orderedAbilities()
   return abilities
 end
 
-local function contains(list, value)
-  for _, x in ipairs(list) do if x == value then return true end end
-  return false
-end
-
 -- zone ist eine Menge von Zonen-IDs: { [id] = true }
 local function inZones(list, zone)
   for _, x in ipairs(list) do if zone[x] then return true end end
@@ -61,7 +56,7 @@ local function buildEntries(abilities, fam, zone)
   local entries = {}
   for _, x in ipairs(abilities) do
     local a = x.a
-    if not fam or ns.AppliesToAll(a) or contains(a.families, fam) then
+    if not fam or ns.FamilyMay(a, fam) then
       -- gezählt wird nur, was die Einstellungen zeigen (unsichere und unbelegte Lehrtiere sind sonst aus); wer in
       -- der Zone lebt, sagen in beiden Modi die kompletten Daten (#193)
       local inZone, shown = 0, 0
@@ -237,11 +232,7 @@ end
 
 local function familiesText(a)
   if a.kind == "trait" then return L["depends on the tamed beast"] end
-  if ns.AppliesToAll(a) then return L["all families"] end
-  local names = {}
-  for _, id in ipairs(a.families) do names[#names + 1] = ns.FamilyName(id) end
-  table.sort(names)
-  return table.concat(names, ", ")
+  return ns.FamilyNames(a)
 end
 
 local function hintText(e)

@@ -1,7 +1,6 @@
 -- #111 Schritt B: Stücke bestätigter Lesungen der Wildtierausbildung teilen. Je Fähigkeit ein Stück; gesendet und
--- angenommen nur, was die Daten kennen, was die Daten der Familie zuordnen und was den bekannten TP und Pet-Stufen
--- nicht widerspricht; gesendet nur mit Lücke. Je Melder, Familie und Fähigkeit nur das neueste. Antwort auf einen
--- Gruß mit Stücken, nicht denen des Grüßenden.
+-- angenommen nur, was die Daten kennen; gesendet nur mit Lücke, neuer Familie oder Abweichung (#328, Einzelheiten in
+-- t328). Je Melder, Familie und Fähigkeit nur das neueste. Antwort auf einen Gruß mit Stücken, nicht denen des Grüßenden.
 
 SENT = {}
 C_ChatInfo.SendAddonMessage = function(_, msg, kind, target)
@@ -37,7 +36,7 @@ SENT = {}
 local T = NOW - 100
 
 -- Sender: eine bestätigte Lesung des Wolfs (Familie 1). Beißen ist vollständig bekannt (keine Lücke), Große Ausdauer
--- R9 hat keine TP (Lücke, oben gesetzt), Klaue lernen Wölfe laut Daten nicht (fremde Familie).
+-- R9 hat keine TP (Lücke, oben gesetzt), Klaue lernen Wölfe laut Daten nicht (neue Familie, #328).
 NS.ReadingConfirmed(1, { at = T, rows = {
   [17253] = { status = "used", cost = 0, level = 1 }, [17255] = { status = "available", cost = 3, level = 8 },
   [4187] = { status = "used", cost = 5, level = 1 }, [4188] = { status = "used", cost = 10, level = 12 },
@@ -47,15 +46,17 @@ NS.ReadingConfirmed(1, { at = T, rows = {
 } })
 run()
 local out = sentL1("GUILD")
-ok(#out == 1, "genau ein Stück gesendet: " .. #out)
-ok(out[1] and out[1]:find("^L1;1;4187:u:5:1,4188:u:10:12,4189:u:15:18,4190:u:0:24,5041:n:125:54;%d+;%x+$"),
-  "Große Ausdauer mit allen Rängen der Lesung, nach Rang: " .. tostring(out[1]))
-ok(#NS.db.readings == 1, "eigenes Stück abgelegt")
+ok(#out == 2, "genau zwei Stücke gesendet: " .. #out)
+table.sort(out)   -- die Reihenfolge der Fähigkeiten ist zufällig
+ok(out[1] and out[1]:find("^L1;1;16827:a:0:1;%d+;%x+$"), "Klaue beim Wolf, eine neue Familie: " .. tostring(out[1]))
+ok(out[2] and out[2]:find("^L1;1;4187:u:5:1,4188:u:10:12,4189:u:15:18,4190:u:0:24,5041:n:125:54;%d+;%x+$"),
+  "Große Ausdauer mit allen Rängen der Lesung, nach Rang: " .. tostring(out[2]))
+ok(#NS.db.readings == 2, "eigene Stücke abgelegt")
 NS.ReadingConfirmed(1, { at = T, rows = { [4190] = { status = "used", cost = 0, level = 24 },
   [5041] = { status = "unavailable", cost = 125, level = 54 }, [4187] = { status = "used", cost = 5, level = 1 },
   [4188] = { status = "used", cost = 10, level = 12 }, [4189] = { status = "used", cost = 15, level = 18 } } })
 run()
-ok(#sentL1("GUILD") == 1, "dieselbe Lesung wird nicht noch einmal gesendet")
+ok(#sentL1("GUILD") == 2, "dieselbe Lesung wird nicht noch einmal gesendet")
 
 -- Empfang
 local function receive(body, sender)
@@ -63,15 +64,15 @@ local function receive(body, sender)
 end
 local good = ("5;7371:u:5:1,26177:u:0:12;%d;a1b2c3d4"):format(T)
 receive(good)
-ok(#NS.db.readings == 2 and log().new.L1 == 1, "gültiges Stück (Sturmangriff, Eber) gespeichert")
+ok(#NS.db.readings == 3 and log().new.L1 == 1, "gültiges Stück (Sturmangriff, Eber) gespeichert")
 receive(good)
-ok(#NS.db.readings == 2 and (log().dropped["L1 schon bekannt"] or 0) == 1, "dasselbe noch einmal: schon bekannt")
+ok(#NS.db.readings == 3 and (log().dropped["L1 schon bekannt"] or 0) == 1, "dasselbe noch einmal: schon bekannt")
 receive(("2;24604:a:10:10;%d;b1b2c3d4"):format(T))
-ok((log().dropped["L1 fremde Familie"] or 0) == 1, "Wutgeheul für Katzen: fremde Familie")
+ok(#NS.db.readings == 4 and log().new.L1 == 2, "Wutgeheul für Katzen: neue Familie, angenommen (#328)")
 receive(("1;1742:a:0:5,1753:a:2:15;%d;c1b2c3d4"):format(T))
-ok((log().dropped["L1 widerspricht den Daten"] or 0) == 1, "Ducken R1 für 0 TP (kostet 8): widerspricht den Daten")
+ok(#NS.db.readings == 5 and log().new.L1 == 3, "Ducken R1 für 0 TP (kostet 8): Abweichung, angenommen (#328)")
 receive(("5;7371:u:5:3;%d;d1b2c3d4"):format(T))
-ok((log().dropped["L1 widerspricht den Daten"] or 0) == 2, "Pet-Stufe 3 statt 1: widerspricht den Daten")
+ok(#NS.db.readings == 6 and log().new.L1 == 4, "Pet-Stufe 3 statt 1: Abweichung, angenommen (#328)")
 receive(("1;17253:u:0:1,1742:a:8:5;%d;e1b2c3d4"):format(T))
 ok((log().dropped["L1 mehrere Fähigkeiten"] or 0) == 1, "zwei Fähigkeiten in einem Stück: verworfen")
 receive(("5;7371:u:500:1;%d;f1b2c3d4"):format(T))
@@ -116,7 +117,7 @@ NS.ShareStatus()
 ok(printed("Lesungen %d+ · von"), "/fhp teilen zählt fremde Lesungen")
 ok(printed("Lesungen %d+ · Grüße") or printed("Lesungen 0"), "/fhp teilen nennt die Art Lesungen")
 
--- Obergrenze 2000 (bis #254: 500): voll, dann fällt das älteste fremde weg, eigene bleiben
+-- Obergrenze 2000 (bis #254: 500): voll, dann fällt das älteste fremde bekannte weg (#328), eigene bleiben
 local MAX = 2000
 local list = NS.db.readings
 local own = 0
@@ -127,14 +128,17 @@ while #list < MAX do
   list[#list + 1] = ("5;7371:u:5:1;%d;%08x"):format(T, 0x10000000 + i)
 end
 local oldestForeign
-for _, s in ipairs(list) do if not s:find(NS.MyRep() .. "$") then oldestForeign = s; break end end
+for _, s in ipairs(list) do
+  local o = NS.ParseReading(s)
+  if not o.own and select(2, NS.CheckReading(o.fam, o.rows)) == "known" then oldestForeign = s; break end
+end
 ok(NS.ReceiveReading(("5;7371:u:5:1;%d;9f9f9f9f"):format(T)) == true, "bei vollem Speicher wird ein neues Stück angenommen")
 local stillOwn, stillOldest = 0, false
 for _, s in ipairs(list) do
   if s:find(NS.MyRep() .. "$") then stillOwn = stillOwn + 1 end
   if s == oldestForeign then stillOldest = true end
 end
-ok(#list == MAX and stillOwn == own and not stillOldest, MAX .. " bleiben, das älteste fremde fällt weg, eigene bleiben")
+ok(#list == MAX and stillOwn == own and not stillOldest, MAX .. " bleiben, das älteste fremde bekannte fällt weg, eigene bleiben")
 
 -- #254: Beim Ablegen wird nur zerlegt, was das Kürzel des Melders enthält. Ergebnis wie vorher:
 -- ein neueres Stück desselben Melders ersetzt das ältere auch bei vollem Speicher

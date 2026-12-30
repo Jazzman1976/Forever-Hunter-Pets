@@ -34,11 +34,6 @@ local function freePoints()
   return total - spent
 end
 
-local function contains(list, value)
-  for _, x in ipairs(list) do if x == value then return true end end
-  return false
-end
-
 -- Was ein Rang dieses Pet kostet: Hat es schon einen niedrigeren Rang der Fähigkeit, zählt nur die
 -- Differenz zu dessen Kosten (Beißen 4 kostet 10, mit Beißen 3 für 7 also 3). nil ohne Kostenangabe.
 local function netCost(a, r, petRank)
@@ -168,14 +163,7 @@ function ns.BuildTraining(parent)
     if e.state == "tp" then costText = costText .. " · " .. (L["free: %d"]):format(e.free) end
     y = place(cost, y, costText, e.state == "tp" and YELLOW or WHITE)
     y = place(desc, y + 4, ns.Description(r), { 1, 0.82, 0 })
-    local names = {}
-    if ns.AppliesToAll(a) then
-      names[1] = L["all families"]
-    else
-      for _, id in ipairs(a.families) do names[#names + 1] = ns.FamilyName(id) end
-      table.sort(names)
-    end
-    y = place(who, y + 4, (L["Learnable by: %s"]):format(table.concat(names, ", ")), e.state == "no" and RED or WHITE)
+    y = place(who, y + 4, (L["Learnable by: %s"]):format(ns.FamilyNames(a)), e.state == "no" and RED or WHITE)
     self.buttonY = y + 10
   end
 
@@ -291,7 +279,7 @@ function ns.BuildTraining(parent)
     for _, a in ipairs(D.abilities) do
       if ns.Learnable(a) then
         local name = ns.AbilityName(a)
-        local allowed = fam and (ns.AppliesToAll(a) or contains(a.families, fam))
+        local allowed = fam and ns.FamilyMay(a, fam)
         for _, r in ipairs(a.ranks) do
           if ns.IsKnown(r) and ns.RankShown(r) then   -- unsichere fremde Ränge nur mit dem Schalter (#136)
             local state = nil
@@ -371,6 +359,7 @@ function ns.BuildTraining(parent)
     if parent:IsVisible() then v:Render() end
   end
   ns.OnKnownChanged(refresh)
+  ns.OnShowConfChanged(refresh)   -- neue Familie einer Fähigkeit (#328), „Unsichere Angaben zeigen“
   ns.On("UNIT_PET", function(unit) if ns.clean(unit) == "player" then refresh() end end)
   ns.On("UNIT_PET_TRAINING_POINTS", refresh)
   ns.On("SPELLS_CHANGED", refresh)   -- das Pet hat etwas gelernt: der Rang wird grau

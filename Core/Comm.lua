@@ -41,6 +41,7 @@ local REPLY_MAX = 20          -- Beobachtungen als Antwort auf einen Gruß
 local CELL_REPLY = 10         -- Fundort-Bündel als Antwort auf einen Gruß
 local SIGHT_REPLY = 10        -- eigene Sichtungen als Antwort auf einen Gruß (#157); alles zusammen höchstens 55 Nachrichten
 local READING_REPLY = 10      -- Stücke von Lesungen der Wildtierausbildung als Antwort auf einen Gruß (#111)
+local READING_DEV = 3         -- davon höchstens so viele, die den Stammdaten widersprechen (#328)
 local TAMEABLE_REPLY = 5      -- Angaben aus Wildtierkunde als Antwort auf einen Gruß (#306), davon höchstens
 local TAMEABLE_SURE = 2       -- so viele Bestätigungen: Widersprüche und Offenes gehen vor
 local PER_SENDER = 200        -- angenommene Beobachtungen je Absender und Sitzung
@@ -663,10 +664,11 @@ buildTalk = function(t)
   local function addNew(list, max, fmt)
     local n = 0
     for _, x in ipairs(list) do
-      if n >= max then return end
+      if n >= max then break end
       local msg = fmt(x)
       if have[hash(msg)] then stats.memSkipped = stats.memSkipped + 1 else add(msg); n = n + 1 end
     end
+    return n
   end
   local ALL = 100000
   local _, rep = me()
@@ -687,8 +689,13 @@ buildTalk = function(t)
       if e.class == "sure" then sure = sure + 1 end
     end
   end
-  -- Stücke von Lesungen der Wildtierausbildung (#111): eigene zuerst, dann fremde, nicht die des Grüßenden
-  addNew(ns.ReadingsToShare and ns.ReadingsToShare(ALL, theirs) or {}, READING_REPLY, function(x) return "L1;" .. x end)
+  -- Stücke von Lesungen der Wildtierausbildung (#111, #328): erst Abweichungen, höchstens READING_DEV, dann Lücken und
+  -- neue Familien; je Gruppe eigene zuerst, dann fremde, nicht die des Grüßenden. Bekanntes hat der Partner schon.
+  if ns.ReadingsToShare then
+    local dev, new = ns.ReadingsToShare(theirs)
+    local function reading(x) return "L1;" .. x end
+    addNew(new, READING_REPLY - addNew(dev, READING_DEV, reading), reading)
+  end
   -- eigene Sichtungen, die die Daten nicht kennen, auch von Twinks (#157)
   addNew(ns.OwnSightingsToShare and ns.OwnSightingsToShare(ALL) or {}, SIGHT_REPLY, function(x) return "S1;" .. x end)
   return out
@@ -1426,8 +1433,10 @@ local REASONS = {
   ["Zeit unplausibel"] = "implausible time", ["Karte oder Größe"] = "map or size", ["Zellen"] = "cells",
   ["nicht zähmbar"] = "not tameable", ["Stufe oder Werte"] = "level or values", ["Sprache oder Name"] = "language or name",
   ["keine Jäger-Familie"] = "not a hunter family", ["Größe"] = "size", ["unbekannter Rang"] = "unknown rank",
-  ["mehrere Fähigkeiten"] = "several abilities", ["fremde Familie"] = "wrong family",
-  ["widerspricht den Daten"] = "contradicts the data", ["Familie"] = "family", ["Werte"] = "values",
+  ["mehrere Fähigkeiten"] = "several abilities",
+  -- bis 1.10.0, im gespeicherten Verlauf noch möglich (#328)
+  ["fremde Familie"] = "wrong family", ["widerspricht den Daten"] = "contradicts the data",
+  ["Familie"] = "family", ["Werte"] = "values",
   ["Warteschlange voll"] = "queue full", ["Flüstern an Offline-Spieler"] = "whispers to offline players",
 }
 local function reasonText(why) return L[REASONS[why] or why] end

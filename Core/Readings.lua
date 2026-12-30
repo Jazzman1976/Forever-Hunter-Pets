@@ -4,18 +4,18 @@
 -- Lesung, mit Status, angezeigten TP und Pet-Stufe. Die TP-Rechnung braucht nur Zeilen derselben Fähigkeit aus
 -- derselben Lesung (#210), deshalb genügt ein Stück je Fähigkeit.
 --
--- Ein Stück wird gesendet und angenommen nur, wenn (ns.CheckReading, für Sender und Empfänger dieselbe Prüfung):
---   - jeder Rang darin ein lernbarer Rang der Daten ist (auch fremde Ränge aus Zähmungen; keine Jägerzauber, kein Tempo),
---   - alle Ränge zu einer Fähigkeit gehören, die die Daten dieser Familie zuordnen oder die jede Familie lernt
---     (eine neue Familie kommt nur über den Maintainer),
---   - nichts den bekannten TP und Pet-Stufen widerspricht (etwa 0 TP bei einem Rang, der etwas kostet).
--- Gesendet wird ein eigenes Stück nur, wenn es eine Lücke füllt (ein Rang ohne TP oder Pet-Stufe in den Daten).
--- Die Werte gelten erst in den Stammdaten, nach der Melder-Regel (tools/build-data.mjs); im Spiel ändert ein fremdes
--- Stück nichts.
+-- Ein Stück wird gesendet und angenommen nur, wenn (ns.CheckReading, für Sender und Empfänger dieselbe Prüfung) jeder
+-- Rang darin ein lernbarer Rang der Daten ist (auch fremde Ränge aus Zähmungen; keine Jägerzauber, kein Tempo) und alle
+-- zu einer Fähigkeit gehören. Der Vergleich mit den Daten verwirft nichts, er ordnet nur ein (#328):
+--   dev    TP oder Pet-Stufe anders als in den Daten: Im Spiel hat sich etwas geändert, oder eine Angabe ist falsch
+--   new    füllt eine Lücke (ein Rang ohne TP oder Pet-Stufe) oder zeigt eine Familie, die die Daten nicht kennen
+--   known  alles bekannt; wird nicht gesendet und fällt bei vollem Speicher zuerst weg
+-- TP und Pet-Stufe gelten erst in den Stammdaten, nach der Melder-Regel (tools/build-data.mjs); im Spiel ändert ein
+-- fremdes Stück daran nichts. Nur eine neue Familie zeigt das Addon schon vorher (ns.ForeignFamilies).
 --
 -- Ablage ForeverHunterPetsDB.readings: Zeichenketten „familie;zeilen;zeit;melder“, zeilen = „id:s:tp:stufe,…“ mit
 -- s = u (gelernt), a (verfügbar), n (nicht verfügbar). Je Melder, Familie und Fähigkeit nur das neueste Stück,
--- höchstens MAX_STORED; ist es voll, fallen die ältesten fremden weg. Nachricht: „L1;“ davor (Core/Comm.lua).
+-- höchstens MAX_STORED; ist es voll, fällt das älteste fremde bekannte weg, sonst das älteste fremde. Nachricht: „L1;“ davor (Core/Comm.lua).
 local _, ns = ...
 
 -- Bis #254: höchstens 500 Stücke (war voll) und 100 TP (verwarf echte Lesungen der höchsten Ränge, etwa Große
@@ -24,19 +24,14 @@ local MAX_RANKS, MAX_STORED, MAX_TP, MAX_LEVEL = 12, 2000, 300, 63
 local MIN_TIME = 1788220800   -- 01.09.2026, wie in Core/Comm.lua
 local CODE = { used = "u", available = "a", unavailable = "n" }
 
-local function familyMay(a, fam)
-  if ns.AppliesToAll(a) then return true end
-  for _, f in ipairs(a.families or {}) do
-    if f == fam then return true end
-  end
-  return false
-end
-
 local function abilityKey(a) return tostring(a.en or a.de or (a.ranks[1] and a.ranks[1].id)) end
 
--- Prüft ein Stück einer Familie: rows = { { id, s, tp, lvl }, … }. Liefert die Fähigkeit, sonst nil und den Grund.
+-- Prüft ein Stück einer Familie: rows = { { id, s, tp, lvl }, … }. Liefert die Fähigkeit, die Einordnung („dev“, „new“,
+-- „known“) und ob eine Pet-Stufe abweicht, sonst nil und den Grund.
 -- Aktueller Rang ist der höchste gelernte; darunter zeigt die Liste den vollen Preis, darüber den Aufpreis.
-function ns.CheckReading(fam, rows)
+-- petRank (nur beim eigenen Pet): Einen mitgebrachten Rang zeigt die Liste nicht immer als gelernt, sondern mit 0 TP
+-- (#4); dann ist er der aktuelle, und eine 0 darunter ist kein Preis.
+function ns.CheckReading(fam, rows, petRank)
   if #rows == 0 or #rows > MAX_RANKS then return nil, "Größe" end
   local a
   for _, x in ipairs(rows) do
@@ -45,32 +40,32 @@ function ns.CheckReading(fam, rows)
     if a and hit.a ~= a then return nil, "mehrere Fähigkeiten" end
     a = hit.a
   end
-  if not familyMay(a, fam) then return nil, "fremde Familie" end
   local cur
   for _, x in ipairs(rows) do
     local r = ns.RankById(x.id).r
     if x.s == "u" and (not cur or r.rank > cur.rank) then cur = r end
   end
-  for _, x in ipairs(rows) do
-    local r = ns.RankById(x.id).r
-    if r.level ~= nil and x.lvl ~= r.level then return nil, "widerspricht den Daten" end
-    if r.tp ~= nil then
-      local full
-      if not cur or r.rank < cur.rank then full = x.tp
-      elseif r.rank > cur.rank and cur.tp ~= nil then full = x.tp + cur.tp end
-      if full ~= nil and full ~= r.tp then return nil, "widerspricht den Daten" end
+  if petRank then
+    for _, r in ipairs(a.ranks) do
+      if r.rank == petRank and (not cur or r.rank > cur.rank) then cur = r end
     end
   end
-  return a
-end
-
--- Füllt das Stück eine Lücke der Daten?
-local function fillsGap(rows)
+  local dev, badLevel, new = false, false, not ns.DataFamily(a, fam)
   for _, x in ipairs(rows) do
     local r = ns.RankById(x.id).r
-    if r.tp == nil or r.level == nil then return true end
+    if r.tp == nil or r.level == nil then new = true end
+    if r.level ~= nil and x.lvl ~= r.level then dev, badLevel = true, true end
+    if r.tp ~= nil then
+      local full
+      if not cur or r.rank < cur.rank then
+        if not (petRank and cur and x.tp == 0) then full = x.tp end
+      elseif r.rank > cur.rank and cur.tp ~= nil then
+        full = x.tp + cur.tp
+      end
+      if full ~= nil and full ~= r.tp then dev = true end
+    end
   end
-  return false
+  return a, dev and "dev" or new and "new" or "known", badLevel
 end
 
 local function encode(rows)
@@ -117,6 +112,66 @@ local function store()
   return ns.db.readings
 end
 
+-- Einordnung eines abgelegten Stücks, gemerkt je Zeichenkette: Bei bis zu 2000 Stücken wäre jeder Gruß sonst ein
+-- Durchlauf mit 2000 Prüfungen. Neue Ränge oder Fähigkeiten ändern die Einordnung, dann beginnt es von vorn.
+local classOf = {}
+local function classify(s)
+  local c = classOf[s]
+  if c == nil then
+    local o = ns.ParseReading(s)
+    local a, class = nil, nil
+    if o then a, class = ns.CheckReading(o.fam, o.rows) end
+    c = a and class or "none"   -- unlesbar, oder die Daten kennen den Rang nicht mehr
+    classOf[s] = c
+  end
+  return c
+end
+
+-- ---- Neue Familien aus fremden Lesungen (#328) ----
+-- [Fähigkeit] = { [Familie] = { [Melder] = true } }, nur Familien, die nicht in den Stammdaten stehen. Ein Stück mit
+-- abweichender Pet-Stufe zählt nicht. Ob es reicht, entscheidet ns.FamilyConf (Core/Index.lua).
+local famIndex
+ns.OnAbilitiesChanged(function() classOf, famIndex = {}, nil end)
+
+local NONE = {}
+function ns.ForeignFamilies(a)
+  if not famIndex then
+    famIndex = {}
+    for _, s in ipairs((ns.db and type(ns.db.readings) == "table" and ns.db.readings) or {}) do
+      -- erst nur Familie und erster Rang: Fast alle Stücke haben eine bekannte Familie und müssen nicht zerlegt werden
+      local fam, id = nil, nil
+      if type(s) == "string" then fam, id = s:match("^(%d+);(%d+):") end
+      fam = tonumber(fam)
+      local hit = fam and ns.RankById(tonumber(id))
+      if hit and not ns.DataFamily(hit.a, fam) then
+        local o = ns.ParseReading(s)
+        if o and not o.own then
+          local ab, _, badLevel = ns.CheckReading(fam, o.rows)
+          if ab and not badLevel then
+            local fams = famIndex[ab] or {}
+            famIndex[ab] = fams
+            fams[fam] = fams[fam] or {}
+            fams[fam][o.rep] = true
+          end
+        end
+      end
+    end
+  end
+  return famIndex[a] or NONE
+end
+
+-- Ansichten nachziehen, wenn fremde Stücke eine neue Familie zeigen: gesammelt, höchstens alle 5 s
+local refreshPending = false
+local function familiesChanged()
+  famIndex = nil
+  if refreshPending then return end
+  refreshPending = true
+  ns.After(5, function()
+    refreshPending = false
+    ns.ShowConfChanged()
+  end)
+end
+
 -- Ablegen: je Melder, Familie und Fähigkeit nur das neueste. Liefert true (neu), false (schon bekannt oder älter).
 -- Zerlegt wird nur, was das Kürzel des Melders enthält (#254): Bei bis zu 2000 Stücken wäre sonst jede empfangene
 -- Nachricht ein Durchlauf mit 2000 ParseReading. Ein zufälliger Treffer (etwa in der Zeit) fällt beim Zerlegen raus.
@@ -130,17 +185,28 @@ local function keep(o, a, s)
     local hit = old and old.rep == o.rep and old.fam == o.fam and old.rows[1] and ns.RankById(old.rows[1].id)
     if hit and abilityKey(hit.a) == key then
       if list[i] == s or old.time >= o.time then return false end
+      classOf[list[i]] = nil
       table.remove(list, i)
     end
   end
   if #list >= MAX_STORED then
+    -- zuerst das älteste fremde, das nur Bekanntes zeigt, sonst das älteste fremde (#328)
+    local mine, drop = ns.db.myReps or {}, nil
     for i = 1, #list do
-      local old = ns.ParseReading(list[i])
-      if not (old and old.own) then table.remove(list, i); break end
+      local rep = type(list[i]) == "string" and list[i]:match("^%d+;[^;]*;%d+;(%x+)")
+      if not (rep and mine[rep]) then
+        drop = drop or i
+        local class = rep and classify(list[i]) or "none"
+        if class == "known" or class == "none" then drop = i; break end
+      end
     end
-    if #list >= MAX_STORED then return false end
+    if not drop then return false end
+    classOf[list[drop]] = nil
+    table.remove(list, drop)
+    famIndex = nil
   end
   list[#list + 1] = s
+  if not o.own and not ns.DataFamily(a, o.fam) then familiesChanged() end
   return true
 end
 
@@ -156,8 +222,9 @@ function ns.ReceiveReading(s)
   return true, nil, o.rep
 end
 
--- Eine bestätigte eigene Lesung (Core/Survey.lua): je Fähigkeit ein Stück, geprüft, nur mit Lücke; ablegen und
--- einmal je Sitzung über Gilde und Gruppe senden
+-- Eine bestätigte eigene Lesung (Core/Survey.lua): je Fähigkeit ein Stück, geprüft, nur mit Abweichung oder Neuem;
+-- ablegen und einmal je Sitzung über Gilde und Gruppe senden. Eine Abweichung, die nur ein mitgebrachter Rang des Pets
+-- vortäuscht, zählt nicht.
 local sentThisSession = {}
 function ns.ReadingConfirmed(fam, reading)
   local rep = ns.MyRep and ns.MyRep()
@@ -173,10 +240,15 @@ function ns.ReadingConfirmed(fam, reading)
       g[#g + 1] = { id = id, s = code, tp = r.cost, lvl = r.level, rank = hit.r.rank }
     end
   end
+  local petRanks = ns.PetRanks and ns.PetFamily and ns.PetFamily() == fam and ns.PetRanks() or nil
   for _, rows in pairs(groups) do
     table.sort(rows, function(x, y) return x.rank < y.rank end)
-    local a = ns.CheckReading(fam, rows)
-    if a and fillsGap(rows) then
+    local a, class = ns.CheckReading(fam, rows)
+    if class == "dev" and petRanks and petRanks[a] and ns.DataFamily(a, fam) then
+      local _, real = ns.CheckReading(fam, rows, petRanks[a])
+      if real ~= "dev" then class = "known" end
+    end
+    if a and class ~= "known" then
       local s = ("%d;%s;%d;%s"):format(fam, encode(rows), reading.at or 0, rep)
       local o = ns.ParseReading(s)
       if o and keep(o, a, s) and not sentThisSession[s] then
@@ -187,22 +259,21 @@ function ns.ReadingConfirmed(fam, reading)
   end
 end
 
--- Für die Antwort auf einen Gruß: bis zu n Stücke, eigene zuerst, dann fremde, innerhalb davon zufällig gemischt
--- (#235); nichts vom Grüßenden
-function ns.ReadingsToShare(n, theirs)
-  local own, other = {}, {}
+-- Für die Antwort auf einen Gruß: zwei Listen, Abweichungen und Neues (#328); darin eigene zuerst, dann fremde, jeweils
+-- zufällig gemischt (#235); nichts vom Grüßenden. Bekanntes fehlt. Die Plätze vergibt Core/Comm.lua.
+function ns.ReadingsToShare(theirs)
+  local groups = { dev = { own = {}, other = {} }, new = { own = {}, other = {} } }
   for _, s in ipairs((ns.db and ns.db.readings) or {}) do
-    local o = ns.ParseReading(s)
-    if o and o.own then own[#own + 1] = s elseif o and o.rep ~= theirs then other[#other + 1] = s end
+    local g = type(s) == "string" and groups[classify(s)]
+    local o = g and ns.ParseReading(s)
+    if o and o.own then g.own[#g.own + 1] = s elseif o and o.rep ~= theirs then g.other[#g.other + 1] = s end
   end
-  local out = {}
-  for _, list in ipairs({ ns.Shuffle(own), ns.Shuffle(other) }) do
-    for _, s in ipairs(list) do
-      if #out >= n then return out end
-      out[#out + 1] = s
-    end
+  local function join(g)
+    local out = ns.Shuffle(g.own)
+    for _, s in ipairs(ns.Shuffle(g.other)) do out[#out + 1] = s end
+    return out
   end
-  return out
+  return join(groups.dev), join(groups.new)
 end
 
 -- Für /fhp teilen und die Herkunft (pruneVia): Zahl der fremden Stücke und ihre Melder
