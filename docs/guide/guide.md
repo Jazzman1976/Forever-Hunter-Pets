@@ -342,7 +342,7 @@ You see it in these places:
 
 Without enough training points there is never an arrow. So a pet that has spent them all shows none.
 
-It names the highest rank that fits, never a beast, so it spoils nothing in explorer mode.
+Green names the highest rank you can teach right now, because your pet can skip ranks at no extra cost. Blue names the next rank you lack. Neither names a beast, so it spoils nothing in explorer mode.
 
 **No blue arrow although you lack a rank?** Either your pet is short of training points, or the addon does not know your ranks yet: It only says *you lack it* once it knows what you have. Open *Beast Training* once with your pet. The other way round, a rank you just learned from the pet trainer can keep its blue arrow until you open *Beast Training* the next time.
 

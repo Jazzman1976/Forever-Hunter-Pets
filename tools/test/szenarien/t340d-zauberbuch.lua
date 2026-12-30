@@ -49,14 +49,14 @@ NS.char.known = { [900001] = "t", [900002] = "t", [900003] = "t", [910001] = "t"
 NS.UpdateUpgrades()
 look()
 ok(marks[one] and marks[one].shown and marks[one].text.text == "· Rang 3 lernbar", "Platz 1: lernbar")
-ok(marks[two] and marks[two].shown and marks[two].text.text == "· Rang 3 fehlt dir", "Platz 2: fehlt dir")
+ok(marks[two] and marks[two].shown and marks[two].text.text == "· Rang 2 fehlt dir", "Platz 2: fehlt dir")
 ok(marks[one].arrow.shown and marks[two].arrow.shown, "beide mit Pfeil")
 ok(marks[cmd] == nil and marks[header] == nil, "Begleiterbefehl und Überschrift: kein Zeichen")
 
 -- Blättern: Das Spiel nimmt dieselben Einträge für andere Plätze
 oneData.slotIndex, twoData.slotIndex = 2, 3
 look()
-ok(marks[one].shown and marks[one].text.text == "· Rang 3 fehlt dir", "geblättert: Eintrag zeigt den neuen Zauber")
+ok(marks[one].shown and marks[one].text.text == "· Rang 2 fehlt dir", "geblättert: Eintrag zeigt den neuen Zauber")
 ok(marks[two].shown == false, "geblättert: Eintrag ohne höheren Rang verliert sein Zeichen")
 -- Reiter des Jägers: gleiche Plätze, anderes Buch, sogar mit einer ID, die passen würde
 oneData.slotIndex, twoData.slotIndex, oneData.spellBank, twoData.spellBank = 1, 2, 0, 0

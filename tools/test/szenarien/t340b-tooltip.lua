@@ -53,16 +53,16 @@ posts[11](GameTooltip, { id = 900001 })
 ok(#lines == 2, "zweiter Weg: keine doppelte Zeile")
 set({ 900001 })
 bar(900001)
-ok(#lines == 2 and lines[2] == "Rang 3 fehlt dir" and colors[2][3] == 1, "fehlt dir: blau")
+ok(#lines == 2 and lines[2] == "Rang 2 fehlt dir" and colors[2][3] == 1, "fehlt dir: blau")
 set({ 900001, 900002, 900003 }, 0)
 bar(900001)
 ok(#lines == 2 and lines[2] == "Rang 3: zu wenig TP", "zu wenig TP: steht am Zauber")
 set({ 900001 }, 0)
 bar(900001)
-ok(#lines == 2 and lines[2] == "Rang 3: zu wenig TP", "Rang fehlt, zu wenig TP: ebenso, kein „fehlt dir“")
+ok(#lines == 2 and lines[2] == "Rang 2: zu wenig TP", "Rang fehlt, zu wenig TP: ebenso, kein „fehlt dir“")
 C_SpellBook = { GetSpellBookItemInfo = function(s) return { spellID = s == 7 and 900001 or nil } end }
 GameTooltip:SetSpellBookItem(7, 1)
-ok(#lines == 2 and lines[2] == "Rang 3: zu wenig TP", "Zauberbuch: dieselbe Zeile")
+ok(#lines == 2 and lines[2] == "Rang 2: zu wenig TP", "Zauberbuch: dieselbe Zeile")
 GameTooltip:SetSpellBookItem(8, 1)
 ok(#lines == 1, "Begleiterbefehl: keine Zeile")
 
@@ -79,7 +79,7 @@ local function unit(guid) lines = {}; posts[2](GameTooltip, { guid = guid }); re
 set({ 900001, 910001, 910002, 910003 }, 100)
 unit("Pet-0-1-2-3-3099-01")
 ok(#lines == 3 and lines[1] == "Forever Hunter Pets", "Pet: Kopfzeile und zwei Fähigkeiten")
-ok(lines[2]:find("Beta: Rang 3 lernbar", 1, true) and lines[3]:find("Alpha: Rang 3 fehlt dir", 1, true),
+ok(lines[2]:find("Beta: Rang 3 lernbar", 1, true) and lines[3]:find("Alpha: Rang 2 fehlt dir", 1, true),
   "Pet: lernbar zuerst, dann fehlt dir")
 set({ 900001, 910001, 910002, 910003 }, 0)
 unit("Pet-0-1-2-3-3099-01")

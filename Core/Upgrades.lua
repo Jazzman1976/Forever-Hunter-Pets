@@ -2,9 +2,11 @@
 -- höheren Rang haben? Eine Stelle entscheidet, alle Anzeigen fragen sie: Tooltips (UI/Tooltip.lua), Pfeil am
 -- Pet-Rahmen (UI/PetXP.lua) und Zauberbuch (UI/SpellBook.lua). Welches Tier den Rang lehrt, sagt keine davon.
 --
--- Drei Zustände, in dieser Reihenfolge geprüft; genannt wird je der höchste Rang, der passt:
---   "ok"       der Jäger kennt ihn, die Trainingspunkte reichen: lernbar (grün)
---   "lacking"  er fehlt dem Jäger, die Punkte würden reichen (blau); nur über dem höchsten Rang, den er für diese
+-- Drei Zustände, in dieser Reihenfolge geprüft:
+--   "ok"       der Jäger kennt ihn, die Trainingspunkte reichen: lernbar (grün). Der höchste, denn Ränge lassen sich
+--              überspringen, und die Punkte sind auf beiden Wegen gleich
+--   "lacking"  er fehlt dem Jäger, die Punkte würden reichen (blau). Der nächste, sonst fragt man sich, was mit
+--              den Rängen dazwischen ist; nur über dem höchsten Rang, den er für diese
 --              Pet-Stufe schon kennt
 --   "tp"       die Punkte reichen nicht (gelb); steht nur im Tooltip der Fähigkeit, ohne Pfeil. Ein Rang, den der
 --              Jäger kennt, geht dabei vor
@@ -51,42 +53,44 @@ end
 
 -- ---- Die Regel ----
 local function higher(x, y) return not y or x.rank > y.rank end
+local function lower(x, y) return not y or x.rank < y.rank end
 
 -- Zustand einer Fähigkeit, von der das Pet den Rang cur hat: { state, r, cur } oder nil
 local function judge(a, cur, level, fam, free)
+  local function fits(r) return r.level and r.level <= level and ns.RankShown(r) end
   local top                     -- höchster Rang für diese Stufe, den der Jäger kennt
-  local ok, tp                  -- er kennt ihn: bezahlbar, zu teuer
-  local lacking, dear           -- er fehlt ihm: bezahlbar, zu teuer
   local read = false            -- Lernstand bekannt: Rang des Pets oder ein höherer ist gelernt
   for _, r in ipairs(a.ranks) do
+    if ns.IsKnown(r) then
+      if r.rank >= cur then read = true end
+      if fits(r) and higher(r, top) then top = r end
+    end
+  end
+  local ok, tp                  -- er kennt ihn: höchster bezahlbarer, höchster zu teurer
+  local lacking, dear           -- er fehlt ihm: nächster bezahlbarer, nächster zu teurer
+  for _, r in ipairs(a.ranks) do
     local known = ns.IsKnown(r)
-    if known and r.rank >= cur then read = true end
-    if r.level and r.level <= level and ns.RankShown(r) then
-      if known and higher(r, top) then top = r end
-      if r.rank > cur then
-        local cost = ns.NetCost(a, r, cur, fam)
-        -- unbekannte Kosten gelten wie im Reiter „Ausbildung“ als bezahlbar, unbekannte Punkte sagen nichts
-        if not cost or cost == 0 or (free and cost <= free) then
-          if known then
-            if higher(r, ok) then ok = r end
-          elseif higher(r, lacking) then
-            lacking = r
-          end
-        elseif free then
-          if known then
-            if higher(r, tp) then tp = r end
-          elseif higher(r, dear) then
-            dear = r
-          end
+    if r.rank > cur and fits(r) and (known or (read and higher(r, top))) then
+      local cost = ns.NetCost(a, r, cur, fam)
+      -- unbekannte Kosten gelten wie im Reiter „Ausbildung“ als bezahlbar, unbekannte Punkte sagen nichts
+      if not cost or cost == 0 or (free and cost <= free) then
+        if known then
+          if higher(r, ok) then ok = r end
+        elseif lower(r, lacking) then
+          lacking = r
+        end
+      elseif free then
+        if known then
+          if higher(r, tp) then tp = r end
+        elseif lower(r, dear) then
+          dear = r
         end
       end
     end
   end
-  local function missing(r) return r and read and higher(r, top) end
   if ok then return { state = "ok", r = ok, cur = cur } end
-  if missing(lacking) then return { state = "lacking", r = lacking, cur = cur } end
-  if tp then return { state = "tp", r = tp, cur = cur } end
-  if missing(dear) then return { state = "tp", r = dear, cur = cur } end
+  if lacking then return { state = "lacking", r = lacking, cur = cur } end
+  if tp or dear then return { state = "tp", r = tp or dear, cur = cur } end
   return nil
 end
 
