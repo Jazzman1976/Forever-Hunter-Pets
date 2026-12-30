@@ -230,6 +230,9 @@ Gemessen wurde mit einem Entwicklerbefehl, den es nur im Branch von #223 gab (ni
 - **Aufbau:** Der Tooltip einer Fähigkeit gehört zu `PlayerSpellsFrame.SpellBookFrame.PagedSpellsFrame.View1.<Eintrag>.Button`.
   Der Eintrag (ohne festen Namen) trägt den Platz im Zauberbuch als `slotIndex` (gesehen: 2 und 3); daraus wird mit
   `C_SpellBook.GetSpellBookItemInfo(slotIndex, bank)` die Zauber-ID.
+- **Felder des Eintrags:** `spellBank` nennt das Buch (1 = Pet, passend zu `GetSpellBookItemInfo(i, 1)`), `spellBookItemInfo` ist eine
+  Tabelle zum Zauber, `Name` und `SubName` sind eigene Elemente (nach dem Namen die Zeile mit dem Rang), dazu `RequiredLevel`,
+  `TextContainer` und `Backplate`. Ein Haken an `GameTooltip:SetSpellBookItem` bekommt Platz und Buch (gesehen: 3 und 1).
 - **Schutz:** `IsProtected()` ist bei `Button`, Eintrag, `View1` und `PagedSpellsFrame` `false`, bei `SpellBookFrame` und
   `PlayerSpellsFrame` `true`. Eigene Rahmen am Eintrag sind damit nach der Regel des Clients möglich; ob das Wirken aus dem
   Zauberbuch dabei ungestört bleibt, zeigt erst der Test im Spiel.
