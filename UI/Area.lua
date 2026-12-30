@@ -15,11 +15,14 @@ local W = ns.W
 local D = ns.Data
 
 local LEFT_W, GAP, FILTER_H, COUNT_H = 400, 12, 32, 18   -- wie die Liste in „Fähigkeiten“
-local ROW_H, LABEL_W, BAR_H = 40, 110, 8
+local ROW_H, BAR_H = 40, 8
+-- Einzug der zweiten Spalte unter der Karte (#331). 82 ist der größte Wert, mit dem 12 Lehrtiere in eine Reihe passen:
+-- Die 12. Kachel endet genau am Rand der Karte. Die Titel links dürfen höchstens gut 75 breit sein, in jeder Sprache
+local LABEL_W = 82
 -- Kacheln unter „Fähigkeiten“ (#19): Platz mit Rand 25, Bild 22 (#300); TILE_LINES gilt auch für die Lehrtiere
 local TILE, TILE_ICON, TILE_GAP, TILE_LINES = 25, 22, 3, 2
 -- Lehrtiere als runde Icons (#300): Bild 22 (zuerst 20, größer mit dem dünneren Ring), Platz mit Ring 30, Abstand
--- der Mitten 32. Zwei Reihen mit je 11 reichen für alle Gebiete (höchstens 19); mehr Höhe ist unter der Karte nicht frei
+-- der Mitten 32. Zwei Reihen mit je 12 (#331); mehr Höhe ist unter der Karte nicht frei
 local BEAST_TILE, BEAST_ROOM, BEAST_STEP = 22, 30, 32
 local LIST_ICON = 26
 local MAX_PINS = 150
@@ -300,7 +303,7 @@ function ns.BuildArea(parent)
     GameTooltip:Show()
   end)
   beastsHover:SetScript("OnLeave", function() GameTooltip:Hide() end)
-  local teachers = row(L["Teaching beasts"], false)
+  local teachers = row(L["Teachers"], false)   -- englisch kurz, sonst schneidet der Client den Titel ab (#331)
   local ranks = row(L["Abilities"], false)
 
   -- ---- Kacheln (#19): je Lehrtier und je Rang eine, noch verborgen mit dem Fragezeichen der Liste ----

@@ -415,7 +415,7 @@ ns.Locales.deDE = {
   ["The “%s” counter grows from “%s”, teaching beasts and ranks with “%s”."] = "Der Zähler „%s“ wächst ab „%s“, Lehrtiere und Ränge mit „%s“.",   -- #176
   ["Known: the data or a taming shows what it teaches."] = "Bekannt: Die Daten oder eine Zähmung nennen, was es lehrt.",
   ["1 spawn point"] = "1 Fundort",
-  ["Teaching beasts"] = "Lehrtiere",
+  ["Teachers"] = "Lehrtiere",   -- Titel der Reihe, höchstens gut 75 breit (#331)
   -- Zähler im Reiter „Gebiet“ als ganze Sätze (#176), je Modus
   ["You have found %d of %d beasts"] = "Du hast %d von %d Tieren gefunden",
   -- besondere Tiere (#300)
