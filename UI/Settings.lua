@@ -230,6 +230,12 @@ local function registerSettings()
     L["Shows your pet's level in a small circle at the bottom left of the pet frame."])
   petSub("ForeverHunterPets_PetFrameXP", "petFrameXP", L["Show experience bar"],
     L["Shows a slim experience bar below the pet frame."])
+  -- Höhere Ränge (#340): ein Schalter für Tooltips, Pet-Rahmen und Zauberbuch zusammen, wirkt sofort
+  local higher = Settings.RegisterAddOnSetting(category, "ForeverHunterPets_HigherRanks", "higherRanks", ns.db.ui,
+    Settings.VarType.Boolean, L["Point out higher ranks"], true)
+  higher:SetValueChangedCallback(function() ns.SafeCall("upgrades", ns.UpdateUpgrades) end)
+  Settings.CreateCheckbox(category, higher,
+    L["Tells you when your pet could have a higher rank of an ability: with an arrow at its level in the pet frame and in the spellbook, and in the tooltips of the pet and its abilities. Green means you have the rank and can teach it now, blue means you still lack it."])
   local share = Settings.RegisterAddOnSetting(category, "ForeverHunterPets_Share", "share", ns.db.ui,
     Settings.VarType.Boolean, L["Share observations"], true)
   share:SetValueChangedCallback(function() ns.SafeCall("share", ns.ShareChanged) end)

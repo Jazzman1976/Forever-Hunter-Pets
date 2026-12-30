@@ -139,10 +139,11 @@ end)
 -- davor, danach), ob Lehrtiere aus unsicheren oder unbelegten Quellen erscheinen und ob Beobachtungen
 -- beim Zähmen mit anderen Spielern geteilt werden, auch über den Kanal ForeverHunterPetsNet (shareChannel, #241);
 -- den Lernstand von Hand ändern (manualEdit) ist standardmäßig aus;
--- Stufe und EP-Leiste am Pet-Rahmen (petFrame mit petFrameLevel und petFrameXP, #120)
+-- Stufe und EP-Leiste am Pet-Rahmen (petFrame mit petFrameLevel und petFrameXP, #120);
+-- Hinweis auf höhere Ränge des Pets (higherRanks, #340)
 local DEFAULTS = { ui = { minimap = true, minimapAngle = 215, keepFilters = true, tooltip = true, tooltipGapBefore = true, tooltipGapAfter = false,
   showUncertain = false, showUnproven = false, share = true, shareChannel = true, manualEdit = false, tooltipShowKnown = true,
-  petFrame = true, petFrameLevel = true, petFrameXP = true } }
+  petFrame = true, petFrameLevel = true, petFrameXP = true, higherRanks = true } }
 -- je Charakter: Lernstand { [Fähigkeit] = { Ränge } } und die zuletzt gewählten Filter
 -- (show: abgewählte Häkchen = false; zone, fam: ID, "current" oder nichts für „Alle“)
 local CHAR_DEFAULTS = { known = {}, filters = { show = {} } }

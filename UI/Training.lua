@@ -16,38 +16,7 @@ local YELLOW = { 1, 0.85, 0.1 }
 local ORDER = { ok = 1, tp = 2, later = 3, has = 4, no = 5 }
 local COLOR = { ok = GREEN, tp = YELLOW, later = RED, has = GREY, no = GREY }
 
-local function petLevel()
-  if not (UnitExists and UnitLevel) then return nil end
-  local ok, exists = pcall(UnitExists, "pet")
-  if not (ok and ns.clean(exists)) then return nil end
-  local ok2, level = pcall(UnitLevel, "pet")
-  level = ok2 and tonumber(ns.clean(level))
-  return (level and level > 0) and level or nil
-end
-
--- freie Trainingspunkte des aktiven Pets (gesamt minus verbraucht), oder nil
-local function freePoints()
-  if not (C_PetInfo and C_PetInfo.GetPetTrainingPoints) then return nil end
-  local ok, total, spent = pcall(C_PetInfo.GetPetTrainingPoints)
-  total, spent = ok and tonumber(ns.clean(total)), ok and tonumber(ns.clean(spent))
-  if not (total and spent) then return nil end
-  return total - spent
-end
-
--- Was ein Rang dieses Pet kostet: Hat es schon einen niedrigeren Rang der Fähigkeit, zählt nur die
--- Differenz zu dessen Kosten (Beißen 4 kostet 10, mit Beißen 3 für 7 also 3). Gerechnet wird mit den Preisen
--- seiner Familie (#333). nil ohne Kostenangabe.
-local function netCost(a, r, petRank, fam)
-  local price = ns.RankPrice(r, fam)
-  if not price then return nil end
-  local paid = 0
-  if petRank and petRank > 0 then
-    for _, x in ipairs(a.ranks) do
-      if x.rank == petRank then paid = ns.RankPrice(x, fam) or 0 end
-    end
-  end
-  return math.max(price - paid, 0)
-end
+-- Stufe, freie Punkte und Kosten des Pets: Core/Upgrades.lua (#340)
 
 -- Gefärbt wird immer für das aktive Pet: seine Familie, seine Stufe und was es schon kann.
 function ns.BuildTraining(parent)
@@ -276,8 +245,8 @@ function ns.BuildTraining(parent)
     -- Familie des aktiven Pets; ohne Pet bleibt die Liste ungefärbt
     local fam = ns.PetFamily()
     local petRanks = fam and ns.PetRanks() or nil
-    self.fam, self.level = fam, fam and petLevel() or nil
-    local free = fam and freePoints() or nil
+    self.fam, self.level = fam, fam and ns.PetLevel() or nil
+    local free = fam and ns.FreePoints() or nil
 
     local entries, total = {}, 0
     local n = { ok = 0, tp = 0, later = 0, has = 0, no = 0 }
@@ -299,7 +268,7 @@ function ns.BuildTraining(parent)
                 state = "ok"
               end
             end
-            local need = fam and allowed and netCost(a, r, petRanks and petRanks[a], fam) or nil
+            local need = fam and allowed and ns.NetCost(a, r, petRanks and petRanks[a], fam) or nil
             -- ohne Kostenangabe oder ohne Auskunft über die Punkte bleibt es bei grün
             if state == "ok" and need and free and need > free then state = "tp" end
             total = total + 1

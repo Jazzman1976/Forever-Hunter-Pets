@@ -91,6 +91,12 @@ ns.Locales.deDE = {
   ["Your pet already knows this rank, you do not yet. Let it use the ability in combat until the game reports that you learned it. Don't release the pet before."] = "Dein Pet kann diesen Rang schon, du noch nicht. Lass es die Fähigkeit im Kampf einsetzen, bis das Spiel meldet, dass du sie gelernt hast. Lass das Tier vorher nicht frei.",
   -- Warnung vor dem Freilassen (#278): Tooltip des Zaubers
   ["You lack it – don't release your pet"] = "Fehlt dir – Pet nicht freilassen",
+  -- Höhere Ränge des Pets (#340); %s ist der Rang, etwa „Rang 5“
+  ["%s learnable"] = "%s lernbar",
+  ["%s: you lack it"] = "%s fehlt dir",
+  ["%s: not enough TP"] = "%s: zu wenig TP",
+  ["Point out higher ranks"] = "Höhere Ränge melden",
+  ["Tells you when your pet could have a higher rank of an ability: with an arrow at its level in the pet frame and in the spellbook, and in the tooltips of the pet and its abilities. Green means you have the rank and can teach it now, blue means you still lack it."] = "Sagt dir, wenn dein Pet einen höheren Rang einer Fähigkeit haben könnte: mit einem Pfeil an seiner Stufe am Pet-Rahmen und im Zauberbuch und in den Tooltips des Pets und seiner Fähigkeiten. Grün heißt, du hast den Rang und kannst ihn jetzt lehren, Blau heißt, er fehlt dir noch.",
   ["1 rank added to your learned list: %s"] = "1 Rang neu im Lernstand: %s",
   ["%d ranks added to your learned list: %s"] = "%d Ränge neu im Lernstand: %s",
   -- Lehrtiere
