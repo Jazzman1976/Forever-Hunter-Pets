@@ -155,6 +155,7 @@ let blockedOut = sightingsAll.length - sightings.length;
 // Tempo-Einträge heißen alle gleich; das Tempo macht sie eindeutig
 const label = (a) => (a.en || a.de) + (a.kind === 'trait' ? ` ${a.speed} s` : '');
 const nameOf = (n) => n.deDE ?? n.enUS ?? n.enGB ?? Object.values(n)[0];
+const zeroPrices = new Set(); // Zauber-IDs, deren 0 nur aus eigenen Lesungen zweier Familien folgt (#328, unten)
 function abilitiesFromSurvey() {
   const groups = new Map();
   for (const [id, r] of Object.entries(survey.raenge)) {
@@ -205,8 +206,9 @@ function abilitiesFromSurvey() {
   for (const q of equations) {
     if (q.plus == null && q.tp === 0 && q.status !== 'unavailable') (zeros.get(q.id) ?? zeros.set(q.id, new Set()).get(q.id)).add(q.fam);
   }
-  // Bei Widerspruch gilt der größere Wert (#139): Die Kosten eines Rangs hängen nicht von der Familie ab. Ein kleinerer
-  // Wert ist meist der Aufpreis gegenüber einem niedrigeren Rang, den das Pet hat, der aber nicht in der Liste steht.
+  // Bei Widerspruch gilt der größere Wert (#139): Ein kleinerer ist meist der Aufpreis gegenüber einem niedrigeren Rang,
+  // den das Pet hat, der aber nicht in der Liste steht. Zeigen zwei Familien wirklich verschiedene Preise (Spurt R1: Wolf
+  // 15 TP, Krebs 0), gilt ebenfalls der höchste (Maintainer, 29.12.2026, #328).
   // Die Werte steigen nur, die Schleife endet also.
   const tp = new Map();
   const seen = new Map(); // Zauber-ID → alle errechneten Werte mit Familie, für die Hinweise unten
@@ -221,7 +223,7 @@ function abilitiesFromSurvey() {
     }
   } };
   solve();
-  for (const [id, fams] of zeros) if (!tp.has(id) && fams.size >= 2) tp.set(id, 0);
+  for (const [id, fams] of zeros) if (!tp.has(id) && fams.size >= 2) { tp.set(id, 0); zeroPrices.add(id); }
   solve();
   // Hinweis nur, wenn sich ein kleinerer Wert nicht als Aufpreis erklären lässt: voller Preis minus kleinerer Wert
   // muss der Preis eines niedrigeren Rangs derselben Fähigkeit sein (Große Ausdauer R2: 10 − 5 = Preis von R1).
@@ -366,11 +368,17 @@ const foreignRanksIn = fs.existsSync(path.join(OWN, 'fremde-raenge.json')) ? rea
   if (added || waiting) console.log(`Fremde Ränge: ${added} übernommen, ${waiting} warten auf weitere Melder (ab ${FOREIGN_SURE})`);
 }
 
-// ---- Familien aus Zähmungen (#103, #327) ----
+// ---- Familien aus Zähmungen und fremden Lesungen (#103, #327, #328) ----
 // Zeigt ein gezähmtes Tier einen Rang, kann seine Familie die Fähigkeit: mit einer eigenen Zähmung sofort, sonst ab
 // FOREIGN_SURE fremden Meldern über zwei Absender, gezählt über alle Ränge der Fähigkeit. Das gilt auch für Ränge, die
 // die eigene Erhebung schon kennt; sonst ginge eine Familie verloren, sobald man den Rang selbst gelernt hat. Dazu
 // kommt, was der Maintainer bestätigt hat (familien-bestaetigt.json). Weggenommen wird nie etwas.
+// Fremde Lesungen der Wildtierausbildung (erhebung-fremd.json, siehe unten) zählen mit den Zähmungen zusammen: Wer beides
+// meldet, zählt einmal. Zeigt ein Stück eine andere Pet-Stufe als die bekannte, belegt es keine Familie.
+const foreignReadingsIn = fs.existsSync(path.join(OWN, 'erhebung-fremd.json')) ? read('erhebung-fremd.json') : [];
+const famProof = new Map(); // `Zauber-ID des ersten Rangs:Familie` → Text für die Ausgabe
+const famKey = (a, fam) => `${a.ranks[0].id}:${fam}`;
+const waitingFams = []; // { a, fam, reps }
 {
   const famOf = (npc) => beastsIn[npc]?.fam ?? sightingsAll.find((s) => s.npc === npc && s.familie)?.familie ?? null;
   const byRank = new Map(abilitiesIn.filter((a) => a.kind === 'family').flatMap((a) => a.ranks.map((r) => [r.id, a])));
@@ -385,13 +393,34 @@ const foreignRanksIn = fs.existsSync(path.join(OWN, 'fremde-raenge.json')) ? rea
       if (ownReps.has(o.melder)) e.own = true; else e.reps.add(o.melder);
     }
   }
+  for (const e of foreignReadingsIn) {
+    const ids = Object.keys(e.zeilen || {}).map(Number);
+    const a = byRank.get(ids[0]);
+    if (!a || ownReps.has(e.melder) || !ids.every((id) => byRank.get(id) === a)) continue;
+    if (ids.some((id) => {
+      const known = a.ranks.find((r) => r.id === id).level, seen = e.stufen?.[id] ?? null;
+      return known != null && seen != null && known !== seen;
+    })) continue;
+    const m = shown.get(a) ?? shown.set(a, new Map()).get(a);
+    (m.get(e.familie) ?? m.set(e.familie, { own: false, reps: new Set() }).get(e.familie)).reps.add(e.melder);
+  }
   const addFams = (a, fams) => { a.families = [...new Set([...(a.families || []), ...fams])].sort((x, y) => x - y); };
   for (const [a, m] of shown) addFams(a, [...m].filter(([, e]) => e.own || enough(e.reps)).map(([fam]) => fam));
   for (const c of famConfirmed) {
     const text = `Bestätigte Familie ${c.familie} zu ${c.faehigkeit} (${c.rang})`;
     need(c.quelle && c.datum, `${text} ohne Quelle oder Datum`);
     need(Number.isInteger(c.familie) && byRank.has(c.rang), `${text}: Familie ungültig oder Rang gehört zu keiner Fähigkeit einer Familie`);
-    if (byRank.has(c.rang)) addFams(byRank.get(c.rang), [c.familie]);
+    if (byRank.has(c.rang)) {
+      addFams(byRank.get(c.rang), [c.familie]);
+      famProof.set(famKey(byRank.get(c.rang), c.familie), 'vom Maintainer bestätigt');
+    }
+  }
+  for (const [a, m] of shown) {
+    for (const [fam, e] of m) {
+      if (!a.families.includes(fam)) waitingFams.push({ a, fam, reps: e.reps.size });
+      else if (e.own) famProof.set(famKey(a, fam), 'eigene Zähmung');
+      else if (enough(e.reps)) famProof.set(famKey(a, fam), `${e.reps.size} Melder`);
+    }
   }
 }
 
@@ -401,11 +430,12 @@ const foreignRanksIn = fs.existsSync(path.join(OWN, 'fremde-raenge.json')) ? rea
 // sich je Rang wie bei den eigenen Lesungen (#210) der volle Preis: unter dem aktuellen Rang (höchster gelernter) der
 // angezeigte, darüber angezeigt + Preis des aktuellen. Dieselbe Prüfung wie im Addon (ns.CheckReading): Ränge einer
 // Fähigkeit, die die Daten der Familie zuordnen, kein Widerspruch zu bekannten Werten – sonst zählt das Stück nicht.
-// Ein Wert gilt ab FOREIGN_SURE Meldern über zwei Absender (enough), es gewinnt der Wert mit den meisten Meldern
+// Ein Wert gilt ab FOREIGN_SURE Meldern über zwei Absender (enough). Bei den TP gewinnt unter diesen Werten der höchste
+// (Maintainer, 29.12.2026, #328; bis dahin der mit den meisten Meldern), bei der Pet-Stufe der mit den meisten Meldern
 // (bei Gleichstand keiner); 0 TP erst, wenn Lesungen aus zwei Familien ihn zeigen (wie bei den eigenen, #4). Nur
-// Lücken: Was Stammdaten und eigene Erhebung kennen, bleibt (#124). Übernommene Werte rechnen in der nächsten Runde
-// mit (ein höherer Rang über einem eben übernommenen).
-const foreignReadingsIn = fs.existsSync(path.join(OWN, 'erhebung-fremd.json')) ? read('erhebung-fremd.json') : [];
+// Lücken: Was Stammdaten und eigene Erhebung kennen, bleibt (#124), außer einer 0, die nur aus eigenen Lesungen zweier
+// Familien folgt (zeroPrices): Zeigen genug fremde Lesungen einen Preis, gilt der. Übernommene Werte rechnen in der
+// nächsten Runde mit (ein höherer Rang über einem eben übernommenen).
 const foreignValues = []; // für die Ausgabe: übernommene Werte
 {
   for (const e of foreignReadingsIn) {
@@ -417,6 +447,24 @@ const foreignValues = []; // für die Ausgabe: übernommene Werte
     for (const r of a.ranks || []) rankIndex.set(r.id, { a, r });
   }
   const fits = (a, fam) => a.kind !== 'family' || (a.families || []).includes(fam);
+  // 0 TP aus zwei eigenen Familien gegen einen fremden Preis (#328)
+  for (const id of zeroPrices) {
+    const { a, r } = rankIndex.get(id) ?? {};
+    if (!r || r.tp !== 0) continue;
+    const prices = new Map(); // Preis → Melder
+    for (const e of foreignReadingsIn) {
+      if (ownReps.has(e.melder) || !(id in (e.zeilen || {})) || !fits(a, e.familie)) continue;
+      const rows = Object.entries(e.zeilen).map(([x, v]) => ({ r: rankIndex.get(+x)?.r, v: String(v).split('/') }));
+      const [, shown] = String(e.zeilen[id]).split('/');
+      if (!(Number(shown) > 0) || rows.some((x) => x.r && x.v[0] === 'used' && x.r.rank <= r.rank)) continue; // Aufpreis
+      (prices.get(Number(shown)) ?? prices.set(Number(shown), new Set()).get(Number(shown))).add(e.melder);
+    }
+    const best = Math.max(0, ...[...prices].filter(([, reps]) => enough(reps)).map(([v]) => v));
+    if (best > 0) {
+      r.tp = best;
+      foreignValues.push(`${label(a)} R${r.rank} (${id}): TP ${best} (${prices.get(best).size} Melder) statt 0 aus eigenen Lesungen`);
+    }
+  }
   let rejected = 0, waitingValues = 0;
   for (let round = 0; round < 10; round++) {
     const cand = { tp: new Map(), level: new Map() }; // Zauber-ID → Map(Wert → { reps, fams })
@@ -458,8 +506,10 @@ const foreignValues = []; // für die Ausgabe: übernommene Werte
     for (const k of ['tp', 'level']) {
       for (const [id, m] of cand[k]) {
         const sorted = [...m].sort((x, y) => y[1].reps.size - x[1].reps.size);
-        const [v, c] = sorted[0];
-        const tie = sorted[1] && sorted[1][1].reps.size === c.reps.size;
+        // TP: der höchste Wert, den genug Melder zeigen (#328); Pet-Stufe: der mit den meisten Meldern
+        const priced = k === 'tp' ? sorted.filter(([, x]) => enough(x.reps)).sort((x, y) => y[0] - x[0])[0] : null;
+        const [v, c] = priced ?? sorted[0];
+        const tie = !priced && sorted[1] && sorted[1][1].reps.size === c.reps.size;
         if (tie || !enough(c.reps) || (k === 'tp' && v === 0 && c.fams.size < 2)) { waitingValues++; continue; }
         const { a, r } = rankIndex.get(id);
         r[k] = v;
@@ -479,6 +529,50 @@ const foreignValues = []; // für die Ausgabe: übernommene Werte
     console.log(`Fremde Lesungen: ${foreignReadingsIn.length}, davon nicht verwertbar ${rejected}; `
       + `${waitingValues} Werte warten auf weitere Melder (ab ${FOREIGN_SURE})`);
   }
+}
+
+// ---- Abweichende Lesungen (#328) ----
+// Eigene und fremde Lesungen, die einem TP-Preis oder einer Pet-Stufe von oben widersprechen, zur Durchsicht vor dem
+// Import: Im Spiel hat sich etwas geändert, oder eine Angabe stimmt nicht. Ändern tut sich dadurch nichts. Je Rang und
+// Wert eine Zeile, denn eine Änderung trifft meist alle Familien. Ein kleinerer Preis, der sich als Aufpreis gegenüber
+// einem niedrigeren Rang erklären lässt, zählt nicht (wie bei den Hinweisen zu den eigenen Lesungen).
+const deviations = new Map(); // `Zauber-ID|Art|Wert` → { a, r, kind, value, fams: Familie → { own, reps }, reps, own, first, last }
+{
+  const index = new Map(abilitiesIn.filter((a) => a.kind !== 'trait').flatMap((a) => a.ranks.map((r) => [r.id, { a, r }])));
+  const note = (hit, kind, value, fam, melder, datum) => {
+    const key = `${hit.r.id}|${kind}|${value}`;
+    const e = deviations.get(key) ?? deviations.set(key,
+      { ...hit, kind, value, fams: new Map(), reps: new Set(), own: false, first: datum, last: datum }).get(key);
+    const x = e.fams.get(fam) ?? e.fams.set(fam, { own: false, reps: new Set() }).get(fam);
+    for (const y of [e, x]) if (melder == null) y.own = true; else y.reps.add(melder);
+    if (datum < e.first) e.first = datum;
+    if (datum > e.last) e.last = datum;
+  };
+  const compare = (fam, zeilen, stufen, melder, datum) => {
+    const rows = Object.entries(zeilen || {}).map(([id, v]) => {
+      const [status, shown] = String(v).split('/');
+      return { hit: index.get(+id), id, status, shown: Number(shown) };
+    }).filter((x) => x.hit && Number.isFinite(x.shown));
+    const current = new Map(); // Fähigkeit → aktueller Rang; einen mitgebrachten zeigt die eigene Liste mit 0 (#4)
+    for (const { hit, id, status, shown } of rows) {
+      const brought = melder == null && shown === 0 && (survey.zauberbuch?.[id]?.familien || []).map(Number).includes(fam);
+      if ((status === 'used' || brought) && hit.r.rank > (current.get(hit.a)?.rank ?? 0)) current.set(hit.a, hit.r);
+    }
+    for (const { hit, id, shown } of rows) {
+      const { a, r } = hit, cur = current.get(a), level = stufen?.[id] ?? null;
+      if (level != null && r.level != null && level !== r.level) note(hit, 'Pet-Stufe', level, fam, melder, datum);
+      let full = null;
+      if (!cur || r.rank < cur.rank) full = shown; else if (r.rank > cur.rank && cur.tp != null) full = shown + cur.tp;
+      if (full == null || r.tp == null || full === r.tp) continue;
+      if (a.ranks.some((x) => x.rank < r.rank && x.tp > 0 && x.tp === r.tp - full)) continue;
+      note(hit, 'TP', full, fam, melder, datum);
+    }
+  };
+  for (const [fam, ls] of Object.entries(survey.listen)) {
+    // bis #111 (Release 1.4.0 vom 21.11.2026) galt eine Liste schon nach einmaligem Öffnen; die alten bleiben hier weg
+    for (const l of ls) if (l.datum >= '2026-11-22') compare(+fam, l.zeilen, null, null, l.datum);
+  }
+  for (const e of foreignReadingsIn) if (!ownReps.has(e.melder)) compare(e.familie, e.zeilen, e.stufen, e.melder, e.datum);
 }
 
 // ---- Fähigkeiten ----
@@ -1001,6 +1095,7 @@ try {
 } catch {
   console.log('Hinweis: kein Stand von tools/data.json in Git – Fähigkeiten nicht verglichen.');
 }
+const famName = (id) => families[id]?.de ?? families[id]?.en ?? `Familie ${id}`;
 if (old) {
   const nameOfAbility = (a) => (a.de || a.en) + (a.kind === 'trait' ? ` ${a.speed} s` : '');
   const describe = (a) => `${nameOfAbility(a)}${a.de && a.en ? ` / ${a.en}` : ''} – ${a.kind}, ${a.source}, `
@@ -1008,13 +1103,17 @@ if (old) {
     + `Lehrtiere ${a.teach.length}`;
   const oldByRank = new Map(old.abilities.flatMap((a) => a.ranks.map((r) => [r.id, a])));
   const matched = new Set();
-  const added = [], moved = [], newRanks = [];
+  const added = [], moved = [], newRanks = [], newFams = [];
   for (const a of abilities) {
     const was = a.ranks.map((r) => oldByRank.get(r.id)).find(Boolean);
     if (!was) { added.push(a); continue; }
     matched.add(was);
     if (was.source !== a.source) moved.push(`${describe(a)} (vorher ${was.source})`);
     const had = new Set(was.ranks.map((r) => r.id));
+    for (const f of a.families) {
+      if (was.families.includes(f)) continue;
+      newFams.push(`${nameOfAbility(a)}: ${famName(f)} (${famProof.get(famKey(a, f)) ?? 'eigene Erhebung'})`);
+    }
     for (const r of a.ranks) if (!had.has(r.id)) newRanks.push(`${nameOfAbility(a)} Rang ${r.rank} (${r.id})`);
   }
   const gone = old.abilities.filter((a) => !matched.has(a));
@@ -1025,6 +1124,8 @@ if (old) {
     change('Fundorte', countPoints(old), countPoints(data)),
   ].join(', '));
   if (newRanks.length) console.log(`Neue Ränge (${newRanks.length}):\n  ` + newRanks.join('\n  '));
+  // Neue Familien vorhandener Fähigkeiten (#328). Kein Abbruch; committet wird erst nach Rückfrage beim Maintainer.
+  if (newFams.length) console.log(`Neue Familien gegenüber Git, mit dem Maintainer besprechen (${newFams.length}):\n  ` + newFams.join('\n  '));
   // Geänderte Werte vorhandener Ränge (#213): TP und Pet-Stufe gegenüber HEAD, auch ein weggefallener Wert. Ersetzt den
   // Vergleich von Hand nach jedem Import (1.3.0: Beißen R2 4 → 5 TP, #210). Ein Wert, der neu dazukommt, wird nur
   // gezählt. Kein Abbruch: Echte neue Daten sollen durchgehen.
@@ -1098,6 +1199,17 @@ if (borderCases.length || borderBlocks.length) {
     + `Zonen als uiMapID, dahinter die Zahl der Fundorte):\n  ` + [...borderCases.map((c) => c.text), ...borderBlocks].join('\n  '));
 }
 const review = (title, list) => { if (list.length) console.log(`${title} (${list.length}):\n  ` + list.join('\n  ')); };
+review(`Wartende Familien – von weniger als ${FOREIGN_SURE} Meldern gezeigt oder nur über einen Absender`,
+  waitingFams.sort((x, y) => y.reps - x.reps).map((x) => `${label(x.a)}: ${famName(x.fam)} (${x.reps} Melder)`));
+{
+  const all = [...deviations.values()];
+  const shown = all.filter((e) => e.own || e.reps.size >= FOREIGN_SURE).sort((x, y) => y.reps.size - x.reps.size);
+  review('Abweichende Lesungen zur Durchsicht – andere TP oder Pet-Stufe als in den Daten', shown.map((e) =>
+    `${label(e.a)} R${e.r.rank} (${e.r.id}): ${e.kind} ${e.value} statt ${e.kind === 'TP' ? e.r.tp : e.r.level}, `
+    + `${[...e.fams].map(([fam, x]) => `${famName(fam)} (${[x.own && 'eigene Lesung', x.reps.size && `${x.reps.size} Melder`].filter(Boolean).join(', ')})`).sort().join(', ')}; `
+    + (e.first === e.last ? e.first : `${e.first} bis ${e.last}`)));
+  if (all.length > shown.length) console.log(`${all.length - shown.length} weitere abweichende Angaben von weniger als ${FOREIGN_SURE} Meldern.`);
+}
 review(`Verdächtige zur Durchsicht – ab ${SUSPECT_SEEN} Spielern gesehen, nie gezähmt`, suspects.map((x) => x.text));
 review('Vielleicht geändert – nach Wildtierkunde nicht zähmbar', changed);
 review('Gesperrt, aber zähmbar', unblock);
