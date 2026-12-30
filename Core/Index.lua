@@ -753,15 +753,53 @@ function ns.FamilyMay(a, fam)
   return conf ~= nil and ns.ShowConf(conf)
 end
 
--- „Bär, Eber, Wolf?“ für „Lernbar für“, nach dem Namen; „?“ hinter einer unsicheren Familie
-function ns.FamilyNames(a)
+-- ---- Was kostet ein Rang? (#333) ----
+-- r.tp ist der Normalpreis, der höchste belegte (#328). r.tpFam nennt Ausnahmen: [Familie] = { TP, gesehen bis }.
+-- Preis bei einer Familie laut Stammdaten, auch wenn die Ausnahme im Spiel schon entfallen ist. Nur fürs Teilen
+-- (ns.CheckReading): Eine widerlegte Ausnahme muss eine Abweichung bleiben, sonst gäbe niemand die Korrektur weiter.
+function ns.DataPrice(r, fam)
+  local x = fam and r.tpFam and r.tpFam[fam]
+  if x then return x[1] end
+  return r.tp
+end
+
+-- Preis bei einer Familie, wie ihn das Addon zeigt und damit rechnet; ohne Familie der Normalpreis. nil: unbekannt
+function ns.RankPrice(r, fam)
+  if fam and r.tpFam and r.tpFam[fam] and not ns.PriceRefuted(r, fam) then return r.tpFam[fam][1] end
+  return r.tp
+end
+
+-- „15 TP“ für eine Familie. Ohne Familie stehen gültige Ausnahmen dahinter, „15 TP (0 TP)“; dann ist der zweite
+-- Rückgabewert wahr. nil ohne Preis.
+function ns.PriceText(r, fam)
+  local price = ns.RankPrice(r, fam)
+  if not price then return nil, false end
+  local text = (L["%d TP"]):format(price)
+  if fam or not r.tpFam then return text, false end
+  local seen, others = {}, {}
+  for f in pairs(r.tpFam) do
+    local p = ns.RankPrice(r, f)
+    if p ~= price and not seen[p] then seen[p] = true; others[#others + 1] = p end
+  end
+  if #others == 0 then return text, false end
+  table.sort(others)
+  for i, p in ipairs(others) do others[i] = (L["%d TP"]):format(p) end
+  return text .. " (" .. table.concat(others, ", ") .. ")", true
+end
+
+-- „Bär, Eber, Wolf?“ für „Lernbar für“, nach dem Namen; „?“ hinter einer unsicheren Familie. Mit einem Rang steht hinter
+-- einer Familie, die weniger zahlt, ihr Preis: „Bär (0 TP), Eber“ (#333)
+function ns.FamilyNames(a, r)
   if ns.AppliesToAll(a) then return L["all families"] end
   local ids, names = {}, {}
   for _, f in ipairs(a.families) do ids[f] = true end
   for f in pairs(ns.FamilyIds()) do ids[f] = true end
   for f in pairs(ns.ForeignFamilies and ns.ForeignFamilies(a) or {}) do ids[f] = true end
   for f in pairs(ids) do
-    if ns.FamilyMay(a, f) then names[#names + 1] = ns.FamilyName(f) .. ns.ConfMark(ns.FamilyConf(a, f)) end
+    if ns.FamilyMay(a, f) then
+      local own = r and ns.RankPrice(r, f) ~= r.tp and (" (" .. ns.PriceText(r, f) .. ")") or ""
+      names[#names + 1] = ns.FamilyName(f) .. ns.ConfMark(ns.FamilyConf(a, f)) .. own
+    end
   end
   table.sort(names)
   return table.concat(names, ", ")

@@ -11,7 +11,8 @@
 --   new    füllt eine Lücke (ein Rang ohne TP oder Pet-Stufe) oder zeigt eine Familie, die die Daten nicht kennen
 --   known  alles bekannt; wird nicht gesendet und fällt bei vollem Speicher zuerst weg
 -- TP und Pet-Stufe gelten erst in den Stammdaten, nach der Melder-Regel (tools/build-data.mjs); im Spiel ändert ein
--- fremdes Stück daran nichts. Nur eine neue Familie zeigt das Addon schon vorher (ns.ForeignFamilies).
+-- fremdes Stück daran nichts. Zwei Dinge zeigt das Addon schon vorher: eine neue Familie (ns.ForeignFamilies) und dass
+-- eine Ausnahme vom Normalpreis nicht mehr stimmt (ns.PriceRefuted, #333).
 --
 -- Ablage ForeverHunterPetsDB.readings: Zeichenketten „familie;zeilen;zeit;melder“, zeilen = „id:s:tp:stufe,…“ mit
 -- s = u (gelernt), a (verfügbar), n (nicht verfügbar). Je Melder, Familie und Fähigkeit nur das neueste Stück,
@@ -31,6 +32,7 @@ local function abilityKey(a) return tostring(a.en or a.de or (a.ranks[1] and a.r
 -- Aktueller Rang ist der höchste gelernte; darunter zeigt die Liste den vollen Preis, darüber den Aufpreis.
 -- petRank (nur beim eigenen Pet): Einen mitgebrachten Rang zeigt die Liste nicht immer als gelernt, sondern mit 0 TP
 -- (#4); dann ist er der aktuelle, und eine 0 darunter ist kein Preis.
+-- Verglichen wird mit dem Preis dieser Familie laut Stammdaten (ns.DataPrice, #333).
 function ns.CheckReading(fam, rows, petRank)
   if #rows == 0 or #rows > MAX_RANKS then return nil, "Größe" end
   local a
@@ -55,14 +57,15 @@ function ns.CheckReading(fam, rows, petRank)
     local r = ns.RankById(x.id).r
     if r.tp == nil or r.level == nil then new = true end
     if r.level ~= nil and x.lvl ~= r.level then dev, badLevel = true, true end
-    if r.tp ~= nil then
+    local price = ns.DataPrice(r, fam)
+    if price ~= nil then
       local full
       if not cur or r.rank < cur.rank then
         if not (petRank and cur and x.tp == 0) then full = x.tp end
-      elseif r.rank > cur.rank and cur.tp ~= nil then
-        full = x.tp + cur.tp
+      elseif r.rank > cur.rank and ns.DataPrice(cur, fam) ~= nil then
+        full = x.tp + ns.DataPrice(cur, fam)
       end
-      if full ~= nil and full ~= r.tp then dev = true end
+      if full ~= nil and full ~= price then dev = true end
     end
   end
   return a, dev and "dev" or new and "new" or "known", badLevel
@@ -131,7 +134,8 @@ end
 -- [Fähigkeit] = { [Familie] = { [Melder] = true } }, nur Familien, die nicht in den Stammdaten stehen. Ein Stück mit
 -- abweichender Pet-Stufe zählt nicht. Ob es reicht, entscheidet ns.FamilyConf (Core/Index.lua).
 local famIndex
-ns.OnAbilitiesChanged(function() classOf, famIndex = {}, nil end)
+local priceIndex   -- siehe „Widerlegte Ausnahmen“ unten
+ns.OnAbilitiesChanged(function() classOf, famIndex, priceIndex = {}, nil, nil end)
 
 local NONE = {}
 function ns.ForeignFamilies(a)
@@ -160,10 +164,62 @@ function ns.ForeignFamilies(a)
   return famIndex[a] or NONE
 end
 
--- Ansichten nachziehen, wenn fremde Stücke eine neue Familie zeigen: gesammelt, höchstens alle 5 s
+-- ---- Widerlegte Ausnahmen vom Normalpreis (#333) ----
+-- Zeigt eine neuere Lesung einer Familie wieder den Normalpreis, stimmt ihre Ausnahme nicht mehr: eine eigene sofort,
+-- fremde ab der üblichen Schwelle. Nur genau dieser Wert zählt: Eine 0 kann ein mitgebrachter Rang sein, ein kleiner
+-- Preis ein Aufpreis. Der Normalpreis ist der höchste, als Aufpreis kann er also nur dastehen, wenn der volle Preis
+-- mindestens so hoch ist – die Ausnahme ist dann in jedem Fall falsch.
+-- [Zauber-ID] = { [Familie] = { own = true oder nil, n = Zahl, reps = { [Melder] = true } } }
+local function withException(o)
+  for _, x in ipairs(o.rows) do
+    local hit = ns.RankById(x.id)
+    if hit and hit.r.tpFam and hit.r.tpFam[o.fam] then return true end
+  end
+  return false
+end
+
+local function buildPriceIndex()
+  priceIndex = {}
+  local fams = {}   -- nur Stücke dieser Familien müssen zerlegt werden
+  for _, a in ipairs(ns.Data.abilities) do
+    for _, r in ipairs(a.ranks) do
+      for f in pairs(r.tpFam or NONE) do fams[f] = true end
+    end
+  end
+  if not next(fams) then return end
+  for _, s in ipairs((ns.db and type(ns.db.readings) == "table" and ns.db.readings) or {}) do
+    local fam = type(s) == "string" and tonumber(s:match("^(%d+);"))
+    local o = fam and fams[fam] and ns.ParseReading(s)
+    for _, x in ipairs(o and o.rows or NONE) do
+      local hit = ns.RankById(x.id)
+      local r = hit and hit.r
+      local own = r and r.tpFam and r.tpFam[fam]
+      if own and x.tp == r.tp and o.time > own[2] then
+        priceIndex[x.id] = priceIndex[x.id] or {}
+        local e = priceIndex[x.id][fam] or { n = 0, reps = {} }
+        priceIndex[x.id][fam] = e
+        if o.own then
+          e.own = true
+        elseif not e.reps[o.rep] then
+          e.reps[o.rep] = true
+          e.n = e.n + 1
+        end
+      end
+    end
+  end
+end
+
+function ns.PriceRefuted(r, fam)
+  if not priceIndex then buildPriceIndex() end
+  local e = priceIndex[r.id] and priceIndex[r.id][fam]
+  if not e then return false end
+  return e.own == true or ns.ForeignConf(e.reps, e.n) == ns.CONF_SURE
+end
+
+-- Ansichten nachziehen, wenn Stücke eine neue Familie oder etwas zu einer Ausnahme zeigen: gesammelt, höchstens alle 5 s
 local refreshPending = false
-local function familiesChanged()
-  famIndex = nil
+local function viewsChanged()
+  famIndex, priceIndex = nil, nil
   if refreshPending then return end
   refreshPending = true
   ns.After(5, function()
@@ -203,10 +259,10 @@ local function keep(o, a, s)
     if not drop then return false end
     classOf[list[drop]] = nil
     table.remove(list, drop)
-    famIndex = nil
+    famIndex, priceIndex = nil, nil
   end
   list[#list + 1] = s
-  if not o.own and not ns.DataFamily(a, o.fam) then familiesChanged() end
+  if (not o.own and not ns.DataFamily(a, o.fam)) or withException(o) then viewsChanged() end
   return true
 end
 
