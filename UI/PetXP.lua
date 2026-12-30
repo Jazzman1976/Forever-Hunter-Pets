@@ -4,6 +4,8 @@
 -- Methoden ersetzt, keine Skripte überschrieben, Lehre aus #5). Verbirgt der Client den Pet-Rahmen, verschwinden
 -- beide mit ihm. Fehlt PetFrame oder GetPetExperience (anderes Unit-Frame-Addon, API fehlt), passiert nichts.
 -- Nur über Ereignisse, kein OnUpdate.
+-- Am Kreis sitzt ein Pfeil, wenn das Pet einen höheren Rang haben könnte (#340, Core/Upgrades.lua): grün „lernbar“,
+-- sonst blau „fehlt dir“; welche Fähigkeiten es sind, sagt der Tooltip des Pets.
 local _, ns = ...
 local L = ns.L
 
@@ -178,6 +180,11 @@ local function createBadge()
   f.border:SetPoint("TOPLEFT")
   f.text = f:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
   f.text:SetPoint("CENTER", 0, 0)
+  -- unten rechts am Kreis, so wenig wie möglich über der Zahl (#340)
+  f.arrow = f:CreateTexture(nil, "OVERLAY", nil, 7)
+  f.arrow:SetSize(18, 18)
+  f.arrow:SetPoint("CENTER", 15, -9)
+  f.arrow:Hide()
   f:Hide()
   return f
 end
@@ -194,6 +201,7 @@ function ns.UpdatePetXP()
   end
   if view.level then
     badge.text:SetText(tostring(view.level))
+    ns.SetUpgradeArrow(badge.arrow, ns.UpgradeSummary())
     badge:Show()
   else
     badge:Hide()
@@ -210,6 +218,7 @@ end
 function ns.PetXPFrames() return bar, badge end
 
 local function update() ns.SafeCall("petxp", ns.UpdatePetXP) end
+ns.OnUpgradesChanged(update)   -- höherer Rang (#340)
 
 -- einmal außerhalb des Kampfs erzeugen; nach einem /reload im Kampf, sobald er vorbei ist
 ns.On("PLAYER_LOGIN", function()
