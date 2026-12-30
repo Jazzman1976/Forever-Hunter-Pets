@@ -181,10 +181,8 @@ local function createBadge()
   f.text = f:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
   f.text:SetPoint("CENTER", 0, 0)
   -- unten rechts am Kreis, so wenig wie möglich über der Zahl (#340)
-  f.arrow = f:CreateTexture(nil, "OVERLAY", nil, 7)
-  f.arrow:SetSize(18, 18)
+  f.arrow = ns.CreateUpgradeArrow(f, 18)
   f.arrow:SetPoint("CENTER", 15, -9)
-  f.arrow:Hide()
   f:Hide()
   return f
 end

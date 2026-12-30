@@ -33,8 +33,10 @@ end
 
 set({ 900001, 910001 })
 ok(badge.shown and badge.arrow.shown and gray == true and tint[3] == 1 and tint[1] < 0.5, "Ränge fehlen: blauer Pfeil")
+ok(badge.arrow.glow.shown, "blau: aufhellende Schicht darüber")
 set({ 900001, 910001, 910002 })
 ok(badge.arrow.shown and gray == false and tint[1] == 1, "einer lernbar, einer fehlt: grün geht vor")
+ok(not badge.arrow.glow.shown, "grün: ohne aufhellende Schicht")
 combat = true
 set({ 900001, 910001 })
 ok(gray == false, "im Kampf: Pfeil unverändert")
@@ -44,6 +46,7 @@ ok(gray == false and badge.arrow.shown, "alles bekannt: grün")
 PET = { [900003] = true, [910003] = true }
 NS.UpdateUpgrades()
 ok(badge.shown and not badge.arrow.shown, "beigebracht: kein Pfeil, Kreis bleibt")
+ok(not badge.arrow.glow.shown, "kein Pfeil: auch keine Schicht")
 PET = { [900001] = true }
 free = 0
 NS.UpdateUpgrades()

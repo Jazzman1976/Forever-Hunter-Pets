@@ -143,15 +143,37 @@ function ns.UpgradeText(a, u)
   return L[TEXT[u.state]]:format(ns.RankLabel(a, u.r)), c[1], c[2], c[3]
 end
 
--- Pfeil in eine Textur setzen: das Bild des Clients für „besser“ an Gegenständen in der Tasche; für „fehlt dir“
--- entfärbt und blau getönt. nil verbirgt ihn.
+-- Pfeil: das Bild des Clients für „besser“ an Gegenständen in der Tasche; für „fehlt dir“ entfärbt und blau getönt.
+-- Dabei wird er viel dunkler als der grüne (Test am 30.12.2026). Deshalb liegt dasselbe Bild dann noch einmal
+-- aufhellend darüber (glow); der schwarze Rand bleibt dabei schwarz.
 local ARROW = "bags-greenarrow"
+local BLUE = { 0.35, 0.7, 1 }
+function ns.CreateUpgradeArrow(parent, size)
+  local tex = parent:CreateTexture(nil, "OVERLAY", nil, 6)
+  tex:SetSize(size, size)
+  tex.glow = parent:CreateTexture(nil, "OVERLAY", nil, 7)
+  tex.glow:SetAllPoints(tex)
+  tex:Hide()
+  tex.glow:Hide()
+  return tex
+end
+
+-- state: "ok" grün, "lacking" blau, sonst verborgen
 function ns.SetUpgradeArrow(tex, state)
-  if not (state == "ok" or state == "lacking") then tex:Hide(); return end
-  tex:SetAtlas(ARROW)
   local blue = state == "lacking"
+  tex.glow:SetShown(blue)
+  if not (blue or state == "ok") then tex:Hide(); return end
+  tex:SetAtlas(ARROW)
   tex:SetDesaturated(blue)
-  if blue then tex:SetVertexColor(0.35, 0.7, 1) else tex:SetVertexColor(1, 1, 1) end
+  if blue then
+    tex:SetVertexColor(BLUE[1], BLUE[2], BLUE[3])
+    tex.glow:SetAtlas(ARROW)
+    tex.glow:SetDesaturated(true)
+    tex.glow:SetVertexColor(BLUE[1], BLUE[2], BLUE[3])
+    tex.glow:SetBlendMode("ADD")
+  else
+    tex:SetVertexColor(1, 1, 1)
+  end
   tex:Show()
 end
 

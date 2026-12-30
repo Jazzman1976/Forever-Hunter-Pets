@@ -82,7 +82,8 @@ und merkt ihn sich; die Anzeigen lesen nur. Neu gerechnet wird 0,2 s nach dem er
 letzte Stand, `PLAYER_REGEN_ENABLED` holt nach. Das Zauberbuch (`UI/SpellBook.lua`) bekommt eigene Rahmen an den Einträgen von
 `PagedSpellsFrame.View1`, zugeordnet über `spellBank` und `slotIndex`. Geschrieben oder eingehängt wird dort nichts, damit das
 Wirken aus dem Zauberbuch nicht verunreinigt wird; ob geblättert wurde, sieht ein eigener Rahmen alle 0,2 s nach, solange das
-Zauberbuch offen ist. Der blaue Pfeil ist das entfärbte und getönte Atlas-Bild `bags-greenarrow`.
+Zauberbuch offen ist. Der blaue Pfeil ist das entfärbte und getönte Atlas-Bild
+`bags-greenarrow`, zweimal übereinander, das obere aufhellend (`ADD`): Einfach getönt war er im Test viel zu dunkel.
 
 **Was das Pet kann, ist kein Lernstand.** Ein frisch gezähmtes Tier bringt seinen Rang mit, der Jäger
 kennt ihn aber erst, wenn das Tier ihn im Kampf oft genug eingesetzt hat und die Lernmeldung kommt.
