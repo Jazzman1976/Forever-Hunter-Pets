@@ -15,6 +15,7 @@ tools/eigene/*.json  ──tools/build-data.mjs──>  tools/data.json  ──t
 | `Core/Index.lua` | Namen in Client-Sprache, Aufwand (`ns.Effort`), Lehrtiere je Rang, Fundorte und Zonen eines Tiers (Daten und gesammelte Zellen), Belegung |
 | `Core/Maps.lua` | Zone → uiMapID, Kartenkacheln, erkundete Gebiete, `/fhp zonen` |
 | `Core/Known.lua` | Lernstand: Ausbildungsfenster, Lernmeldung, Häkchen; was das aktive Pet kann (nur Anzeige); reicht beide Trainer-Listen an die Erhebung weiter |
+| `Core/Upgrades.lua` | Höhere Ränge des aktiven Pets (#340): die Regel (`ns.UpgradeOf`, `ns.UpgradeOfSpell`, `ns.UpgradeList`, `ns.UpgradeSummary`), Texte, Farben und Pfeil; dazu Stufe, freie TP und Kosten des Pets (`ns.PetLevel`, `ns.FreePoints`, `ns.NetCost`, auch für „Ausbildung“); siehe „Höhere Ränge“ |
 | `Core/Observe.lua` | Beobachtungen beim Zähmen: was ein Tier wirklich mitbringt, und was daraus für die Belegung folgt |
 | `Core/Sightings.lua` | Sichtung beim Anvisieren: Name, Stufe, Einstufung, Familie |
 | `Core/Places.lua` | Fundorte als Zellen eines Rasters, nur aus der Nähe; `ns.HereZone()`: Gebiet des Spielers für „Aktuelles Gebiet“ in „Gebiet“, „Trophäen“ und „Jagderfolge“ |
@@ -46,6 +47,7 @@ tools/eigene/*.json  ──tools/build-data.mjs──>  tools/data.json  ──t
 | `UI/Tooltip.lua` | Tier-Tooltip: Status des Tiers in der Zone („Fährte aufgenommen“, Fährte, gefunden, bekannt; nimmt Fährte und Fundort notfalls selbst auf), Angriffstempo, Ränge mit Lernstand; dazu die Warnzeile im Tooltip eines Pet-Zaubers (#278) |
 | `UI/PetMenu.lua` | Menü des eigenen Pets (#278): „!“ vor „Freilassen“ und Tooltip mit den Rängen, die das Pet kann und der Jäger noch nicht; über `Menu.ModifyMenu`, ohne es bleibt das Menü unverändert |
 | `UI/PetXP.lua` | Stufe und EP-Leiste am Pet-Rahmen des Clients (#120): eigene Rahmen, an `PetFrame` gehängt (Leiste unter `PetFrameManaBar`, Kreis unten links), am `PetFrame` selbst wird nichts verändert. Werte aus `GetPetExperience()` und `UnitLevel("pet")` durch `ns.clean`; Höchststufe, wenn keine EP mehr nötig sind oder das Pet die Stufe des Jägers hat. Nur über Ereignisse (`UNIT_PET_EXPERIENCE`, `UNIT_LEVEL`, `UNIT_PET`, `PET_UI_UPDATE`, `PLAYER_ENTERING_WORLD`, `PLAYER_LEVEL_UP`), erzeugt einmal außerhalb des Kampfs. Fehlt `PetFrame` oder `GetPetExperience`, passiert nichts. Einstellungen `petFrame`, `petFrameLevel`, `petFrameXP` in `ns.db.ui` |
+| `UI/SpellBook.lua` | Pfeil und Text im Zauberbuch des Pets (#340): eigene Rahmen an den Einträgen, siehe „Höhere Ränge“ |
 
 **Gebaut wird nur, was zu sehen ist** (#50). Alle Reiter bauen ihre Liste nur neu, wenn sie zu sehen sind. *Ausbildung* und *Gebiet* zeichnen beim Öffnen ohnehin neu; *Fähigkeiten* merkt sich im Hintergrund nur, dass sie veraltet ist (`v.stale`: Lernstand, fremde Zähmungen, Erhebung, Einstellungen, Stufe, Zone, Pet), und baut beim nächsten Öffnen des Fensters oder Reiters einmal neu (`rebuild`, über `OnShow`).
 
@@ -73,6 +75,14 @@ und der Jäger noch nicht; ebenso, wenn es die Zahl aus dem Namen in den Daten n
 Pet dann keinen offenen Rang der Fähigkeit, bleibt die Meldung ohne Folge, und der Rang kommt beim
 nächsten Öffnen der Wildtierausbildung dazu. Die letzten 20 Lernmeldungen und was daraus wurde stehen in
 `ForeverHunterPetsDB.learnLog`; `learnUnreadable` zählt Systemmeldungen, die als geheimer Wert kamen.
+
+**Höhere Ränge** (#340). `Core/Upgrades.lua` rechnet für das aktive Pet je Fähigkeit einen Zustand aus (`ok`, `lacking`, `tp`)
+und merkt ihn sich; die Anzeigen lesen nur. Neu gerechnet wird 0,2 s nach dem ersten von mehreren Ereignissen (Lernstand,
+`UNIT_PET` und `SPELLS_CHANGED` über `ns.OnKnownChanged`, `UNIT_LEVEL`, `UNIT_PET_TRAINING_POINTS`), nie im Kampf: Dort bleibt der
+letzte Stand, `PLAYER_REGEN_ENABLED` holt nach. Das Zauberbuch (`UI/SpellBook.lua`) bekommt eigene Rahmen an den Einträgen von
+`PagedSpellsFrame.View1`, zugeordnet über `spellBank` und `slotIndex`. Geschrieben oder eingehängt wird dort nichts, damit das
+Wirken aus dem Zauberbuch nicht verunreinigt wird; ob geblättert wurde, sieht ein eigener Rahmen alle 0,2 s nach, solange das
+Zauberbuch offen ist. Der blaue Pfeil ist das entfärbte und getönte Atlas-Bild `bags-greenarrow`.
 
 **Was das Pet kann, ist kein Lernstand.** Ein frisch gezähmtes Tier bringt seinen Rang mit, der Jäger
 kennt ihn aber erst, wenn das Tier ihn im Kampf oft genug eingesetzt hat und die Lernmeldung kommt.
