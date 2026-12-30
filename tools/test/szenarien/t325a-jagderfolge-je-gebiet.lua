@@ -1,4 +1,4 @@
--- #325: Jagderfolge, die zu einem Gebiet passen. Die Liste (62 mit 108 Jagdpunkten, höchstens eine Gruppe je Gebiet,
+-- #325: Jagderfolge, die zu einem Gebiet passen. Die Liste (63 mit 109 Jagdpunkten, höchstens eine Gruppe je Gebiet,
 -- alles übersetzt, nach den Stammdaten schaffbar), jede Art zu zählen genau an der Grenze, falsches Gebiet, gesperrtes
 -- Tier, Merken und Namen vom Client.
 -- lädt: UI/Widgets.lua
@@ -29,14 +29,14 @@ for _, f in ipairs(NS.Feats()) do
       assert(NS.FeatGoal(f):find("^Finde " .. f.at .. " "), "Satz: " .. NS.FeatGoal(f))
     else
       singles, p.singles = singles + 1, p.singles + 1
-      assert(f.id == "beast." .. f.map .. "." .. f.npc and f.at == 1, f.id)
-      assert(D.beasts[f.npc] and D.beasts[f.npc].de and NS.FeatGoal(f) == "Gesucht: " .. D.beasts[f.npc].de, "Satz: " .. NS.FeatGoal(f))
+      assert(f.id == (f.tame and "tame." or "beast.") .. f.map .. "." .. f.npc and f.at == 1, f.id)
+      assert(D.beasts[f.npc] and D.beasts[f.npc].de and NS.FeatGoal(f) == (f.tame and "Zähme: " or "Gesucht: ") .. D.beasts[f.npc].de, "Satz: " .. NS.FeatGoal(f))
       assert(not NS.Blocked(f.npc, f.map), "gesperrt: " .. f.id)
     end
   end
 end
-ok(#new == 62 and points == 108 and groups == 30 and singles == 32,
-  ("62 Jagderfolge mit 108 Jagdpunkten, 30 Gruppen, 32 einzelne Tiere (%d, %d, %d, %d)"):format(#new, points, groups, singles))
+ok(#new == 63 and points == 109 and groups == 30 and singles == 33,
+  ("63 Jagderfolge mit 109 Jagdpunkten, 30 Gruppen, 33 einzelne Tiere (%d, %d, %d, %d)"):format(#new, points, groups, singles))
 for map, p in pairs(perMap) do assert(p.groups <= 1, "mehr als eine Gruppe in " .. map) end
 ok(order, "höchstens eine Gruppe je Gebiet, sie steht vor den einzelnen Tieren")
 for map, list in pairs(NS.ZONE_FEATS) do
@@ -61,6 +61,7 @@ for npc, zones in pairs(D.coords) do for map in pairs(zones) do find(npc, map) e
 local counts, missing = NS.FeatCounts(), {}
 for _, f in ipairs(new) do
   local can = NS.FeatValue(f, counts) >= f.at
+  if f.tame then can = D.coords[f.npc] and D.coords[f.npc][f.map] ~= nil end   -- zu zähmen, wo es lebt (Zählen: t341)
   if not can and not PENDING[f.id] then missing[#missing + 1] = f.id end
   if can and PENDING[f.id] then print("  hat jetzt Fundorte, aus PENDING streichen: " .. f.id) end
 end
@@ -80,7 +81,9 @@ local function members(f)
 end
 local tested = {}
 for _, f in ipairs(new) do
-  if f.npc then
+  if f.tame then
+    -- prüft t341
+  elseif f.npc then
     reset()
     assert(value(f) == 0, f.id .. " ohne Fund")
     find(f.npc, 9999)

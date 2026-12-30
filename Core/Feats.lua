@@ -102,10 +102,10 @@ function ns.HunterRank(points)
   return HUNTER_RANKS[i], HUNTER_RANKS[i + 1]
 end
 
--- Alle Jagderfolge: { id, group, title, what, at, points, map, label, kind, npc }, in der Reihenfolge der Ansicht. Neu
+-- Alle Jagderfolge: { id, group, title, what, at, points, map, label, kind, npc, tame }, in der Reihenfolge der Ansicht. Neu
 -- gebaut bei jedem Aufruf, weil der Client den Namen eines Gebiets nennt (und damit, ob es dabei ist). map und label nur
 -- bei den Jagderfolgen eines Gebiets; label ist der Name ohne das Gebiet, für die Zeile auf dessen Karte (#321). kind
--- oder npc nur bei denen aus Core/ZoneFeats.lua.
+-- oder npc nur bei denen aus Core/ZoneFeats.lua, tame dort bei einem Tier, das man zähmen muss (#332).
 function ns.Feats()
   local out = {}
   local function add(id, group, title, what, at, points, map, label)
@@ -138,9 +138,10 @@ function ns.Feats()
           else
             -- Stellt sich das gesuchte Tier als nicht zähmbar heraus, lässt sich der Jagderfolg nicht mehr schaffen:
             -- Er verschwindet, wer ihn hat, behält ihn
-            local id = "beast." .. map .. "." .. z.npc
+            local id = (z.tame and "tame." or "beast.") .. map .. "." .. z.npc
             if not ns.Blocked(z.npc, map) or ns.FeatDone(id) then
-              add(id, "zones", title, "zoneBeast", 1, z.points, map, title).npc = z.npc
+              local f = add(id, "zones", title, z.tame and "zoneTame" or "zoneBeast", 1, z.points, map, title)
+              f.npc, f.tame = z.npc, z.tame
             end
           end
         end
@@ -162,7 +163,7 @@ local GOALS = {
   found = { "Find %d beasts", "Find a beast" },
 }
 function ns.FeatGoal(f, at)
-  if f.npc then return (L["Wanted: %s"]):format(ns.BeastName(f.npc)) end
+  if f.npc then return (f.tame and L["Tame: %s"] or L["Wanted: %s"]):format(ns.BeastName(f.npc)) end
   if f.kind then return (L[ns.FEAT_KINDS[f.kind].goal]):format(at or f.at) end
   local g = GOALS[f.what]
   at = at or f.at
@@ -181,6 +182,7 @@ end
 -- (ns.BeastStatus). studied zählt wie der Reiter „Trophäen“ jedes studierte Tier (ns.Studied), auch ohne Fundort. Ein
 -- Tier mit „Rar-Elite“ zählt als Elite und als rar. Ränge mit Angriffstempo, wie im Reiter „Gebiet“. zoneGroup[map] und
 -- zoneBeast[npc] gehören zu Core/ZoneFeats.lua (#325): wie viele der Gruppe dort gefunden sind, und das gesuchte Tier.
+-- zoneTame[npc] ist die eigene Zähmung (ns.TamedOwn, #332): Anders als bei „studiert“ reicht Wildtierkunde hier nicht.
 local function fits(kind, npc)
   local k = ns.FEAT_KINDS[kind]
   if k.npcs then return k.npcs[npc] == true end
@@ -193,7 +195,7 @@ local function fits(kind, npc)
   return fam == k.fam
 end
 function ns.FeatCounts()
-  local c = { found = 0, studied = 0, ranks = 0, elite = 0, rare = 0, zoneFound = {}, zoneStudied = {}, zoneGroup = {}, zoneBeast = {} }
+  local c = { found = 0, studied = 0, ranks = 0, elite = 0, rare = 0, zoneFound = {}, zoneStudied = {}, zoneGroup = {}, zoneBeast = {}, zoneTame = {} }
   local finds = ns.Finds() or {}
   local function plus(t, map) t[map] = (t[map] or 0) + 1 end
   for npc, maps in pairs(finds.loc or {}) do
@@ -205,13 +207,18 @@ function ns.FeatCounts()
         plus(c.zoneFound, map)
         if st == "known" then plus(c.zoneStudied, map) end
         for _, z in ipairs(ns.ZONE_FEATS[map] or {}) do
-          if z.npc == npc then c.zoneBeast[npc] = 1 elseif z.kind and fits(z.kind, npc) then plus(c.zoneGroup, map) end
+          if z.npc == npc and not z.tame then c.zoneBeast[npc] = 1 elseif z.kind and fits(z.kind, npc) then plus(c.zoneGroup, map) end
         end
       end
     end
     if any then
       c.found = c.found + 1
       if ns.IsRare(ns.BeastInfo(npc) or {}) then c.rare = c.rare + 1 end
+    end
+  end
+  for _, list in pairs(ns.ZONE_FEATS) do
+    for _, z in ipairs(list) do
+      if z.tame and ns.TamedOwn(z.npc) then c.zoneTame[z.npc] = 1 end
     end
   end
   local cand, ranks = {}, {}
