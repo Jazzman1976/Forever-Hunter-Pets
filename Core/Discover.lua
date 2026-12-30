@@ -202,17 +202,22 @@ local function ownCells(npc, map)
   return cells and #cells / 2 or 0
 end
 
--- Hat der Charakter das Tier studiert? Selbst gezähmt (je nach „Funde anderer Charaktere“ auch ein anderer Charakter
--- des Kontos, ns.OwnTame) oder mit Wildtierkunde betrachtet (#183, lore in ns.Finds(), Core/Observe.lua). Hängt an
+-- Hat der Charakter das Tier selbst gezähmt? Je nach „Funde anderer Charaktere“ auch ein anderer Charakter des Kontos
+-- (ns.OwnTame). Egal, in welcher Zone.
+function ns.TamedOwn(npc)
+  for _, o in ipairs(ns.ObservationsOf(npc)) do
+    if ns.OwnTame(o) then return true end
+  end
+  return false
+end
+
+-- Hat der Charakter das Tier studiert? Selbst gezähmt (ns.TamedOwn) oder mit Wildtierkunde betrachtet (#183, lore in ns.Finds(), Core/Observe.lua). Hängt an
 -- der NPC-ID, nicht an der Zone: Was ein Tier lehrt, gilt überall (#169). Der Status je Zone („known“) braucht dazu
 -- noch den eigenen Fund in dieser Zone.
 function ns.Studied(npc)
   local finds = ns.Finds()
   if finds and finds.lore and finds.lore[npc] then return true end
-  for _, o in ipairs(ns.ObservationsOf(npc)) do
-    if ns.OwnTame(o) then return true end
-  end
-  return false
+  return ns.TamedOwn(npc)
 end
 
 -- Status in einer Zone (siehe oben)

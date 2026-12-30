@@ -151,11 +151,6 @@ function ns.BuildArea(parent)
   end)
   dd:SetPoint("TOPLEFT", 0, 0)
   dd:SetValue(CURRENT)
-  -- ein festes Gebiet wählen, wie über die Auswahl (Klick in „Jagderfolge“, #184); gezeichnet wird beim Öffnen
-  function v:ShowZone(map)
-    follow, zone, selected = false, map, nil
-    dd:SetValue(map)
-  end
 
   -- ---- links: die Tiere der Zone ----
   local list = W.Scroll(parent, LEFT_W, H - COUNT_H)

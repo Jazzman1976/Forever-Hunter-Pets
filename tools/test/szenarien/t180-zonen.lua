@@ -151,16 +151,6 @@ else
   ok(true, "keine Zone mit nur einem Tier, Haken oben mitgeprüft")
 end
 
--- ein Gebiet von außen wählen (Klick in „Jagderfolge“, #184): wie über die Auswahl
-local progress, asked = NS.ZoneProgress, nil
-NS.ZoneProgress = function(map) asked = map return progress(map) end
-area:ShowZone(M1)
-area:Render()
-ok(asked == M1, "ShowZone zeigt das gewählte Gebiet")
-area:Render()
-ok(asked == M1, "und bleibt dabei, statt dem Spieler zu folgen")
-NS.ZoneProgress = progress
-
 -- Komplettmodus: kein Stand, keine Gesamtzeile
 NS.char.discover = false
 area:Render()

@@ -1,4 +1,4 @@
--- #184: Jagderfolge, Zählen. Die Liste (120 Jagderfolge, 246 Jagdpunkte, davon 62 und 108 je Gebiet, siehe t325a), keine Schwelle in Titel und Kennung, jede Zahl
+-- #184: Jagderfolge, Zählen. Die Liste (121 Jagderfolge, 247 Jagdpunkte, davon 63 und 109 je Gebiet, siehe t325a), keine Schwelle in Titel und Kennung, jede Zahl
 -- genau an der Grenze und laut Stammdaten erreichbar. „Gefunden“ und „studiert“ zählen wie die Reiter „Gebiet“ und
 -- „Trophäen“; Rar-Elite zählt doppelt, Angriffstempo als Rang, Funde anderer Spieler nie.
 -- lädt: UI/Widgets.lua
@@ -26,9 +26,9 @@ for _, f in ipairs(feats) do
   assert(not rest:find("%d"), "Zahl in der Kennung: " .. f.id)
   assert(NS.FeatGoal(f):find(tostring(f.at)) or f.at == 1, "der Satz nennt die Schwelle: " .. NS.FeatGoal(f))
 end
-ok(#feats == 120 and points == 246, "120 Jagderfolge mit 246 Jagdpunkten (" .. #feats .. ", " .. points .. ")")
-ok(groups.studied == 6 and groups.zones == 98 and groups.abilities == 4 and groups.prey == 6 and groups.found == 6,
-  "je Gruppe 6, 98, 4, 6 und 6")
+ok(#feats == 121 and points == 247, "121 Jagderfolge mit 247 Jagdpunkten (" .. #feats .. ", " .. points .. ")")
+ok(groups.studied == 6 and groups.zones == 99 and groups.abilities == 4 and groups.prey == 6 and groups.found == 6,
+  "je Gruppe 6, 99, 4, 6 und 6")
 ok(true, "keine Schwelle in Titel oder Kennung, jeder Satz nennt sie")
 ok(ids["zones.lord"].at == 5 and ids["scout.1436"].at == 10 and ids["ranger.1436"].at == 10
   and ids["scout.1436"].points == 1 and ids["ranger.1436"].points == 3, "Westfall: beide Ziele 10, 1 und 3 Jagdpunkte")
@@ -51,7 +51,7 @@ ok(true, "Gruppen und Titel übersetzt")
 -- nennt der Client keinen Namen, bleibt das Gebiet draußen
 local info = C_Map.GetMapInfo
 C_Map.GetMapInfo = function(id) if id == 2548 then return nil end return info(id) end
-ok(#NS.Feats() == 116, "Gebiet ohne Namen fehlt mit allen vier Jagderfolgen (116)")
+ok(#NS.Feats() == 117, "Gebiet ohne Namen fehlt mit allen vier Jagderfolgen (117)")
 C_Map.GetMapInfo = info
 -- Gebiete nach Namen, Umlaute wie ihre Grundbuchstaben, in „Gebiet“ genauso
 NAMES[1431], NAMES[1426], NAMES[1439] = "Dämmerwald", "Dun Morogh", "Dunkelküste"
@@ -190,7 +190,7 @@ local counts
 NS.FeatCounts = function() return counts end
 local function run(set)
   NS.char.featsDone = {}
-  counts = { found = 0, studied = 0, ranks = 0, elite = 0, rare = 0, zoneFound = {}, zoneStudied = {}, zoneGroup = {}, zoneBeast = {} }
+  counts = { found = 0, studied = 0, ranks = 0, elite = 0, rare = 0, zoneFound = {}, zoneStudied = {}, zoneGroup = {}, zoneBeast = {}, zoneTame = {} }
   set(counts)
   NS.CheckFeatsNow()
   return NS.char.featsDone

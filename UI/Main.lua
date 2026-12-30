@@ -176,13 +176,6 @@ local function create()
   return f
 end
 
--- Ein Gebiet im Reiter „Gebiet“ zeigen (Klick auf ein Gebiet in „Jagderfolge“, #184)
-function ns.ShowZone(map)
-  if not (main and main.area.ShowZone) then return end
-  main.area:ShowZone(map)
-  main.ShowView("area")
-end
-
 function ns.Toggle()
   -- ein Charakter ohne gewählten Modus wird erst gefragt (UI/ModeDialog.lua), damit nichts spoilert
   if not ns.ModeChosen() then

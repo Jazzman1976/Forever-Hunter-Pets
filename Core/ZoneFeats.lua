@@ -1,9 +1,10 @@
 -- Forever Hunter Pets · Jagderfolge, die zu einem Gebiet passen (#325): je Gebiet höchstens eine Gruppe von Tieren, dazu
 -- einzelne Tiere (rar, Elite oder Einzelgänger). Nur die Liste; gezählt und gemerkt wird in Core/Feats.lua. Konzept:
 -- docs/konzept/konzept.md, §7.
--- Gezählt wird „gefunden“ in genau diesem Gebiet. Eine weitere Zeile ist ein weiterer Jagderfolg.
--- Die Kennung entsteht aus Gebiet und kind bzw. npc („group.1440.bears“, „beast.1431.521“) und ist gespeichert: Beides
--- nie ändern, Titel, Zahl und Jagdpunkte schon.
+-- Gezählt wird „gefunden“ in genau diesem Gebiet, bei einem Tier mit tame = true nur die eigene Zähmung (#332). Eine
+-- weitere Zeile ist ein weiterer Jagderfolg.
+-- Die Kennung entsteht aus Gebiet und kind bzw. npc („group.1440.bears“, „beast.1431.521“, mit tame „tame.1433.428“) und
+-- ist gespeichert: Beides nie ändern, auch tame nicht; Titel, Zahl und Jagdpunkte schon.
 -- Titel: witzig, aber nicht albern (Maintainer, 29.12.2026), je Sprache ein eigenes Wortspiel, keine Übersetzung. Hier
 -- steht der englische, der deutsche in Locales/deDE.lua.
 local _, ns = ...
@@ -97,9 +98,10 @@ ns.ZONE_FEATS = {
   },
   [1433] = {   -- Rotkammgebirge
     { npc = 345, name = "Big-Boned", points = 1 },   -- Stopfwanst
+    { npc = 428, tame = true, name = "Swept Off Your Feet", points = 1 },   -- Terrorkondor: wirft einen beim Zähmen um
   },
   [1434] = {   -- Schlingendorntal
-    { kind = "gorillas", name = "Monkey Business", at = 4, points = 1 },
+    { kind = "gorillas", name = "Monkey Business", at = 5, points = 1 },
   },
   [1435] = {   -- Sümpfe des Elends
     { kind = "crocolisks", name = "Sawmill", at = 3, points = 1 },

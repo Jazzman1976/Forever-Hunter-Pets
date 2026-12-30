@@ -193,7 +193,7 @@ Goals for your hunt, and your hunter rank. The tab is there in explorer mode onl
 | Veteran of the Hunt | 125 |
 | Master of the Wild | 200 |
 
-Below it how many hunting feats you have achieved, the ones you achieved last (*Recently achieved*) and the ones you are closest to (*Almost there*). A single beast you are asked to find never shows up there: you have found it or you haven't.
+Below it how many hunting feats you have achieved, the ones you achieved last (*Recently achieved*) and the ones you are closest to (*Almost there*). A single beast you are asked to find or tame never shows up there: you have done it or you haven't.
 
 ![Hunting feats, overview: the groups with their counters on the left; the crest with the hunting points, the hunter rank with the bar to the next one, the hunting feats achieved last and those almost there on the right (German client)](../images/feats-overview.jpg)
 
@@ -207,7 +207,7 @@ Below it how many hunting feats you have achieved, the ones you achieved last (*
 | Studied beasts | how many beasts you have studied |
 | Special beasts | elite beasts studied, rare beasts found; a rare elite counts as both |
 | Abilities | how many ranks you have discovered by studying beasts, attack speeds included |
-| Zones | per zone *Scout* (beasts found) and *Ranger* (the same number studied), and hunting feats made for that zone; on top how many zones you are a ranger of. Click a zone to open it in the *Zone* tab |
+| Zones | per zone *Scout* (beasts found) and *Ranger* (the same number studied), and hunting feats made for that zone; on top how many zones you are a ranger of. |
 
 **One zone only.** In the group *Zones* you pick a zone above the list: *Current zone* (preset), which follows you, *All zones* or a fixed one. Each zone shows how many of its hunting feats you have achieved, with a tick when you have them all. With a zone picked you see its own hunting feats and those that belong to no single zone.
 
@@ -215,12 +215,13 @@ Below it how many hunting feats you have achieved, the ones you achieved last (*
 
 ![Hunting feats of Dun Morogh, all achieved: Scout and Ranger, a group of snow leopards and four beasts wanted by name, each with its hunting points (German client)](../images/feats.jpg)
 
-**Made for the zone.** 34 zones have hunting feats of their own, each with its own title. Finding counts, in that zone only; you don't need to study the beast:
+**Made for the zone.** 34 zones have hunting feats of their own, each with its own title. Finding counts, in that zone only; you don't need to study the beast, unless you are asked to tame it:
 
 - *Wanted: Lupos* asks for one beast by name: a rare one, an elite or a loner. Where it lives is up to you to find out.
+- *Tame: Dire Condor* asks you to tame that beast yourself. Finding it or casting *Beast Lore* on it is not enough; if you tamed it before, it counts.
 - *Find 3 different bears* asks for a group: a family, a kind of beast or a theme. There is at most one per zone, and beasts nobody knows yet count as well.
 
-If a wanted beast turns out not to be tameable, its hunting feat disappears. If you already have it, you keep it.
+If a beast you are asked to find or tame turns out not to be tameable, its hunting feat disappears. If you already have it, you keep it.
 
 A tick and the word *Achieved* mark what you have done, with the date, and the line names the number that counted then. Goals may change with a new version of the addon – what you have achieved stays achieved.
 
