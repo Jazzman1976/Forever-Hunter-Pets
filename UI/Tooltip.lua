@@ -3,7 +3,8 @@
 -- sie noch niemand, sagt das im Komplettmodus eine eigene Zeile (#23); fehlen noch Belege, eine andere (#40).
 -- Gelernt / neu unterscheiden Farbe und Wort – nie die Farbe allein. Was nicht belegt ist, erscheint nur
 -- nach den Einstellungen und trägt ein „?“ bzw. „!“; erklärt wird das dort, nicht hier.
--- Dazu warnt der Tooltip eines Pet-Zaubers, wenn das Pet den Rang kann und der Jäger noch nicht (#278, spellLine).
+-- Dazu warnt der Tooltip eines Pet-Zaubers, wenn das Pet den Rang kann und der Jäger noch nicht (#278, spellLines),
+-- und er sagt wie der Tooltip des eigenen Pets, wenn es einen höheren Rang haben könnte (#340, Core/Upgrades.lua).
 local _, ns = ...
 local L = ns.L
 local D = ns.Data
@@ -145,17 +146,40 @@ local function addLines(tooltip, guid)
   if ns.db.ui.tooltipGapAfter then tooltip:AddLine(" ") end
 end
 
+-- Tooltip des eigenen Pets, am Tier wie am Pet-Rahmen (#340): je Fähigkeit mit einem höheren Rang eine Zeile, „Große
+-- Ausdauer: Rang 5 lernbar“. „Zu wenig TP“ steht hier nicht (ns.UpgradeList). true, wenn es das eigene Pet ist
+local function petLines(tooltip, guid)
+  guid = ns.clean(guid)
+  local ok, pet = pcall(UnitGUID, "pet")
+  if not (ok and guid and ns.clean(pet) == guid) then return false end
+  local list = ns.UpgradeList()
+  if #list == 0 then return true end
+  if ns.db.ui.tooltipGapBefore then tooltip:AddLine(" ") end
+  tooltip:AddLine("Forever Hunter Pets", 0.62, 0.83, 0.37)
+  for _, u in ipairs(list) do
+    local text, red, green, blue = ns.UpgradeText(u.a, u)
+    tooltip:AddLine(iconTag(u.a) .. " " .. u.name .. ": " .. text, red, green, blue)
+  end
+  if ns.db.ui.tooltipGapAfter then tooltip:AddLine(" ") end
+  return true
+end
+
 -- Tooltip eines Pet-Zaubers (Pet-Leiste, Zauberbuch des Pets, #278): Kann das aktive Pet den Rang, der Jäger aber
--- noch nicht, eine Zeile als Warnung, sonst nichts. Die Zauber-IDs dort sind die der Pet-Ränge aus den Daten. Gilt
+-- noch nicht, eine Zeile als Warnung. Könnte das Pet einen höheren Rang haben, eine zweite (#340). Sonst nichts. Die Zauber-IDs dort sind die der Pet-Ränge aus den Daten. Gilt
 -- unabhängig von der Einstellung für den Tier-Tooltip: Es warnt vor dem Freilassen. Geheime Werte: keine Zeile.
 -- Zwei Wege führen hierher (Rückmeldung des Tooltips und die Haken an SetPetAction/SetSpellBookItem, siehe hook);
--- steht die Zeile schon als letzte da, kommt sie nicht noch einmal.
+-- steht eine Zeile schon unter den letzten beiden, kommt sie nicht noch einmal.
 local function warnText() return ns.PetAheadMark(L["You lack it – don't release your pet"]) end
 
-local function lastLine(tooltip)
+local function hasLine(tooltip, text)
   local n = tooltip.NumLines and tooltip:NumLines()
-  local fs = type(n) == "number" and n > 0 and _G[(tooltip.GetName and tooltip:GetName() or "GameTooltip") .. "TextLeft" .. n]
-  return fs and fs.GetText and ns.clean(fs:GetText()) or nil
+  if type(n) ~= "number" then return false end
+  local prefix = (tooltip.GetName and tooltip:GetName() or "GameTooltip") .. "TextLeft"
+  for i = math.max(n - 1, 1), n do
+    local fs = _G[prefix .. i]
+    if fs and fs.GetText and ns.clean(fs:GetText()) == text then return true end
+  end
+  return false
 end
 
 -- Zauber-ID, die der Tooltip selbst nennt
@@ -182,21 +206,29 @@ local function bookSpell(slot, bank)
 end
 
 -- true, wenn eine Zeile dazukam
-local function spellLine(tooltip, id)
+local function spellLines(tooltip, id)
   id = ns.clean(id)
   if type(id) ~= "number" then id = tooltipSpell(tooltip) end
   if type(id) ~= "number" then return false end
-  local hit = ns.RankById(id)
-  if not (hit and ns.PetAhead(hit.a, hit.r)) then return false end
-  local text = warnText()
-  if lastLine(tooltip) == text then return false end
-  tooltip:AddLine(text)
-  return true
+  local hit, added = ns.RankById(id), false
+  if hit and ns.PetAhead(hit.a, hit.r) and not hasLine(tooltip, warnText()) then
+    tooltip:AddLine(warnText())
+    added = true
+  end
+  local u, a = ns.UpgradeOfSpell(id)
+  if u then
+    local text, red, green, blue = ns.UpgradeText(a, u)
+    if not hasLine(tooltip, text) then
+      tooltip:AddLine(text, red, green, blue)
+      added = true
+    end
+  end
+  return added
 end
 
 local function hook()
   local function run(tooltip, guid)
-    local ok, err = pcall(addLines, tooltip, guid)
+    local ok, err = pcall(function() if not petLines(tooltip, guid) then addLines(tooltip, guid) end end)
     if not ok then ns.ReportError("tooltip", err) end
   end
   if TooltipDataProcessor and TooltipDataProcessor.AddTooltipPostCall and Enum and Enum.TooltipDataType then
@@ -212,7 +244,7 @@ local function hook()
         seen[t] = true
         TooltipDataProcessor.AddTooltipPostCall(t, function(tooltip, data)
           if tooltip ~= GameTooltip then return end
-          local ok, err = pcall(spellLine, tooltip, data and data.id)
+          local ok, err = pcall(spellLines, tooltip, data and data.id)
           if not ok then ns.ReportError("tooltip", err) end
         end)
       end
@@ -229,7 +261,7 @@ local function hook()
   -- sonst aus dem Tooltip. Nach einer neuen Zeile Show, damit der Tooltip seine Größe anpasst.
   if hooksecurefunc and GameTooltip then
     local function after(self, id)
-      local ok, added = pcall(spellLine, self, id)
+      local ok, added = pcall(spellLines, self, id)
       if not ok then ns.ReportError("tooltip", added) elseif added then self:Show() end
     end
     if GameTooltip.SetPetAction then

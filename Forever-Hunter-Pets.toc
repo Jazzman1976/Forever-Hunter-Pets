@@ -19,6 +19,7 @@ Data\Data.lua
 Core\Index.lua
 Core\Maps.lua
 Core\Known.lua
+Core\Upgrades.lua
 Core\Observe.lua
 Core\Sightings.lua
 Core\Places.lua
@@ -51,3 +52,4 @@ UI\Settings.lua
 UI\Tooltip.lua
 UI\PetMenu.lua
 UI\PetXP.lua
+UI\SpellBook.lua

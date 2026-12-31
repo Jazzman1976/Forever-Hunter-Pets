@@ -2,7 +2,7 @@
 
 Everything the addon does, how it works and why it behaves the way it does. Short version in the [README](../../README.md).
 
-**Contents:** [The idea](#the-idea) · [Getting started](#getting-started) · [Complete mode and explorer mode](#complete-mode-and-explorer-mode) · [The window](#the-window) · [Abilities](#abilities) · [Zone](#zone) · [Training](#training) · [Beast tooltip](#beast-tooltip) · [How the addon learns](#how-the-addon-learns) · [Your learning progress](#your-learning-progress) · [Sharing with other players](#sharing-with-other-players) · [Trustworthy data](#trustworthy-data) · [Pet frame](#pet-frame) · [Settings](#settings) · [Commands](#commands) · [Questions and answers](#questions-and-answers)
+**Contents:** [The idea](#the-idea) · [Getting started](#getting-started) · [Complete mode and explorer mode](#complete-mode-and-explorer-mode) · [The window](#the-window) · [Abilities](#abilities) · [Zone](#zone) · [Training](#training) · [Beast tooltip](#beast-tooltip) · [How the addon learns](#how-the-addon-learns) · [Your learning progress](#your-learning-progress) · [Sharing with other players](#sharing-with-other-players) · [Trustworthy data](#trustworthy-data) · [Higher ranks for your pet](#higher-ranks-for-your-pet) · [Pet frame](#pet-frame) · [Settings](#settings) · [Commands](#commands) · [Questions and answers](#questions-and-answers)
 
 ## The idea
 
@@ -323,6 +323,35 @@ Switch **Share observations** off and nothing is sent or received.
 - **Names, family and level** of a beast appear as soon as you have seen it yourself, otherwise once 3 other characters have reported the same (for the name: 3 characters with your client's language). Until then you see what the shipped data or your own tracks know, or *Unknown beast (#ID)*.
 - **WoW Forever is new** and still changes. Where nothing is known, the addon says so instead of guessing.
 
+## Higher ranks for your pet
+
+Your pet has *Bite* rank 5 and is high enough for rank 6? The addon tells you. It only looks at abilities your pet already has, and at ranks its level allows.
+
+| | What it means | What to do |
+| --- | --- | --- |
+| green arrow, *Rank 6 learnable* | you have the rank and your pet has enough training points | open *Beast Training* and teach it |
+| blue arrow, *Rank 6: you lack it* | you do not have the rank yet, and your pet has enough training points for it | get it from a beast or the pet trainer; the *Abilities* tab shows where |
+| no arrow, *Rank 6: not enough TP* | your pet is short of training points for a higher rank | nothing for now; this line is only in the tooltip of the ability |
+
+You see it in these places:
+
+- **pet frame:** an arrow at the circle with your pet's level – green if there is something to teach, otherwise blue (not with *Show current level* switched off);
+- **tooltip of your pet:** one line per ability;
+- **tooltip of the ability**, on the pet action bar and in the spellbook;
+- **spellbook**, on your pet's page: an arrow at the icon and the text behind the rank.
+
+![Pet frame with a green arrow at the level of a raptor, and the lines in its tooltip: Natural Armor rank 2 learnable in green, rank 3 of Bite, Great Stamina and Claw marked you lack it in blue (German client)](../images/higher-ranks.jpg)
+
+![Pet page of the spellbook: a green arrow and rank 2 learnable at Natural Armor, blue arrows and you lack rank 3 at Great Stamina, Bite and Claw (German client)](../images/spellbook.jpg)
+
+Without enough training points there is never an arrow. So a pet that has spent them all shows none.
+
+Green names the highest rank you can teach right now, because your pet can skip ranks at no extra cost. Blue names the next rank you lack. Neither names a beast, so it spoils nothing in explorer mode.
+
+**No blue arrow although you lack a rank?** Either your pet is short of training points, or the addon does not know your ranks yet: It only says *you lack it* once it knows what you have. Open *Beast Training* once with your pet. The other way round, a rank you just learned from the pet trainer can keep its blue arrow until you open *Beast Training* the next time.
+
+If you do not want this, switch off *Point out higher ranks* in the settings.
+
 ## Pet frame
 
 The addon adds two small things to the game's pet frame:
@@ -338,7 +367,7 @@ Both can be switched off in the settings, one by one or together (*Pet frame add
 
 Game options → **AddOns → Forever Hunter Pets**, or the gear in the window.
 
-![Settings page with the logo and all options, from explorer mode with the hunting feats to sharing via the channel, and the note where your finds are stored (German client)](../images/settings.jpg)
+![Settings page with the logo and all options, from explorer mode with the hunting feats to pointing out higher ranks and sharing via the channel, and the note where your finds are stored (German client)](../images/settings.jpg)
 
 | Setting | Default | What it does |
 | --- | --- | --- |
@@ -353,8 +382,9 @@ Game options → **AddOns → Forever Hunter Pets**, or the gear in the window.
 | Show uncertain data | off | what 2 other characters have reported (fewer than 3), marked **?** |
 | Manual editing | off | tick or untick learned ranks by hand |
 | Pet frame additions | on | level and experience bar at the game's pet frame |
-| – Show current level | on | your pet's level in a circle at the pet frame |
+| – Show current level | on | your pet's level in a circle at the pet frame; the arrow for a higher rank sits there too |
 | – Show experience bar | on | experience bar below the pet frame, numbers on hover |
+| Point out higher ranks | on | arrows and tooltip lines when your pet could have a [higher rank](#higher-ranks-for-your-pet) |
 | Share observations | on | share with and receive from other players |
 | – Also share via the channel | on | join the channel `ForeverHunterPetsNet` to find other players of the addon (see [Sharing with other players](#sharing-with-other-players)) |
 
