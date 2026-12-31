@@ -163,7 +163,7 @@ Every beast by family and skin – a collection to complete. At the top left you
 
 *Abilities* lists what this family shares with others, *Special ability* what only this family can learn, for example *Thunderstomp* for gorillas. Both are the same in both modes and for every zone. Abilities from the pet trainer (such as *Great Stamina* or *Natural Armor*) are left out, because every family can learn them. An uncertain one appears only with *Show uncertain data* and carries a **?**.
 
-![Trophies tab in explorer mode for the current zone: the families with their counters on the left; the cats on the right with their specialization and diet, each revealed skin as a 3D model with its beasts and their levels below, a line that counts the hidden beasts, and a trophy that is still hidden (German client)](../images/trophies.jpg)
+![Trophies tab in explorer mode for all zones: the families with their counters on the left; the scorpids on the right with their specialization and diet, their abilities and their special ability, each revealed skin as a 3D model with its beasts and their levels below, a line that counts the hidden beasts, and trophies that are still hidden (German client)](../images/trophies.jpg)
 
 - In explorer mode a skin and its beasts reveal themselves once you have **studied** one of them (tamed it or looked at it with *Beast Lore*) – a trophy has to be earned. Until then the tile shows a question mark and *hidden skin*; its beasts are not named, a single line counts them (*3 hidden beasts*). Hover for what to do.
 - Revealed skins come first, then hidden ones. A last tile *skin unknown* lists the beasts whose skin nobody has recorded yet, without a picture.
