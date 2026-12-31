@@ -622,6 +622,7 @@ ns.Locales.deDE = {
   -- Tierseite und Trophäenwand (#185)
   ["Specialization"] = "Spezialisierung",
   ["Diet"] = "Ernährung",
+  ["Special ability"] = "Besondere Fähigkeit",   -- die Fähigkeit, die nur diese Familie lernt (#345)
   ["Teaches"] = "Lehrt",
   ["unknown"] = "unbekannt",
   ["Trophies"] = "Trophäen",
