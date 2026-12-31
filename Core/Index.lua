@@ -753,6 +753,35 @@ function ns.FamilyMay(a, fam)
   return conf ~= nil and ns.ShowConf(conf)
 end
 
+-- Alle Familien, für die es zu dieser Fähigkeit irgendeine Angabe geben kann: { [Familie] = true }
+local function candidateFamilies(a)
+  local ids = {}
+  for _, f in ipairs(a.families) do ids[f] = true end
+  for f in pairs(ns.FamilyIds()) do ids[f] = true end
+  for f in pairs(ns.ForeignFamilies and ns.ForeignFamilies(a) or {}) do ids[f] = true end
+  return ids
+end
+
+-- Was eine Familie von Tieren lernen kann, für den Kopf der Trophäenwand (#345): zwei Listen { { a, conf }, … } in der
+-- Reihenfolge der Daten. shared: auch andere Familien lernen es; special: keine andere Familie lernt es belegt. Eine
+-- unsichere Angabe zu einer zweiten Familie ändert daran nichts, sonst leerte eine falsche Meldung die Zeile.
+-- Ohne die Fähigkeiten vom Tierausbilder (jede Familie lernt sie) und ohne Angriffstempo (hängt am Tier).
+function ns.FamilyAbilities(fam)
+  local shared, special = {}, {}
+  if not fam then return shared, special end
+  for _, a in ipairs(D.abilities) do
+    if not ns.AppliesToAll(a) and ns.FamilyMay(a, fam) then
+      local others = false
+      for f in pairs(candidateFamilies(a)) do
+        if f ~= fam and ns.FamilyConf(a, f) == ns.CONF_SURE then others = true break end
+      end
+      local list = others and shared or special
+      list[#list + 1] = { a = a, conf = ns.FamilyConf(a, fam) }
+    end
+  end
+  return shared, special
+end
+
 -- ---- Was kostet ein Rang? (#333) ----
 -- r.tp ist der Normalpreis, der höchste belegte (#328). r.tpFam nennt Ausnahmen: [Familie] = { TP, gesehen bis }.
 -- Preis bei einer Familie laut Stammdaten, auch wenn die Ausnahme im Spiel schon entfallen ist. Nur fürs Teilen
@@ -791,11 +820,8 @@ end
 -- einer Familie, die weniger zahlt, ihr Preis: „Bär (0 TP), Eber“ (#333)
 function ns.FamilyNames(a, r)
   if ns.AppliesToAll(a) then return L["all families"] end
-  local ids, names = {}, {}
-  for _, f in ipairs(a.families) do ids[f] = true end
-  for f in pairs(ns.FamilyIds()) do ids[f] = true end
-  for f in pairs(ns.ForeignFamilies and ns.ForeignFamilies(a) or {}) do ids[f] = true end
-  for f in pairs(ids) do
+  local names = {}
+  for f in pairs(candidateFamilies(a)) do
     if ns.FamilyMay(a, f) then
       local own = r and ns.RankPrice(r, f) ~= r.tp and (" (" .. ns.PriceText(r, f) .. ")") or ""
       names[#names + 1] = ns.FamilyName(f) .. ns.ConfMark(ns.FamilyConf(a, f)) .. own

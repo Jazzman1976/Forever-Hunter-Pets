@@ -39,6 +39,20 @@ local MARK_HIDDEN = "|TInterface\\Icons\\INV_Misc_QuestionMark:12:12|t "
 
 local function hint(text) GameTooltip:AddLine(text, 1, 0.82, 0, true) end   -- gold wie im Reiter „Gebiet“ (#175)
 
+-- „[Icon] Beißen, [Icon] Ducken“ aus ns.FamilyAbilities (#345): alphabetisch wie im Reiter „Fähigkeiten“, „?“ hinter
+-- Unsicherem, ohne Rang; „unbekannt“, wenn die Liste leer ist
+local function abilityNames(list)
+  if #list == 0 then return L["unknown"] end
+  local rows, parts = {}, {}
+  for i, e in ipairs(list) do
+    local name = ns.AbilityName(e.a)
+    rows[i] = { key = W.SortKey(name), text = ("|T%s:14:14|t "):format(ns.AbilityIcon(e.a)) .. name .. ns.ConfMark(e.conf) }
+  end
+  table.sort(rows, function(x, y) return x.key < y.key end)
+  for i, r in ipairs(rows) do parts[i] = r.text end
+  return table.concat(parts, ", ")
+end
+
 function ns.BuildTrophies(parent)
   local v = {}
   local H = ns.CONTENT_H
@@ -185,8 +199,15 @@ function ns.BuildTrophies(parent)
   local diet = W.Text(wc, "GameFontHighlightSmall", true)
   diet:SetPoint("TOPLEFT", 0, -36)
   diet:SetWidth(WW)
-  local HEAD_H = 60
-  -- Abstand der ganzen Familie, nur im Editiermodus, unter Spezialisierung und Ernährung
+  -- was die Familie von Tieren lernen kann: gemeinsame Fähigkeiten und die, die nur sie lernt (#345)
+  local shared = W.Text(wc, "GameFontHighlightSmall", true)
+  shared:SetPoint("TOPLEFT", 0, -52)
+  shared:SetWidth(WW)
+  local special = W.Text(wc, "GameFontHighlightSmall", true)
+  special:SetPoint("TOPLEFT", 0, -68)
+  special:SetWidth(WW)
+  local HEAD_H = 92
+  -- Abstand der ganzen Familie, nur im Editiermodus, unter dem Steckbrief der Familie
   local famZoomLabel = W.Text(wc, "GameFontHighlightSmall")
   famZoomLabel:SetPoint("TOPLEFT", 0, -HEAD_H + 6)
   famZoomLabel:SetText("Familie:")
@@ -566,6 +587,8 @@ function ns.BuildTrophies(parent)
     count:SetShown(selected ~= nil)
     spec:SetShown(selected ~= nil)
     diet:SetShown(selected ~= nil)
+    shared:SetShown(selected ~= nil)
+    special:SetShown(selected ~= nil)
     -- nur Trophäen, keine Tiere: Die zählt der Reiter „Gebiet“ (Change Request des Maintainers, 19.12.2026)
     local text
     if view.discover then
@@ -577,6 +600,9 @@ function ns.BuildTrophies(parent)
     local info = ns.FamilyInfo and ns.FamilyInfo(selected) or {}
     spec:SetText(L["Specialization"] .. ": " .. (info.spec or L["unknown"]))
     diet:SetText(L["Diet"] .. ": " .. (info.diet or L["unknown"]))
+    local both, only = ns.FamilyAbilities(selected)
+    shared:SetText(L["Abilities"] .. ": " .. abilityNames(both))
+    special:SetText(L["Special ability"] .. ": " .. abilityNames(only))
     -- Editiermodus: eine Zeile für den Abstand der Familie, der Kopf wird so viel höher (#298)
     local edit = ns.skinMerge and ns.skinMerge.on and selected ~= nil
     local headH = edit and (HEAD_H + ZOOM_H + 8) or HEAD_H
@@ -649,6 +675,7 @@ function ns.BuildTrophies(parent)
     closeGroup()   -- gibt die Modelle der Gruppenansicht frei (#298)
   end)
   v.title, v.count, v.dd, v.none, v.page = title, count, dd, none, page   -- für die Prüfung ohne Spiel
+  v.shared, v.special, v.tiles, v.famZoomLabel = shared, special, tiles, famZoomLabel
   v.famZoom, v.group, v.groupCells = famZoom, grp, cells
   v.stale = true
   return v
