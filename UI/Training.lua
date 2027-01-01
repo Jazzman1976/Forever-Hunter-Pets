@@ -23,17 +23,6 @@ local COLOR = { ok = GREEN, tp = YELLOW, later = RED, has = GREY, no = GREY }
 local GROUP = { ok = L["Learnable now"], tp = L["Not enough training points"], later = L["Pet level too low"],
   has = L["Your pet already has it"], no = L["For other families"] }
 
--- Treuestufe aus dem Text des Clients, „(Treuestufe 2) Widerspenstig“: der Teil in der Klammer und die Zahl. Die Zahl in
--- der Liste der Pets hinkt nach einem Aufstieg nach (docs/technik/api-befunde.md)
-local function loyalty()
-  if not (C_PetInfo and C_PetInfo.GetPetLoyalty) then return nil end
-  local ok, text = pcall(C_PetInfo.GetPetLoyalty)
-  text = ok and ns.clean(text)
-  if type(text) ~= "string" or text == "" then return nil end
-  text = text:match("%((.-)%)") or text
-  return text, tonumber(text:match("%d+"))
-end
-
 -- Kann das Pet noch Ausbildungspunkte oder Stufen dazubekommen? Ohne Auskunft ja
 local function canGrow(level, loyal)
   local ok, max = pcall(function() return GetMaxPlayerLevel() end)
@@ -119,7 +108,7 @@ function ns.BuildTraining(parent)
     if v.fam then
       local family, name = ns.FamilyName(v.fam), ns.PetName()
       pet.name:SetText(name and ("%s (%s)"):format(name, family) or family)
-      local loyalText, loyal = loyalty()
+      local loyalText, loyal = ns.PetLoyalty()
       local parts = {}
       if v.level then parts[#parts + 1] = (L["Level %d"]):format(v.level) end
       parts[#parts + 1] = loyalText

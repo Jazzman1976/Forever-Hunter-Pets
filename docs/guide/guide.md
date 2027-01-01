@@ -355,7 +355,7 @@ Green names the highest rank you can teach right now, because your pet can skip 
 
 **No blue arrow although you lack a rank?** Either your pet is short of training points, or the addon does not know your ranks yet: It only says *you lack it* once it knows what you have. Open *Beast Training* once with your pet. The other way round, a rank you just learned from the pet trainer can keep its blue arrow until you open *Beast Training* the next time.
 
-**The yellow plus goes away** once you have opened the *Training* tab or *Beast Training* with that pet, even if you taught it nothing – you may be saving points on purpose. It comes back when there is something new.
+**The yellow plus goes away** once you have opened the *Training* tab or *Beast Training* with that pet, even if you taught it nothing – you may be saving points on purpose. It comes back when there is something new, and with every new level or loyalty level of your pet.
 
 **When your pet advances**, that is with every new level and loyalty level, a banner shows everything it could learn, with the same signs, and a chat line names it. Click the banner to open *Training*, right-click to close it. In combat it waits until the fight is over, and if there is nothing to learn, there is no banner.
 

@@ -2,10 +2,11 @@
 -- Chatzeile. Bei jeder neuen Stufe und Treuestufe, solange es etwas zu zeigen gibt (ns.LearnList, Core/Upgrades.lua), nie
 -- im Kampf und ohne Ton, denn den hat der Aufstieg schon.
 --
--- Auslöser ist der Vergleich desselben gerufenen Pets: Stufe oder gesamte Ausbildungspunkte sind gestiegen. Punkte
--- kommen nur durch Stufe und Treue; stieg die Stufe nicht mit, war es die Treue. Die Zahl der Treuestufe in der Liste der
--- Pets hinkt nach und taugt dafür nicht (docs/technik/api-befunde.md). Der erste Stand nach dem Rufen ist nur der
+-- Auslöser ist der Vergleich desselben gerufenen Pets: Stufe oder Treuestufe sind gestiegen. Die Ausbildungspunkte taugen
+-- dafür nicht: Den Punkt für eine neue Stufe schreibt das Spiel erst deutlich später gut, das sah wie eine neue
+-- Treuestufe aus (Test am 01.01.2027, docs/technik/api-befunde.md). Der erste Stand nach dem Rufen ist nur der
 -- Ausgangswert, deshalb wird nichts gespeichert, und beim Rufen, Wechseln und Einloggen kommt kein Banner.
+-- Mit jedem Aufstieg kommt auch das gelbe Plus am Pet-Rahmen wieder, selbst wenn die Meldung ausgeschaltet ist.
 --
 -- Das Banner nutzt die Warteschlange der Spielmeldungen (W.AlertQueue) mit eigener Vorlage (UI/LearnAlert.xml). Geht das in
 -- einem Client nicht, bleibt die Chatzeile.
@@ -130,7 +131,7 @@ end
 
 -- kind: "level" oder "loyalty". false, wenn es nichts zu zeigen gibt
 function ns.AnnounceLearn(kind)
-  ns.UpdateUpgrades()   -- die Punkte sind eben erst gestiegen
+  ns.UpdateUpgrades()   -- Stufe und Punkte sind eben erst gestiegen
   local list = ns.LearnList()
   if #list == 0 then return false end
   local name = ns.PetName() or L["Your pet"]
@@ -146,14 +147,26 @@ function ns.AnnounceLearn(kind)
 end
 
 -- ---- Auslöser ----
-local WAIT = 1.5     -- Stufe und Punkte kommen als zwei Ereignisse: zusammen nur ein Banner
-local SETTLE = 5     -- nach dem Rufen können die Punkte noch nachkommen; so lange gilt jeder Stand als Ausgangswert
-local watch          -- { guid, level, total, settled } des gerufenen Pets
+local WAIT = 1.5     -- Stufe, Treue und Punkte kommen als mehrere Ereignisse: zusammen nur ein Banner
+local SETTLE = 5     -- nach dem Rufen können die Werte noch nachkommen; so lange gilt jeder Stand als Ausgangswert
+-- { guid, level, loyal, total, settled, owed } des gerufenen Pets; owed: Anlass eines Aufstiegs, zu dem es nichts zu zeigen
+-- gab. Reichen die Punkte erst, wenn sie nachkommen, wird er dann gemeldet
+local watch
 local waiting = false
 
-local function note(level, total)
-  watch.level, watch.total = level or watch.level, total or watch.total
+local function note(level, loyal, total)
+  watch.level, watch.loyal, watch.total = level or watch.level, loyal or watch.loyal, total or watch.total
 end
+
+-- true, wenn es etwas zu zeigen gab
+local function advanced(kind)
+  ns.UpdateUpgrades()
+  ns.ForgetLearnSeen()
+  if ns.db and ns.db.ui.petAlert == false then return true end
+  return ns.AnnounceLearn(kind)
+end
+
+local function rose(new, old) return new ~= nil and old ~= nil and new > old end
 
 local function look()
   local okE, exists = pcall(UnitExists, "pet")
@@ -161,9 +174,9 @@ local function look()
   local okG, guid = pcall(UnitGUID, "pet")
   guid = okG and ns.clean(guid)
   if not guid then return end   -- geheim: nichts vergleichen
-  local level, total = ns.PetLevel(), select(2, ns.FreePoints())
+  local level, loyal, total = ns.PetLevel(), select(2, ns.PetLoyalty()), (select(2, ns.FreePoints()))
   if not watch or watch.guid ~= guid then
-    local w = { guid = guid, level = level, total = total, settled = false }
+    local w = { guid = guid, level = level, loyal = loyal, total = total, settled = false }
     watch = w
     ns.After(SETTLE, function()
       if watch ~= w then return end
@@ -172,12 +185,12 @@ local function look()
     end)
     return
   end
-  if not watch.settled then note(level, total); return end
+  if not watch.settled then note(level, loyal, total); return end
   if ns.InCombat() then return end   -- PLAYER_REGEN_ENABLED holt nach, verglichen wird mit dem Stand davor
-  local up = level and watch.level and level > watch.level
-  local more = total and watch.total and total > watch.total
-  note(level, total)
-  if (up or more) and ns.db and ns.db.ui.petAlert ~= false then ns.AnnounceLearn(up and "level" or "loyalty") end
+  local kind = rose(level, watch.level) and "level" or rose(loyal, watch.loyal) and "loyalty"
+    or rose(total, watch.total) and watch.owed
+  note(level, loyal, total)
+  if kind then watch.owed = not advanced(kind) and kind or nil end
 end
 
 local function soon()
@@ -195,10 +208,12 @@ ns.On("PLAYER_REGEN_ENABLED", soon)
 ns.On("PLAYER_ENTERING_WORLD", function() watch = nil; soon() end)
 
 -- Entwicklerbefehl /fhp lernen: das Banner mit den echten Daten des gerufenen Pets, ohne auf einen Aufstieg zu warten;
--- abwechselnd als neue Treuestufe und als neue Stufe, auch bei ausgeschalteter Einstellung
+-- abwechselnd als neue Treuestufe und als neue Stufe, auch bei ausgeschalteter Einstellung; holt wie ein Aufstieg das Plus
+-- zurück
 local testKind
 function ns.LearnTest()
   testKind = testKind == "loyalty" and "level" or "loyalty"
+  ns.ForgetLearnSeen()
   if ns.AnnounceLearn(testKind) then return end
   ns.Print(not ns.PetLevel() and "Kein Pet gerufen."
     or not ns.HasBeastTraining() and "Ohne Wildtierausbildung gibt es keine Meldung."

@@ -91,12 +91,15 @@ Kennt der Jäger die Wildtierausbildung (5149) nicht, gibt es keinen Zustand und
 `higherRanks` gilt für Zeichen und Tooltips, `petAlert` für die Meldung.
 
 **Gesehen** (#347): Öffnet man „Ausbildung“ oder die Wildtierausbildung (erkannt an ihrem Zauber, der Tierausbilder hat keinen),
-merkt sich das Addon die neuen Fähigkeiten dieses Pets, und das Plus geht aus:
+merkt sich das Addon die neuen Fähigkeiten dieses Pets, und das Plus geht aus. Ein Aufstieg löscht den Eintrag
+(`ns.ForgetLearnSeen`), dann kommt es wieder:
 `ForeverHunterPetsCharDB.learnSeen = { { pet = "n11", ids = { [Zauber-ID] = true } } … }`, höchstens 30 Pets, das zuletzt
 benutzte hinten. `pet` ist `n` und die `petNumber`; nennt der Client keine oder mehrere, `f` und die Familie.
 
-**Meldung beim Aufstieg** (#347, `UI/LearnAlert.lua`): Verglichen werden Stufe und gesamte TP desselben gerufenen Pets (GUID), 1,5 s
-nach dem ersten Ereignis. Stieg die Stufe, heißt es „Neue Stufe“, stiegen nur die Punkte, „Neue Treuestufe“. Der erste Stand nach
+**Meldung beim Aufstieg** (#347, `UI/LearnAlert.lua`): Verglichen werden Stufe und Treuestufe (`ns.PetLoyalty`) desselben gerufenen Pets
+(GUID), 1,5 s nach dem ersten Ereignis. Stieg die Stufe, heißt es „Neue Stufe“, sonst „Neue Treuestufe“. Mehr TP allein sind kein
+Aufstieg: Den Punkt für eine neue Stufe schreibt das Spiel verspätet gut. Nur wenn es beim Aufstieg nichts zu zeigen gab, wird er
+mit den nachkommenden Punkten noch gemeldet (`owed`). Der erste Stand nach
 dem Rufen ist der Ausgangswert und darf sich 5 s lang setzen; gespeichert wird nichts. Im Kampf wird nicht verglichen,
 `PLAYER_REGEN_ENABLED` holt es nach. Die Warteschlange beider Banner des Addons baut `W.AlertQueue` (`UI/Widgets.lua`).
 

@@ -56,6 +56,17 @@ function ns.FreePoints()
   return total - spent, total
 end
 
+-- Treuestufe des aktiven Pets aus dem Text des Clients, „(Treuestufe 2) Widerspenstig“: der Teil in der Klammer und die
+-- Zahl, oder nil. Die Zahl in der Liste der Pets hinkt nach einem Aufstieg nach (docs/technik/api-befunde.md)
+function ns.PetLoyalty()
+  if not (C_PetInfo and C_PetInfo.GetPetLoyalty) then return nil end
+  local ok, text = pcall(C_PetInfo.GetPetLoyalty)
+  text = ok and ns.clean(text)
+  if type(text) ~= "string" or text == "" then return nil end
+  text = text:match("%((.-)%)") or text
+  return text, tonumber(text:match("%d+"))
+end
+
 function ns.ShownPoints(free) return free and math.max(free, 0) end
 
 -- Kennt der Jäger „Wildtierausbildung“? Nur ein klares Nein des Clients zählt; antwortet er nicht, gilt ja
@@ -169,7 +180,8 @@ end
 local function hints() return ns.db ~= nil and ns.db.ui.higherRanks ~= false end
 
 -- ---- Gesehene neue Fähigkeiten je Pet (#347) ----
--- Das gelbe Plus geht aus, sobald die Ausbildung offen war, und kommt erst mit einer weiteren neuen Fähigkeit wieder.
+-- Das gelbe Plus geht aus, sobald die Ausbildung offen war, und kommt mit einer weiteren neuen Fähigkeit oder beim nächsten
+-- Aufstieg des Pets wieder (ns.ForgetLearnSeen), zusammen mit dem Banner.
 -- ForeverHunterPetsCharDB.learnSeen = { { pet = Kennzeichen, ids = { [Zauber-ID] = true } } … }, zuletzt Benutztes hinten.
 -- Gemerkt wird die ID des genannten Rangs; gesehen ist eine Fähigkeit, wenn einer ihrer Ränge darin steht.
 local SEEN_PETS = 30
@@ -209,6 +221,14 @@ end
 -- Der Reiter „Ausbildung“ ist zu sehen (UI/Training.lua)
 function ns.NoteLearnSeen()
   if markSeen() then notify() end
+end
+
+-- Das Pet ist aufgestiegen (UI/LearnAlert.lua): Was es lernen kann, gilt wieder als ungesehen
+function ns.ForgetLearnSeen()
+  local _, i = seenEntry()
+  if not i then return end
+  table.remove(ns.char.learnSeen, i)
+  notify()
 end
 
 -- Die Wildtierausbildung ging auf: Das meldet ihr Zauber, der Tierausbilder hat keinen. Das Fenster bringt den Lernstand
