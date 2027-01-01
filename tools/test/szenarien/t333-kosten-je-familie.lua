@@ -108,9 +108,9 @@ end
 local e, tp = training(nil, 0, r1)
 ok(e and tp == "15 TP (0 TP)" and shows(tt, "Kosten: 15 TP (0 TP)"), "ohne Pet beide Preise: " .. tostring(tp))
 e, tp = training(8, 0, r1)
-ok(e.state == "ok" and tp == "0 TP" and shows(tt, "Kosten: 0 Trainingspunkte"), "Krebs ohne freie Punkte: lernbar für 0 TP")
+ok(e.state == "ok" and tp == "0 TP" and shows(tt, "Kosten: 0 Ausbildungspunkte"), "Krebs ohne freie Punkte: lernbar für 0 TP")
 e, tp = training(1, 0, r1)
-ok(e.state == "tp" and tp == "15 TP" and shows(tt, "Kosten: 15 Trainingspunkte") and shows(tt, "kostet 15, dein Pet hat 0"),
+ok(e.state == "tp" and tp == "15 TP" and shows(tt, "Kosten: 15 Ausbildungspunkte") and shows(tt, "kostet 15, dein Pet hat 0"),
   "Wolf ohne freie Punkte: zu wenig TP")
 e, tp = training(1, 0, r1, { [R1] = true })
 ok(e.state == "has" and tp == "15 TP", "Wolf hat den Rang")
