@@ -147,19 +147,28 @@ local function addLines(tooltip, guid)
 end
 
 -- Tooltip des eigenen Pets, am Tier wie am Pet-Rahmen (#340): je Fähigkeit mit einem höheren Rang eine Zeile, „Große
--- Ausdauer: Rang 5 lernbar“. „Zu wenig TP“ steht hier nicht (ns.UpgradeList). true, wenn es das eigene Pet ist
+-- Ausdauer: Rang 5 lernbar“. „Zu wenig TP“ steht hier nicht (ns.UpgradeList). Zwischen „lernbar“ und „fehlt dir“ eine
+-- Zeile „9 neue Fähigkeiten lernbar“ mit dem Plus; sie kommt und geht mit ihm (#347). true, wenn es das eigene Pet ist
 local function petLines(tooltip, guid)
   guid = ns.clean(guid)
   local ok, pet = pcall(UnitGUID, "pet")
   if not (ok and guid and ns.clean(pet) == guid) then return false end
-  local list = ns.UpgradeList()
-  if #list == 0 then return true end
+  local list, new = ns.UpgradeList(), ns.NewCount()
+  if #list == 0 and new == 0 then return true end
   if ns.db.ui.tooltipGapBefore then tooltip:AddLine(" ") end
   tooltip:AddLine("Forever Hunter Pets", 0.62, 0.83, 0.37)
+  local function newLine()
+    if new == 0 then return end
+    local text, red, green, blue = ns.NewText(new)
+    tooltip:AddLine("|T" .. ns.PLUS_ICON .. ":16:16|t " .. text, red, green, blue)
+    new = 0
+  end
   for _, u in ipairs(list) do
+    if u.state == "lacking" then newLine() end
     local text, red, green, blue = ns.UpgradeText(u.a, u)
     tooltip:AddLine(iconTag(u.a) .. " " .. u.name .. ": " .. text, red, green, blue)
   end
+  newLine()
   if ns.db.ui.tooltipGapAfter then tooltip:AddLine(" ") end
   return true
 end
