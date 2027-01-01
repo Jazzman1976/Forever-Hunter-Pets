@@ -2,7 +2,7 @@
 
 Everything the addon does, how it works and why it behaves the way it does. Short version in the [README](../../README.md).
 
-**Contents:** [The idea](#the-idea) · [Getting started](#getting-started) · [Complete mode and explorer mode](#complete-mode-and-explorer-mode) · [The window](#the-window) · [Abilities](#abilities) · [Zone](#zone) · [Training](#training) · [Beast tooltip](#beast-tooltip) · [How the addon learns](#how-the-addon-learns) · [Your learning progress](#your-learning-progress) · [Sharing with other players](#sharing-with-other-players) · [Trustworthy data](#trustworthy-data) · [Higher ranks for your pet](#higher-ranks-for-your-pet) · [Pet frame](#pet-frame) · [Settings](#settings) · [Commands](#commands) · [Questions and answers](#questions-and-answers)
+**Contents:** [The idea](#the-idea) · [Getting started](#getting-started) · [Complete mode and explorer mode](#complete-mode-and-explorer-mode) · [The window](#the-window) · [Abilities](#abilities) · [Zone](#zone) · [Training](#training) · [Beast tooltip](#beast-tooltip) · [How the addon learns](#how-the-addon-learns) · [Your learning progress](#your-learning-progress) · [Sharing with other players](#sharing-with-other-players) · [Trustworthy data](#trustworthy-data) · [What your pet can learn](#what-your-pet-can-learn) · [Pet frame](#pet-frame) · [Settings](#settings) · [Commands](#commands) · [Questions and answers](#questions-and-answers)
 
 ## The idea
 
@@ -174,7 +174,9 @@ Every beast by family and skin – a collection to complete. At the top left you
 
 ## Training
 
-Your learning progress as a list for your **active pet**, coloured like the game's own window – and always with a word, never by colour alone: **learnable** (green), **not enough TP** (yellow), **pet level too low** (red), **your pet has it** and **for other families** (grey). Hover for the reason. Training points: only the difference counts – if your pet has *Bite 3*, *Bite 4* costs only the difference. Costs are those of your pet's family: a crab learns *Dash 1* for free, a wolf pays 15 TP. Without a pet, and for other families, you see both: *15 TP (0 TP)*. **Show** hides any of these states.
+The page of your **active pet**. Top right you see its level, loyalty level and free training points, and one sentence tells you whether it can learn something right now – or what it lacks. Without a pet, it asks you to call one.
+
+On the left is every rank you have, in groups: **Learnable now** (green), **Not enough training points** (yellow), **Pet level too low** (red), **Your pet already has it** and **For other families** (grey). Hover for the reason. Training points (TP) come with your pet's level and loyalty; only the difference to a lower rank counts – if your pet has *Bite 3*, *Bite 4* costs only the difference. Costs are those of your pet's family: a crab learns *Dash 1* for free, a wolf pays 15 TP. Without a pet, and for other families, you see both: *15 TP (0 TP)*. **Show** hides any of these groups.
 
 ![Training tab for a raptor: every rank with its state and cost on the left, the selected rank with the pet level it needs, its cost and the families that can learn it on the right (German client)](../images/training.jpg)
 
@@ -325,20 +327,21 @@ Switch **Share observations** off and nothing is sent or received.
 - **Names, family and level** of a beast appear as soon as you have seen it yourself, otherwise once 3 other characters have reported the same (for the name: 3 characters with your client's language). Until then you see what the shipped data or your own tracks know, or *Unknown beast (#ID)*.
 - **WoW Forever is new** and still changes. Where nothing is known, the addon says so instead of guessing.
 
-## Higher ranks for your pet
+## What your pet can learn
 
-Your pet has *Bite* rank 5 and is high enough for rank 6? The addon tells you. It only looks at abilities your pet already has, and at ranks its level allows.
+Your pet has *Bite* rank 5 and is high enough for rank 6? You know *Cower*, but your pet does not? The addon tells you, as soon as you have learned *Beast Training*. It only looks at ranks your pet's level allows.
 
 | | What it means | What to do |
 | --- | --- | --- |
 | green arrow, *Rank 6 learnable* | you have the rank and your pet has enough training points | open *Beast Training* and teach it |
+| yellow plus, *3 new abilities learnable* | abilities your pet does not have at all yet; you have a rank, its family can learn them, and it has enough training points | have a look at the *Training* tab |
 | blue arrow, *Rank 6: you lack it* | you do not have the rank yet, and your pet has enough training points for it | get it from a beast or the pet trainer; the *Abilities* tab shows where |
 | no arrow, *Rank 6: not enough TP* | your pet is short of training points for a higher rank | nothing for now; this line is only in the tooltip of the ability |
 
 You see it in these places:
 
-- **pet frame:** an arrow at the circle with your pet's level – green if there is something to teach, otherwise blue (not with *Show current level* switched off);
-- **tooltip of your pet:** one line per ability;
+- **pet frame:** one sign at the circle with your pet's level – the green arrow first, then the yellow plus, then the blue arrow (not with *Show current level* switched off);
+- **tooltip of your pet:** one line per higher rank, and one for all new abilities together;
 - **tooltip of the ability**, on the pet action bar and in the spellbook;
 - **spellbook**, on your pet's page: an arrow at the icon and the text behind the rank.
 
@@ -352,7 +355,13 @@ Green names the highest rank you can teach right now, because your pet can skip 
 
 **No blue arrow although you lack a rank?** Either your pet is short of training points, or the addon does not know your ranks yet: It only says *you lack it* once it knows what you have. Open *Beast Training* once with your pet. The other way round, a rank you just learned from the pet trainer can keep its blue arrow until you open *Beast Training* the next time.
 
-If you do not want this, switch off *Point out higher ranks* in the settings.
+**The yellow plus goes away** once you have opened the *Training* tab or *Beast Training* with that pet, even if you taught it nothing – you may be saving points on purpose. It comes back when there is something new.
+
+**When your pet advances**, that is with every new level and loyalty level, a banner shows everything it could learn, with the same signs, and a chat line names it. Click the banner to open *Training*, right-click to close it. In combat it waits until the fight is over, and if there is nothing to learn, there is no banner.
+
+**In the game's pet window** (character window, page of your pet) a line above the experience bar shows the free training points and how many abilities your pet can learn. Click it to open *Training*.
+
+If you do not want the signs, switch off *Show what your pet can learn* in the settings; for the banner and the chat line it is *Announce what your pet can learn when it advances*.
 
 ## Pet frame
 
@@ -369,7 +378,7 @@ Both can be switched off in the settings, one by one or together (*Pet frame add
 
 Game options → **AddOns → Forever Hunter Pets**, or the gear in the window.
 
-![Settings page with the logo and all options, from explorer mode with the hunting feats to pointing out higher ranks and sharing via the channel, and the note where your finds are stored (German client)](../images/settings.jpg)
+![Settings page with the logo and all options, from explorer mode with the hunting feats to showing what your pet can learn and sharing via the channel, and the note where your finds are stored (German client)](../images/settings.jpg)
 
 | Setting | Default | What it does |
 | --- | --- | --- |
@@ -384,9 +393,10 @@ Game options → **AddOns → Forever Hunter Pets**, or the gear in the window.
 | Show uncertain data | off | what 2 other characters have reported (fewer than 3), marked **?** |
 | Manual editing | off | tick or untick learned ranks by hand |
 | Pet frame additions | on | level and experience bar at the game's pet frame |
-| – Show current level | on | your pet's level in a circle at the pet frame; the arrow for a higher rank sits there too |
+| – Show current level | on | your pet's level in a circle at the pet frame; the signs for [what it can learn](#what-your-pet-can-learn) sit there too |
 | – Show experience bar | on | experience bar below the pet frame, numbers on hover |
-| Point out higher ranks | on | arrows and tooltip lines when your pet could have a [higher rank](#higher-ranks-for-your-pet) |
+| Show what your pet can learn | on | signs and tooltip lines for higher ranks and new abilities, see [What your pet can learn](#what-your-pet-can-learn) |
+| Announce what your pet can learn when it advances | on | banner and chat line at a new level or loyalty level |
 | Share observations | on | share with and receive from other players |
 | – Also share via the channel | on | join the channel `ForeverHunterPetsNet` to find other players of the addon (see [Sharing with other players](#sharing-with-other-players)) |
 

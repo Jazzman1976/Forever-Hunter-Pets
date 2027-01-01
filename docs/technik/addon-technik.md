@@ -15,7 +15,7 @@ tools/eigene/*.json  ──tools/build-data.mjs──>  tools/data.json  ──t
 | `Core/Index.lua` | Namen in Client-Sprache, Aufwand (`ns.Effort`), Lehrtiere je Rang, Fundorte und Zonen eines Tiers (Daten und gesammelte Zellen), Belegung; was eine Familie von Tieren lernen kann, gemeinsame und besondere Fähigkeiten (`ns.FamilyAbilities`, #345, dieselbe Belegung wie „Lernbar für“) |
 | `Core/Maps.lua` | Zone → uiMapID, Kartenkacheln, erkundete Gebiete, `/fhp zonen` |
 | `Core/Known.lua` | Lernstand: Ausbildungsfenster, Lernmeldung, Häkchen; was das aktive Pet kann (nur Anzeige); reicht beide Trainer-Listen an die Erhebung weiter |
-| `Core/Upgrades.lua` | Höhere Ränge des aktiven Pets (#340): die Regel (`ns.UpgradeOf`, `ns.UpgradeOfSpell`, `ns.UpgradeList`, `ns.UpgradeSummary`), Texte, Farben und Pfeil; dazu Stufe, freie TP und Kosten des Pets (`ns.PetLevel`, `ns.FreePoints`, `ns.NetCost`, auch für „Ausbildung“); siehe „Höhere Ränge“ |
+| `Core/Upgrades.lua` | Was das aktive Pet lernen könnte, höhere Ränge (#340) und neue Fähigkeiten (#347): die Regel (`ns.UpgradeOf`, `ns.UpgradeOfSpell`, `ns.UpgradeList`, `ns.UpgradeSummary`, `ns.NewCount`; ohne Blick auf die Einstellung `ns.LearnList`, `ns.LearnCount`), Texte, Farben, Pfeil und Plus (`media/plus.tga`, selbst gezeichnet); dazu Name, Stufe, TP und Kosten des Pets (`ns.PetName`, `ns.PetLevel`, `ns.FreePoints`, `ns.ShownPoints`, `ns.NetCost`, auch für „Ausbildung“) und `ns.HasBeastTraining`; siehe „Was das Pet lernen kann“ |
 | `Core/Observe.lua` | Beobachtungen beim Zähmen: was ein Tier wirklich mitbringt, und was daraus für die Belegung folgt |
 | `Core/Sightings.lua` | Sichtung beim Anvisieren: Name, Stufe, Einstufung, Familie |
 | `Core/Places.lua` | Fundorte als Zellen eines Rasters, nur aus der Nähe; `ns.HereZone()`: Gebiet des Spielers für „Aktuelles Gebiet“ in „Gebiet“, „Trophäen“ und „Jagderfolge“ |
@@ -36,18 +36,21 @@ tools/eigene/*.json  ──tools/build-data.mjs──>  tools/data.json  ──t
 | `UI/Trophies.lua` | Reiter „Trophäen“ (#291): oben links die Gebietsauswahl wie in „Gebiet“ (`ns.TrophyZoneSet`, Zuordnung über `ns.BeastZonesAll`), links die Familien (`ns.db.ui.trophyFam`), rechts die Wand mit Kopf (Trophäen, Spezialisierung, Ernährung, Fähigkeiten und besondere Fähigkeit der Familie, #345) und Kacheln (zwei je Reihe; links 400 breit wie in „Fähigkeiten“ und „Gebiet“), verborgene mit Fragezeichen und Tooltip; ein Klick auf ein offenes Tier öffnet die Tierseite mit dessen Skin. Im Editiermodus (`/fhp skins edit`, #298) dazu eine Zoom-Zeile im Kopf (Familie) und auf jeder offenen Kachel, der Knopf „Gruppe n“ und die Gruppenansicht an der Stelle der Wand: jede Nummer mit eigenem Modell, höchstens 8 zugleich (blättern), entladen beim Schließen, beim Verlassen des Editiermodus und beim Schließen des Reiters (`holder:Clear` in `UI/MapCanvas.lua`). Zeichnet neu bei Modus- und Einstellungswechsel, wenn sichtbar; ein geänderter Abstand zeichnet nur neu, ohne die Tiere neu zu ordnen (`ns.TrophiesRedraw`) |
 | `UI/Feats.lua` | Reiter „Jagderfolge“ (#184), nur mit `ns.FeatsOn()`: links „Anzeigen“ (offen, geschafft; `ForeverHunterPetsCharDB.filters.feats`, nur Abgewähltes), darunter Übersicht und Gruppen, rechts Karten; in „Gebiete“ statt der Überschrift die Gebietsauswahl (#321), je Gebiet eine Karte mit so vielen Zeilen wie Jagderfolgen (`map` und `label` aus `ns.Feats()`), jede aufgebaut wie die übrigen Jagderfolge (`parts` und `fill`, #325); in der Übersicht der Jägerrang; die Karten sind keine Knöpfe und reagieren nicht auf die Maus (#338) |
 | `UI/FeatAlert.lua` | Meldung eines Jagderfolgs (#184): Erfolgsbanner des Spiels mit eigenem Inhalt, Ton, Chatzeile; ohne die Vorlage nur Ton und Chatzeile |
-| `UI/Training.lua` | Ansicht „Ausbildung“: Zustände je Rang, Mehrfachauswahl „Anzeigen“, Knopf „Wildtierausbildung öffnen“ |
+| `UI/LearnAlert.lua` | Meldung beim Aufstieg des Pets (#347): Banner mit allen Fähigkeiten, Chatzeile mit Spruch, Auslöser, `/fhp lernen`; siehe „Was das Pet lernen kann“ |
+| `UI/LearnAlert.xml` | Vorlage `ForeverHunterPetsLearnAlertTemplate` für dieses Banner: erbt von `AlertFrameTemplate`, bringt Größe und die beiden Animationen mit; den Inhalt baut die Lua-Datei |
+| `UI/PetWindow.lua` | Zeile im Begleiterfenster (#347): eigener Rahmen an `PaperDollPetLevelInfo`, an der EP-Leiste nur ausgerichtet; Klick öffnet „Ausbildung“ |
+| `UI/Training.lua` | Ansicht „Ausbildung“: rechts oben der Kopf mit dem Pet (Porträt, Stufe, Treuestufe, TP, ein Satz; ohne Pet ein Platzhalter gleicher Höhe, #347), Zustände je Rang als Gruppen mit Überschrift, Mehrfachauswahl „Anzeigen“, Knopf „Wildtierausbildung öffnen“ |
 | `UI/ModeDialog.lua` | Startansicht: Entdecker- und Komplettmodus nebeneinander, je mit eckigem Icon (`W.AbilityIcon`) und Knopf (#177), darunter nach einer Linie Hinweise mit goldenem Stichwort (#303); einmal je Charakter; Schließen = Entdeckermodus; `/fhp start`; `/fhp modus` (#179: über die Einstellung `ns.modeSetting`, vor dem Komplettmodus eine Rückfrage per `StaticPopup`) |
 | `UI/WhatsNew.lua` | Fenster „Neue Version“ (#242): Punkte je Version (`NEWS`, gepflegt im Release-Branch), Logik, wann es aufgeht, `/fhp neu` |
 | `UI/Tour.lua` | Tour beim ersten Öffnen im Entdeckermodus (#178): Sprechblase mit neun Schritten (seit #185 mit dem Reiter „Trophäen“, seit #184 mit „Jagderfolge“; ohne diesen Reiter acht), goldener Rahmen um das Ziel, schaltet die Reiter über `ns.frame.ShowView`; Ziele aus `ns.frame.tabs` und `ns.frame.area.tour` (Liste, Kästchen, Karte, Zähler); einmal je Account (`ForeverHunterPetsDB.tourSeen`); `/fhp tour` |
 | `UI/Area.lua` | Reiter „Gebiet“: Zonenauswahl, links die Tiere der Zone (immer eins gewählt; Entdeckermodus mit Status-Tag und anonym bis zur Fährte, Komplettmodus alle benannt), rechts dessen Fundorte auf der Karte und die Zähler „X von Y“ als ganze Sätze (#176); im Entdeckermodus auch verborgene Tiere anklickbar, Hinweise im Tooltip der Zeile und auf der Karte (#175); zwei Gruppen mit Überschrift, Lehrtier-Kacheln rund (12 je Reihe, zwei Reihen, #300, #331); die drei Titel links neben Sätzen und Kacheln dürfen in jeder Sprache höchstens gut 75 Einheiten breit sein (`LABEL_W` = 82), sonst schneidet der Client sie ab; rotes x an der Kachel eines Rangs, der dem Jäger fehlt (`W.LackMark`, #314), Wort und Farbe in den Tooltips aus `ns.KnownState` wie im Tier-Tooltip; der Name über der Karte öffnet die Tierseite (#337, im Entdeckermodus ab `ns.Studied`), die beim ersten Klick entsteht und Titel, Karte und Zähler ablöst; `v.closePage` schließt sie bei Tier-, Gebiets- und Moduswechsel und vor der Tour |
-| `UI/Main.lua` | Fenster, Reiter, Zahnrad zu den Einstellungen (`ns.OpenSettings` öffnet per `Settings.OpenToCategory` die eigene Kategorie und schließt das Fenster) |
+| `UI/Main.lua` | Fenster, Reiter, `ns.OpenView` (öffnet das Fenster mit einer Ansicht, für Banner und Begleiterfenster), Zahnrad zu den Einstellungen (`ns.OpenSettings` öffnet per `Settings.OpenToCategory` die eigene Kategorie und schließt das Fenster) |
 | `UI/Settings.lua` | Seite im Addon-Menü, Knopf an der Minikarte; oben das Logo als eigenes Element (`Settings.CreateElementInitializer` mit der Vorlage aus `UI/Settings.xml`, #5) |
 | `UI/Settings.xml` | Vorlage `ForeverHunterPetsLogoTemplate` für das Logo (aus `media/logo.tga`): erbt von der Überschrift des Clients (`SettingsListSectionHeaderTemplate`) und damit deren `Init`, bringt Höhe und Bild mit. Eigene Vorlage heißt eigener Pool in der Einstellungsliste – die Rahmen erscheinen nie auf fremden Seiten, und beim Aufbau der Liste läuft kein Code des Addons. Ebenso `ForeverHunterPetsNoteTemplate` für den Hinweis ganz unten (#184): Der Text kommt aus der Globalen `FOREVERHUNTERPETS_SETTINGS_NOTE` (`Core/Init.lua`), nicht aus dem Namen des Eintrags, denn den zeigt die Überschrift auch als Tooltip |
 | `UI/Tooltip.lua` | Tier-Tooltip: Status des Tiers in der Zone („Fährte aufgenommen“, Fährte, gefunden, bekannt; nimmt Fährte und Fundort notfalls selbst auf), Angriffstempo, Ränge mit Lernstand; dazu die Warnzeile im Tooltip eines Pet-Zaubers (#278) |
 | `UI/PetMenu.lua` | Menü des eigenen Pets (#278): „!“ vor „Freilassen“ und Tooltip mit den Rängen, die das Pet kann und der Jäger noch nicht; über `Menu.ModifyMenu`, ohne es bleibt das Menü unverändert |
 | `UI/PetXP.lua` | Stufe und EP-Leiste am Pet-Rahmen des Clients (#120): eigene Rahmen, an `PetFrame` gehängt (Leiste unter `PetFrameManaBar`, Kreis unten links), am `PetFrame` selbst wird nichts verändert. Werte aus `GetPetExperience()` und `UnitLevel("pet")` durch `ns.clean`; Höchststufe, wenn keine EP mehr nötig sind oder das Pet die Stufe des Jägers hat. Nur über Ereignisse (`UNIT_PET_EXPERIENCE`, `UNIT_LEVEL`, `UNIT_PET`, `PET_UI_UPDATE`, `PLAYER_ENTERING_WORLD`, `PLAYER_LEVEL_UP`), erzeugt einmal außerhalb des Kampfs. Fehlt `PetFrame` oder `GetPetExperience`, passiert nichts. Einstellungen `petFrame`, `petFrameLevel`, `petFrameXP` in `ns.db.ui` |
-| `UI/SpellBook.lua` | Pfeil und Text im Zauberbuch des Pets (#340): eigene Rahmen an den Einträgen, siehe „Höhere Ränge“ |
+| `UI/SpellBook.lua` | Pfeil und Text im Zauberbuch des Pets (#340): eigene Rahmen an den Einträgen, siehe „Was das Pet lernen kann“ |
 
 **Gebaut wird nur, was zu sehen ist** (#50). Alle Reiter bauen ihre Liste nur neu, wenn sie zu sehen sind. *Ausbildung* und *Gebiet* zeichnen beim Öffnen ohnehin neu; *Fähigkeiten* merkt sich im Hintergrund nur, dass sie veraltet ist (`v.stale`: Lernstand, fremde Zähmungen, Erhebung, Einstellungen, Stufe, Zone, Pet), und baut beim nächsten Öffnen des Fensters oder Reiters einmal neu (`rebuild`, über `OnShow`).
 
@@ -76,7 +79,7 @@ Pet dann keinen offenen Rang der Fähigkeit, bleibt die Meldung ohne Folge, und 
 nächsten Öffnen der Wildtierausbildung dazu. Die letzten 20 Lernmeldungen und was daraus wurde stehen in
 `ForeverHunterPetsDB.learnLog`; `learnUnreadable` zählt Systemmeldungen, die als geheimer Wert kamen.
 
-**Höhere Ränge** (#340). `Core/Upgrades.lua` rechnet für das aktive Pet je Fähigkeit einen Zustand aus (`ok`, `lacking`, `tp`)
+**Was das Pet lernen kann** (#340, #347). `Core/Upgrades.lua` rechnet für das aktive Pet je Fähigkeit einen Zustand aus (`ok`, `lacking`, `tp`, für noch nicht gelernte `new`)
 und merkt ihn sich; die Anzeigen lesen nur. Neu gerechnet wird 0,2 s nach dem ersten von mehreren Ereignissen (Lernstand,
 `UNIT_PET` und `SPELLS_CHANGED` über `ns.OnKnownChanged`, `UNIT_LEVEL`, `UNIT_PET_TRAINING_POINTS`), nie im Kampf: Dort bleibt der
 letzte Stand, `PLAYER_REGEN_ENABLED` holt nach. Das Zauberbuch (`UI/SpellBook.lua`) bekommt eigene Rahmen an den Einträgen von
@@ -84,6 +87,18 @@ letzte Stand, `PLAYER_REGEN_ENABLED` holt nach. Das Zauberbuch (`UI/SpellBook.lu
 Wirken aus dem Zauberbuch nicht verunreinigt wird; ob geblättert wurde, sieht ein eigener Rahmen alle 0,2 s nach, solange das
 Zauberbuch offen ist. Der blaue Pfeil ist das entfärbte und getönte Atlas-Bild
 `bags-greenarrow`, zweimal übereinander, das obere aufhellend (`ADD`): Einfach getönt war er im Test viel zu dunkel.
+Kennt der Jäger die Wildtierausbildung (5149) nicht, gibt es keinen Zustand und damit keinen Hinweis. Die Einstellung
+`higherRanks` gilt für Zeichen und Tooltips, `petAlert` für die Meldung.
+
+**Gesehen** (#347): Öffnet man „Ausbildung“ oder die Wildtierausbildung (erkannt an ihrem Zauber, der Tierausbilder hat keinen),
+merkt sich das Addon die neuen Fähigkeiten dieses Pets, und das Plus geht aus:
+`ForeverHunterPetsCharDB.learnSeen = { { pet = "n11", ids = { [Zauber-ID] = true } } … }`, höchstens 30 Pets, das zuletzt
+benutzte hinten. `pet` ist `n` und die `petNumber`; nennt der Client keine oder mehrere, `f` und die Familie.
+
+**Meldung beim Aufstieg** (#347, `UI/LearnAlert.lua`): Verglichen werden Stufe und gesamte TP desselben gerufenen Pets (GUID), 1,5 s
+nach dem ersten Ereignis. Stieg die Stufe, heißt es „Neue Stufe“, stiegen nur die Punkte, „Neue Treuestufe“. Der erste Stand nach
+dem Rufen ist der Ausgangswert und darf sich 5 s lang setzen; gespeichert wird nichts. Im Kampf wird nicht verglichen,
+`PLAYER_REGEN_ENABLED` holt es nach. Die Warteschlange beider Banner des Addons baut `W.AlertQueue` (`UI/Widgets.lua`).
 
 **Was das Pet kann, ist kein Lernstand.** Ein frisch gezähmtes Tier bringt seinen Rang mit, der Jäger
 kennt ihn aber erst, wenn das Tier ihn im Kampf oft genug eingesetzt hat und die Lernmeldung kommt.
@@ -116,7 +131,7 @@ Vergleichen einen Fehler werfen. Alles, was aus der API kommt, läuft deshalb du
 und gelesen wird der Lernstand nur außerhalb des Kampfs. Ob man im Kampf ist, fragt jede Stelle über `ns.InCombat()` (`Core/Init.lua`, #71): Er liefert immer true oder false, und ein geheimer Wert gilt als Kampf. Nur die API-Probe (`Core/Probe.lua`) ruft `InCombatLockdown` roh auf, weil sie zeigen soll, was der Client liefert.
 
 **Zustände in „Ausbildung“.** Je Rang, den der Jäger kennt, für das aktive Pet: `ok` (grün, jetzt lernbar),
-`tp` (gelb, zu wenig freie Trainingspunkte), `later` (rot, Pet-Stufe zu niedrig), `has` (grau, hat das Pet
+`tp` (gelb, zu wenig freie Ausbildungspunkte), `later` (rot, Pet-Stufe zu niedrig), `has` (grau, hat das Pet
 schon), `no` (grau, Familie kann es nicht lernen). Stufe geht vor Punkten. Die freien Punkte kommen aus
 `C_PetInfo.GetPetTrainingPoints()` (gesamt minus verbraucht, kann negativ sein). Hat das Pet schon einen
 niedrigeren Rang der Fähigkeit, zählt nur die Differenz der Kosten (`netCost`), gerechnet mit den Preisen
