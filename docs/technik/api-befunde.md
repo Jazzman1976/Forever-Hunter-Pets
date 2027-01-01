@@ -289,5 +289,7 @@ Gemessen wurde mit einem Entwicklerbefehl, den es nur im Branch von #223 gab (ni
 ## Begleiterfenster und Treuestufe (Client-Oberfläche 1.60.1, nur im Code gelesen, 01.01.2027, #347)
 
 - **Treuestufe:** `C_PetInfo.GetPetLoyalty()` liefert den Text, den das Begleiterfenster hinter Stufe und Familie setzt, oder nichts. Als Zahl steht sie je Pet in `C_StableInfo.GetActivePetList()` (`loyaltyLevel`).
+  - Im Spiel gemessen (Maintainer, 01.01.2027): „(Treuestufe 1) Rebellisch“ und `loyaltyLevel` 1 bei einer frisch gezähmten Katze der Stufe 37.
+- **Nummer des Pets:** `petNumber` aus derselben Liste steht nicht in `UnitGUID("pet")` (dieselbe Messung). Welcher Eintrag das gerufene Pet ist, lässt sich darüber also nicht sagen; mit mehreren Pets in der Liste noch nicht geprüft.
 - **Begleiterfenster:** Es ist eine Seite des Charakterfensters (`CharacterFrame`). `PaperDollPetLevelInfo` ist genau dann zu sehen, wenn die Seite des Pets offen ist. Die EP-Leiste `PetPaperDollFrameExpBar` (257 × 29) blendet der Client aus, wenn es keine EP mehr gibt; was dort dauerhaft stehen soll, darf also nicht ihr Kind sein.
 - **Meldungen mit eigener Vorlage:** `AlertFrame:AddQueuedAlertFrameSubSystem` nimmt den Namen jeder Vorlage, die von `AlertFrameTemplate` erbt. Sie braucht die Animationen `animIn` und `waitAndAnimOut` (darin `animOut`); `glow` und `shine` sind freiwillig.
