@@ -45,6 +45,7 @@ UI\Feats.lua
 UI\FeatAlert.lua
 UI\LearnAlert.xml
 UI\LearnAlert.lua
+UI\PetWindow.lua
 UI\Main.lua
 UI\ModeDialog.lua
 UI\Tour.lua
