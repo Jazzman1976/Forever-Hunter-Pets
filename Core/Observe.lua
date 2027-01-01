@@ -517,6 +517,7 @@ local function activePets()
   end
   return out
 end
+ns.ActivePets = activePets   -- auch für Core/Upgrades.lua (#347)
 
 -- creatureID des Pets, das seit before neu ist; nil, solange es keins gibt, und wenn es mehr als eins ist
 local function newPetCreature(before)

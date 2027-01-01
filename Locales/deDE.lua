@@ -95,6 +95,9 @@ ns.Locales.deDE = {
   ["%s learnable"] = "%s lernbar",
   ["%s: you lack it"] = "%s fehlt dir",
   ["%s: not enough TP"] = "%s: zu wenig TP",
+  -- Neue Fähigkeiten des Pets (#347)
+  ["1 new ability learnable"] = "1 neue Fähigkeit lernbar",
+  ["%d new abilities learnable"] = "%d neue Fähigkeiten lernbar",
   ["Point out higher ranks"] = "Höhere Ränge melden",
   ["Tells you when your pet could have a higher rank of an ability: with an arrow at its level in the pet frame and in the spellbook, and in the tooltips of the pet and its abilities. Green means you have the rank and can teach it now, blue means you still lack it. The arrow at the pet frame only shows while “Show current level” is on."] = "Sagt dir, wenn dein Pet einen höheren Rang einer Fähigkeit haben könnte: mit einem Pfeil an seiner Stufe am Pet-Rahmen und im Zauberbuch und in den Tooltips des Pets und seiner Fähigkeiten. Grün heißt, du hast den Rang und kannst ihn jetzt lehren, Blau heißt, er fehlt dir noch. Der Pfeil am Pet-Rahmen erscheint nur, solange „Aktuelle Stufe anzeigen“ an ist.",
   ["1 rank added to your learned list: %s"] = "1 Rang neu im Lernstand: %s",
