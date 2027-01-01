@@ -140,10 +140,10 @@ end)
 -- beim Zähmen mit anderen Spielern geteilt werden, auch über den Kanal ForeverHunterPetsNet (shareChannel, #241);
 -- den Lernstand von Hand ändern (manualEdit) ist standardmäßig aus;
 -- Stufe und EP-Leiste am Pet-Rahmen (petFrame mit petFrameLevel und petFrameXP, #120);
--- Hinweis auf höhere Ränge des Pets (higherRanks, #340)
+-- Zeichen für das, was das Pet lernen kann (higherRanks, #340, #347), und die Meldung bei seinem Aufstieg (petAlert, #347)
 local DEFAULTS = { ui = { minimap = true, minimapAngle = 215, keepFilters = true, tooltip = true, tooltipGapBefore = true, tooltipGapAfter = false,
   showUncertain = false, showUnproven = false, share = true, shareChannel = true, manualEdit = false, tooltipShowKnown = true,
-  petFrame = true, petFrameLevel = true, petFrameXP = true, higherRanks = true } }
+  petFrame = true, petFrameLevel = true, petFrameXP = true, higherRanks = true, petAlert = true } }
 -- je Charakter: Lernstand { [Fähigkeit] = { Ränge } } und die zuletzt gewählten Filter
 -- (show: abgewählte Häkchen = false; zone, fam: ID, "current" oder nichts für „Alle“)
 local CHAR_DEFAULTS = { known = {}, filters = { show = {} } }
@@ -214,6 +214,8 @@ SlashCmdList.FOREVERHUNTERPETS = function(msg)
     ns.SafeCall("tour", ns.TourCommand)   -- Tour des Entdeckermodus noch einmal (#178)
   elseif cmd == "neu" or cmd == "news" then
     ns.SafeCall("news", ns.NewsCommand)   -- Fenster „Neue Version“ jederzeit (#242)
+  elseif cmd == "lernen" or cmd == "learn" then
+    ns.SafeCall("learn", ns.LearnTest)   -- Entwicklerbefehl: Banner „kann etwas lernen“ zeigen (#347), nicht in der Hilfe
   elseif cmd == "zonen" or cmd == "zones" then
     ns.SafeCall("zones", ns.ZoneReport)
   else

@@ -176,6 +176,13 @@ local function create()
   return f
 end
 
+-- Öffnet das Fenster mit dieser Ansicht, für Klicks auf Banner (UI/FeatAlert.lua, UI/LearnAlert.lua) und die Zeile im
+-- Begleiterfenster (UI/PetWindow.lua); während der Tour bleibt deren Ansicht
+function ns.OpenView(key)
+  if not (ns.frame and ns.frame:IsShown()) then ns.Toggle() end
+  if ns.frame and ns.frame:IsShown() and not (ns.TourStep and ns.TourStep()) then ns.frame.ShowView(key) end
+end
+
 function ns.Toggle()
   -- ein Charakter ohne gewählten Modus wird erst gefragt (UI/ModeDialog.lua), damit nichts spoilert
   if not ns.ModeChosen() then

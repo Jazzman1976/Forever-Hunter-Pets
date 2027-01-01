@@ -33,6 +33,19 @@ function ns.PetLevel()
   return (level and level > 0) and level or nil
 end
 
+-- Eigener Name des aktiven Pets; nil ohne Pet und wenn es keinen hat, dann heißt es für den Client wie seine Familie
+function ns.PetName()
+  if not (UnitName and UnitExists) then return nil end
+  local ok, exists = pcall(UnitExists, "pet")
+  if not (ok and ns.clean(exists)) then return nil end
+  local ok2, name = pcall(UnitName, "pet")
+  name = ok2 and ns.clean(name)
+  if type(name) ~= "string" or name == "" or name == UNKNOWNOBJECT then return nil end
+  local ok3, family = pcall(UnitCreatureFamily, "pet")
+  if (ok3 and ns.clean(family) == name) or ns.FamilyName((ns.PetFamily())) == name then return nil end
+  return name
+end
+
 -- freie Ausbildungspunkte des aktiven Pets (gesamt minus verbraucht) und die gesamten, oder nil. Ein frisch gezähmtes Tier
 -- hat negative: Gerechnet wird mit dem genauen Wert, gezeigt wird wie im Spiel 0 (ns.ShownPoints, #347)
 function ns.FreePoints()
