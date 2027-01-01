@@ -1,6 +1,6 @@
 -- #184: Meldung eines Jagderfolgs. Eben Geschafftes einzeln, Nachgetragenes in einem Banner (genau einer: sein Name,
 -- keiner: nichts), nie im Kampf; Klick öffnet den Reiter; ohne die Vorlage des Clients bleiben Ton und Chatzeile.
--- lädt: UI/Widgets.lua UI/Feats.lua UI/FeatAlert.lua
+-- lädt: UI/Widgets.lua UI/Feats.lua UI/FeatAlert.lua UI/Main.lua
 local D = NS.Data
 C_Map = { GetMapInfo = function(id) return { name = "Zone " .. id } end }
 GameFontBlackTiny, GameFontNormal, GameFontNormalSmall = {}, {}, {}

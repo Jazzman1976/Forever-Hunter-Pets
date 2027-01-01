@@ -227,15 +227,20 @@ local function registerSettings()
     end
   end
   petSub("ForeverHunterPets_PetFrameLevel", "petFrameLevel", L["Show current level"],
-    L["Shows your pet's level in a small circle at the bottom left of the pet frame. The arrow for a higher rank sits there too."])
+    L["Shows your pet's level in a small circle at the bottom left of the pet frame. The signs for what it can learn sit there too."])
   petSub("ForeverHunterPets_PetFrameXP", "petFrameXP", L["Show experience bar"],
     L["Shows a slim experience bar below the pet frame."])
-  -- Höhere Ränge (#340): ein Schalter für Tooltips, Pet-Rahmen und Zauberbuch zusammen, wirkt sofort
+  -- Höhere Ränge (#340) und neue Fähigkeiten (#347): ein Schalter für Tooltips, Pet-Rahmen und Zauberbuch, wirkt sofort
   local higher = Settings.RegisterAddOnSetting(category, "ForeverHunterPets_HigherRanks", "higherRanks", ns.db.ui,
-    Settings.VarType.Boolean, L["Point out higher ranks"], true)
+    Settings.VarType.Boolean, L["Show what your pet can learn"], true)
   higher:SetValueChangedCallback(function() ns.SafeCall("upgrades", ns.UpdateUpgrades) end)
   Settings.CreateCheckbox(category, higher,
-    L["Tells you when your pet could have a higher rank of an ability: with an arrow at its level in the pet frame and in the spellbook, and in the tooltips of the pet and its abilities. Green means you have the rank and can teach it now, blue means you still lack it. The arrow at the pet frame only shows while “Show current level” is on."])
+    L["Signs at your pet's level in the pet frame and in the spellbook, and lines in the tooltips of the pet and its abilities. Green arrow: it can learn a higher rank now. Yellow plus: it can learn something new, until you have opened “Training” or Beast Training. Blue arrow: there is a higher rank you still lack. The signs at the pet frame only show while “Show current level” is on."])
+  -- Banner und Chatzeile bei neuer Stufe oder Treuestufe (#347), unabhängig von den Zeichen
+  local petAlert = Settings.RegisterAddOnSetting(category, "ForeverHunterPets_PetAlert", "petAlert", ns.db.ui,
+    Settings.VarType.Boolean, L["Announce what your pet can learn when it advances"], true)
+  Settings.CreateCheckbox(category, petAlert,
+    L["When your pet reaches a new level or loyalty level, a banner and a chat line show what it could learn. Never in combat, and only if there is something to show."])
   local share = Settings.RegisterAddOnSetting(category, "ForeverHunterPets_Share", "share", ns.db.ui,
     Settings.VarType.Boolean, L["Share observations"], true)
   share:SetValueChangedCallback(function() ns.SafeCall("share", ns.ShareChanged) end)

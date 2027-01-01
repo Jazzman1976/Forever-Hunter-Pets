@@ -49,7 +49,8 @@ is(state({ 1, 2, 4 }, 100, 30, { [900002] = true }), "lacking3", "Rang 4 bekannt
 is(state({}), nil, "leerer Lernstand: kein „fehlt dir“")
 is(state({ 1 }, 100, 40, { [900002] = true }), nil, "Rang des Pets nicht im Lernstand: kein „fehlt dir“")
 is(state({ 1, 2, 3, 4 }, 100, 60, { [900004] = true }), nil, "Rang 5 ohne Pet-Stufe: kein Hinweis")
-is(state({ 1, 2, 3, 4 }, 100, 40, { [1] = true }), nil, "Pet hat die Fähigkeit nicht: kein Hinweis")
+is(state({ 1, 2, 3, 4 }, 100, 40, { [1] = true }), "new4", "Pet hat die Fähigkeit nicht: neu, seit #347")
+ok(#NS.UpgradeList() == 0, "dafür kein Pfeil")
 is(state({ 1, 2, 3, 4 }, 100, 40, {}), nil, "kein Pet: kein Hinweis")
 
 -- unbekannte Kosten: lernbar wie im Reiter „Ausbildung“; unbekannte Punkte: keine Aussage

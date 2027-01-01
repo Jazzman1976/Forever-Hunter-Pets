@@ -1,0 +1,24 @@
+<Ui xmlns="http://www.blizzard.com/wow/ui/">
+  <!-- Forever Hunter Pets · Banner „Bruno kann etwas lernen“ (#347). Eine eigene Vorlage für die Warteschlange der
+       Spielmeldungen: Die des Spiels hat eine feste Höhe und ein Wappen für Punkte, hier stehen ein oder zwei Reihen
+       Symbole. Hier steht nur, was die Warteschlange braucht, Klicks und die beiden Animationen mit den Zeiten des Spiels;
+       den Inhalt baut UI/LearnAlert.lua. -->
+  <ContainedAlertFrame name="ForeverHunterPetsLearnAlertTemplate" parent="UIParent" hidden="true" virtual="true" inherits="AlertFrameTemplate">
+    <Size x="392" y="106"/>
+    <Animations>
+      <AnimationGroup parentKey="animIn">
+        <Alpha fromAlpha="1" toAlpha="0" duration="0" order="1"/>
+        <Alpha fromAlpha="0" toAlpha="1" duration="0.2" order="2"/>
+      </AnimationGroup>
+      <AnimationGroup parentKey="waitAndAnimOut">
+        <Alpha startDelay="4.05" fromAlpha="1" toAlpha="0" duration="1.5" parentKey="animOut">
+          <Scripts>
+            <OnFinished>
+              self:GetRegionParent():Hide();
+            </OnFinished>
+          </Scripts>
+        </Alpha>
+      </AnimationGroup>
+    </Animations>
+  </ContainedAlertFrame>
+</Ui>

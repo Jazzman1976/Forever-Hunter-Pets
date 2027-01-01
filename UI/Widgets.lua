@@ -582,6 +582,39 @@ function W.HiddenBeasts(n)
   return n == 1 and ns.L["hidden beast"] or (ns.L["%d hidden beasts"]):format(n)
 end
 
+-- Bild des gerufenen Pets in ein rundes Icon (W.BeastIcon) legen: sein Porträt, ohne das vom Client sein Familien-Icon;
+-- ohne Pet das Fragezeichen (#347)
+function W.PetFace(icon)
+  local fam = ns.PetFamily()
+  icon:SetFace(fam and ns.FamilyIcon(fam) or nil)
+  if fam and SetPortraitTexture then pcall(SetPortraitTexture, icon, "pet") end
+end
+
+-- Warteschlange für Banner des Addons in den Meldungen des Spiels, unten in der Mitte (#184, #347). Liefert eine Funktion,
+-- die eine Meldung einreiht; fill(rahmen, meldung) richtet sie ein, prepare läuft einmal vor dem Anlegen. Die Rahmen
+-- gehören nur uns, die Meldungen des Spiels bleiben unberührt. Angelegt wird sie erst bei der ersten Meldung; geht sie in
+-- diesem Client nicht, geschieht nichts.
+function W.AlertQueue(where, template, fill, prepare)
+  local system   -- nil: noch nicht angelegt, false: geht nicht
+  -- Läuft in der Warteschlange des Clients: Ein Fehler darf dort nicht heraus. false heißt „nicht zeigen“.
+  local function setUp(f, a)
+    if ns.SafeCall(where, fill, f, a) then return true end
+    system = false
+    return false
+  end
+  return function(a)
+    if system == nil then
+      system = false
+      local ok, s = pcall(function()
+        if prepare then prepare() end
+        return AlertFrame:AddQueuedAlertFrameSubSystem(template, setUp, 2, 6)
+      end)
+      if ok and s then system = s end
+    end
+    if system and not pcall(system.AddAlert, system, a) then system = false end
+  end
+end
+
 function W.Pool(create)
   local pool = { items = {}, used = 0 }
   function pool:Reset()

@@ -4,8 +4,8 @@
 -- Methoden ersetzt, keine Skripte überschrieben, Lehre aus #5). Verbirgt der Client den Pet-Rahmen, verschwinden
 -- beide mit ihm. Fehlt PetFrame oder GetPetExperience (anderes Unit-Frame-Addon, API fehlt), passiert nichts.
 -- Nur über Ereignisse, kein OnUpdate.
--- Am Kreis sitzt ein Pfeil, wenn das Pet einen höheren Rang haben könnte (#340, Core/Upgrades.lua): grün „lernbar“,
--- sonst blau „fehlt dir“; welche Fähigkeiten es sind, sagt der Tooltip des Pets.
+-- Am Kreis sitzt höchstens ein Zeichen (Core/Upgrades.lua): grüner Pfeil „höherer Rang lernbar“, gelbes Plus „neue
+-- Fähigkeit lernbar“ (#347), blauer Pfeil „höherer Rang fehlt dir“ (#340); was genau, sagt der Tooltip des Pets.
 local _, ns = ...
 local L = ns.L
 

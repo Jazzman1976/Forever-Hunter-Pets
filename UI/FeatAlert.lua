@@ -3,29 +3,21 @@
 -- Eben Geschafftes bekommt je ein Banner. Nachgetragenes (erster Start, neue Version, Umschalten einer Einstellung)
 -- kommt in ein einziges: Der Client zeigt zwei zugleich und lässt sechs warten, der Rest ginge verloren. Bringt eben
 -- Geschafftes einen neuen Jägerrang, folgt dafür ein eigenes Banner; Nachgetragenes meldet ihn nicht.
--- Technik im Spiel geprüft (docs/technik/api-befunde.md): eine eigene Warteschlange mit der Vorlage des Clients. Ihre
--- Rahmen gehören nur uns, die Erfolge des Spiels bleiben unberührt. Angelegt wird sie erst bei der ersten Meldung.
--- Fehlt die Vorlage oder passt sie nicht mehr, bleiben Ton und Chatzeile.
+-- Technik im Spiel geprüft (docs/technik/api-befunde.md): eine eigene Warteschlange (W.AlertQueue) mit der Vorlage des
+-- Clients. Fehlt die Vorlage oder passt sie nicht mehr, bleiben Ton und Chatzeile.
 local _, ns = ...
 local L = ns.L
+local W = ns.W
 
 local TEMPLATE, SHIELD = "AchievementAlertFrameTemplate", "ui-achievement-shield-2"
 local DURATION, SOUND = 8, 73277
 local RANK_ICON = "Interface\\Icons\\ClassIcon_Hunter"
-local system   -- nil: noch nicht angelegt, false: geht in diesem Client nicht
-
--- Der Reiter „Jagderfolge“; während der Tour bleibt deren Ansicht
-local function openTab()
-  if not ns.FeatsOn() then return end
-  if not (ns.frame and ns.frame:IsShown()) then ns.Toggle() end
-  if ns.frame and ns.frame:IsShown() and not (ns.TourStep and ns.TourStep()) then ns.frame.ShowView("feats") end
-end
 
 -- Rechtsklick schließt wie bei den Meldungen des Spiels. Das Skript der Vorlage öffnete sonst das Erfolgsfenster, und
 -- das kennt unsere Jagderfolge nicht.
 local function onClick(self, button, down)
   if AlertFrame_OnClick and AlertFrame_OnClick(self, button, down) then return end
-  ns.SafeCall("feats", openTab)
+  if ns.FeatsOn() then ns.SafeCall("feats", ns.OpenView, "feats") end
 end
 
 local function fill(f, a)
@@ -39,25 +31,10 @@ local function fill(f, a)
   f.duration = DURATION
   f:SetScript("OnClick", onClick)
 end
--- Läuft in der Warteschlange des Clients: Ein Fehler darf dort nicht heraus. false heißt „nicht zeigen“.
-local function setUp(f, a)
-  if ns.SafeCall("feats", fill, f, a) then return true end
-  system = false
-  return false
-end
-
-local function banner(a)
-  if system == nil then
-    system = false
-    local ok, s = pcall(function()
-      -- lädt den Teil der Oberfläche, den die Vorlage beim Anlegen braucht
-      if AchievementFrame_LoadUI then AchievementFrame_LoadUI() end
-      return AlertFrame:AddQueuedAlertFrameSubSystem(TEMPLATE, setUp, 2, 6)
-    end)
-    if ok and s then system = s end
-  end
-  if system and not pcall(system.AddAlert, system, a) then system = false end
-end
+-- lädt vorher den Teil der Oberfläche, den die Vorlage beim Anlegen braucht
+local banner = W.AlertQueue("feats", TEMPLATE, fill, function()
+  if AchievementFrame_LoadUI then AchievementFrame_LoadUI() end
+end)
 
 local function pointsText(n)
   return n == 1 and L["1 hunting point"] or (L["%d hunting points"]):format(n)
