@@ -285,3 +285,9 @@ Gemessen wurde mit einem Entwicklerbefehl, den es nur im Branch von #223 gab (ni
 - **`AchievementFrame_LoadUI()` macht das Spielmenü nicht unsicher** (gemessen im Spiel, 27.12.2026): Nach dem Aufruf und einmal Öffnen des Spielmenüs meldet `issecurevariable(GameMenuFrame, "buttons")` weiter `true`; ebenso nach einer Änderung in den Optionen. Gemessen ist nur das Laden, nicht ein gezeigtes Banner.
 - **Offen: zwei Fehler im Bearbeitungsmodus** (27.12.2026, einmalig, nach `/reload` nicht wieder aufgetreten): `CompactUnitFrame.lua:698: attempt to compare local 'oldR' (a secret number value, while execution tainted by 'Forever-Hunter-Pets')` beim Betreten über das Spielmenü und beim Schließen. Ursache unbekannt. Tritt es wieder auf, vor dem `/reload` `/run print(issecurevariable(GameMenuFrame,"buttons"))` eingeben: `false` heißt, das Spielmenü ist betroffen, der zweite Wert nennt das Addon. `taintLog 1` schrieb in Forever keine Datei.
 - **Nicht geprüft:** ob der Aufruf andere Fenster des Clients stört (etwa das der Vermächtnisherausforderungen).
+
+## Begleiterfenster und Treuestufe (Client-Oberfläche 1.60.1, nur im Code gelesen, 01.01.2027, #347)
+
+- **Treuestufe:** `C_PetInfo.GetPetLoyalty()` liefert den Text, den das Begleiterfenster hinter Stufe und Familie setzt, oder nichts. Als Zahl steht sie je Pet in `C_StableInfo.GetActivePetList()` (`loyaltyLevel`).
+- **Begleiterfenster:** Es ist eine Seite des Charakterfensters (`CharacterFrame`). `PaperDollPetLevelInfo` ist genau dann zu sehen, wenn die Seite des Pets offen ist. Die EP-Leiste `PetPaperDollFrameExpBar` (257 × 29) blendet der Client aus, wenn es keine EP mehr gibt; was dort dauerhaft stehen soll, darf also nicht ihr Kind sein.
+- **Meldungen mit eigener Vorlage:** `AlertFrame:AddQueuedAlertFrameSubSystem` nimmt den Namen jeder Vorlage, die von `AlertFrameTemplate` erbt. Sie braucht die Animationen `animIn` und `waitAndAnimOut` (darin `animOut`); `glow` und `shine` sind freiwillig.
