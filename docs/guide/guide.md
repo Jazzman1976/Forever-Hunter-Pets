@@ -178,7 +178,7 @@ The page of your **active pet**. Top right you see its level, loyalty level and 
 
 On the left is every rank you have, in groups: **Learnable now** (green), **Not enough training points** (yellow), **Pet level too low** (red), **Your pet already has it** and **For other families** (grey). Hover for the reason. Training points (TP) come with your pet's level and loyalty; only the difference to a lower rank counts – if your pet has *Bite 3*, *Bite 4* costs only the difference. Costs are those of your pet's family: a crab learns *Dash 1* for free, a wolf pays 15 TP. Without a pet, and for other families, you see both: *15 TP (0 TP)*. **Show** hides any of these groups.
 
-![Training tab for a raptor: every rank with its state and cost on the left, the selected rank with the pet level it needs, its cost and the families that can learn it on the right (German client)](../images/training.jpg)
+![Training tab for a cat: every rank with its state and cost in groups on the left; on the right the pet with what it can learn now, what you still lack and what the pet trainer has, below it the selected rank with the pet level it needs, its cost and the families that can learn it (German client)](../images/training.jpg)
 
 The button **Open Beast Training** opens the game's window. Teaching happens there: the game does not let addons teach.
 
@@ -360,6 +360,8 @@ Green names the highest rank you can teach right now, because your pet can skip 
 **When your pet advances**, that is with every new level and loyalty level, a banner shows everything it could learn, with the same signs, and a chat line names it. Click the banner to open *Training*, right-click to close it. In combat it waits until the fight is over, and if there is nothing to show, there is no banner.
 
 **Abilities neither of you has:** The banner, the chat line and the *Training* tab also show what your pet could learn with its level and training points if only you had it. Abilities taught by beasts get a blue arrow (*Rank 1: you lack it*), those from the pet trainer are named in one line, *From the pet trainer: Great Stamina, Natural Armor*. This starts once you have opened *Beast Training* with a pet of the same family, because that window only lists what this family can learn. Whatever your pet lacks the points or the level for is listed under *Abilities*.
+
+![Banner at a new loyalty level of a cat: Bite and Great Stamina with a yellow plus, Cower and Claw with a blue arrow, and Natural Armor from the pet trainer (German client)](../images/banner.jpg)
 
 **In the game's pet window** (character window, page of your pet) a line above the experience bar shows the free training points and how many abilities your pet can learn. Click it to open *Training*.
 
