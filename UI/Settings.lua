@@ -235,7 +235,7 @@ local function registerSettings()
     Settings.VarType.Boolean, L["Show what your pet can learn"], true)
   higher:SetValueChangedCallback(function() ns.SafeCall("upgrades", ns.UpdateUpgrades) end)
   Settings.CreateCheckbox(category, higher,
-    L["Signs at your pet's level in the pet frame and in the spellbook, and lines in the tooltips of the pet and its abilities. Green arrow: it can learn a higher rank now. Yellow plus: it can learn something new, until you have opened “Training” or Beast Training. Blue arrow: there is a higher rank you still lack. The signs at the pet frame only show while “Show current level” is on."])
+    L["Signs at your pet's level in the pet frame and in the spellbook, and lines in the tooltips of the pet and its abilities. Green arrow: it can learn a higher rank now. Yellow plus: it can learn something new. Blue arrow: there is a higher rank you still lack. The sign at the pet frame goes away once you have opened “Training” or Beast Training, and comes back with something new or when your pet advances. It only shows while “Show current level” is on."])
   -- Banner und Chatzeile bei neuer Stufe oder Treuestufe (#347), unabhängig von den Zeichen
   local petAlert = Settings.RegisterAddOnSetting(category, "ForeverHunterPets_PetAlert", "petAlert", ns.db.ui,
     Settings.VarType.Boolean, L["Announce what your pet can learn when it advances"], true)

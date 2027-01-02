@@ -1,5 +1,5 @@
 -- lädt: UI/PetXP.lua UI/Tooltip.lua
--- #347: Gelbes Plus am Pet-Rahmen: nach dem grünen, vor dem blauen Pfeil; aus, sobald die Ausbildung offen war, wieder an
+-- #347, #349: Gelbes Plus am Pet-Rahmen: nach dem grünen, vor dem blauen Pfeil; aus, sobald die Ausbildung offen war, wieder an
 -- bei etwas Neuem; je Pet, bei unklarer Nummer je Familie. Die Zeile im Tooltip kommt und geht mit ihm.
 local D = NS.Data
 PetFrame, PetFrameManaBar = CreateFrame(), CreateFrame()
@@ -54,24 +54,25 @@ FireEvent("UNIT_SPELLCAST_SUCCEEDED", "player", "x", 1515)
 ok(sign() == "plus", "Tierausbilder und andere Zauber: Plus bleibt")
 GetNumTrainerServices = nil
 
--- Wildtierausbildung: aus, der blaue Pfeil wird sichtbar
+-- Wildtierausbildung: aus, auch der blaue Pfeil (#349)
 FireEvent("UNIT_SPELLCAST_SUCCEEDED", "player", "x", 5149)
-ok(sign() == "blau", "Wildtierausbildung geöffnet: Plus aus, Blau wird sichtbar")
-ok(not tip():find("neue Fähigkeit", 1, true) and tip():find("fehlt dir", 1, true), "Tooltip-Zeile ist mit weg")
+ok(sign() == nil, "Wildtierausbildung geöffnet: Plus und Blau aus")
+ok(not tip():find("neue Fähigkeit", 1, true) and tip():find("fehlt dir", 1, true), "Tooltip-Zeile ist mit weg, die zum höheren Rang bleibt")
 CLOCK = CLOCK + 2
 learn(920001)
-ok(sign() == "blau", "das Fenster bringt den Lernstand erst mit: gilt noch als gesehen")
+ok(sign() == nil, "das Fenster bringt den Lernstand erst mit: gilt noch als gesehen")
 CLOCK = CLOCK + 60
 NS.UpdateUpgrades()
-ok(sign() == "blau", "bleibt aus")
+ok(sign() == nil, "bleibt aus")
 learn(910002)
-ok(sign() == "blau", "höherer Rang einer schon gesehenen Fähigkeit: bleibt aus")
+ok(sign() == "plus", "höherer Rang einer schon gesehenen Fähigkeit: ist neu (#349)")
+NS.NoteLearnSeen()
 learn(930001)
 ok(sign() == "plus" and tip():find("1 neue Fähigkeit lernbar", 1, true), "etwas Neues kommt dazu: Plus wieder da, gezählt nur das Neue")
 
 -- Reiter „Ausbildung“ (UI/Training.lua ruft NoteLearnSeen)
 NS.NoteLearnSeen()
-ok(sign() == "blau", "Reiter geöffnet: aus")
+ok(sign() == nil, "Reiter geöffnet: aus")
 -- anderes Pet: eigenes Plus; zurück zum ersten: weiter aus
 pets = { { petNumber = 12, creatureID = 5 } }
 NS.UpdateUpgrades()
@@ -79,22 +80,22 @@ ok(sign() == "plus" and NS.NewCount() == 3, "zweites Pet: eigenes Plus")
 NS.NoteLearnSeen()
 pets = { { petNumber = 11, creatureID = 5 } }
 NS.UpdateUpgrades()
-ok(sign() == "blau" and #NS.char.learnSeen == 2, "zurück zum ersten: weiter aus, beide gemerkt")
+ok(sign() == nil and #NS.char.learnSeen == 2, "zurück zum ersten: weiter aus, beide gemerkt")
 -- mehrere Pets in der Liste: je Familie
 pets = { { petNumber = 11 }, { petNumber = 12 } }
 NS.UpdateUpgrades()
 ok(sign() == "plus", "Nummer unklar: je Familie, noch nicht gesehen")
 NS.NoteLearnSeen()
-ok(sign() == "blau" and NS.char.learnSeen[3].pet == "f1", "je Familie gemerkt")
+ok(sign() == nil and NS.char.learnSeen[3].pet == "f1", "je Familie gemerkt")
 C_StableInfo = nil
 NS.UpdateUpgrades()
-ok(sign() == "blau", "Client ohne Liste: dieselbe Familie")
+ok(sign() == nil, "Client ohne Liste: dieselbe Familie")
 
 -- zu wenig Punkte, dann wieder genug: schon gesehen
 free = 0; NS.UpdateUpgrades()
 ok(sign() == nil, "keine Punkte: kein Zeichen")
 free = 100; NS.UpdateUpgrades()
-ok(sign() == "blau", "Punkte zurück: kein neues Plus")
+ok(sign() == nil, "Punkte zurück: kein neues Plus")
 
 -- höchstens 30 Pets gemerkt, das älteste fällt weg
 C_StableInfo = { GetActivePetList = function() return pets end }

@@ -1,7 +1,7 @@
 -- Forever Hunter Pets · Was das aktive Pet lernen könnte: höhere Ränge von Fähigkeiten, die es schon hat (#340), und
 -- Fähigkeiten, die es noch gar nicht hat (#347). Eine Stelle entscheidet, alle Anzeigen fragen sie: Tooltips
 -- (UI/Tooltip.lua), Zeichen am Pet-Rahmen (UI/PetXP.lua), Zauberbuch (UI/SpellBook.lua), Banner beim Aufstieg
--- (UI/LearnAlert.lua) und Begleiterfenster (UI/PetWindow.lua). Welches Tier den Rang lehrt, sagt keine davon.
+-- (UI/LearnAlert.lua), Kopf von „Ausbildung“ (UI/Training.lua) und Begleiterfenster (UI/PetWindow.lua). Welches Tier den Rang lehrt, sagt keine davon.
 --
 -- Ohne Wildtierausbildung (5149) gibt es keinen dieser Hinweise: Auf Stufe 10 zähmt man erst Tiere auf Zeit und kann auch
 -- danach noch nichts beibringen. Gesammelt wird trotzdem.
@@ -196,12 +196,16 @@ end
 -- Begleiterfenster (ns.LearnList, ns.LearnCount)
 local function hints() return ns.db ~= nil and ns.db.ui.higherRanks ~= false end
 
--- ---- Gesehene neue Fähigkeiten je Pet (#347) ----
--- Das gelbe Plus geht aus, sobald die Ausbildung offen war, und kommt mit einer weiteren neuen Fähigkeit oder beim nächsten
--- Aufstieg des Pets wieder (ns.ForgetLearnSeen), zusammen mit dem Banner.
--- ForeverHunterPetsCharDB.learnSeen = { { pet = Kennzeichen, ids = { [Zauber-ID] = true } } … }, zuletzt Benutztes hinten.
--- Gemerkt wird die ID des genannten Rangs; gesehen ist eine Fähigkeit, wenn einer ihrer Ränge darin steht.
+-- ---- Gesehenes je Pet (#347, seit #349 für alle drei Zeichen) ----
+-- Das Zeichen am Pet-Rahmen geht aus, sobald die Ausbildung offen war. Es kommt wieder mit etwas Neuem und beim nächsten
+-- Aufstieg des Pets (ns.ForgetLearnSeen), zusammen mit dem Banner.
+-- ForeverHunterPetsCharDB.learnSeen = { { pet = Kennzeichen, ids = { [Zauber-ID] = true oder "lacking" } } … }, zuletzt
+-- Benutztes hinten. Gemerkt wird die ID des genannten Rangs: true war lernbar, "lacking" fehlte dem Jäger.
+-- Neu ist ein höherer Rang als der gesehene, oder wenn aus „fehlt dir“ „lernbar“ wurde. Ein niedrigerer nicht: Nach dem
+-- Ausbilden reichen die Punkte bei einer anderen Fähigkeit oft nur noch für weniger.
 local SEEN_PETS = 30
+-- Rangfolge am Pet-Rahmen: Höheres geht vor Neuem, Fehlendes steht hinten
+local SIGN_ORDER = { ok = 1, new = 2, lacking = 3 }
 local function seenEntry()
   for i, e in ipairs(ns.char and ns.char.learnSeen or {}) do
     if e.pet == key then return e, i end
@@ -209,27 +213,28 @@ local function seenEntry()
   return nil
 end
 
-local function seen(e, a)
+local function seen(e, a, u)
   if not e then return false end
   for _, r in ipairs(a.ranks) do
-    if e.ids[r.id] then return true end
+    local was = e.ids[r.id]
+    if was and r.rank >= u.r.rank and (was == true or u.state == "lacking") then return true end
   end
   return false
 end
 
--- alles Neue dieses Pets als gesehen merken; true, wenn etwas dazukam
+-- alles, was an diesem Pet ein Zeichen trägt, als gesehen merken; true, wenn etwas dazukam
 local function markSeen()
   if not (ns.char and key) then return false end
   local e, i = seenEntry()
   local ids = {}
   for a, u in pairs(current) do
-    if u.state == "new" and not seen(e, a) then ids[#ids + 1] = u.r.id end
+    if SIGN_ORDER[u.state] and not seen(e, a, u) then ids[u.r.id] = u.state == "lacking" and "lacking" or true end
   end
-  if #ids == 0 then return false end
+  if not next(ids) then return false end
   ns.char.learnSeen = ns.char.learnSeen or {}
   local list = ns.char.learnSeen
   if e then table.remove(list, i) else e = { pet = key, ids = {} } end
-  for _, id in ipairs(ids) do e.ids[id] = true end
+  for id, was in pairs(ids) do e.ids[id] = was end
   list[#list + 1] = e
   while #list > SEEN_PETS do table.remove(list, 1) end
   return true
@@ -249,7 +254,8 @@ function ns.ForgetLearnSeen()
 end
 
 -- Die Wildtierausbildung ging auf: Das meldet ihr Zauber, der Tierausbilder hat keinen. Das Fenster bringt den Lernstand
--- manchmal erst mit (Core/Known.lua), deshalb gilt auch als gesehen, was kurz danach dazukommt
+-- manchmal erst mit (Core/Known.lua), deshalb gilt auch als gesehen, was kurz danach dazukommt. Ebenso, was durch das
+-- Ausbilden entsteht, solange das Fenster offen ist (#349): Nach Beißen 3 käme sonst gleich der Pfeil für Beißen 4
 local SEEN_AFTER = 5
 local openedAt
 local function justOpened()
@@ -260,6 +266,14 @@ ns.On("UNIT_SPELLCAST_SUCCEEDED", function(unit, _, spell)
   openedAt = GetTime and GetTime()
   ns.NoteLearnSeen()
 end)
+
+local function inTraining()
+  if not (openedAt and GetTime) then return end
+  local ok, shown = pcall(function() return ClassTrainerFrame:IsShown() and ns.BeastTrainingOpen() end)
+  if ok and shown then openedAt = GetTime() end
+end
+ns.On("UNIT_PET_TRAINING_POINTS", inTraining)
+ns.On("SPELLS_CHANGED", inTraining)
 
 function ns.UpdateUpgrades()
   if ns.InCombat() then dirty = true; return end
@@ -330,18 +344,21 @@ function ns.NewCount()
   if not hints() then return 0 end
   local e, n = seenEntry(), 0
   for a, u in pairs(current) do
-    if u.state == "new" and not seen(e, a) then n = n + 1 end
+    if u.state == "new" and not seen(e, a, u) then n = n + 1 end
   end
   return n
 end
 
--- Ein Zeichen fürs ganze Pet: höherer Rang lernbar, neue Fähigkeit, höherer Rang fehlt dir. Blau kann wochenlang stehen und
--- würde das Plus sonst verdecken (#347)
+-- Ein Zeichen fürs ganze Pet, nur aus dem, was noch nicht gesehen ist: höherer Rang lernbar, neue Fähigkeit, höherer Rang
+-- fehlt dir
 function ns.UpgradeSummary()
-  local list = ns.UpgradeList()
-  local first = list[1] and list[1].state or nil
-  if first ~= "ok" and ns.NewCount() > 0 then return "new" end
-  return first
+  if not hints() then return nil end
+  local e, best = seenEntry(), nil
+  for a, u in pairs(current) do
+    local order = SIGN_ORDER[u.state]
+    if order and (not best or order < SIGN_ORDER[best]) and not seen(e, a, u) then best = u.state end
+  end
+  return best
 end
 
 -- ---- Aussehen, überall gleich ----
