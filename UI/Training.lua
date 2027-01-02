@@ -11,7 +11,7 @@ local D = ns.Data
 
 local LIST_W, ROW_H, GAP, COUNT_H = 400, 24, 12, 18
 local FILTER_H = 32   -- links: Auswahl 24 hoch, darunter 8 Abstand
-local GROUP_H = 25    -- Überschrift einer Gruppe in der Liste
+local GROUP_H, INDENT = 25, 20   -- Überschrift einer Gruppe in der Liste; so weit sind die Ränge darunter eingerückt
 local PET_H, PET_GAP = 74, 14   -- rechts: Kopf mit dem Pet, mindestens so hoch; darunter eine Linie und der Abstand zum Detailfeld
 local FACE = 56
 local LABEL_H, PER_ROW = 20, 11   -- Kopf: Überschrift über den Symbolen, Symbole je Reihe
@@ -380,7 +380,8 @@ function ns.BuildTraining(parent)
     local g = CreateFrame("Frame", nil, list.content)
     g:SetHeight(GROUP_H)
     W.Fill(g, 1, 1, 1, 0.07)
-    g.name = W.Text(g, "GameFontNormal")
+    -- weiß statt gold wie sonst: Gelb heißt in dieser Liste „zu wenig Ausbildungspunkte“ (#349)
+    g.name = W.Text(g, "GameFontHighlight")
     g.name:SetPoint("LEFT", 8, 0)
     g.count = W.Text(g, "GameFontHighlightSmall")
     g.count:SetPoint("RIGHT", -8, 0)
@@ -395,7 +396,6 @@ function ns.BuildTraining(parent)
     b.hl:SetAllPoints()
     b.hl:SetColorTexture(1, 1, 1, 0.06)
     b.name = W.Text(b, "GameFontHighlight")
-    b.name:SetPoint("LEFT", 8, 0)
     b.later = W.Text(b, "GameFontDisableSmall")
     b.later:SetPoint("LEFT", b.name, "RIGHT", 10, 0)
     b.tp = W.Text(b, "GameFontHighlightSmall")
@@ -511,6 +511,7 @@ function ns.BuildTraining(parent)
       local rank = ns.RankLabel(e.a, e.r)
       row.name:SetText(e.name .. (rank ~= "" and (" (" .. rank .. ")") or ""))
       row.name:SetTextColor(c[1], c[2], c[3])
+      row.name:SetPoint("LEFT", e.state and INDENT or 8, 0)   -- ohne Pet keine Gruppen, nichts einzurücken
       row.later:SetText(e.state == "later" and (L["from pet level %d"]):format(e.r.level) or "")
       row.tp:SetText((ns.PriceText(e.r, e.fam)) or "")
       row.tp:SetTextColor(c[1], c[2], c[3])
@@ -544,7 +545,10 @@ function ns.BuildTraining(parent)
   ns.OnUpgradesChanged(refresh)
   ns.On("SPELLS_CHANGED", refresh)   -- das Pet hat etwas gelernt: der Rang wird grau
   ns.On("SPELL_TEXT_UPDATE", function(spellID)
-    if v.selected and v.selected.r.id == ns.clean(spellID) and parent:IsVisible() then v:RenderDetail() end
+    if v.selected and v.selected.r.id == ns.clean(spellID) and parent:IsVisible() then
+      v:RenderDetail()
+      syncButton()   -- die Beschreibung kam nach, darunter rutscht alles: sonst verdeckt der Knopf „Lernbar für“ (#349)
+    end
   end)
 
   return v
