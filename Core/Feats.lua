@@ -28,13 +28,17 @@ ns.FEAT_GROUPS = {
   { key = "zones", name = "Zones", icon = ICONS .. "INV_Misc_Map_01" },
 }
 
--- Gebiete der ersten Fassung: uiMapID → Zahl für „gefunden“ und „studiert“. Dabei sind nur Gebiete, deren allgemeine
+-- Gebiete mit „Kundschafter“ und „Revierkenner“ (fünf kamen mit 1.11.0 dazu): uiMapID → Zahl für „gefunden“ und „studiert“. Dabei sind nur Gebiete, deren allgemeine
 -- Tiere sicher bekannt sind; die Zahl liegt knapp darunter. Ein weiteres Gebiet ist eine weitere Zeile. Vor jedem
 -- Release nachrechnen (docs/konzept/konzept.md, §7).
 local ZONES = {
   [1412] = 15,   -- Mulgore
   [1413] = 20,   -- Brachland
+  [1417] = 6,    -- Arathihochland
+  [1418] = 8,    -- Ödland
+  [1420] = 8,    -- Tirisfal
   [1421] = 5,    -- Silberwald
+  [1424] = 8,    -- Vorgebirge des Hügellands
   [1425] = 5,    -- Hinterland
   [1426] = 12,   -- Dun Morogh
   [1429] = 10,   -- Wald von Elwynn
@@ -48,6 +52,7 @@ local ZONES = {
   [1439] = 14,   -- Dunkelküste
   [1440] = 10,   -- Ashenvale
   [1442] = 5,    -- Steinkrallengebirge
+  [1449] = 5,    -- Un'Goro
   [2548] = 16,   -- Name noch nicht erfasst; nennt ihn auch der Client nicht, fehlt das Gebiet
 }
 ns.FEAT_ZONES = ZONES

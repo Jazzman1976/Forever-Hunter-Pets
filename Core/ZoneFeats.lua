@@ -54,6 +54,9 @@ ns.ZONE_FEATS = {
     { kind = "cats", name = "Savannah Prowler", at = 5, points = 1 },
     { npc = 5829, name = "The Last Laugh", points = 3 },   -- Snort der Spotter
   },
+  [1416] = {   -- Alteracgebirge
+    { npc = 14222, name = "Araga Saga", points = 3 },   -- Araga
+  },
   [1417] = {   -- Arathihochland
     { kind = "carrionBirds", name = "Table Manners", at = 3, points = 1 },
   },
@@ -69,6 +72,7 @@ ns.ZONE_FEATS = {
   },
   [1424] = {   -- Vorgebirge des Hügellands
     { kind = "bears", name = "Gray Area", at = 3, points = 1 },
+    { npc = 14279, name = "Creeping Up", points = 3 },   -- Kriechfänger
   },
   [1425] = {   -- Hinterland
     { kind = "nonWolves", name = "Strangers Among Wolves", at = 2, points = 1 },
@@ -94,6 +98,7 @@ ns.ZONE_FEATS = {
     { kind = "bears", name = "Bear Market", at = 3, points = 1 },
     { npc = 210107, name = "No Laughing Matter", points = 3 },   -- Kicher
     { npc = 14266, name = "Web Design", points = 3 },   -- Shanda die Weberin
+    { npc = 14268, name = "Peer of the Air", points = 3 },   -- Lord Condar
     { npc = 1225, name = "Soot Stains", points = 1 },   -- Old Sooty
   },
   [1433] = {   -- Rotkammgebirge
@@ -150,6 +155,7 @@ ns.ZONE_FEATS = {
     { kind = "birdsOfPrey", name = "Zip Your Beak!", at = 3, points = 1 },
   },
   [1449] = {   -- Un'Goro
+    { kind = "gorillas", name = "Going Bananas", at = 3, points = 1 },
     { npc = 9622, name = "Did Someone Call U'cha?", points = 1 },   -- U'cha
   },
   [1452] = {   -- Winterquell

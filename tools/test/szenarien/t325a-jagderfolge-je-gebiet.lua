@@ -1,4 +1,4 @@
--- #325: Jagderfolge, die zu einem Gebiet passen. Die Liste (63 mit 109 Jagdpunkten, höchstens eine Gruppe je Gebiet,
+-- #325: Jagderfolge, die zu einem Gebiet passen. Die Liste (67 mit 119 Jagdpunkten, höchstens eine Gruppe je Gebiet,
 -- alles übersetzt, nach den Stammdaten schaffbar), jede Art zu zählen genau an der Grenze, falsches Gebiet, gesperrtes
 -- Tier, Merken und Namen vom Client.
 -- lädt: UI/Widgets.lua
@@ -11,7 +11,7 @@ RunTimers()
 
 -- ---- Die Liste ----
 -- Noch ohne Fundort in den Stammdaten; mit dem nächsten Import streichen. Finden lassen sie sich schon
-local PENDING = {}   -- etwa ["beast.1413.5829"] = true; leer seit dem Import für 1.10.0
+local PENDING = { ["beast.1416.14222"] = true, ["beast.1424.14279"] = true, ["beast.1432.14268"] = true }   -- bis zum Import für 1.11.0
 local new, points, groups, singles, perMap, order = {}, 0, 0, 0, {}, true
 local titles, kinds = {}, {}
 for _, f in ipairs(NS.Feats()) do
@@ -35,8 +35,8 @@ for _, f in ipairs(NS.Feats()) do
     end
   end
 end
-ok(#new == 63 and points == 109 and groups == 30 and singles == 33,
-  ("63 Jagderfolge mit 109 Jagdpunkten, 30 Gruppen, 33 einzelne Tiere (%d, %d, %d, %d)"):format(#new, points, groups, singles))
+ok(#new == 67 and points == 119 and groups == 31 and singles == 36,
+  ("67 Jagderfolge mit 119 Jagdpunkten, 31 Gruppen, 36 einzelne Tiere (%d, %d, %d, %d)"):format(#new, points, groups, singles))
 for map, p in pairs(perMap) do assert(p.groups <= 1, "mehr als eine Gruppe in " .. map) end
 ok(order, "höchstens eine Gruppe je Gebiet, sie steht vor den einzelnen Tieren")
 for map, list in pairs(NS.ZONE_FEATS) do

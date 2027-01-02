@@ -117,7 +117,7 @@ ok(single.sub.text == "Gesucht: Bjarn" and single.bar.shown == false and single.
 ok(zdd.label.text == "Zone 1426 0/7", "Stand in der Auswahl: " .. tostring(zdd.label.text))
 
 -- ---- eben geschafft ----
-NS.char.featsDone = { ["beast.1426.1130"] = NOW .. ";1", ["group.1417.carrionBirds"] = (NOW - 60) .. ";3" }
+NS.char.featsDone = { ["beast.1426.1130"] = NOW .. ";1", ["group.1443.carrionBirds"] = (NOW - 60) .. ";3" }
 local function find(npc, map) for _, db in ipairs({ NS.char, NS.db }) do db.loc[npc] = { [map] = "AA" } end end
 find(3809, 1440); find(3810, 1440)
 feats:Render()
@@ -125,15 +125,15 @@ local day = os.date("%d.%m.%Y", NOW)
 ok(row(1426, "Bärendienst").sub.text == "Gesucht: Bjarn · |cff5fd35fGeschafft am " .. day .. "|r", "mit Datum: " .. row(1426, "Bärendienst").sub.text)
 feats:Select("overview")
 ok(has("Bärendienst") and has("Gesucht: Bjarn · Zone 1426 · |cff5fd35fGeschafft am "), "Übersicht nennt das Gebiet")
-ok(has("Finde 3 verschiedene Aasvögel · Zone 1417 · |cff5fd35fGeschafft am "), "auch bei der Gruppe")
+ok(has("Finde 3 verschiedene Aasvögel · Zone 1443 · |cff5fd35fGeschafft am "), "auch bei der Gruppe")
 ok(has("Ein Bär kommt selten allein") and has("Finde 3 verschiedene Bären · Zone 1440 · 2 von 3"), "fast voll: unter „Bald geschafft“")
 ok(count("Gesucht: ") == 1, "offene einzelne Tiere stehen dort nicht")
 
 -- ---- neue Gebiete ----
 feats:Select("zones")
-pick(1417)
-b, rows = card(1417)
-ok(rows == "Tafelberg" and b.height == 72, "neues Gebiet nur mit dem eigenen Jagderfolg")
-ok(option(1417).label.text:find("ReadyCheck%-Ready.*Zone 1417 1/1$"), "alles geschafft: Haken")
+pick(1443)
+b, rows = card(1443)
+ok(rows == "Schreck, lass nach" and b.height == 72, "neues Gebiet nur mit dem eigenen Jagderfolg")
+ok(option(1443).label.text:find("ReadyCheck%-Ready.*Zone 1443 1/1$"), "alles geschafft: Haken")
 pick("all")
-ok(cardCount() == 34, "34 Gebiete: " .. cardCount())
+ok(cardCount() == 35, "35 Gebiete: " .. cardCount())
