@@ -6,6 +6,7 @@
 -- Nur über Ereignisse, kein OnUpdate.
 -- Am Kreis sitzt höchstens ein Zeichen (Core/Upgrades.lua): grüner Pfeil „höherer Rang lernbar“, gelbes Plus „neue
 -- Fähigkeit lernbar“ (#347), blauer Pfeil „höherer Rang fehlt dir“ (#340); was genau, sagt der Tooltip des Pets.
+-- Alle drei gehen aus, sobald man die Ausbildung geöffnet hat (#349).
 local _, ns = ...
 local L = ns.L
 

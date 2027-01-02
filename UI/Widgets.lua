@@ -590,6 +590,47 @@ function W.PetFace(icon)
   if fam and SetPortraitTexture then pcall(SetPortraitTexture, icon, "pet") end
 end
 
+-- Symbole für das, was das Pet lernen kann oder könnte, mit ihrem Zeichen und einem Tooltip, der es erklärt: im Banner und im
+-- Kopf von „Ausbildung“ gleich (#347, #349). onClick(u, taste, gedrückt); onCreate(knopf) richtet einen neuen Knopf weiter ein.
+-- icons:Fill(liste, x, y, je Reihe) legt sie
+-- ab der linken oberen Ecke x, y des Rahmens aus und liefert die Höhe samt Platz für die Zeichen.
+local LEARN_ICON, LEARN_STEP, LEARN_ROW = 30, 40, 42
+function W.LearnIcons(parent, onClick, onCreate)
+  local icons = W.Pool(function()
+    local b = CreateFrame("Button", nil, parent)
+    b:SetSize(LEARN_ICON + 3, LEARN_ICON + 3)
+    b:RegisterForClicks("LeftButtonUp", "RightButtonUp")
+    b.icon = W.AbilityIcon(b, LEARN_ICON)
+    b.icon:SetPoint("CENTER")
+    b.sign = ns.CreateUpgradeArrow(b, 18)
+    b.sign:SetPoint("CENTER", b, "BOTTOMRIGHT", -2, 3)
+    b:SetScript("OnClick", function(self, button, down) onClick(self.u, button, down) end)
+    b:SetScript("OnEnter", function(self)
+      local text, red, green, blue = ns.UpgradeText(self.u.a, self.u)
+      GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+      GameTooltip:SetText(self.u.name, 1, 1, 1)
+      GameTooltip:AddLine(text, red, green, blue)
+      GameTooltip:Show()
+    end)
+    b:SetScript("OnLeave", function() GameTooltip:Hide() end)
+    if onCreate then onCreate(b) end
+    return b
+  end)
+  function icons:Fill(list, x, y, perRow)
+    self:Reset()
+    for i, u in ipairs(list) do
+      local b = self:Get()
+      b.u = u
+      b.icon:SetTexture(ns.AbilityIcon(u.a))
+      ns.SetUpgradeArrow(b.sign, u.state)
+      b:ClearAllPoints()
+      b:SetPoint("TOPLEFT", x + (i - 1) % perRow * LEARN_STEP, -y - math.floor((i - 1) / perRow) * LEARN_ROW)
+    end
+    return math.ceil(#list / perRow) * LEARN_ROW
+  end
+  return icons
+end
+
 -- Warteschlange für Banner des Addons in den Meldungen des Spiels, unten in der Mitte (#184, #347). Liefert eine Funktion,
 -- die eine Meldung einreiht; fill(rahmen, meldung) richtet sie ein, prepare läuft einmal vor dem Anlegen. Die Rahmen
 -- gehören nur uns, die Meldungen des Spiels bleiben unberührt. Angelegt wird sie erst bei der ersten Meldung; geht sie in

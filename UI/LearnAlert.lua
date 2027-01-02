@@ -1,12 +1,12 @@
--- Forever Hunter Pets · Meldung beim Aufstieg des Pets (#347): ein Banner mit allem, was es lernen könnte, und eine
--- Chatzeile. Bei jeder neuen Stufe und Treuestufe, solange es etwas zu zeigen gibt (ns.LearnList, Core/Upgrades.lua), nie
--- im Kampf und ohne Ton, denn den hat der Aufstieg schon.
+-- Forever Hunter Pets · Meldung beim Aufstieg des Pets (#347): ein Banner mit allem, was es lernen könnte, auch wenn es
+-- dem Jäger noch fehlt (#349), und eine Chatzeile. Bei jeder neuen Stufe und Treuestufe, solange es etwas zu zeigen gibt
+-- (ns.LearnList, Core/Upgrades.lua), nie im Kampf und ohne Ton, denn den hat der Aufstieg schon.
 --
 -- Auslöser ist der Vergleich desselben gerufenen Pets: Stufe oder Treuestufe sind gestiegen. Die Ausbildungspunkte taugen
 -- dafür nicht: Den Punkt für eine neue Stufe schreibt das Spiel erst deutlich später gut, das sah wie eine neue
 -- Treuestufe aus (Test am 01.01.2027, docs/technik/api-befunde.md). Der erste Stand nach dem Rufen ist nur der
 -- Ausgangswert, deshalb wird nichts gespeichert, und beim Rufen, Wechseln und Einloggen kommt kein Banner.
--- Mit jedem Aufstieg kommt auch das gelbe Plus am Pet-Rahmen wieder, selbst wenn die Meldung ausgeschaltet ist.
+-- Mit jedem Aufstieg kommt auch das Zeichen am Pet-Rahmen wieder, selbst wenn die Meldung ausgeschaltet ist.
 --
 -- Das Banner nutzt die Warteschlange der Spielmeldungen (W.AlertQueue) mit eigener Vorlage (UI/LearnAlert.xml). Geht das in
 -- einem Client nicht, bleibt die Chatzeile.
@@ -18,39 +18,13 @@ local W = ns.W
 local TEMPLATE = "ForeverHunterPetsLearnAlertTemplate"
 local DURATION = 8
 local LEFT, TOP = 94, 12          -- linke Kante der Texte und Symbole, rechts neben dem Bild des Pets
-local ICON, STEP, PER_ROW = 30, 40, 7
-local ROWS_Y, ROW_H = 54, 42      -- obere Kante der Symbole, Höhe einer Reihe samt Platz für die Zeichen
+local PER_ROW, ROWS_Y = 7, 54     -- Symbole je Reihe, ihre obere Kante
+local TEXT_W, MIN_H = 286, 92     -- Breite der Zeile zum Tierausbilder; niedriger wird das Banner nie, wegen des Bilds
 local EDGE = { 0.66, 0.52, 0.24 }
 
 local function onClick(self, button, down)
   if AlertFrame_OnClick and AlertFrame_OnClick(self, button, down) then return end   -- Rechtsklick schließt
   ns.SafeCall("learn", ns.OpenView, "training")
-end
-
--- Symbol einer Fähigkeit mit seinem Zeichen. Ein eigener Knopf, weil der Tooltip sagt, was das Zeichen heißt. Liegt die
--- Maus darauf, hat sie für den Client das Banner verlassen: Es soll trotzdem stehen bleiben
-local function createIcon(f)
-  local b = CreateFrame("Button", nil, f)
-  b:SetSize(ICON + 3, ICON + 3)
-  b:RegisterForClicks("LeftButtonUp", "RightButtonUp")
-  b.icon = W.AbilityIcon(b, ICON)
-  b.icon:SetPoint("CENTER")
-  b.sign = ns.CreateUpgradeArrow(b, 18)
-  b.sign:SetPoint("CENTER", b, "BOTTOMRIGHT", -2, 3)
-  b:SetScript("OnClick", function(_, button, down) onClick(f, button, down) end)
-  b:SetScript("OnEnter", function(self)
-    if AlertFrame_PauseOutAnimation then AlertFrame_PauseOutAnimation(f) end
-    local text, red, green, blue = ns.UpgradeText(self.u.a, self.u)
-    GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
-    GameTooltip:SetText(self.u.name, 1, 1, 1)
-    GameTooltip:AddLine(text, red, green, blue)
-    GameTooltip:Show()
-  end)
-  b:SetScript("OnLeave", function()
-    GameTooltip:Hide()
-    if AlertFrame_ResumeOutAnimation then AlertFrame_ResumeOutAnimation(f) end
-  end)
-  return b
 end
 
 -- in den Brauntönen der Spielmeldungen, mit goldenem Rahmen
@@ -69,25 +43,30 @@ local function build(f)
   f.name = W.Text(f, "GameFontNormalLarge")
   f.name:SetPoint("TOPLEFT", LEFT, -TOP - 15)
   f.name:SetPoint("RIGHT", -12, 0)
-  f.icons = W.Pool(function() return createIcon(f) end)
+  -- Liegt die Maus auf einem Symbol, hat sie für den Client das Banner verlassen: Es soll trotzdem stehen bleiben
+  f.icons = W.LearnIcons(f, function(_, button, down) onClick(f, button, down) end, function(b)
+    b:HookScript("OnEnter", function() if AlertFrame_PauseOutAnimation then AlertFrame_PauseOutAnimation(f) end end)
+    b:HookScript("OnLeave", function() if AlertFrame_ResumeOutAnimation then AlertFrame_ResumeOutAnimation(f) end end)
+  end)
+  f.trainer = W.Text(f, "GameFontHighlightSmall", true)
+  f.trainer:SetWidth(TEXT_W)
 end
 
--- a: { head, name, list }; der Client verwendet die Rahmen wieder
+-- a: { head, name, list, trainer }; der Client verwendet die Rahmen wieder
 local function fill(f, a)
   if not f.icons then build(f) end
   W.PetFace(f.face)
   f.head:SetText(a.head)
   f.name:SetText(a.name)
-  f.icons:Reset()
-  for i, u in ipairs(a.list) do
-    local b = f.icons:Get()
-    b.u = u
-    b.icon:SetTexture(ns.AbilityIcon(u.a))
-    ns.SetUpgradeArrow(b.sign, u.state)
-    b:ClearAllPoints()
-    b:SetPoint("TOPLEFT", LEFT + (i - 1) % PER_ROW * STEP, -ROWS_Y - math.floor((i - 1) / PER_ROW) * ROW_H)
+  local y = ROWS_Y + f.icons:Fill(a.list, LEFT, ROWS_Y, PER_ROW)
+  f.trainer:SetShown(#a.trainer > 0)
+  if #a.trainer > 0 then   -- ohne Symbole rückt die Zeile an ihre Stelle
+    f.trainer:SetText(ns.TrainerLine(a.trainer))
+    f.trainer:ClearAllPoints()
+    f.trainer:SetPoint("TOPLEFT", LEFT, -y)
+    y = y + f.trainer:GetStringHeight() + 4
   end
-  f:SetHeight(ROWS_Y + math.ceil(#a.list / PER_ROW) * ROW_H + 8)
+  f:SetHeight(math.max(y + 8, MIN_H))
   f.duration = DURATION
   f:SetScript("OnClick", onClick)
 end
@@ -116,33 +95,39 @@ local function nextLine(kind)
   return list[turn[kind]]
 end
 
-local PARTS = { { "new", L["New to learn:"] }, { "ok", L["Higher rank:"] }, { "lacking", L["You still lack:"] } }
-local function namesText(list)
+local PARTS = { { L["New to learn:"], new = true }, { L["Higher rank:"], ok = true },
+  { L["You still lack:"], lacking = true, missing = true } }
+local function namesText(list, trainer)
   local parts = {}
+  local function add(label, names)
+    if #names > 0 then parts[#parts + 1] = "|cff9a9fa7" .. label .. "|r " .. table.concat(names, ", ") .. "." end
+  end
   for _, p in ipairs(PARTS) do
     local names = {}
     for _, u in ipairs(list) do
-      if u.state == p[1] then names[#names + 1] = u.name end
+      if p[u.state] then names[#names + 1] = u.name end
     end
-    if #names > 0 then parts[#parts + 1] = "|cff9a9fa7" .. p[2] .. "|r " .. table.concat(names, ", ") .. "." end
+    add(p[1], names)
   end
+  add(L["From the pet trainer:"], trainer)
   return table.concat(parts, " ")
 end
 
 -- kind: "level" oder "loyalty". false, wenn es nichts zu zeigen gibt
 function ns.AnnounceLearn(kind)
   ns.UpdateUpgrades()   -- Stufe und Punkte sind eben erst gestiegen
-  local list = ns.LearnList()
-  if #list == 0 then return false end
+  local list, trainer = ns.LearnList()
+  if #list == 0 and #trainer == 0 then return false end
   local name = ns.PetName() or L["Your pet"]
   local level = kind == "level" and ns.PetLevel()
   banner({
     head = level and (L["New level: %d"]):format(level) or L["New loyalty level"],
-    -- fehlen nur Ränge, stimmt „kann“ erst, wenn der Jäger sie selbst hat
+    -- fehlt alles dem Jäger, stimmt „kann“ erst, wenn er es selbst hat
     name = (ns.LearnCount() > 0 and L["%s can learn something"] or L["%s could learn more"]):format(name),
     list = list,
+    trainer = trainer,
   })
-  ns.Print(nextLine(kind):format(name) .. "\n" .. namesText(list))
+  ns.Print(nextLine(kind):format(name) .. "\n" .. namesText(list, trainer))
   return true
 end
 
@@ -208,8 +193,8 @@ ns.On("PLAYER_REGEN_ENABLED", soon)
 ns.On("PLAYER_ENTERING_WORLD", function() watch = nil; soon() end)
 
 -- Entwicklerbefehl /fhp lernen: das Banner mit den echten Daten des gerufenen Pets, ohne auf einen Aufstieg zu warten;
--- abwechselnd als neue Treuestufe und als neue Stufe, auch bei ausgeschalteter Einstellung; holt wie ein Aufstieg das Plus
--- zurück
+-- abwechselnd als neue Treuestufe und als neue Stufe, auch bei ausgeschalteter Einstellung; holt wie ein Aufstieg die
+-- Zeichen am Pet-Rahmen zurück
 local testKind
 function ns.LearnTest()
   testKind = testKind == "loyalty" and "level" or "loyalty"

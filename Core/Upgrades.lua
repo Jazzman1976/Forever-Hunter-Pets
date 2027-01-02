@@ -1,13 +1,18 @@
 -- Forever Hunter Pets · Was das aktive Pet lernen könnte: höhere Ränge von Fähigkeiten, die es schon hat (#340), und
 -- Fähigkeiten, die es noch gar nicht hat (#347). Eine Stelle entscheidet, alle Anzeigen fragen sie: Tooltips
 -- (UI/Tooltip.lua), Zeichen am Pet-Rahmen (UI/PetXP.lua), Zauberbuch (UI/SpellBook.lua), Banner beim Aufstieg
--- (UI/LearnAlert.lua) und Begleiterfenster (UI/PetWindow.lua). Welches Tier den Rang lehrt, sagt keine davon.
+-- (UI/LearnAlert.lua), Kopf von „Ausbildung“ (UI/Training.lua) und Begleiterfenster (UI/PetWindow.lua).
+-- Welches Tier den Rang lehrt, sagt keine davon.
 --
 -- Ohne Wildtierausbildung (5149) gibt es keinen dieser Hinweise: Auf Stufe 10 zähmt man erst Tiere auf Zeit und kann auch
 -- danach noch nichts beibringen. Gesammelt wird trotzdem.
 --
 -- Zustand "new": Das Pet hat die Fähigkeit noch gar nicht, seine Familie darf sie lernen, der Jäger kennt einen Rang, Stufe
--- und Punkte reichen. Genannt wird der höchste passende. Hat auch der Jäger keinen Rang, sagt das Addon nichts.
+-- und Punkte reichen. Genannt wird der höchste passende.
+-- Fehlt der Rang auch dem Jäger (#349), wird der nächste genannt, für den Stufe und Punkte reichen:
+--   "missing"  ein Tier lehrt ihn: blauer Pfeil in Banner und „Ausbildung“
+--   "trainer"  der Tierausbilder lehrt ihn: nur als Name in der Zeile „Beim Tierausbilder“
+-- Beide stehen nur dort, nicht am Pet-Rahmen und in keinem Tooltip des Spiels.
 -- Für eine Fähigkeit, die das Pet hat, drei Zustände, in dieser Reihenfolge geprüft:
 --   "ok"       der Jäger kennt ihn, die Ausbildungspunkte reichen: lernbar (grün). Der höchste, denn Ränge lassen sich
 --              überspringen, und die Punkte sind auf beiden Wegen gleich
@@ -17,9 +22,9 @@
 --   "tp"       die Punkte reichen nicht (gelb); steht nur im Tooltip der Fähigkeit, ohne Pfeil. Ein Rang, den der
 --              Jäger kennt, geht dabei vor
 -- Ohne Punkte also nie ein Pfeil: Im Endgame sind sie ausgegeben, er bliebe sonst für immer stehen.
--- Ein Rang ohne bekannte Pet-Stufe zählt nie. „Fehlt dir“ gilt erst, wenn der Lernstand der Fähigkeit bekannt ist: Das
--- Addon muss mindestens den Rang des Pets als gelernt führen. Sonst sähe jeder, der das Addon neu hat und die
--- Wildtierausbildung noch nicht geöffnet hat, überall Ränge als fehlend, die er längst kennt.
+-- Ein Rang ohne bekannte Pet-Stufe zählt nie. „Fehlt dir“ gilt erst, wenn der Lernstand der Fähigkeit bekannt ist: Die
+-- Wildtierausbildung war mit dieser Familie schon offen (ns.TrainingRead, #349), oder das Addon führt mindestens den Rang
+-- des Pets als gelernt. Sonst sähe jeder, der das Addon neu hat, überall Ränge als fehlend, die er längst kennt.
 local _, ns = ...
 local L = ns.L
 
@@ -96,9 +101,9 @@ end
 local function higher(x, y) return not y or x.rank > y.rank end
 local function lower(x, y) return not y or x.rank < y.rank end
 
--- Zustand einer Fähigkeit, von der das Pet den Rang cur hat: { state, r, cur } oder nil
-local function judge(a, cur, level, fam, free)
-  local read = false            -- Lernstand bekannt: Rang des Pets oder ein höherer ist gelernt
+-- Zustand einer Fähigkeit, von der das Pet den Rang cur hat: { state, r, cur } oder nil. read: Der Lernstand ist bekannt;
+-- sonst genügt dafür, dass der Rang des Pets oder ein höherer gelernt ist
+local function judge(a, cur, level, fam, free, read)
   for _, r in ipairs(a.ranks) do
     if r.rank >= cur and ns.IsKnown(r) then read = true end
   end
@@ -142,6 +147,19 @@ local function fresh(a, level, fam, free)
   return best and ns.FamilyMay(a, fam) and { state = "new", r = best, cur = 0 } or nil
 end
 
+-- Zustand einer Fähigkeit, die weder Pet noch Jäger in einem passenden Rang haben: { state = "missing" oder "trainer", r,
+-- cur = 0 } mit dem nächsten Rang, oder nil (#349)
+local function absent(a, level, fam, free)
+  local best
+  for _, r in ipairs(a.ranks) do
+    if not ns.IsKnown(r) and r.level and r.level <= level and ns.RankShown(r) and lower(r, best) then
+      local cost = ns.NetCost(a, r, nil, fam)
+      if not cost or cost == 0 or (free and cost <= free) then best = r end
+    end
+  end
+  return best and ns.FamilyMay(a, fam) and { state = a.source == "trainer" and "trainer" or "missing", r = best, cur = 0 } or nil
+end
+
 -- Woran das Pet wiederzuerkennen ist: an seiner Nummer, sie bleibt nach Wegschicken und Rufen gleich. Nennt der Client
 -- keine oder mehrere, steht die Familie dafür
 local function petKey(fam)
@@ -155,12 +173,12 @@ local function compute()
   if not (ns.db and ns.char) or not ns.HasBeastTraining() then return {} end
   local fam, ranks, level = ns.PetFamily(), ns.PetRanks(), ns.PetLevel()
   if not (fam and ranks and level) then return {} end
-  local free, out = ns.FreePoints(), {}
+  local free, read, out = ns.FreePoints(), ns.TrainingRead(fam), {}
   for _, a in ipairs(ns.Data.abilities) do
     if ranks[a] then
-      out[a] = judge(a, ranks[a], level, fam, free)
+      out[a] = judge(a, ranks[a], level, fam, free, read)
     elseif ns.Learnable(a) then
-      out[a] = fresh(a, level, fam, free)
+      out[a] = fresh(a, level, fam, free) or (read and absent(a, level, fam, free)) or nil
     end
   end
   return out, petKey(fam)
@@ -179,12 +197,16 @@ end
 -- Begleiterfenster (ns.LearnList, ns.LearnCount)
 local function hints() return ns.db ~= nil and ns.db.ui.higherRanks ~= false end
 
--- ---- Gesehene neue Fähigkeiten je Pet (#347) ----
--- Das gelbe Plus geht aus, sobald die Ausbildung offen war, und kommt mit einer weiteren neuen Fähigkeit oder beim nächsten
--- Aufstieg des Pets wieder (ns.ForgetLearnSeen), zusammen mit dem Banner.
--- ForeverHunterPetsCharDB.learnSeen = { { pet = Kennzeichen, ids = { [Zauber-ID] = true } } … }, zuletzt Benutztes hinten.
--- Gemerkt wird die ID des genannten Rangs; gesehen ist eine Fähigkeit, wenn einer ihrer Ränge darin steht.
+-- ---- Gesehenes je Pet (#347, seit #349 für alle drei Zeichen) ----
+-- Das Zeichen am Pet-Rahmen geht aus, sobald die Ausbildung offen war. Es kommt wieder mit etwas Neuem und beim nächsten
+-- Aufstieg des Pets (ns.ForgetLearnSeen), zusammen mit dem Banner.
+-- ForeverHunterPetsCharDB.learnSeen = { { pet = Kennzeichen, ids = { [Zauber-ID] = true oder "lacking" } } … }, zuletzt
+-- Benutztes hinten. Gemerkt wird die ID des genannten Rangs: true war lernbar, "lacking" fehlte dem Jäger.
+-- Neu ist ein höherer Rang als der gesehene, oder wenn aus „fehlt dir“ „lernbar“ wurde. Ein niedrigerer nicht: Nach dem
+-- Ausbilden reichen die Punkte bei einer anderen Fähigkeit oft nur noch für weniger.
 local SEEN_PETS = 30
+-- Rangfolge am Pet-Rahmen: Höheres geht vor Neuem, Fehlendes steht hinten
+local SIGN_ORDER = { ok = 1, new = 2, lacking = 3 }
 local function seenEntry()
   for i, e in ipairs(ns.char and ns.char.learnSeen or {}) do
     if e.pet == key then return e, i end
@@ -192,27 +214,28 @@ local function seenEntry()
   return nil
 end
 
-local function seen(e, a)
+local function seen(e, a, u)
   if not e then return false end
   for _, r in ipairs(a.ranks) do
-    if e.ids[r.id] then return true end
+    local was = e.ids[r.id]
+    if was and r.rank >= u.r.rank and (was == true or u.state == "lacking") then return true end
   end
   return false
 end
 
--- alles Neue dieses Pets als gesehen merken; true, wenn etwas dazukam
+-- alles, was an diesem Pet ein Zeichen trägt, als gesehen merken; true, wenn etwas dazukam
 local function markSeen()
   if not (ns.char and key) then return false end
   local e, i = seenEntry()
   local ids = {}
   for a, u in pairs(current) do
-    if u.state == "new" and not seen(e, a) then ids[#ids + 1] = u.r.id end
+    if SIGN_ORDER[u.state] and not seen(e, a, u) then ids[u.r.id] = u.state == "lacking" and "lacking" or true end
   end
-  if #ids == 0 then return false end
+  if not next(ids) then return false end
   ns.char.learnSeen = ns.char.learnSeen or {}
   local list = ns.char.learnSeen
   if e then table.remove(list, i) else e = { pet = key, ids = {} } end
-  for _, id in ipairs(ids) do e.ids[id] = true end
+  for id, was in pairs(ids) do e.ids[id] = was end
   list[#list + 1] = e
   while #list > SEEN_PETS do table.remove(list, 1) end
   return true
@@ -232,7 +255,8 @@ function ns.ForgetLearnSeen()
 end
 
 -- Die Wildtierausbildung ging auf: Das meldet ihr Zauber, der Tierausbilder hat keinen. Das Fenster bringt den Lernstand
--- manchmal erst mit (Core/Known.lua), deshalb gilt auch als gesehen, was kurz danach dazukommt
+-- manchmal erst mit (Core/Known.lua), deshalb gilt auch als gesehen, was kurz danach dazukommt. Ebenso, was durch das
+-- Ausbilden entsteht, solange das Fenster offen ist (#349): Nach Beißen 3 käme sonst gleich der Pfeil für Beißen 4
 local SEEN_AFTER = 5
 local openedAt
 local function justOpened()
@@ -243,6 +267,14 @@ ns.On("UNIT_SPELLCAST_SUCCEEDED", function(unit, _, spell)
   openedAt = GetTime and GetTime()
   ns.NoteLearnSeen()
 end)
+
+local function inTraining()
+  if not (openedAt and GetTime) then return end
+  local ok, shown = pcall(function() return ClassTrainerFrame:IsShown() and ns.BeastTrainingOpen() end)
+  if ok and shown then openedAt = GetTime() end
+end
+ns.On("UNIT_PET_TRAINING_POINTS", inTraining)
+ns.On("SPELLS_CHANGED", inTraining)
 
 function ns.UpdateUpgrades()
   if ns.InCombat() then dirty = true; return end
@@ -263,20 +295,31 @@ function ns.UpgradeOfSpell(id)
   return nil
 end
 
--- Alles, was ein Zeichen trägt: neue Fähigkeiten, dann höhere Ränge (lernbar, fehlt dir), darin nach Name:
--- { { a, state, r, name } … }. „Zu wenig TP“ fehlt hier mit Absicht: Kaum ein Pet kann alle Fähigkeiten auf höchstem Rang
--- bezahlen, die Liste wäre fast immer lang. Unabhängig von der Einstellung, für das Banner (UI/LearnAlert.lua)
-local RANK_ORDER = { new = 1, ok = 2, lacking = 3 }
+-- Für Banner und „Ausbildung“, damit beide dasselbe zeigen (#349). Erstens alles, was ein Zeichen trägt: neue Fähigkeiten,
+-- höhere Ränge, dann alles, was dem Jäger fehlt, darin nach Name: { { a, state, r, name } … }. Zweitens die Namen der
+-- Fähigkeiten, die er beim Tierausbilder bekäme. „Zu wenig TP“ fehlt hier mit Absicht: Kaum ein Pet kann
+-- alle Fähigkeiten auf höchstem Rang bezahlen, die Liste wäre fast immer lang. Unabhängig von der Einstellung
+local RANK_ORDER = { new = 1, ok = 2, lacking = 3, missing = 3 }
 function ns.LearnList()
-  local out = {}
+  local out, trainer = {}, {}
   for a, u in pairs(current) do
-    if RANK_ORDER[u.state] then out[#out + 1] = { a = a, state = u.state, r = u.r, name = ns.AbilityName(a) } end
+    local name = ns.AbilityName(a)
+    local e = { a = a, state = u.state, r = u.r, name = name, key = ns.W and ns.W.SortKey(name) or name }
+    if RANK_ORDER[u.state] then
+      out[#out + 1] = e
+    elseif u.state == "trainer" then
+      trainer[#trainer + 1] = e
+    end
   end
+  local function byName(x, y) return x.key < y.key end
   table.sort(out, function(x, y)
-    if x.state ~= y.state then return RANK_ORDER[x.state] < RANK_ORDER[y.state] end
-    return x.name < y.name
+    local ox, oy = RANK_ORDER[x.state], RANK_ORDER[y.state]
+    if ox ~= oy then return ox < oy end
+    return byName(x, y)
   end)
-  return out
+  table.sort(trainer, byName)
+  for i, e in ipairs(trainer) do trainer[i] = e.name end
+  return out, trainer
 end
 
 -- Wie viele Fähigkeiten das Pet jetzt lernen kann, neue und höhere Ränge zusammen
@@ -288,11 +331,11 @@ function ns.LearnCount()
   return n
 end
 
--- Nur die mit Pfeil (lernbar, fehlt dir), für Tooltip und Pet-Rahmen
+-- Nur höhere Ränge (lernbar, fehlt dir), für den Tooltip des Pets
 function ns.UpgradeList()
   local out = {}
   for _, u in ipairs(hints() and ns.LearnList() or {}) do
-    if u.state ~= "new" then out[#out + 1] = u end
+    if u.state == "ok" or u.state == "lacking" then out[#out + 1] = u end
   end
   return out
 end
@@ -302,30 +345,40 @@ function ns.NewCount()
   if not hints() then return 0 end
   local e, n = seenEntry(), 0
   for a, u in pairs(current) do
-    if u.state == "new" and not seen(e, a) then n = n + 1 end
+    if u.state == "new" and not seen(e, a, u) then n = n + 1 end
   end
   return n
 end
 
--- Ein Zeichen fürs ganze Pet: höherer Rang lernbar, neue Fähigkeit, höherer Rang fehlt dir. Blau kann wochenlang stehen und
--- würde das Plus sonst verdecken (#347)
+-- Ein Zeichen fürs ganze Pet, nur aus dem, was noch nicht gesehen ist: höherer Rang lernbar, neue Fähigkeit, höherer Rang
+-- fehlt dir
 function ns.UpgradeSummary()
-  local list = ns.UpgradeList()
-  local first = list[1] and list[1].state or nil
-  if first ~= "ok" and ns.NewCount() > 0 then return "new" end
-  return first
+  if not hints() then return nil end
+  local e, best = seenEntry(), nil
+  for a, u in pairs(current) do
+    local order = SIGN_ORDER[u.state]
+    if order and (not best or order < SIGN_ORDER[best]) and not seen(e, a, u) then best = u.state end
+  end
+  return best
 end
 
 -- ---- Aussehen, überall gleich ----
 -- Blau heißt Information, Grün Erfolg, Gelb Warnung (docs/konzept/entscheidungen.md); das Wort steht immer dabei. Das Gelb
 -- der neuen Fähigkeit ist eine bewusste Ausnahme (#347)
-local TEXT = { ok = "%s learnable", new = "%s learnable", lacking = "%s: you lack it", tp = "%s: not enough TP" }
-local COLOR = { ok = { 0.25, 1, 0.25 }, new = { 1, 0.85, 0.1 }, lacking = { 0.4, 0.8, 1 }, tp = { 1, 0.85, 0.1 } }
+local TEXT = { ok = "%s learnable", new = "%s learnable", lacking = "%s: you lack it", missing = "%s: you lack it",
+  tp = "%s: not enough TP" }
+local COLOR = { ok = { 0.25, 1, 0.25 }, new = { 1, 0.85, 0.1 }, lacking = { 0.4, 0.8, 1 }, missing = { 0.4, 0.8, 1 },
+  tp = { 1, 0.85, 0.1 } }
 
 -- „Rang 5 lernbar“, „Rang 5 fehlt dir“, „Rang 5: zu wenig TP“ und die Farbe dazu
 function ns.UpgradeText(a, u)
   local c = COLOR[u.state]
   return L[TEXT[u.state]]:format(ns.RankLabel(a, u.r)), c[1], c[2], c[3]
+end
+
+-- „Beim Tierausbilder: Große Ausdauer, Natürliche Rüstung“, in Banner und „Ausbildung“ gleich (#349)
+function ns.TrainerLine(names)
+  return "|cff66ccff" .. L["From the pet trainer:"] .. "|r " .. table.concat(names, ", ")
 end
 
 -- „9 neue Fähigkeiten lernbar“ und die Farbe dazu
@@ -351,9 +404,9 @@ function ns.CreateUpgradeArrow(parent, size)
   return tex
 end
 
--- state: "ok" grüner Pfeil, "lacking" blauer Pfeil, "new" gelbes Plus, sonst verborgen
+-- state: "ok" grüner Pfeil, "lacking" und "missing" blauer Pfeil, "new" gelbes Plus, sonst verborgen
 function ns.SetUpgradeArrow(tex, state)
-  local blue = state == "lacking"
+  local blue = state == "lacking" or state == "missing"
   tex.glow:SetShown(blue)
   if state == "new" then
     tex:SetTexture(ns.PLUS_ICON)

@@ -1,4 +1,4 @@
--- #347: Reiter „Ausbildung“: Kopf mit dem Pet und einem Satz in jeder Lage, Platzhalter ohne Pet; Gruppen mit Überschrift
+-- #347: Reiter „Ausbildung“: Kopf mit dem Pet und, wenn nichts lernbar ist (seit #349, sonst Symbole), einem Satz in jeder Lage, Platzhalter ohne Pet; Gruppen mit Überschrift
 -- und Anzahl, abgewählte verschwinden ganz; negative Punkte als 0; offen gilt Neues als gesehen.
 -- lädt: UI/Widgets.lua UI/Abilities.lua UI/Training.lua
 local D = NS.Data
@@ -34,7 +34,10 @@ local function know(...)
   NS.char.known = {}
   for _, id in ipairs({ ... }) do NS.char.known[id] = "t" end
 end
+NS.char.trainingRead = { [2] = true }
 local function can() NS.UpdateUpgrades(); v:Render(); return v.pet.can.text end
+-- lernbar: Symbole statt des Satzes
+local function icons() return can() == "" and v.pet.now.shown and v.pet.nowIcons.used or nil end
 local function groups()
   local out = {}
   for i = 1, v.groups.used do local g = v.groups.items[i]; out[i] = g.name.text .. " " .. g.count.text end
@@ -44,12 +47,12 @@ local function is(got, want, msg) ok(got == want, msg .. ": " .. tostring(got)) 
 
 -- ---- der Satz ----
 know(900001, 900002, 910001, 910002, 920001)
-is(can(), "Kann jetzt 3 Fähigkeiten lernen", "Fähigkeiten, nicht Ränge gezählt")
+is(icons(), 3, "Fähigkeiten, nicht Ränge gezählt")
 is(v.pet.name.text, "Bruno (Katze)", "Name und Familie")
 is(v.pet.line.text, "Stufe 20 · Treuestufe 2 · Ausbildungspunkte (TP): 100", "Zeile darunter")
 ok(calls[#calls] == "pet", "Porträt des Pets")
 know(900001, 910001)
-is(can(), "Kann jetzt 1 Fähigkeit lernen", "Einzahl")
+is(icons(), 1, "eine lernbar")
 total = 5
 is(can(), "Braucht mehr Treue oder Stufen, um etwas zu lernen.", "zu wenig Punkte")
 level, loyal = 60, "(Treuestufe 6) Bester Freund"
@@ -92,7 +95,7 @@ ok(v.rows.used == 7, "sieben Zeilen")
 total = 10; can()
 is(groups(), "Jetzt lernbar 2 Ränge, Zu wenig Ausbildungspunkte 1 Rang, Pet-Stufe zu niedrig 1 Rang, Kann dein Pet schon 1 Rang, Für andere Familien 2 Ränge", "mit zu wenig Punkten")
 v.show.no, v.show.ok = false, false
-is(can(), "Kann jetzt 2 Fähigkeiten lernen", "der Satz zählt auch Abgewähltes")
+is(icons(), 2, "die Symbole bleiben, auch wenn die Gruppe abgewählt ist")
 is(groups(), "Zu wenig Ausbildungspunkte 1 Rang, Pet-Stufe zu niedrig 1 Rang, Kann dein Pet schon 1 Rang", "abgewählt: samt Überschrift weg")
 v.show.no, v.show.ok = true, true
 

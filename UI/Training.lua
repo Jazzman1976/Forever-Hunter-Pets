@@ -2,7 +2,8 @@
 -- „Wildtierausbildung“. Farben wie dort: grün kann das Pet jetzt lernen, gelb fehlen ihm die
 -- Ausbildungspunkte, rot braucht mehr Pet-Stufe, grau hat es schon erlernt oder erlaubt seine Familie
 -- nicht. Jeder Zustand ist eine Gruppe mit Überschrift; die Mehrfachauswahl „Anzeigen“ blendet einzelne aus.
--- Rechts oben steht das Pet und in einem Satz, ob es etwas lernen kann (#347).
+-- Rechts oben steht das Pet, darunter dasselbe wie im Banner beim Aufstieg (#349): was es jetzt lernen kann, was dem Jäger
+-- dafür fehlt und was er beim Tierausbilder bekäme. Ist nichts lernbar, sagt ein Satz, warum (#347).
 local _, ns = ...
 local L = ns.L
 local W = ns.W
@@ -10,12 +11,13 @@ local D = ns.Data
 
 local LIST_W, ROW_H, GAP, COUNT_H = 400, 24, 12, 18
 local FILTER_H = 32   -- links: Auswahl 24 hoch, darunter 8 Abstand
-local GROUP_H = 25    -- Überschrift einer Gruppe in der Liste
-local PET_H, PET_GAP = 74, 14   -- rechts: Kopf mit dem Pet, darunter eine Linie und der Abstand zum Detailfeld
+local GROUP_H, INDENT = 25, 20   -- Überschrift einer Gruppe in der Liste; so weit sind die Ränge darunter eingerückt
+local PET_H, PET_GAP = 74, 14   -- rechts: Kopf mit dem Pet, mindestens so hoch; darunter eine Linie und der Abstand zum Detailfeld
 local FACE = 56
+local LABEL_H, PER_ROW = 20, 11   -- Kopf: Überschrift über den Symbolen, Symbole je Reihe
 local MAX_LOYALTY = 6
 local GREEN, GREY, WHITE, RED = { 0.25, 1, 0.25 }, { 0.5, 0.5, 0.5 }, { 1, 1, 1 }, { 1, 0.35, 0.3 }
-local YELLOW = { 1, 0.85, 0.1 }
+local YELLOW, BLUE = { 1, 0.85, 0.1 }, { 0.4, 0.8, 1 }
 
 -- Zustand einer Zeile, in der Reihenfolge der Liste
 local ORDER = { ok = 1, tp = 2, later = 3, has = 4, no = 5 }
@@ -63,13 +65,13 @@ function ns.BuildTraining(parent)
     end
   end
 
-  -- ---- Kopf der rechten Spalte: das gerufene Pet; ohne Pet ein Platzhalter gleicher Höhe ----
+  -- ---- Kopf der rechten Spalte: das gerufene Pet, so hoch wie sein Inhalt; ohne Pet ein Platzhalter ----
   local DW = ns.CONTENT_W - LIST_W - GAP
   local pet = CreateFrame("Frame", nil, parent)
   pet:SetSize(DW, PET_H)
   pet:SetPoint("TOPRIGHT")
   pet.face = W.BeastIcon(pet, FACE)
-  pet.face:SetPoint("LEFT", 2, 5)
+  pet.face:SetPoint("TOPLEFT", 2, -4)
   pet.face:SetClass(nil)
   local textX = FACE + 16
   pet.name = W.Text(pet, "GameFontNormalLarge")
@@ -80,6 +82,31 @@ function ns.BuildTraining(parent)
   pet.line:SetWidth(DW - textX)
   pet.can = W.Text(pet, "GameFontHighlight", true)
   pet.can:SetWidth(DW - textX)
+  -- die beiden Reihen, die Zeile zum Tierausbilder und der Hinweis, alle über die volle Breite
+  local function wide(font, color)
+    local fs = W.Text(pet, font, true)
+    fs:SetWidth(DW)
+    if color then fs:SetTextColor(color[1], color[2], color[3]) end
+    return fs
+  end
+  pet.now = wide("GameFontHighlight", GREEN)
+  pet.now:SetText(L["Can learn now"])
+  pet.nowIcons = W.LearnIcons(pet, function(u) ns.SafeCall("training", v.ShowRank, v, u.r) end)
+  pet.lack = wide("GameFontHighlight", BLUE)
+  pet.lackIcons = W.LearnIcons(pet, function(u) ns.SafeCall("training", ns.OpenRank, u.a, u.r) end)
+  pet.trainer = wide("GameFontHighlight")
+  -- die ganze Zeile ist anklickbar, das Ziel steht in Gold
+  pet.more = CreateFrame("Button", nil, pet)
+  pet.more:SetSize(DW, 16)
+  pet.more.text = W.Text(pet.more, "GameFontDisableSmall")
+  pet.more.text:SetPoint("LEFT")
+  local function moreText(color)
+    pet.more.text:SetText((L["Whatever else you lack is listed under %s."]):format("|cff" .. color .. L["Abilities"] .. "|r"))
+  end
+  moreText("ffd100")
+  pet.more:SetScript("OnEnter", function() moreText("ffffff") end)
+  pet.more:SetScript("OnLeave", function() moreText("ffd100") end)
+  pet.more:SetScript("OnClick", function() ns.SafeCall("training", ns.OpenView, "abilities") end)
   local rule = pet:CreateTexture(nil, "ARTWORK")
   rule:SetColorTexture(1, 1, 1, 0.18)
   rule:SetHeight(1)
@@ -101,8 +128,38 @@ function ns.BuildTraining(parent)
     return L["You don't know anything yet that your pet can learn."], GREY
   end
 
+  local detail   -- Detailfeld, weiter unten angelegt; es beginnt unter dem Kopf
+
+  -- Ab y ausgelegt: Überschrift und Symbole; liefert die nächste freie Höhe
+  local function iconRow(label, icons, entries, y)
+    label:SetShown(#entries > 0)
+    if #entries == 0 then
+      icons:Reset()
+      return y
+    end
+    label:ClearAllPoints()
+    label:SetPoint("TOPLEFT", 0, -y)
+    y = y + math.max(LABEL_H, label:GetStringHeight() + 6)
+    return y + icons:Fill(entries, 1, y, PER_ROW) + 4
+  end
+
   local function renderPet(n, count, free)
     W.PetFace(pet.face)
+    -- dieselbe Liste wie im Banner (Core/Upgrades.lua)
+    local now, lack, names, trainer = {}, {}, {}, {}
+    local teach = v.fam and ns.HasBeastTraining()
+    local read = teach and ns.TrainingRead(v.fam)
+    if teach then
+      local list
+      list, trainer = ns.LearnList()
+      for _, u in ipairs(list) do
+        if u.state == "new" or u.state == "ok" then
+          now[#now + 1] = u
+        else
+          lack[#lack + 1], names[#names + 1] = u, u.name
+        end
+      end
+    end
     local text, color = L["Call your pet to see what it can learn."], GREY
     local line = ""
     if v.fam then
@@ -114,15 +171,49 @@ function ns.BuildTraining(parent)
       parts[#parts + 1] = loyalText
       if free then parts[#parts + 1] = (L["Training points (TP): %d"]):format(ns.ShownPoints(free)) end
       line = table.concat(parts, " · ")
-      text, color = petSentence(n, count, loyal)
+      if teach and not read then
+        text, color = L["Open Beast Training once, then you see here what you still lack."], YELLOW
+      elseif #now > 0 then
+        text = ""   -- das sagen die Symbole
+      else
+        text, color = petSentence(n, count, loyal)
+      end
     else
       pet.name:SetText(L["No pet called"])
     end
     pet.line:SetText(line)
     pet.can:SetText(text)
     pet.can:SetTextColor(color[1], color[2], color[3])
-    pet.can:ClearAllPoints()   -- ohne zweite Zeile rückt der Satz auf
-    pet.can:SetPoint("TOPLEFT", textX, line ~= "" and -41 or -25)
+    -- Name, Zeile und Satz stehen neben dem Bild; fehlt der Satz, rücken die beiden zur Mitte, fehlt die Zeile, rückt er auf
+    local top = text == "" and 10 or 2
+    pet.name:SetPoint("TOPLEFT", textX, -top)
+    pet.line:SetPoint("TOPLEFT", textX, -top - 21)
+    pet.can:ClearAllPoints()
+    local canY = line ~= "" and 41 or 25
+    pet.can:SetPoint("TOPLEFT", textX, -canY)
+
+    local y = math.max(PET_H - 6, canY + pet.can:GetStringHeight() + 8)
+    local bare = y
+    y = iconRow(pet.now, pet.nowIcons, now, y)
+    pet.lack:SetText(L["You still lack:"] .. " " .. table.concat(names, ", "))
+    y = iconRow(pet.lack, pet.lackIcons, lack, y)
+    pet.trainer:SetShown(#trainer > 0)
+    if #trainer > 0 then
+      pet.trainer:SetText(ns.TrainerLine(trainer))
+      pet.trainer:ClearAllPoints()
+      pet.trainer:SetPoint("TOPLEFT", 0, -y)
+      y = y + math.max(14, pet.trainer:GetStringHeight()) + 6
+    end
+    pet.more:SetShown(read and true or false)
+    if read then
+      pet.more:ClearAllPoints()
+      pet.more:SetPoint("TOPLEFT", 0, -y)
+      y = y + 16
+    end
+    local height = math.max(PET_H, y == bare and y or y + 8)
+    pet:SetHeight(height)
+    detail:SetPoint("TOPRIGHT", 0, -height - PET_GAP)
+    detail:SetHeight(H - height - PET_GAP)
   end
 
   local list = W.Scroll(parent, LIST_W, H - COUNT_H - FILTER_H)
@@ -147,7 +238,7 @@ function ns.BuildTraining(parent)
   end
 
   -- ---- Detailfeld zur gewählten Zeile ----
-  local detail = CreateFrame("Frame", nil, parent)
+  detail = CreateFrame("Frame", nil, parent)
   detail:SetSize(DW, H - PET_H - PET_GAP)
   detail:SetPoint("TOPRIGHT", 0, -PET_H - PET_GAP)
   local iconBtn = CreateFrame("Button", nil, detail)
@@ -265,7 +356,7 @@ function ns.BuildTraining(parent)
   end
   parent:SetScript("OnShow", function()
     syncButton()
-    ns.NoteLearnSeen()   -- Reiter offen: das gelbe Plus am Pet-Rahmen geht aus
+    ns.NoteLearnSeen()   -- Reiter offen: das Zeichen am Pet-Rahmen geht aus
   end)
   parent:SetScript("OnHide", syncButton)
   ns.OnFrameMoved = syncButton
@@ -289,7 +380,8 @@ function ns.BuildTraining(parent)
     local g = CreateFrame("Frame", nil, list.content)
     g:SetHeight(GROUP_H)
     W.Fill(g, 1, 1, 1, 0.07)
-    g.name = W.Text(g, "GameFontNormal")
+    -- weiß statt gold wie sonst: Gelb heißt in dieser Liste „zu wenig Ausbildungspunkte“ (#349)
+    g.name = W.Text(g, "GameFontHighlight")
     g.name:SetPoint("LEFT", 8, 0)
     g.count = W.Text(g, "GameFontHighlightSmall")
     g.count:SetPoint("RIGHT", -8, 0)
@@ -304,7 +396,6 @@ function ns.BuildTraining(parent)
     b.hl:SetAllPoints()
     b.hl:SetColorTexture(1, 1, 1, 0.06)
     b.name = W.Text(b, "GameFontHighlight")
-    b.name:SetPoint("LEFT", 8, 0)
     b.later = W.Text(b, "GameFontDisableSmall")
     b.later:SetPoint("LEFT", b.name, "RIGHT", 10, 0)
     b.tp = W.Text(b, "GameFontHighlightSmall")
@@ -323,6 +414,24 @@ function ns.BuildTraining(parent)
     b:SetScript("OnLeave", function() GameTooltip:Hide() end)
     return b
   end)
+
+  -- Diesen Rang in der Liste wählen und hinscrollen (Klick auf ein Symbol unter „Kann jetzt lernen“, #349). Ist die Gruppe
+  -- „lernbar“ abgewählt, kommt sie dafür zurück
+  function v:ShowRank(r)
+    if not self.show.ok then
+      self.show.ok, saved.ok = true, nil
+      filterDD:SetChecked("ok", true)
+      self:Render()
+    end
+    for i = 1, self.rows.used do
+      local row = self.rows.items[i]
+      if row.entry.r == r then
+        choose(row.entry)
+        list:ScrollTo(row.top - GROUP_H)
+        return
+      end
+    end
+  end
 
   function v:Render()
     -- Familie des aktiven Pets; ohne Pet bleibt die Liste ungefärbt
@@ -393,7 +502,7 @@ function ns.BuildTraining(parent)
         y = y + GROUP_H
       end
       local row = self.rows:Get()
-      row.entry = e
+      row.entry, row.top = e, y
       row:ClearAllPoints()
       row:SetPoint("TOPLEFT", 0, -y)
       row:SetPoint("TOPRIGHT", 0, -y)
@@ -402,6 +511,7 @@ function ns.BuildTraining(parent)
       local rank = ns.RankLabel(e.a, e.r)
       row.name:SetText(e.name .. (rank ~= "" and (" (" .. rank .. ")") or ""))
       row.name:SetTextColor(c[1], c[2], c[3])
+      row.name:SetPoint("LEFT", e.state and INDENT or 8, 0)   -- ohne Pet keine Gruppen, nichts einzurücken
       row.later:SetText(e.state == "later" and (L["from pet level %d"]):format(e.r.level) or "")
       row.tp:SetText((ns.PriceText(e.r, e.fam)) or "")
       row.tp:SetTextColor(c[1], c[2], c[3])
@@ -430,11 +540,15 @@ function ns.BuildTraining(parent)
   for _, event in ipairs({ "UNIT_LEVEL", "UNIT_NAME_UPDATE", "UNIT_PORTRAIT_UPDATE" }) do   -- der Kopf (#347)
     ns.On(event, function(unit) if ns.clean(unit) == "pet" then refresh() end end)
   end
-  -- kommt bei offenem Reiter etwas Neues dazu, hat man es hier schon gesehen
-  ns.OnUpgradesChanged(function() if parent:IsVisible() then ns.NoteLearnSeen() end end)
+  -- der Kopf zeigt die Liste aus Core/Upgrades.lua, die kurz nach den Ereignissen neu gerechnet wird; kommt bei offenem
+  -- Reiter etwas Neues dazu, hat man es hier schon gesehen (Render merkt es)
+  ns.OnUpgradesChanged(refresh)
   ns.On("SPELLS_CHANGED", refresh)   -- das Pet hat etwas gelernt: der Rang wird grau
   ns.On("SPELL_TEXT_UPDATE", function(spellID)
-    if v.selected and v.selected.r.id == ns.clean(spellID) and parent:IsVisible() then v:RenderDetail() end
+    if v.selected and v.selected.r.id == ns.clean(spellID) and parent:IsVisible() then
+      v:RenderDetail()
+      syncButton()   -- die Beschreibung kam nach, darunter rutscht alles: sonst verdeckt der Knopf „Lernbar für“ (#349)
+    end
   end)
 
   return v

@@ -814,6 +814,33 @@ function ns.BuildAbilities(parent)
     selectFam(fam)
   end
 
+  -- Diesen Rang wählen und hinscrollen (#349, Klick im Kopf von „Ausbildung“). Verdeckt ihn eine Auswahl, werden alle drei
+  -- zurückgesetzt, sonst bleiben sie
+  local function find(a, r)
+    for i, e in ipairs(v.entries) do
+      if e.a == a and e.r == r then return e, i end
+    end
+  end
+  function v:ShowRank(a, r)
+    local e, i = find(a, r)
+    if not e then
+      for _, o in ipairs(FILTERS) do
+        if o.key then
+          v.show[o.key], saved.show[o.key] = true, nil
+          filterDD:SetChecked(o.key, true)
+        end
+      end
+      zoneDD:SetValue(nil)
+      famDD:SetValue(nil)
+      selectZone(nil)
+      selectFam(nil)
+      e, i = find(a, r)
+    end
+    if not e then return end
+    choose(e)
+    list:ScrollTo((i - 2) * ROW_H)   -- eine Zeile darüber bleibt zu sehen
+  end
+
   v.filterDD, v.zoneDD, v.famDD = filterDD, zoneDD, famDD
   v:ApplyFilter()
   return v
