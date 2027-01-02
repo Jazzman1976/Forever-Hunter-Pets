@@ -176,11 +176,17 @@ local function create()
   return f
 end
 
--- Öffnet das Fenster mit dieser Ansicht, für Klicks auf Banner (UI/FeatAlert.lua, UI/LearnAlert.lua) und die Zeile im
--- Begleiterfenster (UI/PetWindow.lua); während der Tour bleibt deren Ansicht
+-- Öffnet das Fenster mit dieser Ansicht, für Klicks auf Banner (UI/FeatAlert.lua, UI/LearnAlert.lua), die Zeile im
+-- Begleiterfenster (UI/PetWindow.lua) und den Hinweis in „Ausbildung“ (UI/Training.lua); während der Tour bleibt deren Ansicht
 function ns.OpenView(key)
   if not (ns.frame and ns.frame:IsShown()) then ns.Toggle() end
   if ns.frame and ns.frame:IsShown() and not (ns.TourStep and ns.TourStep()) then ns.frame.ShowView(key) end
+end
+
+-- „Fähigkeiten“ mit diesem Rang öffnen (#349)
+function ns.OpenRank(a, r)
+  ns.OpenView("abilities")
+  if ns.frame and ns.frame:IsShown() and ns.db.ui.view == "abilities" then ns.frame.abilities:ShowRank(a, r) end
 end
 
 function ns.Toggle()
