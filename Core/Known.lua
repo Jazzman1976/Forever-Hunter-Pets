@@ -84,6 +84,22 @@ ns.On("PLAYER_LOGIN", function()
   end
 end)
 
+-- Familien, mit denen die Wildtierausbildung dieses Jägers schon vollständig gelesen ist (#349):
+-- ForeverHunterPetsCharDB.trainingRead = { [Familie] = true }. Erst dann heißt „nicht im Lernstand“ auch „fehlt ihm“. Je
+-- Familie, weil das Fenster nur zeigt, was die Familie des gerufenen Pets lernen kann: Nach dem Öffnen mit einer Katze
+-- weiß das Addon nichts über Wutgeheul.
+function ns.TrainingRead(fam)
+  return ns.char ~= nil and ns.char.trainingRead ~= nil and ns.char.trainingRead[fam] == true
+end
+
+local function noteTrainingRead()
+  local fam = ns.PetFamily()
+  if not (ns.char and fam) or ns.TrainingRead(fam) then return end
+  ns.char.trainingRead = ns.char.trainingRead or {}
+  ns.char.trainingRead[fam] = true
+  changed()
+end
+
 -- Der höchste Rang je Fähigkeit, den das aktive Pet beherrscht: { [Fähigkeit] = Rang }, nil ohne Pet.
 -- IsSpellKnown meldet nur den aktiven Rang; wie im Spielfenster gelten die niedrigeren damit als erlernt.
 function ns.PetRanks()
@@ -189,6 +205,7 @@ end
 -- (Beobachtung vom 18.11.2026, erst 1,0 s, nach dem Test 1,5 s). Die Auswahl des Knopfs kommt erst nach dem Lesen und
 -- dem Zurückstellen der Filter (SELECT_AFTER).
 local BEAST_TRAINING, CAST_WINDOW, READ_AFTER, SELECT_AFTER = 5149, 3, 1.5, 2.1
+local EMPTY_WINDOW = 5   -- so lange nach dem Zauber zählt eine leere Liste (#349)
 local castAt          -- GetTime() des letzten Wirkens von 5149
 local shownAt         -- GetTime() des letzten TRAINER_SHOW
 local openedAs        -- "npc" oder "beast", entschieden bei TRAINER_SHOW, nachgeführt durch Wirken und Liste
@@ -297,7 +314,16 @@ local function readTrainer()
   -- Ohne einen einzigen Pet-Rang aus den Daten ist es weder Wildtierausbildung noch Tierausbilder: der
   -- Jägerlehrer, oder seine Liste kurz nach dem Wirken von 5149, bevor die Wildtierausbildung sie ersetzt (#34)
   local l = scanList()
-  if not (l.trainer or l.beast) then return end
+  if not (l.trainer or l.beast) then
+    -- Eine leere Liste der Wildtierausbildung ist auch eine Auskunft: Der Jäger kennt noch nichts für diese Familie (#349).
+    -- Nur kurz nach ihrem Zauber und nur bei einer echten 0, nicht bei einem geheimen Wert
+    local okN, n = pcall(GetNumTrainerServices)
+    if okN and ns.clean(n) == 0 and openedAs == "beast" and castAt and GetTime() - castAt <= EMPTY_WINDOW
+      and allFiltersShown() and not ns.InCombat() then
+      noteTrainingRead()
+    end
+    return
+  end
   if npc and not isPetTrainer() then return end   -- Jägerlehrer: nichts erheben
   -- full: alle Filter eingeblendet, die Liste ist vollständig; nur dann zählt die Lesung für die Erhebung (#111)
   if ns.SurveyTrainer then ns.SafeCall("survey", ns.SurveyTrainer, npc, allFiltersShown()) end
@@ -315,6 +341,7 @@ local function readTrainer()
     end
   end
   absorb(found, "t")
+  if #found > 0 and allFiltersShown() then noteTrainingRead() end
 end
 
 -- Ist die eigene Wildtierausbildung gerade offen?

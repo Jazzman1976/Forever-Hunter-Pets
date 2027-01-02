@@ -7,7 +7,11 @@
 -- danach noch nichts beibringen. Gesammelt wird trotzdem.
 --
 -- Zustand "new": Das Pet hat die Fähigkeit noch gar nicht, seine Familie darf sie lernen, der Jäger kennt einen Rang, Stufe
--- und Punkte reichen. Genannt wird der höchste passende. Hat auch der Jäger keinen Rang, sagt das Addon nichts.
+-- und Punkte reichen. Genannt wird der höchste passende.
+-- Fehlt der Rang auch dem Jäger (#349), wird der nächste genannt, für den Stufe und Punkte reichen:
+--   "missing"  ein Tier lehrt ihn: blauer Pfeil in Banner und „Ausbildung“
+--   "trainer"  der Tierausbilder lehrt ihn: nur als Name in der Zeile „Beim Tierausbilder“
+-- Beide stehen nur dort, nicht am Pet-Rahmen und in keinem Tooltip des Spiels.
 -- Für eine Fähigkeit, die das Pet hat, drei Zustände, in dieser Reihenfolge geprüft:
 --   "ok"       der Jäger kennt ihn, die Ausbildungspunkte reichen: lernbar (grün). Der höchste, denn Ränge lassen sich
 --              überspringen, und die Punkte sind auf beiden Wegen gleich
@@ -17,9 +21,9 @@
 --   "tp"       die Punkte reichen nicht (gelb); steht nur im Tooltip der Fähigkeit, ohne Pfeil. Ein Rang, den der
 --              Jäger kennt, geht dabei vor
 -- Ohne Punkte also nie ein Pfeil: Im Endgame sind sie ausgegeben, er bliebe sonst für immer stehen.
--- Ein Rang ohne bekannte Pet-Stufe zählt nie. „Fehlt dir“ gilt erst, wenn der Lernstand der Fähigkeit bekannt ist: Das
--- Addon muss mindestens den Rang des Pets als gelernt führen. Sonst sähe jeder, der das Addon neu hat und die
--- Wildtierausbildung noch nicht geöffnet hat, überall Ränge als fehlend, die er längst kennt.
+-- Ein Rang ohne bekannte Pet-Stufe zählt nie. „Fehlt dir“ gilt erst, wenn der Lernstand der Fähigkeit bekannt ist: Die
+-- Wildtierausbildung war mit dieser Familie schon offen (ns.TrainingRead, #349), oder das Addon führt mindestens den Rang
+-- des Pets als gelernt. Sonst sähe jeder, der das Addon neu hat, überall Ränge als fehlend, die er längst kennt.
 local _, ns = ...
 local L = ns.L
 
@@ -96,9 +100,9 @@ end
 local function higher(x, y) return not y or x.rank > y.rank end
 local function lower(x, y) return not y or x.rank < y.rank end
 
--- Zustand einer Fähigkeit, von der das Pet den Rang cur hat: { state, r, cur } oder nil
-local function judge(a, cur, level, fam, free)
-  local read = false            -- Lernstand bekannt: Rang des Pets oder ein höherer ist gelernt
+-- Zustand einer Fähigkeit, von der das Pet den Rang cur hat: { state, r, cur } oder nil. read: Der Lernstand ist bekannt;
+-- sonst genügt dafür, dass der Rang des Pets oder ein höherer gelernt ist
+local function judge(a, cur, level, fam, free, read)
   for _, r in ipairs(a.ranks) do
     if r.rank >= cur and ns.IsKnown(r) then read = true end
   end
@@ -142,6 +146,19 @@ local function fresh(a, level, fam, free)
   return best and ns.FamilyMay(a, fam) and { state = "new", r = best, cur = 0 } or nil
 end
 
+-- Zustand einer Fähigkeit, die weder Pet noch Jäger in einem passenden Rang haben: { state = "missing" oder "trainer", r,
+-- cur = 0 } mit dem nächsten Rang, oder nil (#349)
+local function absent(a, level, fam, free)
+  local best
+  for _, r in ipairs(a.ranks) do
+    if not ns.IsKnown(r) and r.level and r.level <= level and ns.RankShown(r) and lower(r, best) then
+      local cost = ns.NetCost(a, r, nil, fam)
+      if not cost or cost == 0 or (free and cost <= free) then best = r end
+    end
+  end
+  return best and ns.FamilyMay(a, fam) and { state = a.source == "trainer" and "trainer" or "missing", r = best, cur = 0 } or nil
+end
+
 -- Woran das Pet wiederzuerkennen ist: an seiner Nummer, sie bleibt nach Wegschicken und Rufen gleich. Nennt der Client
 -- keine oder mehrere, steht die Familie dafür
 local function petKey(fam)
@@ -155,12 +172,12 @@ local function compute()
   if not (ns.db and ns.char) or not ns.HasBeastTraining() then return {} end
   local fam, ranks, level = ns.PetFamily(), ns.PetRanks(), ns.PetLevel()
   if not (fam and ranks and level) then return {} end
-  local free, out = ns.FreePoints(), {}
+  local free, read, out = ns.FreePoints(), ns.TrainingRead(fam), {}
   for _, a in ipairs(ns.Data.abilities) do
     if ranks[a] then
-      out[a] = judge(a, ranks[a], level, fam, free)
+      out[a] = judge(a, ranks[a], level, fam, free, read)
     elseif ns.Learnable(a) then
-      out[a] = fresh(a, level, fam, free)
+      out[a] = fresh(a, level, fam, free) or (read and absent(a, level, fam, free)) or nil
     end
   end
   return out, petKey(fam)
@@ -263,20 +280,31 @@ function ns.UpgradeOfSpell(id)
   return nil
 end
 
--- Alles, was ein Zeichen trägt: neue Fähigkeiten, dann höhere Ränge (lernbar, fehlt dir), darin nach Name:
--- { { a, state, r, name } … }. „Zu wenig TP“ fehlt hier mit Absicht: Kaum ein Pet kann alle Fähigkeiten auf höchstem Rang
--- bezahlen, die Liste wäre fast immer lang. Unabhängig von der Einstellung, für das Banner (UI/LearnAlert.lua)
-local RANK_ORDER = { new = 1, ok = 2, lacking = 3 }
+-- Für Banner und „Ausbildung“, damit beide dasselbe zeigen (#349). Erstens alles, was ein Zeichen trägt: neue Fähigkeiten,
+-- höhere Ränge, dann alles, was dem Jäger fehlt, darin nach Name: { { a, state, r, name } … }. Zweitens die Namen der
+-- Fähigkeiten, die er beim Tierausbilder bekäme. „Zu wenig TP“ fehlt hier mit Absicht: Kaum ein Pet kann alle Fähigkeiten auf höchstem Rang
+-- bezahlen, die Liste wäre fast immer lang. Unabhängig von der Einstellung
+local RANK_ORDER = { new = 1, ok = 2, lacking = 3, missing = 3 }
 function ns.LearnList()
-  local out = {}
+  local out, trainer = {}, {}
   for a, u in pairs(current) do
-    if RANK_ORDER[u.state] then out[#out + 1] = { a = a, state = u.state, r = u.r, name = ns.AbilityName(a) } end
+    local name = ns.AbilityName(a)
+    local e = { a = a, state = u.state, r = u.r, name = name, key = ns.W and ns.W.SortKey(name) or name }
+    if RANK_ORDER[u.state] then
+      out[#out + 1] = e
+    elseif u.state == "trainer" then
+      trainer[#trainer + 1] = e
+    end
   end
+  local function byName(x, y) return x.key < y.key end
   table.sort(out, function(x, y)
-    if x.state ~= y.state then return RANK_ORDER[x.state] < RANK_ORDER[y.state] end
-    return x.name < y.name
+    local ox, oy = RANK_ORDER[x.state], RANK_ORDER[y.state]
+    if ox ~= oy then return ox < oy end
+    return byName(x, y)
   end)
-  return out
+  table.sort(trainer, byName)
+  for i, e in ipairs(trainer) do trainer[i] = e.name end
+  return out, trainer
 end
 
 -- Wie viele Fähigkeiten das Pet jetzt lernen kann, neue und höhere Ränge zusammen
@@ -288,11 +316,11 @@ function ns.LearnCount()
   return n
 end
 
--- Nur die mit Pfeil (lernbar, fehlt dir), für Tooltip und Pet-Rahmen
+-- Nur höhere Ränge (lernbar, fehlt dir), für den Tooltip des Pets
 function ns.UpgradeList()
   local out = {}
   for _, u in ipairs(hints() and ns.LearnList() or {}) do
-    if u.state ~= "new" then out[#out + 1] = u end
+    if u.state == "ok" or u.state == "lacking" then out[#out + 1] = u end
   end
   return out
 end
@@ -319,13 +347,20 @@ end
 -- ---- Aussehen, überall gleich ----
 -- Blau heißt Information, Grün Erfolg, Gelb Warnung (docs/konzept/entscheidungen.md); das Wort steht immer dabei. Das Gelb
 -- der neuen Fähigkeit ist eine bewusste Ausnahme (#347)
-local TEXT = { ok = "%s learnable", new = "%s learnable", lacking = "%s: you lack it", tp = "%s: not enough TP" }
-local COLOR = { ok = { 0.25, 1, 0.25 }, new = { 1, 0.85, 0.1 }, lacking = { 0.4, 0.8, 1 }, tp = { 1, 0.85, 0.1 } }
+local TEXT = { ok = "%s learnable", new = "%s learnable", lacking = "%s: you lack it", missing = "%s: you lack it",
+  tp = "%s: not enough TP" }
+local COLOR = { ok = { 0.25, 1, 0.25 }, new = { 1, 0.85, 0.1 }, lacking = { 0.4, 0.8, 1 }, missing = { 0.4, 0.8, 1 },
+  tp = { 1, 0.85, 0.1 } }
 
 -- „Rang 5 lernbar“, „Rang 5 fehlt dir“, „Rang 5: zu wenig TP“ und die Farbe dazu
 function ns.UpgradeText(a, u)
   local c = COLOR[u.state]
   return L[TEXT[u.state]]:format(ns.RankLabel(a, u.r)), c[1], c[2], c[3]
+end
+
+-- „Beim Tierausbilder: Große Ausdauer, Natürliche Rüstung“, in Banner und „Ausbildung“ gleich (#349)
+function ns.TrainerLine(names)
+  return "|cff66ccff" .. L["From the pet trainer:"] .. "|r " .. table.concat(names, ", ")
 end
 
 -- „9 neue Fähigkeiten lernbar“ und die Farbe dazu
@@ -351,9 +386,9 @@ function ns.CreateUpgradeArrow(parent, size)
   return tex
 end
 
--- state: "ok" grüner Pfeil, "lacking" blauer Pfeil, "new" gelbes Plus, sonst verborgen
+-- state: "ok" grüner Pfeil, "lacking" und "missing" blauer Pfeil, "new" gelbes Plus, sonst verborgen
 function ns.SetUpgradeArrow(tex, state)
-  local blue = state == "lacking"
+  local blue = state == "lacking" or state == "missing"
   tex.glow:SetShown(blue)
   if state == "new" then
     tex:SetTexture(ns.PLUS_ICON)

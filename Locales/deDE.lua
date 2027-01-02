@@ -132,6 +132,7 @@ ns.Locales.deDE = {
   ["New to learn:"] = "Neu lernbar:",
   ["Higher rank:"] = "Höherer Rang:",
   ["You still lack:"] = "Fehlt dir noch:",
+  ["From the pet trainer:"] = "Beim Tierausbilder:",
   ["Show what your pet can learn"] = "Zeigen, was das Pet lernen kann",
   ["Signs at your pet's level in the pet frame and in the spellbook, and lines in the tooltips of the pet and its abilities. Green arrow: it can learn a higher rank now. Yellow plus: it can learn something new, until you have opened “Training” or Beast Training. Blue arrow: there is a higher rank you still lack. The signs at the pet frame only show while “Show current level” is on."] = "Zeichen an der Stufe deines Pets am Pet-Rahmen und im Zauberbuch, dazu Zeilen in den Tooltips des Pets und seiner Fähigkeiten. Grüner Pfeil: Es kann jetzt einen höheren Rang lernen. Gelbes Plus: Es kann etwas Neues lernen, bis du „Ausbildung“ oder die Wildtierausbildung geöffnet hast. Blauer Pfeil: Es gibt einen höheren Rang, der dir noch fehlt. Die Zeichen am Pet-Rahmen erscheinen nur, solange „Aktuelle Stufe anzeigen“ an ist.",
   ["Announce what your pet can learn when it advances"] = "Meldung beim Aufstieg des Pets",
