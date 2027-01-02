@@ -175,8 +175,6 @@ function ns.BuildTraining(parent)
         text, color = L["Open Beast Training once, then you see here what you still lack."], YELLOW
       elseif #now > 0 then
         text = ""   -- das sagen die Symbole
-      elseif #lack + #trainer > 0 then   -- „Braucht mehr Treue“ wäre hier falsch: Es fehlt nur dem Jäger
-        text = L["You know nothing right now that it could learn."]
       else
         text, color = petSentence(n, count, loyal)
       end

@@ -91,7 +91,6 @@ ns.Locales.deDE = {
   ["You can only teach it once you have learned Beast Training."] = "Etwas beibringen kannst du erst mit der Wildtierausbildung.",
   ["Can learn now"] = "Kann jetzt lernen",
   ["Open Beast Training once, then you see here what you still lack."] = "Öffne einmal die Wildtierausbildung, dann siehst du hier, was dir noch fehlt.",
-  ["You know nothing right now that it could learn."] = "Du kennst gerade nichts, was es jetzt lernen kann.",
   ["Whatever else you lack is listed under %s."] = "Was dir sonst noch fehlt, findest du unter %s.",
   ["Can learn 1 ability now"] = "Kann jetzt 1 Fähigkeit lernen",
   ["Can learn %d abilities now"] = "Kann jetzt %d Fähigkeiten lernen",

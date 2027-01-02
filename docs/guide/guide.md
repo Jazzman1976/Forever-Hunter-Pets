@@ -174,7 +174,7 @@ Every beast by family and skin – a collection to complete. At the top left you
 
 ## Training
 
-The page of your **active pet**. Top right you see its level, loyalty level and free training points, and one sentence tells you whether it can learn something right now – or what it lacks. Without a pet, it asks you to call one.
+The page of your **active pet**. Top right you see its level, loyalty level and free training points, and below that the same as in the [banner when it advances](#what-your-pet-can-learn): **Can learn now**, **You still lack** and what the pet trainer has. Click an icon under *Can learn now* to select that rank in the list, or one under *You still lack* to open it in *Abilities*, where its beasts are listed. If it can learn nothing right now, one sentence tells you why. Without a pet, it asks you to call one.
 
 On the left is every rank you have, in groups: **Learnable now** (green), **Not enough training points** (yellow), **Pet level too low** (red), **Your pet already has it** and **For other families** (grey). Hover for the reason. Training points (TP) come with your pet's level and loyalty; only the difference to a lower rank counts – if your pet has *Bite 3*, *Bite 4* costs only the difference. Costs are those of your pet's family: a crab learns *Dash 1* for free, a wolf pays 15 TP. Without a pet, and for other families, you see both: *15 TP (0 TP)*. **Show** hides any of these groups.
 
@@ -355,9 +355,11 @@ Green names the highest rank you can teach right now, because your pet can skip 
 
 **No blue arrow although you lack a rank?** Either your pet is short of training points, or the addon does not know your ranks yet: It only says *you lack it* once it knows what you have. Open *Beast Training* once with your pet. The other way round, a rank you just learned from the pet trainer can keep its blue arrow until you open *Beast Training* the next time.
 
-**The yellow plus goes away** once you have opened the *Training* tab or *Beast Training* with that pet, even if you taught it nothing – you may be saving points on purpose. It comes back when there is something new, and with every new level or loyalty level of your pet.
+**The sign at the pet frame goes away** once you have opened the *Training* tab or *Beast Training* with that pet, even if you taught it nothing – you may be saving points on purpose. It comes back when there is something new, that is a higher rank than last time or one you lacked and now have, and with every new level or loyalty level of your pet. The lines for higher ranks in the tooltip and the arrows in the spellbook stay.
 
-**When your pet advances**, that is with every new level and loyalty level, a banner shows everything it could learn, with the same signs, and a chat line names it. Click the banner to open *Training*, right-click to close it. In combat it waits until the fight is over, and if there is nothing to learn, there is no banner.
+**When your pet advances**, that is with every new level and loyalty level, a banner shows everything it could learn, with the same signs, and a chat line names it. Click the banner to open *Training*, right-click to close it. In combat it waits until the fight is over, and if there is nothing to show, there is no banner.
+
+**Abilities neither of you has:** The banner, the chat line and the *Training* tab also show what your pet could learn with its level and training points if only you had it. Abilities taught by beasts get a blue arrow (*Rank 1: you lack it*), those from the pet trainer are named in one line, *From the pet trainer: Great Stamina, Natural Armor*. This starts once you have opened *Beast Training* with a pet of the same family, because that window only lists what this family can learn. Whatever your pet lacks the points or the level for is listed under *Abilities*.
 
 **In the game's pet window** (character window, page of your pet) a line above the experience bar shows the free training points and how many abilities your pet can learn. Click it to open *Training*.
 

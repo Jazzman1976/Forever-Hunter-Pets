@@ -1,7 +1,8 @@
 -- Forever Hunter Pets · Was das aktive Pet lernen könnte: höhere Ränge von Fähigkeiten, die es schon hat (#340), und
 -- Fähigkeiten, die es noch gar nicht hat (#347). Eine Stelle entscheidet, alle Anzeigen fragen sie: Tooltips
 -- (UI/Tooltip.lua), Zeichen am Pet-Rahmen (UI/PetXP.lua), Zauberbuch (UI/SpellBook.lua), Banner beim Aufstieg
--- (UI/LearnAlert.lua), Kopf von „Ausbildung“ (UI/Training.lua) und Begleiterfenster (UI/PetWindow.lua). Welches Tier den Rang lehrt, sagt keine davon.
+-- (UI/LearnAlert.lua), Kopf von „Ausbildung“ (UI/Training.lua) und Begleiterfenster (UI/PetWindow.lua).
+-- Welches Tier den Rang lehrt, sagt keine davon.
 --
 -- Ohne Wildtierausbildung (5149) gibt es keinen dieser Hinweise: Auf Stufe 10 zähmt man erst Tiere auf Zeit und kann auch
 -- danach noch nichts beibringen. Gesammelt wird trotzdem.
@@ -296,8 +297,8 @@ end
 
 -- Für Banner und „Ausbildung“, damit beide dasselbe zeigen (#349). Erstens alles, was ein Zeichen trägt: neue Fähigkeiten,
 -- höhere Ränge, dann alles, was dem Jäger fehlt, darin nach Name: { { a, state, r, name } … }. Zweitens die Namen der
--- Fähigkeiten, die er beim Tierausbilder bekäme. „Zu wenig TP“ fehlt hier mit Absicht: Kaum ein Pet kann alle Fähigkeiten auf höchstem Rang
--- bezahlen, die Liste wäre fast immer lang. Unabhängig von der Einstellung
+-- Fähigkeiten, die er beim Tierausbilder bekäme. „Zu wenig TP“ fehlt hier mit Absicht: Kaum ein Pet kann
+-- alle Fähigkeiten auf höchstem Rang bezahlen, die Liste wäre fast immer lang. Unabhängig von der Einstellung
 local RANK_ORDER = { new = 1, ok = 2, lacking = 3, missing = 3 }
 function ns.LearnList()
   local out, trainer = {}, {}

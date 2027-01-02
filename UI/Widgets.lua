@@ -591,7 +591,8 @@ function W.PetFace(icon)
 end
 
 -- Symbole für das, was das Pet lernen kann oder könnte, mit ihrem Zeichen und einem Tooltip, der es erklärt: im Banner und im
--- Kopf von „Ausbildung“ gleich (#347, #349). onClick(u, taste, gedrückt); onCreate(knopf) richtet einen neuen Knopf weiter ein. icons:Fill(liste, x, y, je Reihe) legt sie
+-- Kopf von „Ausbildung“ gleich (#347, #349). onClick(u, taste, gedrückt); onCreate(knopf) richtet einen neuen Knopf weiter ein.
+-- icons:Fill(liste, x, y, je Reihe) legt sie
 -- ab der linken oberen Ecke x, y des Rahmens aus und liefert die Höhe samt Platz für die Zeichen.
 local LEARN_ICON, LEARN_STEP, LEARN_ROW = 30, 40, 42
 function W.LearnIcons(parent, onClick, onCreate)

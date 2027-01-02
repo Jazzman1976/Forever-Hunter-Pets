@@ -57,7 +57,7 @@ local list, trainer = NS.LearnList()
 ok(#list == p.nowIcons.used + p.lackIcons.used and #trainer == 2, "dieselben Einträge wie im Banner")
 ok(p.h == 68 + (20 + 42 + 4) * 2 + 14 + 6 + 16 + 8, "Kopf wächst mit dem Inhalt: " .. p.h)
 PET = { [930002] = true }
-is(draw({ 930001, 930002 }, 9), "Du kennst gerade nichts, was es jetzt lernen kann. |  | Fehlt dir noch: Beißen, Ducken | " .. TRAINER .. " | " .. MORE, "9 Punkte, nichts lernbar")
+is(draw({ 930001, 930002 }, 9), "Kann schon alles, was du ihm beibringen kannst. |  | Fehlt dir noch: Beißen, Ducken | " .. TRAINER .. " | " .. MORE, "9 Punkte, nichts lernbar")
 is(draw({ 920001, 930001, 930002 }, 7), "– | Beißen | – | " .. TRAINER .. " | " .. MORE, "7 Punkte")
 PET = {}
 is(draw({ 930001 }, 0, 7), "– | Knurren | – | – | " .. MORE, "frisch gezähmt: nur, was nichts kostet")
